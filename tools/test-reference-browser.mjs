@@ -92,6 +92,8 @@ try {
     await activate(control(dialog, 'Stop'));
     await activate(control(dialog, 'Close'));
     await dialog.waitFor({ state: 'hidden' });
+    // The dialog close event is asynchronous after it becomes hidden.
+    await control(page, 'Define gravity').and(page.locator(':focus')).waitFor({ state: 'attached', timeout: 5000 });
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Define gravity');
     if (!hasTouch) {
       const article = page.locator('.article-copy').first();
@@ -115,6 +117,7 @@ try {
       await title(dialog, 'orbit').waitFor();
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
+      await control(page, 'Define selected word').and(page.locator(':focus')).waitFor({ state: 'attached', timeout: 5000 });
       assert.equal(await control(page, 'Define selected word').evaluate(element => element === document.activeElement), true);
       await activate(page.getByText('Find out more', { exact: true }));
       await title(page, 'One star among many').waitFor();
@@ -267,6 +270,26 @@ try {
     await title(frame, 'Why did Apollo 15 take a car to the Moon?').waitFor();
     await control(frame, 'Define lunar rover').click();
     await title(frame.getByRole('dialog'), 'lunar rover').waitFor();
+    if (process.argv.includes('--batch-32')) {
+      await control(frame.getByRole('dialog'), 'Close').click();
+      await lookup(frame, 'yucca moth and Joshua tree');
+      await frame.getByRole('button', { name: /^Why does a Joshua tree need a tiny moth to make seeds/ }).click();
+      await title(frame, 'Why does a Joshua tree need a tiny moth to make seeds?').waitFor();
+      await control(frame, 'Define yucca moth').click();
+      const newDefinition = frame.getByRole('dialog');
+      await title(newDefinition, 'yucca moth').waitFor();
+      await newDefinition.locator('.definition-senses li').first().waitFor();
+      assert.match(await newDefinition.locator('.definition-senses').innerText(), /pollen/i);
+      await control(newDefinition, 'Close').click();
+      await control(frame, 'How does a desert plant store water when rain is rare?').click();
+      await frame.getByRole('heading', { level: 1, name: /saguaro/i }).waitFor();
+      await frame.getByRole('link', { name: 'Dictionary', exact: true }).click();
+      await lookup(frame, 'abashed');
+      await title(frame, 'abashed').waitFor();
+      await frame.locator('.definition-senses li').first().waitFor();
+      assert.match(await frame.locator('.definition-senses').innerText(), /embarrassed/i);
+      console.log('PASS batch 32 offline: article, new definition, linked article, new vocabulary');
+    }
     await offlineContext.close();
     console.log('PASS reference PWA: verified offline install, network cut, new and existing articles, shared definitions and Arcade Home');
   }

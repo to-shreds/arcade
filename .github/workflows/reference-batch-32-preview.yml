@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/reference-batch-32-preview.yml'
       - 'reference/editorial/**'
+      - 'tools/test-reference-browser.mjs'
 permissions:
   contents: read
 jobs:
@@ -70,7 +71,7 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Test browser reference activities and offline update
         run: |
-          node tools/test-reference-browser.mjs
+          node tools/test-reference-browser.mjs --batch-32
           node tools/test-reference-offline-update.mjs
       - name: Retain candidate validation evidence
         if: always()
