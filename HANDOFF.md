@@ -1,3 +1,21 @@
+# Arcade reference batch 32, draft for review (2026-11-28)
+
+The public release is still **2.14.4** (1,681 approved articles, 4,544 approved headwords, 6,611 senses and 5,046 question links). The main release commit is `f2a9b44aec0cbbdfa4804a8e39010a3726ce2e59`. [Pages deployment](https://github.com/to-shreds/arcade/actions/runs/46085373492), [full web CI](https://github.com/to-shreds/arcade/actions/runs/46085374449), and [Windows wrapper CI](https://github.com/to-shreds/arcade/actions/runs/46085374392) all reported success.
+
+## New draft inventory
+
+The branch `work/reference-batch-32-review` contains original draft text for **21 articles, 152 headwords (125 A–B reading words and 27 park terms), 152 senses, 63 question links and 21 official NPS source anchors**. See the `32-*` JSON files in `reference/editorial/{articles,words,sources}/`. These are not included in published counts. This chat authored the draft and performed focused structural checks; it was not an independent Work review.
+
+- Checked new word candidates against the published shards for their initial letters; excluded 12 already-known reading words and reused 24 approved article terms. Checked the seven new word files for unique headwords and 18 unique new forms. The draft article file contains 51 distinct marked terms, all present in its prose/facts and either in the new draft dictionary or the checked existing dictionary. Its 63 question targets resolve within the draft or the existing relevant published article categories. Checked article answer length (60–150 words), unique titles/IDs within the draft, valid source IDs and draft status. Read back committed records.
+- No runtime assets, game behavior, approved counts, or published manifest have been altered. Full-corpus validation, cross-prefix form conflicts, optional pronunciation and reading-word inflections, independent claim/age/safety review, browser tests and the actual deployment of the next release are still outstanding. The local container could not clone GitHub (DNS unavailable); repository access was through the GitHub connector. Do not merge or publish this draft until the editorial gates are met.
+- The approved 4,000-article and 10,000-word milestone still needs 2,319 articles and 5,456 headwords. If every draft survives review, the next totals would be 1,702 and 4,696, with 2,298 and 5,304 remaining. Continue beyond this modest increment.
+
+## Next action
+
+Independently review the draft entries, including potentially sensitive or advanced reading words and all source claims, add appropriate pronunciation and inflections, and correct or remove overlapping/low-priority records. Recheck the complete corpus and exact lookup keys, run the full build and browser/offline tests, increment the release only after approval, then publish to the ordinary web and Android Arcade. Keep growing the collection in additional batches. Update ProjectStatus as the final step.
+
+---
+
 # Arcade reference expansion, 2.14.4 (2026-11-27)
 
 The approved catalog now contains **1,681 articles, 4,544 headwords, 6,611 senses and 5,046 follow-up links**. This release adds 322 articles, 1,513 headwords and 967 links. Articles cover every U.S. state, regional geography, plants and animals, community jobs, space missions, and inventions. The content was authored directly in Work and read by separate reviewers. [Verification](docs/arcade-stress-test-2.14.4.md) and [ProjectStatus](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/STATUS.md).
