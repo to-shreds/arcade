@@ -1,3 +1,21 @@
+# Arcade reference batch 32, release validation (2026-11-28)
+
+The owner approved proceeding with the next release. The live version remains 2.14.4. Batch 32 is on `work/reference-batch-32-review` and has not been merged. No independent reviewer was available in this chat; the editorial requirement remains outstanding.
+
+## Latest verified work
+
+- A source-checking pass against National Park Service publications refined five articles (Bryce Canyon, Joshua tree seed production, Badwater Basin, petrified wood, and tidepool safety) and replaced the saguaro provenance URL with the NPS page explicitly explaining expandable pleats. Draft review flags remain unchanged.
+- The read-only, branch-specific CI workflow `.github/workflows/reference-batch-32-preview.yml` temporarily approves only batch 32 in its disposable checkout, builds the complete candidate, verifies the deterministic output, checks search and the full corpus, preserves all 12,078 previous exact dictionary lookup keys, and verifies the offline manifest. It does not commit generated packs or deploy production.
+- The candidate comprises 1,702 articles, 4,696 headwords, 6,763 senses, 5,109 question links, and 13 quizzes. The first run checked 5,078 article aliases and 96 loaded packs (p95 alias search 0.508 ms). [Initial preview run](https://github.com/to-shreds/arcade/actions/runs/46195591654) passed all corpus and manifest checks but failed the browser test's immediate focus assertion after closing a dialog. The asynchronous close event restores focus; the revised test waits for the exact expected focused element, then asserts it, rather than weakening the requirement. It also exercises batch 32 articles, linked definitions, linked articles and vocabulary offline.
+- [Second preview run](https://github.com/to-shreds/arcade/actions/runs/46195818696), tested commit `4bf68ab5d0f7a43e578942ba63d30506cff89016`: job concluded success. Do not infer browser success from the corpus check. The workflow is preview-only and should not be merged into main.
+- No generated release packs have been committed or deployed, and no new downloadable web or Windows package is ready. Local GitHub cloning remains unavailable in this environment (DNS failure).
+
+## Next action
+
+Review the independently authored draft records in Work (the same assistant's source-checking pass is not a substitute for the required separate reviewer). Confirm the latest CI outcome and resolve any remaining browser failure. After editorial signoff, build and commit the approved corpus and versioned release artifacts, verify complete runtime hashes and full CI, deploy to ordinary web and Android Arcade, and continue much larger batches toward 4,000 articles and 10,000 headwords. Do not ask the owner to approve proceeding again.
+
+---
+
 # Arcade reference batch 32, draft for review (2026-11-28)
 
 The public release is still **2.14.4** (1,681 approved articles, 4,544 approved headwords, 6,611 senses and 5,046 question links). The main release commit is `f2a9b44aec0cbbdfa4804a8e39010a3726ce2e59`. [Pages deployment](https://github.com/to-shreds/arcade/actions/runs/46085373492), [full web CI](https://github.com/to-shreds/arcade/actions/runs/46085374449), and [Windows wrapper CI](https://github.com/to-shreds/arcade/actions/runs/46085374392) all reported success.
