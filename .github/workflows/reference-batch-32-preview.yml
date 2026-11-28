@@ -1,0 +1,84 @@
+name: Reference batch 32 preview validation
+on:
+  push:
+    branches:
+      - work/reference-batch-32-review
+    paths:
+      - '.github/workflows/reference-batch-32-preview.yml'
+      - 'reference/editorial/**'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Build the reviewed baseline
+        run: |
+          cp reference/packs/words.json /tmp/arcade-words-before.json
+          node tools/build-reference.mjs --preview
+      - name: Verify temporary candidate corpus
+        run: |
+          node --input-type=module <<'JS'
+          import {readFile,writeFile,readdir} from 'node:fs/promises';
+          for (const folder of ['articles','words']) {
+            for (const name of await readdir('reference/editorial/'+folder)) {
+              if (!name.startsWith('32-') || !name.endsWith('.json')) continue;
+              const file='reference/editorial/'+folder+'/'+name;
+              const entries=JSON.parse(await readFile(file,'utf8'));
+              if (!entries.every(e=>e.review==='draft')) throw Error('Unexpected review state: '+file);
+              // Approval is only simulated in this disposable CI checkout.
+              for(const e of entries) e.review='approved';
+              await writeFile(file,JSON.stringify(entries));
+            }
+          }
+          JS
+          node tools/build-reference.mjs
+          node tools/build-reference.mjs --check
+          node --test reference/search.test.mjs
+          node tools/test-reference-corpus.mjs
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {readFile} from 'node:fs/promises';
+          const before=JSON.parse(await readFile('/tmp/arcade-words-before.json','utf8'));
+          const after=JSON.parse(await readFile('reference/packs/words.json','utf8'));
+          for(const [key,index] of Object.entries(before.exact)){
+            assert.ok(Object.hasOwn(after.exact,key),'Missing prior lookup '+key);
+            assert.equal(after.cards[after.exact[key]].headword,before.cards[index].headword,'Changed prior lookup '+key);
+          }
+          console.log('Preserved '+Object.keys(before.exact).length+' previous exact lookup keys');
+          const coverage=JSON.parse(await readFile('reference/editorial/coverage.json','utf8'));
+          assert.equal(coverage.approved.articles,1702);
+          assert.equal(coverage.approved.headwords,4696);
+          assert.equal(coverage.approved.senses,6763);
+          assert.equal(coverage.approved.questions,5109);
+          assert.deepEqual(coverage.termGaps,[]);
+          assert.deepEqual(coverage.ambiguousForms,[]);
+          assert.deepEqual(coverage.readingLengthWarnings,[]);
+          JS
+          node tools/generate-offline-manifest.mjs --version 2.14.5-preview.32
+          node tools/test-offline-runtime.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Test browser reference activities and offline update
+        run: |
+          node tools/test-reference-browser.mjs
+          node tools/test-reference-offline-update.mjs
+      - name: Retain candidate validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reference-batch-32-preview
+          path: |
+            reference/editorial/coverage.json
+            reference/packs/
+            offline-manifest.json
+          retention-days: 7
