@@ -1,3 +1,11 @@
+# Android wrapper 2.5.0 candidate (2026-11-29)
+
+Separate branch `work/android-2.5.0-self-update` preserves main's 2.14.4 web release and the independent reference expansion branch. Requested native changes: default pinning off, per-device automatic pin preference, check Android APK version from GitHub whenever online games are refreshed, then explicit download and Android installer approval. No web content, game saves, application ID, API 23 minimum, or current production APK is changed.
+
+The candidate uses a fixed repository release manifest, monotonic versionCode, restricted filename, SHA-256 and size verification, installed package and certificate checks, a private read-only content provider, and the Android unknown-source permission/installer flow. Nearby networking remains gated. The branch-only CI compiles using a disposable signing key and must not publish that APK. Production signing remains mandatory: recover `Arcade-private-signing-bundle.zip` privately, install it under the ignored Android wrapper signing directory, build, verify matching 2.4.0 signer, and run `prepare-release.sh`. Commit the verified versioned APK and metadata together only after successful checks. Do not merge the temporary preview workflow. Physical-device install-over, settings persistence, pinning, installer permission, cancel/retry, and offline/Nearby verification remain required.
+
+---
+
 # Arcade reference expansion, 2.14.4 (2026-11-27)
 
 The approved catalog now contains **1,681 articles, 4,544 headwords, 6,611 senses and 5,046 follow-up links**. This release adds 322 articles, 1,513 headwords and 967 links. Articles cover every U.S. state, regional geography, plants and animals, community jobs, space missions, and inventions. The content was authored directly in Work and read by separate reviewers. [Verification](docs/arcade-stress-test-2.14.4.md) and [ProjectStatus](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/STATUS.md).
