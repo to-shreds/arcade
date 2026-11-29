@@ -30,8 +30,8 @@ android {
         applicationId "com.familyarcade.platform"
         minSdk 23
         targetSdk 35
-        versionCode 2026090101
-        versionName "2.4.0"
+        versionCode 2026112901
+        versionName "2.5.0"
     }
 
     signingConfigs {
