@@ -22,10 +22,9 @@ jobs:
           javac -d /tmp/arcade-tests android-wrapper/app/src/main/java/com/familyarcade/platform/ApkRelease.java android-wrapper/tests/ApkReleaseTest.java
           java -cp /tmp/arcade-tests com.familyarcade.platform.ApkReleaseTest
       - uses: android-actions/setup-android@v3
-      - name: Install Android SDK components
-        run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        with:
+          log-accepted-android-sdk-licenses: false
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Compile and verify APK using disposable CI certificate
         run: |
           keytool -genkeypair -keystore /tmp/arcade-ci.p12 -storetype PKCS12 -storepass disposable-ci -keypass disposable-ci -alias arcade -keyalg RSA -keysize 2048 -validity 2 -dname 'CN=Arcade CI ONLY'
@@ -41,4 +40,18 @@ jobs:
           fi
           test ! -f releases/Arcade-v2.5.0.apk
           test ! -f releases/android-latest.json
-          rm -f /tmp/arcade-ci.p12 android-wrapper/app/build/outputs/apk/release/Arcade.apk
+          rm -f /tmp/arcade-ci.p12
+      - name: Prepare private-local signing inputs (disposable APK, never a release)
+        run: |
+          mkdir -p /tmp/arcade-signing-input
+          cp android-wrapper/app/build/outputs/apk/release/Arcade.apk /tmp/arcade-signing-input/Arcade-CI.apk
+          cp releases/Arcade-v2.4.0.apk /tmp/arcade-signing-input/Arcade-v2.4.0.apk
+          cp "$ANDROID_HOME/build-tools/35.0.0/lib/apksigner.jar" /tmp/arcade-signing-input/apksigner.jar
+          cp "$ANDROID_HOME/build-tools/35.0.0/aapt" /tmp/arcade-signing-input/aapt
+          cp "$ANDROID_HOME/build-tools/35.0.0/zipalign" /tmp/arcade-signing-input/zipalign
+      - uses: actions/upload-artifact@v4
+        with:
+          name: arcade-local-signing-inputs-NOT-FOR-INSTALL
+          path: /tmp/arcade-signing-input/
+          retention-days: 1
+          if-no-files-found: error
