@@ -63,4 +63,10 @@ for (const fragment of ['getBoolean(PIN_PREF, false)', '!autoPinEnabled()', 'put
 for (const fragment of ['android.permission.REQUEST_INSTALL_PACKAGES', 'android:name=".ApkUpdateProvider" android:authorities="com.familyarcade.platform.apkupdate" android:exported="false" android:grantUriPermissions="true"']) assert.ok(manifest.includes(fragment), fragment);
 for (const fragment of ['https://raw.githubusercontent.com/to-shreds/arcade/main/releases/', 'setInstanceFollowRedirects(false)', 'sameSigners(current, candidate)', 'release.newerThan(version(current))', '!release.sha256.equals(hash)', 'ACTION_MANAGE_UNKNOWN_APP_SOURCES', 'Intent.ACTION_INSTALL_PACKAGE', 'Intent.FLAG_GRANT_READ_URI_PERMISSION']) assert.ok(updater.includes(fragment), fragment);
 assert.ok(provider.includes('ParcelFileDescriptor.MODE_READ_ONLY'));
+assert.ok(activity.includes('Install / Update APK Shelf'));
+assert.ok(activity.includes('apkUpdater.checkShelf()'));
+assert.ok(updater.includes('https://api.github.com/repos/to-shreds/apks/contents?ref=main'));
+assert.ok(updater.includes('hasShelfSigner(candidate)'));
+assert.ok(updater.includes('app.apkshelf.firetv'));
+assert.ok(manifest.includes('<package android:name="app.apkshelf.firetv" />'));
 console.log(`Android wrapper source verified: ${manifestVersion} (${manifestCode})`);

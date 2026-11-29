@@ -858,13 +858,20 @@ public final class MainActivity extends BaseActivity {
             pinRequested = true;
             if (!checked && isPinned()) prepareApkInstall();
         });
-        new AlertDialog.Builder(this)
+        Button shelf = Ui.button(this, "Install / Update APK Shelf");
+        panel.addView(shelf);
+        AlertDialog settings = new AlertDialog.Builder(this)
             .setTitle("Online Arcade")
             .setView(panel)
             .setPositiveButton("Refresh Online", (dialog, which) -> refreshOnlineWithApkCheck())
             .setNeutralButton("Use Local Folder", (dialog, which) -> useLocalFolder())
             .setNegativeButton("Close", null)
-            .show();
+            .create();
+        shelf.setOnClickListener(v -> {
+            settings.dismiss();
+            if (apkUpdater != null) apkUpdater.checkShelf();
+        });
+        settings.show();
     }
 
     @Override

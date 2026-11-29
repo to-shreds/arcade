@@ -26,6 +26,16 @@ public final class ApkReleaseTest {
         reject(2026112901, "2.5.0", "Arcade-v2.5.0.apk", 0, HASH);
         reject(2026112901, "2.5.0", "Arcade-v2.5.0.apk", ApkRelease.MAX_SIZE + 1, HASH);
         reject(2026112901, "2.5.0", "Arcade-v2.5.0.apk", 123456, "bogus");
-        System.out.println("17 Android release metadata checks passed");
+        ApkRelease shelf = ApkRelease.shelf("APK-Shelf-1.0.4.apk", 61995, "3f6a4517f920a3cf23d890801f08ecd02fbc0e81");
+        check(shelf.shelf && shelf.name.equals("1.0.4") && shelf.appName().equals("APK Shelf"));
+        check(ApkRelease.compareVersions("1.0.10", "1.0.9") > 0);
+        check(ApkRelease.compareVersions("1.0.4", "1.0.4") == 0);
+        check(ApkRelease.compareVersions("1.0.4", "2.0.0") < 0);
+        for (String bad : new String[]{"APK-Shelf-1.0.4-test.apk", "APK-Shelf-../1.0.4.apk", "Arcade-v2.5.0.apk", "APK-Shelf-1.0.4.zip"}) {
+            try { ApkRelease.shelf(bad, 61995, shelf.blobSha); }
+            catch (IllegalArgumentException expected) { continue; }
+            throw new AssertionError("Invalid Shelf file accepted");
+        }
+        System.out.println("25 Android release metadata checks passed");
     }
 }
