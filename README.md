@@ -1,5 +1,7 @@
 # Family Arcade
 
+**Android APK 2.5.0:** [Download the signed APK](releases/Arcade-v2.5.0.apk). Install over 2.4.0 once. In the native app's Arcade Settings → Manage Games, pinning is now optional, Refresh Online checks native APK updates, and Install / Update APK Shelf downloads the latest stable Shelf from the APK library. The web Arcade is unchanged. [Android wrapper details](android-wrapper/README.md).
+
 The production arcade is served from this repository at
 [to-shreds.github.io/arcade](https://to-shreds.github.io/arcade/).
 

@@ -38,6 +38,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.annotation.TargetApi;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
@@ -77,7 +78,9 @@ public final class MainActivity extends BaseActivity {
     private PermissionRequest pendingMediaPermission;
     private String[] pendingWebMediaResources;
     private ValueCallback<Uri[]> pendingFileChooser;
-    private boolean pinRequested;
+    private boolean pinRequested, pinScheduled, foreground;
+    private ApkUpdater apkUpdater;
+    private static final String PIN_PREF = "auto_pin_on_launch";
     private boolean loaded;
     private final Object catalogLock = new Object();
     private volatile CatalogScanner cachedCatalog;
@@ -112,6 +115,7 @@ public final class MainActivity extends BaseActivity {
         root = new FrameLayout(this);
         root.setBackgroundColor(Ui.BG);
         setContentView(root);
+        apkUpdater = new ApkUpdater(this);
         initializeSpeech();
         storage = ArcadeStorage.fromPreferences(this);
         try {
@@ -173,9 +177,10 @@ public final class MainActivity extends BaseActivity {
     }
 
     private void setNearbyArchiveNetworkPaused(boolean paused) {
+        boolean wasPaused = nearbyArchiveNetworkPaused.getAndSet(paused);
+        if (apkUpdater != null) apkUpdater.setNetworkPaused(paused);
         OfflineArchiveManager manager = offlineArchive;
         if (manager == null) return;
-        boolean wasPaused = nearbyArchiveNetworkPaused.getAndSet(paused);
         manager.setNetworkPaused(paused);
         if (wasPaused && !paused) resumeNativeArchiveUpdate();
     }
@@ -481,6 +486,7 @@ public final class MainActivity extends BaseActivity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (apkUpdater != null && apkUpdater.onActivityResult(requestCode)) return;
         if (requestCode == PICK_TREE) {
             if (resultCode != RESULT_OK || data == null || data.getData() == null) {
                 if (!loaded) showFolderScreen(null);
@@ -572,7 +578,7 @@ public final class MainActivity extends BaseActivity {
             settings.setDisplayZoomControls(false);
             settings.setUseWideViewPort(true);
             settings.setLoadWithOverviewMode(false);
-            settings.setUserAgentString(settings.getUserAgentString() + " ArcadePlatform/2.4.0");
+            settings.setUserAgentString(settings.getUserAgentString() + " ArcadePlatform/2.5.0");
             WebView.setWebContentsDebuggingEnabled(false);
             int boundGeneration = remoteMode ? startupGeneration : 0;
             boolean boundOffline = remoteMode && forceOffline;
@@ -595,6 +601,7 @@ public final class MainActivity extends BaseActivity {
             webGeneration = boundGeneration;
             webReady = false;
             loaded = true;
+            maybeRequestPin();
             return true;
         } catch (RuntimeException | LinkageError error) {
             Log.e("Arcade", "WebView creation failed", error);
@@ -784,14 +791,87 @@ public final class MainActivity extends BaseActivity {
     @Override
     protected void onPostResume() {
         super.onPostResume();
-        if (loaded && !pinRequested) {
+        foreground = true;
+        if (apkUpdater != null) apkUpdater.onForeground(true);
+        maybeRequestPin();
+    }
+
+    private boolean autoPinEnabled() {
+        return getSharedPreferences("arcade_native_settings", MODE_PRIVATE).getBoolean(PIN_PREF, false);
+    }
+
+    private void maybeRequestPin() {
+        if (destroyed || !foreground || !loaded || pinRequested || pinScheduled || !autoPinEnabled()) return;
+        pinScheduled = true;
+        mainHandler.postDelayed(() -> {
+            pinScheduled = false;
+            if (destroyed || !foreground || !loaded || pinRequested || !autoPinEnabled()) return;
             pinRequested = true;
-            getWindow().getDecorView().postDelayed(() -> {
-                try {
-                    if (!isPinned()) startLockTask();
-                } catch (Exception ignored) {}
-            }, 450);
+            try {
+                if (!isPinned()) startLockTask();
+            } catch (RuntimeException error) {
+                Log.w("Arcade", "Screen pinning unavailable", error);
+            }
+        }, 450);
+    }
+
+    // Suppress repinning in this activity, but retain the next-launch preference.
+    boolean prepareApkInstall() {
+        pinRequested = true;
+        if (!isPinned()) return true;
+        ActivityManager manager = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
+        try {
+            if (manager != null && manager.getLockTaskModeState() == ActivityManager.LOCK_TASK_MODE_PINNED) stopLockTask();
+        } catch (RuntimeException error) {
+            Log.w("Arcade", "Could not unpin", error);
         }
+        if (isPinned()) {
+            message("Unpin Arcade with Android's normal gesture, then refresh again.");
+            return false;
+        }
+        return true;
+    }
+
+    private void refreshOnlineWithApkCheck() {
+        startOnlineArcade(getIntent());
+        if (apkUpdater != null && !nearbyArchiveNetworkPaused.get()) apkUpdater.check();
+    }
+
+    private void showOnlineManager() {
+        OfflineArchiveManager manager = offlineArchive;
+        String offlineStatus = manager != null && manager.isReady()
+            ? "A validated offline copy is ready" + (manager.activeVersion() == null ? "." : " (" + manager.activeVersion() + ").")
+            : "The first complete offline copy is not ready yet.";
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(Ui.dp(this, 20), Ui.dp(this, 12), Ui.dp(this, 20), Ui.dp(this, 8));
+        TextView info = new TextView(this);
+        info.setText("Games update from GitHub Pages. Refresh Online also checks for a new Arcade app. " + offlineStatus);
+        panel.addView(info);
+        CheckBox pin = new CheckBox(this);
+        pin.setText("Automatically pin Arcade on launch");
+        pin.setChecked(autoPinEnabled());
+        panel.addView(pin);
+        pin.setOnCheckedChangeListener((button, checked) -> {
+            getSharedPreferences("arcade_native_settings", MODE_PRIVATE).edit().putBoolean(PIN_PREF, checked).apply();
+            // Enabling applies on the next launch rather than interrupting this dialog.
+            pinRequested = true;
+            if (!checked && isPinned()) prepareApkInstall();
+        });
+        Button shelf = Ui.button(this, "Install / Update APK Shelf");
+        panel.addView(shelf);
+        AlertDialog settings = new AlertDialog.Builder(this)
+            .setTitle("Online Arcade")
+            .setView(panel)
+            .setPositiveButton("Refresh Online", (dialog, which) -> refreshOnlineWithApkCheck())
+            .setNeutralButton("Use Local Folder", (dialog, which) -> useLocalFolder())
+            .setNegativeButton("Close", null)
+            .create();
+        shelf.setOnClickListener(v -> {
+            settings.dismiss();
+            if (apkUpdater != null) apkUpdater.checkShelf();
+        });
+        settings.show();
     }
 
     @Override
@@ -807,6 +887,8 @@ public final class MainActivity extends BaseActivity {
 
     @Override
     protected void onPause() {
+        foreground = false;
+        if (apkUpdater != null) apkUpdater.onForeground(false);
         if (webView != null) {
             try { webView.evaluateJavascript("window.dispatchEvent(new Event('arcadepause'))", null); } catch (RuntimeException ignored) {}
             try { webView.onPause(); } catch (RuntimeException ignored) {}
@@ -817,6 +899,7 @@ public final class MainActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         destroyed = true;
+        if (apkUpdater != null) apkUpdater.close();
         watchdogTicket++;
         mainHandler.removeCallbacksAndMessages(null);
         OfflineArchiveManager manager = offlineArchive;
@@ -915,20 +998,9 @@ public final class MainActivity extends BaseActivity {
         @JavascriptInterface
         public void openManager() {
             runOnUiThread(() -> {
+                if (destroyed || generation != webGeneration || webView == null) return;
                 if (remoteMode) {
-                    OfflineArchiveManager manager = offlineArchive;
-                    String offlineStatus = manager != null && manager.isReady()
-                        ? "A validated offline copy is ready" + (manager.activeVersion() == null ? "." : " (" + manager.activeVersion() + ").")
-                        : "The first complete offline copy is not ready yet.";
-                    new AlertDialog.Builder(MainActivity.this)
-                        .setTitle("Online Arcade")
-                        .setMessage("Games update automatically from GitHub Pages. " + offlineStatus + " Updates are downloaded and validated in the background without replacing the last working copy. The local-folder tools remain available for editing.")
-                        .setPositiveButton("Refresh Online", (dialog, which) -> {
-                            startOnlineArcade(getIntent());
-                        })
-                        .setNeutralButton("Use Local Folder", (dialog, which) -> useLocalFolder())
-                        .setNegativeButton("Cancel", null)
-                        .show();
+                    showOnlineManager();
                     return;
                 }
                 ArcadeStorage active = storage;
@@ -947,8 +1019,9 @@ public final class MainActivity extends BaseActivity {
         @JavascriptInterface
         public void reloadArcade() {
             runOnUiThread(() -> {
+                if (destroyed || generation != webGeneration || webView == null) return;
                 if (remoteMode) {
-                    startOnlineArcade(getIntent());
+                    refreshOnlineWithApkCheck();
                     return;
                 }
                 invalidateCatalog(true);

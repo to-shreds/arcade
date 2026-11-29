@@ -1,3 +1,15 @@
+# Android wrapper 2.5.0 (2026-11-29)
+
+The native Android app is released independently of web Arcade 2.14.4. Download [Arcade-v2.5.0.apk](releases/Arcade-v2.5.0.apk) and install over the existing app once. In Arcade Settings → Manage Games, the Android-only Online Arcade dialog adds “Automatically pin Arcade on launch” (off by default, applies next launch) and “Install / Update APK Shelf.” Refresh Online also checks the versioned native release manifest and offers a verified in-place app update with explicit system confirmation. Game refresh and offline archive behavior are retained.
+
+APK Shelf discovery selects the highest stable version in `to-shreds/apks` root; it verifies the exact package and pinned existing APK Shelf signer. The separate Arcade updater compares integer versionCode and verifies the APK size, SHA-256, package and matching installed signing certificate. No new web UI or content changed. Nearby continues to pause public network work.
+
+Verification: [Android preview CI run 46308939729](https://github.com/to-shreds/arcade/actions/runs/46308939729) passed wrapper source checks, 25 pure JVM release-metadata checks, complete Android compile and package verification, and rejection of a disposable-key APK by the publication helper. The released APK was re-signed locally using the original private bundle; all four non-signature ZIP entries match the CI APK byte-for-byte. APK signatures v1/v2/v3 verified; certificate SHA-256 matches retained 2.4.0 (956c6d082d4b1add11e45630e2ffc7b8540e5dec41464c2aaecce5d2275572ee). The final APK is 139,737 bytes, SHA-256 `11bfffdd05c2a5246b0e9e5701a6010cf2619c1e9176ba9066d04dd19c11e107`. [Library copy](https://chatgpt.com/library?file_id=libfile_fde3_f-b2c79c62cdf08191a4f49c04a865017d_99f1f14d4cf0819198ac44cebfa740fa&account_id=personal). Physical Android installation/permission/pinning and live end-to-end self-update remain untested; test first on one tablet.
+
+For later APK releases, keep the signing bundle private, increment the manifest and Gradle versionCode/versionName, build, run source and JVM tests, then run `bash android-wrapper/prepare-release.sh`. Commit the versioned APK and `releases/android-latest.json` together; do not publish any CI disposable APK. Web-only changes still need no APK rebuild. The separate reference batch 32 remains on its own review branch and its existing editorial acceptance gate is unchanged.
+
+---
+
 # Arcade reference expansion, 2.14.4 (2026-11-27)
 
 The approved catalog now contains **1,681 articles, 4,544 headwords, 6,611 senses and 5,046 follow-up links**. This release adds 322 articles, 1,513 headwords and 967 links. Articles cover every U.S. state, regional geography, plants and animals, community jobs, space missions, and inventions. The content was authored directly in Work and read by separate reviewers. [Verification](docs/arcade-stress-test-2.14.4.md) and [ProjectStatus](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/STATUS.md).

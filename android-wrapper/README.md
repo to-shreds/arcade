@@ -1,6 +1,6 @@
 # Arcade Android Wrapper
 
-Version 2.4.0 is the remote-first Android player for the Arcade at:
+Version 2.5.0 is the remote-first Android player for the Arcade at:
 
 `https://to-shreds.github.io/arcade/`
 
@@ -39,6 +39,14 @@ Offline Ready flow; an unrelated native archive cannot make that page claim it
 is prepared.
 
 Live QR scanning uses the standard browser camera API. The wrapper grants camera or microphone access only to the trusted GitHub Pages and `arcade.local` origins, after the corresponding Android runtime permission is approved. QR image/file import remains available when a device has no usable camera.
+
+## Android app updates
+
+Screen pinning defaults off, including for upgraded 2.4.0 installations. In Arcade Settings → Manage Games, the native Online Arcade dialog has “Automatically pin Arcade on launch.” Changing it persists on that device; enabling applies at the next launch. Refresh Online checks the hosted catalog and independently checks the Android release manifest at `https://raw.githubusercontent.com/to-shreds/arcade/main/releases/android-latest.json`. A newer integer versionCode offers Download & Install or Later; offline or missing metadata leaves games unaffected. APK downloads are restricted to the exact versioned filename in this repository and verified for size, SHA-256, package, version, and installed signing certificate before Android's installer opens. No update is downloaded until the user accepts. Android 8+ may require allowing installations from Arcade once. The OS handles confirmation. Nearby mode pauses APK networking too.
+
+The same native dialog has “Install / Update APK Shelf.” It queries only the root of `to-shreds/apks` on main, selects the highest stable `APK-Shelf-X.Y.Z.apk` version numerically, and offers a download if missing or newer. It verifies size, Git blob hash, exact package `app.apkshelf.firetv`, version and the pinned APK Shelf production certificate (including first install), and never downgrades an installed copy. It is not part of the hosted web Arcade or automatic game refresh.
+
+Publish only an APK signed with the existing 2.3.0/2.4.0 production signing identity. Run `bash android-wrapper/prepare-release.sh` after a signed build. It verifies the APK and baseline certificate and writes the versioned APK plus `releases/android-latest.json` for committing together on main. Never publish a CI/disposable-key APK. Existing 2.4.0 users must manually install 2.5.0 once before they gain the native updater.
 
 ## Offline manifest
 
