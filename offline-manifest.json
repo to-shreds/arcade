@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.14.4+20261127.1",
-  "generatedAt": "2026-11-27T23:55:11.456Z",
+  "version": "2.14.4+20261129.1",
+  "generatedAt": "2026-11-29T22:05:00.000Z",
   "fileCount": 553,
-  "totalBytes": 30588391,
+  "totalBytes": 30593617,
   "files": [
     {
       "path": "adventure/game.json",
@@ -37,13 +37,13 @@
     },
     {
       "path": "arcade-shell.css",
-      "bytes": 11654,
-      "sha256": "be0f9468e0842a6dc3a2b03947231bfa53ce4cf8ec80643efdc61cc08b79674a"
+      "bytes": 12828,
+      "sha256": "c0a1b229b1e5ff0c3224c7e301f32487632817cf5e98d1b95147075979f67362"
     },
     {
       "path": "arcade-shell.js",
-      "bytes": 78405,
-      "sha256": "431392ef6dfbf747e2e6e975751910c864e12c044492133e5d1eef5fdf1c24a3"
+      "bytes": 82455,
+      "sha256": "f35344a847b6d04e0936a3bbf138059f90fc3558a63c2bd8f1bd268be38b61b8"
     },
     {
       "path": "arcade-speech.js",
@@ -2387,8 +2387,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 29047,
-      "sha256": "12a299b9a9eaf711dd724823f827ed838f8d05a0c95a8f4338557bae81229b9c"
+      "bytes": 29049,
+      "sha256": "6f569dc58a955c405713e645c40ba40447422f6d8fcb6e46d3050f6ca5696531"
     },
     {
       "path": "tanks/battle-view.css",
