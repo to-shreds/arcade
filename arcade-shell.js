@@ -14,6 +14,39 @@ const MICROPHONE_GAME = "music-maker";
 const MULTIPLAYER_GAMES = new Set(["chess", "sorry", "monopoly", "memory", "tic-tac-toe", "dots", "checkers", "guess-who", "chat-room"]);
 const $ = (selector, root = document) => root.querySelector(selector);
 
+// A one-time migration for the already installed Android wrappers. No download,
+// network request, or external navigation is initiated inside the old WebView.
+const LEGACY_ANDROID_APK = "https://raw.githubusercontent.com/to-shreds/arcade/main/releases/Arcade-v2.5.0.apk";
+export function needsLegacyAndroidUpgrade(userAgent, bridge){
+  if(typeof bridge?.openManager !== "function" || !/\bAndroid\b/i.test(userAgent || "")) return false;
+  const version = /\bArcadePlatform\/(\d{1,5})\.(\d{1,5})\.(\d{1,5})(?=\s|$|[;)])/.exec(userAgent || "");
+  if(!version) return false;
+  const [major, minor] = version.slice(1, 3).map(Number);
+  return major < 2 || (major === 2 && minor < 5);
+}
+
+async function copyLegacyAndroidLink(input, status){
+  // Older WebViews often lack navigator.clipboard; select synchronously in the
+  // tap gesture first. If both copy paths fail, leave the real URL selected.
+  input.focus();
+  input.select();
+  try{ input.setSelectionRange(0, input.value.length); }catch(_error){}
+  try{
+    if(document.execCommand("copy")){
+      status.textContent = "Link copied. Open Chrome or your tablet’s browser and paste it into the address bar.";
+      return;
+    }
+  }catch(_error){}
+  try{
+    if(typeof navigator.clipboard?.writeText === "function"){
+      await navigator.clipboard.writeText(input.value);
+      status.textContent = "Link copied. Open Chrome or your tablet’s browser and paste it into the address bar.";
+      return;
+    }
+  }catch(_error){}
+  status.textContent = "Could not copy automatically. Long-press the selected link and choose Copy.";
+}
+
 function safeMessage(error, fallback = "Nearby Arcade could not complete that step."){
   return String(error?.message || fallback).replace(/[<>]/g, "").slice(0, 180) || fallback;
 }
@@ -108,7 +141,7 @@ export class ArcadeShellController {
     }
     await Promise.all(tasks);
     this._renderSession(this.session.snapshot());
-    this.toast("Arcade library refreshed.");
+    this.toast(this.legacyAndroidUpgrade ? "Arcade library refreshed. App update available." : "Arcade library refreshed.");
     return true;
   }
 
@@ -135,6 +168,21 @@ export class ArcadeShellController {
     callout.setAttribute("aria-label", "Nearby Arcade connection");
     callout.innerHTML = '<div class="mascot" id="nearbyCalloutMascot">📡</div><div><h2 id="nearbyCalloutTitle">NEARBY ARCADE</h2><p id="nearbyCalloutText">Play together without Internet</p></div><button id="nearbyCalloutBtn" type="button">Connect Devices</button>';
     $(".filters")?.before(callout);
+
+    this.legacyAndroidUpgrade = needsLegacyAndroidUpgrade(navigator.userAgent, window.ArcadeNative);
+    if(this.legacyAndroidUpgrade){
+      const upgrade = document.createElement("button");
+      upgrade.id = "legacyAndroidUpgrade";
+      upgrade.className = "legacy-android-upgrade shell-gold";
+      upgrade.type = "button";
+      upgrade.textContent = "Arcade app update available: 2.5.0";
+      upgrade.setAttribute("aria-label", "Arcade app update available: 2.5.0, installation instructions");
+      const browse = $(".browse");
+      if(browse && this.app){
+        browse.before(upgrade);
+        this.app.classList.add("arcade-legacy-upgrade");
+      }
+    }
 
     const gameLayer = document.createElement("section");
     gameLayer.id = "shellGameLayer";
@@ -163,6 +211,15 @@ export class ArcadeShellController {
     settings.className = "shell-overlay";
     settings.hidden = true;
     settings.innerHTML = '<section class="nearby-panel compact" role="dialog" aria-modal="true" aria-labelledby="arcadeSettingsTitle"><button class="shell-close" id="arcadeSettingsClose" type="button" aria-label="Close Arcade settings">✕</button><h2 id="arcadeSettingsTitle">Arcade Settings</h2><p class="arcade-settings-copy">Multiplayer games ding when your turn begins. Desktop notifications can also let you know when Arcade is in the background.</p><div class="arcade-settings-list"><div class="arcade-setting"><div><strong>Turn sound</strong><small id="turnSoundHelp">Plays on phones, tablets, the APK, and computers.</small></div><button id="turnSoundSetting" type="button" aria-describedby="turnSoundHelp"></button></div><div class="arcade-setting"><div><strong id="turnNotificationLabel">Desktop notifications</strong><small id="turnNotificationHelp">Shows a notification only while Arcade is hidden or unfocused.</small></div><button id="turnNotificationSetting" type="button" aria-describedby="turnNotificationHelp"></button></div></div><div class="arcade-settings-actions"><button id="arcadeManageLibrary" type="button" hidden>Manage Games</button><button id="arcadeSettingsDone" class="shell-primary" type="button">Done</button></div></section>';
+    if(this.legacyAndroidUpgrade){
+      const upgrade = document.createElement("section");
+      upgrade.id = "legacyAndroidUpgradeDetails";
+      upgrade.className = "legacy-android-details";
+      upgrade.setAttribute("aria-labelledby", "legacyAndroidUpgradeTitle");
+      upgrade.innerHTML = '<h3 id="legacyAndroidUpgradeTitle">Update the Android app</h3><p>Install Arcade 2.5.0 once to enable future updates directly in Arcade.</p><label for="legacyAndroidUpgradeUrl">Download link</label><input id="legacyAndroidUpgradeUrl" type="text" readonly spellcheck="false" autocapitalize="none" aria-describedby="legacyAndroidUpgradeStatus"><button id="legacyAndroidUpgradeCopy" class="shell-primary" type="button">Copy download link</button><p id="legacyAndroidUpgradeStatus" role="status" aria-live="polite"></p><ol><li>If Arcade is pinned, use Android’s unpin gesture.</li><li>Open Chrome or your tablet’s browser and paste the link into its address bar.</li><li>Open the downloaded APK, allow installs from that browser if asked, and tap Update or Install. Do not uninstall Arcade first.</li></ol><p>Next time, use Arcade Settings → Manage Games → Refresh Online to update the app without opening a browser.</p>';
+      upgrade.querySelector("input").value = LEGACY_ANDROID_APK;
+      settings.querySelector(".arcade-settings-list").before(upgrade);
+    }
     document.body.append(settings);
 
     const toastStack = document.createElement("div");
@@ -180,6 +237,9 @@ export class ArcadeShellController {
     $("#nearbyClose")?.addEventListener("click", () => this.closeDrawer());
     $("#nearbyDrawer")?.addEventListener("click", event => { if(event.target.id === "nearbyDrawer") this.closeDrawer(); });
     $("#pairClose")?.addEventListener("click", () => this.closePairing());
+    $("#legacyAndroidUpgrade")?.addEventListener("click", () => this.openSettings());
+    $("#legacyAndroidUpgradeCopy")?.addEventListener("click", () => copyLegacyAndroidLink($("#legacyAndroidUpgradeUrl"), $("#legacyAndroidUpgradeStatus")));
+    $("#legacyAndroidUpgradeUrl")?.addEventListener("click", event => event.currentTarget.select());
     $("#arcadeSettingsClose")?.addEventListener("click", () => this.closeSettings());
     $("#arcadeSettingsDone")?.addEventListener("click", () => this.closeSettings());
     $("#arcadeSettingsOverlay")?.addEventListener("click", event => { if(event.target.id === "arcadeSettingsOverlay") this.closeSettings(); });

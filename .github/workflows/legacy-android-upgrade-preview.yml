@@ -1,0 +1,25 @@
+name: Verify legacy Android upgrade notice
+on:
+  push:
+    branches:
+      - work/legacy-android-upgrade-notice
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: node tools/test-offline-runtime.mjs
+      - run: node tools/test-android-wrapper.mjs
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/test-legacy-android-upgrade.mjs
+      - run: node tools/test-catalog-browser.mjs
+      - run: node tools/test-reference-offline-update.mjs
