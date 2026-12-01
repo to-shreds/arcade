@@ -13,6 +13,8 @@ const rootRuntimeFiles = [
   'arcade-ui.css',
   'arcade-shell.css',
   'arcade-shell.js',
+  'arcade-ai-client.js',
+  'arcade-ai.js',
   'arcade-save.js',
   'arcade-speech.js',
   'reference/library.mjs',
