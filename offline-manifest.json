@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.14.4-ai.1",
-  "generatedAt": "2026-12-01T07:13:45.819Z",
+  "version": "2.14.4-ai.2",
+  "generatedAt": "2026-12-01T20:55:48.429Z",
   "fileCount": 555,
-  "totalBytes": 30615792,
+  "totalBytes": 30616097,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2317,8 +2317,8 @@
     },
     {
       "path": "silly-face-lab/index.html",
-      "bytes": 110123,
-      "sha256": "f85e76463d95a842e6b35d8b58fef4dfc2276b47c19b92849520482e17f2c4f9"
+      "bytes": 110428,
+      "sha256": "991164f8d4ac285b69870a6ae4ba0800c718484c18030b72238f5c9194b940ca"
     },
     {
       "path": "simon/game.json",

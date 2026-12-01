@@ -1924,10 +1924,16 @@
 
 
     
-    sizeButton.addEventListener('click', () => {
+    sizeButton.addEventListener('click', (event) => {
         if(!canSizeCurrentThing() || sizeButton.disabled) return;
         pushHistory();
         setCurrentSizeValue(nextSizeValue());
+        if(event.detail === 0 && !sizeButton.disabled) sizeButton.focus({preventScroll:true});
+    });
+    sizeButton.addEventListener('keydown', (event) => {
+        if(event.key !== ' ' && event.key !== 'Enter') return;
+        event.preventDefault();
+        if(!event.repeat) sizeButton.click();
     });
 
     function move(x, y) {
