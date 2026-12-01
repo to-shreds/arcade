@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.14.4-ai.2",
-  "generatedAt": "2026-12-01T20:55:48.429Z",
+  "version": "2.14.4-ai.3",
+  "generatedAt": "2026-12-01T21:29:52.374Z",
   "fileCount": 555,
-  "totalBytes": 30616097,
+  "totalBytes": 30616687,
   "files": [
     {
       "path": "adventure/game.json",
@@ -37,8 +37,8 @@
     },
     {
       "path": "arcade-ai.js",
-      "bytes": 7994,
-      "sha256": "18be137fbe5d3bcb0c7db5beed5d378ae58fc4965150e53384c1fa1b1039a94e"
+      "bytes": 8584,
+      "sha256": "5bfd66ae763c784fb848964c73904b68376ce0ac694e8bac0260801801d36287"
     },
     {
       "path": "arcade-save.js",

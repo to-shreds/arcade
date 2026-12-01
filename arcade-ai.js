@@ -4,13 +4,17 @@
   const script = document.currentScript;
   const select = (id, label, values) => ({id, label, values});
   const buttons = (id, label, attribute) => ({id, label, attribute});
+  const monopolyRules = [
+    select('startingCash','Starting cash'),select('goSalary','GO salary'),select('startingDeeds','Starting deeds per player'),
+    select('turnLimit','Turn limit (0 means unlimited)'),select('firstBankruptcy','End at first bankruptcy'),select('freeParking','Free Parking jackpot')
+  ];
   const adapters = {
     chess: {title:'Chess', anchor:'prefsOpen', fields:[select('diffRange','Computer difficulty')]},
     jigsaw: {title:'Jigsaw', anchor:'startBtn', fields:[select('diffSel','Grid size'),select('emojiSel','Picture'),select('glowChk','Piece glow')]},
-    'make-10': {title:'Make 10', anchor:'startBtn', fields:[select('goalSlider','Target sum')]},
-    monopoly: {title:'Monopoly', anchor:'startBtn', fields:[select('startingCash','Starting cash'),select('goSalary','GO salary'),select('startingDeeds','Starting deeds per player'),select('turnLimit','Turn limit (0 means unlimited)'),select('firstBankruptcy','End at first bankruptcy'),select('freeParking','Free Parking jackpot')]},
+    'make-10': {title:'Make 10', anchor:'startBtn', fields:[select('goalSlider','Game length (cards collected)')]},
+    monopoly: {title:'Monopoly', anchor:'startBtn', fields:[buttons('modeChoice','Game style','data-mode'),buttons('playerCount','Local players','data-count'),...monopolyRules]},
     'regex-lab': {title:'Regex Lab', anchor:'startBtn', fields:[buttons('modeChoices','Exercise','data-mode'),buttons('difficultyChoices','Difficulty','data-level'),select('sessionLength','Number of puzzles')]},
-    'robot-workshop': {title:'Robot Workshop', anchor:'difficulty', fields:[select('difficulty','Generator difficulty')]},
+    'robot-workshop': {title:'Robot Workshop', anchor:'difficulty', fields:[select('difficulty','Endless difficulty')]},
     shuffleboard: {title:'Shuffleboard', anchor:'btnApply', fields:[select('playerCount','Players'),select('ends','Ends'),select('pucksPer','Pucks per player'),select('difficulty','Difficulty'),select('puckSize','Puck size')]},
     solitaire: {title:'Solitaire', anchor:'startBtn', fields:[buttons('variantCards','Solitaire game','data-variant'),select('drawCount','Klondike draw rule'),select('suitCount','Spider suit count')]},
     tanks: {title:'Tank Tactics', anchor:'setupHelp', fields:[select('mode','Local play mode',['cpu','hotseat']),select('terrain','Terrain'),select('difficulty','Computer skill')]},
@@ -93,6 +97,14 @@
     if (!result || typeof result.summary !== 'string' || !result.settings || typeof result.settings !== 'object' || Array.isArray(result.settings)) return false;
     return Object.entries(result.settings).every(([id,value]) => controls.get(id)?.valid(value));
   }
+  function proposal(result, controls) {
+    if (!validate(result, controls)) return null;
+    if (game !== 'monopoly' || !monopolyRules.some(({id}) => Object.hasOwn(result.settings,id))) return result;
+
+    const modeChoice = result.settings.modeChoice ?? 'custom';
+    if (modeChoice !== 'custom' || !controls.get('modeChoice')?.valid(modeChoice)) return null;
+    return {...result, settings:{...result.settings, modeChoice}};
+  }
   function openSetup() {
     const controls = currentControls();
     if (!controls.size) return;
@@ -100,7 +112,7 @@
       task:'arcade-settings', parentOnly:true, title:`Set up ${adapter.title}`,
       note:'For adults. The AI receives your typed instruction and the local settings shown here. Review the proposal before filling the game controls.',
       context:() => JSON.stringify({game:adapter.title,choices:[...currentControls().values()].map(field => field.schema)}),
-      validate:result => validate(result, currentControls()) ? result : null,
+      validate:result => proposal(result, currentControls()),
       canApply:result => Object.keys(result.settings).length > 0,
       format:result => [result.summary,...[...controls].filter(([id]) => Object.hasOwn(result.settings,id)).map(([id,field]) => `${field.schema.label}: ${field.format(result.settings[id])}`)].join('\n'),
       apply:result => {

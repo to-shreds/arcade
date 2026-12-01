@@ -43,6 +43,7 @@ try {
   await page.goto(fixture.base+'/memory/');
   await page.locator('#memoryAiSetup').click();
   await page.locator('#personal-ai-instruction').fill(request);
+  await page.locator('#personal-ai-token').fill('test-session-token-not-a-provider-key');
   await page.getByRole('button',{name:'Generate',exact:true}).click();
   assert.equal(proposals,0,'No request without adult approval');
   await generate(request);
@@ -71,6 +72,13 @@ try {
   assert.equal((await read()).turnRule,'miss','Existing saves keep the original rule');
   state = await attempt(true);
   assert.equal(state.turn,1,'The original rule still awards another turn after a match');
+  await page.locator('#menuBtn').click();
+  await page.locator('#memoryAiMenu').click();
+  await generate(request);
+  page.once('dialog',dialog=>dialog.dismiss());
+  await page.getByRole('button',{name:'Start this game'}).click();
+  await page.getByRole('status').filter({hasText:'Current game preserved'}).waitFor();
+  assert.deepEqual((await read()).matchedKeys,state.matchedKeys,'Declining a replacement keeps the existing game');
   console.log('PASS Memory family prompt, local turns on matches and misses, scores, and old/new saves');
 
   await page.goto(fixture.base+'/shuffleboard/');
@@ -97,15 +105,72 @@ try {
   await generate('Four players.');
   await page.getByRole('status').filter({hasText:'unavailable in Nearby or offline'}).waitFor();
   assert.equal(proposals,onlineAttempts,'Offline builds do not attempt a provider request');
-  console.log('PASS Shuffleboard specific controls, model validation, consent and offline guard');
+  await page.locator('#personal-ai-dialog').getByRole('button',{name:'Close',exact:true}).click();
+  await page.evaluate(() => {
+    delete window.ArcadeNative;
+    window.ArcadeShell={getNearbyState:()=>({active:true})};
+  });
+  await button.click();
+  await generate('Four players.');
+  await page.getByRole('status').filter({hasText:'unavailable in Nearby or offline'}).waitFor();
+  assert.equal(proposals,onlineAttempts,'Nearby mode does not attempt a provider request');
+  console.log('PASS Shuffleboard specific controls, model validation, consent, offline, and Nearby guards');
 
-  for (const folder of ['chess','jigsaw','make-10','monopoly','regex-lab','robot-workshop','solitaire','tanks','upwords']) {
-    await page.goto(`${fixture.base}/${folder}/`);
-    assert.equal(await page.locator('.arcade-ai-setup').count(),1,`${folder} mounts its setup adapter`);
+  const gameCases = [
+    {folder:'chess', instruction:'Set computer difficulty to eight.', settings:{diffRange:8}, values:{'#diffRange':'8'}, label:['#diffLabel','8']},
+    {folder:'jigsaw', instruction:'Use a five by five grid and glow on the pieces.', settings:{diffSel:'4',glowChk:true}, values:{'#diffSel':'4'}, checked:'#glowChk'},
+    {folder:'make-10', instruction:'End the game after collecting 15 cards.', settings:{goalSlider:15}, values:{'#goalSlider':'15'}, label:['#goalValue','15 cards']},
+    {
+      folder:'monopoly', instruction:'Four players, $2,200 each, $250 for GO, and a Free Parking jackpot.',
+      settings:{playerCount:4,startingCash:2200,goSalary:250,freeParking:true},
+      values:{'#startingCash':'2200','#goSalary':'250'}, checked:'#freeParking',
+      selected:['#modeChoice [data-mode="custom"].selected','#playerCount [data-count="4"].selected']
+    },
+    {
+      folder:'regex-lab', instruction:'Give me 20 advanced Repair Shop puzzles.',
+      settings:{modeChoices:'repair',difficultyChoices:'4',sessionLength:'20'}, values:{'#sessionLength':'20'},
+      selected:['#modeChoices [data-mode="repair"].selected','#difficultyChoices [data-level="4"].selected']
+    },
+    {folder:'robot-workshop', instruction:'Set Endless Orders to Chief.', settings:{difficulty:'3'}, values:{'#difficulty':'3'}},
+    {folder:'solitaire', instruction:'Set up four-suit Spider.', settings:{variantCards:'spider',suitCount:'4'}, values:{'#suitCount':'4'}, selected:['#variantCards [data-variant="spider"].selected']},
+    {folder:'tanks', instruction:'Two people here on flat terrain.', settings:{mode:'hotseat',terrain:'flat'}, values:{'#mode':'hotseat','#terrain':'flat'}},
+    {folder:'upwords', instruction:'Set the computer to Hard.', settings:{difficulty:'hard'}, values:{'#difficulty':'hard'}}
+  ];
+  for (const game of gameCases) {
+    await page.goto(`${fixture.base}/${game.folder}/`);
+    const setup = page.locator('.arcade-ai-setup');
+    assert.equal(await setup.count(),1,`${game.folder} mounts one setup adapter`);
+    await setup.click();
+    mock={settings:game.settings,summary:'Review these game settings.'};
+    await generate(game.instruction);
+    const apply = page.getByRole('button',{name:'Fill game settings'});
+    await page.getByRole('status').filter({hasText:'Review the proposal'}).waitFor();
+    if (game.folder==='monopoly') {
+      assert.match(await page.locator('#personal-ai-dialog pre').innerText(),/Game style: Custom/);
+      assert.equal(await page.locator('#customOptions').isVisible(),false,'Review leaves existing settings intact');
+    }
+    if (game.folder==='make-10') {
+      const context=JSON.parse(requests.at(-1).context);
+      assert.equal(context.choices.find(field=>field.id==='goalSlider').label,'Game length (cards collected)');
+    }
+    await apply.click();
+    assert.equal(await setup.isVisible(),true,`${game.folder} still waits for the player to start`);
+    for (const [selector,value] of Object.entries(game.values)) assert.equal(await page.locator(selector).inputValue(),value);
+    if (game.checked) assert.equal(await page.locator(game.checked).isChecked(),true);
+    if (game.label) assert.equal(await page.locator(game.label[0]).innerText(),game.label[1]);
+    for (const selector of game.selected || []) assert.equal(await page.locator(selector).count(),1);
+    if (game.folder==='monopoly') {
+      await page.locator('#startBtn').click();
+      const gameState = await page.evaluate(() => window.MonopolyGame.getState());
+      assert.equal(gameState.mode,'custom');
+      assert.deepEqual(gameState.players.map(player=>player.cash),[2200,2200,2200,2200]);
+      assert.equal(gameState.settings.goSalary,250);
+      assert.equal(gameState.settings.freeParking,true);
+    }
   }
   await page.goto(fixture.base+'/silly-face-lab/');
   assert.equal(await page.locator('.arcade-ai-setup').count(),0,'There is no unsupported settings button');
-  console.log('PASS All game adapters mount; unsupported activity remains unchanged');
+  console.log('PASS Every game adapter fills its game controls and keeps the manual start gate');
 } finally {
   await browser.close();
   await fixture.close();
