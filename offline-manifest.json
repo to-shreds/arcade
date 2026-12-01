@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.14.4+20261129.1",
-  "generatedAt": "2026-11-29T22:05:00.000Z",
-  "fileCount": 553,
-  "totalBytes": 30593617,
+  "version": "2.14.4+20261201.ai-preview.1",
+  "generatedAt": "2026-12-01T05:42:27.836Z",
+  "fileCount": 555,
+  "totalBytes": 30609957,
   "files": [
     {
       "path": "adventure/game.json",
@@ -31,6 +31,16 @@
       "sha256": "9f51a09b0a96437b6d224f611563b48ed69152c94f7edb5009b3460b55a97279"
     },
     {
+      "path": "arcade-ai-client.js",
+      "bytes": 9014,
+      "sha256": "ec2062f1bf2eaae9ee02756c5e8672860b369afea12258f951d4e18b69071d15"
+    },
+    {
+      "path": "arcade-ai.js",
+      "bytes": 3238,
+      "sha256": "5221808ae7e890af148edc89a9c49383d019479e54dc1b02f3ea521c60287dd9"
+    },
+    {
       "path": "arcade-save.js",
       "bytes": 23903,
       "sha256": "c94e9a1943b6250d8e30673ae645f657d6f8d5b9967adf6a18568aa3faa3f50b"
@@ -42,8 +52,8 @@
     },
     {
       "path": "arcade-shell.js",
-      "bytes": 82455,
-      "sha256": "f35344a847b6d04e0936a3bbf138059f90fc3558a63c2bd8f1bd268be38b61b8"
+      "bytes": 82528,
+      "sha256": "356c683172d36d71fb32cc9855a795c5c9c26a67acb6e1f761f33f5b187c17c3"
     },
     {
       "path": "arcade-speech.js",
@@ -442,8 +452,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 15879,
-      "sha256": "e2bda95649e2716b40aa26293cee7e44133ecc5ec148a1d43ce10ce25fd5a01b"
+      "bytes": 15960,
+      "sha256": "3393f76f873049b59a15fbef21e8cadfba7b0aa891bfb968097643aafff757a8"
     },
     {
       "path": "insultinator/game.json",
@@ -567,8 +577,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 141900,
-      "sha256": "960584246c58a284dd7d915792376785ef754765621afefbf8f97684a8568bf0"
+      "bytes": 145834,
+      "sha256": "3aab49adf6115c7e2d13d1be6f32c0d05d3c3b215f5f9d41644e9f06c776446e"
     },
     {
       "path": "memory/online-model.js",
