@@ -296,7 +296,9 @@ if(selected.has('sorry'))await run('sorry',async({a,b})=>{
       // Pawn/mode selection and the first split endpoint are local substeps.
       // Complete the visible choice before requiring its committed room move.
       for(let substep=0;(await room(page)).version===previous&&substep<8;substep++){
-        await page.waitForFunction(()=>SorryGame.online.canAct());
+        // A single legal move can auto-commit between the loop check and this wait.
+        await page.waitForFunction(version=>window.__room.version>version||SorryGame.online.canAct(),previous);
+        if((await room(page)).version>previous)break;
         const beforeUi=await page.evaluate(()=>document.getElementById('board').innerHTML+document.getElementById('choices').innerHTML);
         const marker=page.locator('.endpoint-marker:not(.split-step)').first();
         const pawn=page.locator('.pawn.selectable:not(.selected)').first();
