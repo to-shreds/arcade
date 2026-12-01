@@ -142,6 +142,7 @@ try{
     for(const method of ['getItem','setItem','removeItem'])Storage.prototype[method]=function(){throw new DOMException('Storage is unavailable','SecurityError')};
    });
    const page=await context.newPage();page.setDefaultTimeout(6000);
+   page.setDefaultNavigationTimeout(20000);
    const record={game:item.folder,mode,actions:0,errors:[],missing:[],pass:false};
    page.on('pageerror',e=>{record.errors.push(e.message);(record.errorStacks||=[]).push(e.stack);});
    page.on('response',r=>{if(r.status()>=400&&new URL(r.url()).origin===new URL(fixture.base).origin)record.missing.push(r.status()+' '+r.url());});

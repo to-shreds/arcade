@@ -1,3 +1,16 @@
+# Parent-approved AI game setup (2026-12-01)
+
+The Arcade web release uses offline snapshot `2.14.4-ai.3` with 555 files. Production source is `61de1752509ff835d8127f34674c775994a1dfd2`. Arcade’s existing Android wrapper receives the hosted game updates through its normal online refresh. [Live Arcade](https://to-shreds.github.io/arcade/)
+
+AI setup is available in Memory, Chess, Jigsaw, Make 10, Monopoly, Regex Lab, Robot Workshop, Shuffleboard, Solitaire, Tank Tactics, and Upwords. Each adapter fills the game’s own controls. Choosing settings and starting a game remain explicit. Memory asks before replacing a saved game. An adult must supply the personal access token and approve the request. Arcade keeps that token out of storage and blocks external AI requests in offline, native-archive, and Nearby play.
+
+The exact requested Memory setup passed with the 5×9 board, named teams, requested starting player, and alternating turns after matches and misses. Existing saves use the original continue-after-a-match rule. The live gateway returned the expected setup via 1min.AI while OpenRouter authentication remains blocked. [Shared AI handoff](https://github.com/to-shreds/Misc/blob/main/SharedAI/HANDOFF.md)
+
+GitHub passed the final settings, multiplayer, and package checks, and catalog and offline verification passed on the identical runtime in the previous revision. The focused browser suite applied settings in all 11 games. The Sorry test now follows the room version when an automatic move commits while it waits. The original wait failed under a forced delay, and the corrected test and all 44 online cases passed. The stress fixture now gives navigation its own bounded wait. It passed the full local stress suite and the controlled slow Tanks reload that reproduced the six-second timeout. The deployed files matched the verified source, and the hosted games passed the same setup checks with simulated AI replies. [Multiplayer checks](https://github.com/to-shreds/arcade/actions/runs/46754220176/job/143025255717) · [Catalog and offline checks](https://github.com/to-shreds/arcade/actions/runs/46751013173/job/143013820448) · [Pages deployment](https://github.com/to-shreds/arcade/actions/runs/46757548980)
+
+---
+
+
 # Legacy Android upgrade notice (2026-11-29)
 
 Older Android wrappers can receive the one-time 2.5.0 migration instructions through their ordinary game-library refresh; no new APK is needed to display the notice. On Home, the gold “Arcade app update available: 2.5.0” button opens the normal settings modal with a copyable, selectable direct GitHub APK URL. The user must unpin if necessary, open the tablet browser, paste the URL, download and confirm the Android installer. Never claim the old native wrapper can open external sites or install APKs itself. The notice appears only with an Android user agent bearing an ArcadePlatform version older than 2.5.0 and the existing native openManager bridge; regular browsers, Windows and current Android wrappers never receive it. The notice needs no network request and never starts a download or leaves the Arcade WebView. Clipboard fallback leaves the URL selected for manual copying. The released Android 2.5.0 APK remains byte-for-byte unchanged.
