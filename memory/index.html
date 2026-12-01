@@ -1652,7 +1652,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   function applyAiMemory(result){
     const v=validateAiMemory(result);
     if(!v || onlineMode) throw Error("AI setup is only available for local games.");
-    if(state && !window.confirm("Replace the current game with this setup?")) throw Error("Current game preserved.");
+    let saved = false;
+    try{ saved = !!(window.ArcadeSave?.hasSave() || localStorage.getItem(SAVE_KEY)); }catch(_error){}
+    if((state || saved) && !window.confirm("Start a new game with these settings? The current game and its autosave may be replaced.")) throw Error("Current game preserved.");
     returnToSetup();
     setSelectValue(playersSel,v.players.length);
     setSelectValue(sizeSel,v.size);

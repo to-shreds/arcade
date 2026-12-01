@@ -4,12 +4,21 @@
 const ENDPOINT='https://jon-apps-ai.vercel.app/api/assist';
 const TOKEN_KEY='personal-ai-access-token-v1';
 const MAX_SOURCE=100000;
+function checkPlayMode(){
+ let shell=window.ArcadeShell;
+ try{shell=shell||window.parent.ArcadeShell;}catch(_){}
+ if(shell?.getNearbyState?.()?.active || window.ArcadeNative?.hasOfflineArchive?.() || navigator.onLine===false){
+  throw Error('AI setup is unavailable in Nearby or offline play. Use the regular game settings.');
+ }
+}
 function el(tag,txt,attrs={}){
  const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;
  for(const [key,val] of Object.entries(attrs)){if(key==='style')n.style.cssText=val;else n.setAttribute(key,val);}
  return n;
 }
 async function request({task,instruction,context='',consent=false,token,signal}){
+ checkPlayMode();
+ if(consent!==true)throw Error('An adult must approve this request.');
  if(!token||token.length<24)throw Error('Enter the personal AI access token from Vercel.');
  if(!instruction.trim()||instruction.length>2500)throw Error('Enter an instruction of 1 to 2500 characters.');
  if(context.length>MAX_SOURCE)throw Error('The selected source exceeds 100,000 characters. Select a smaller portion.');
@@ -89,7 +98,7 @@ function open(options){
   }catch(e){if(seq===serial&&dlg.isConnected)status.textContent=e.name==='AbortError'?'Request cancelled.':e.message||'AI service unavailable.';}
   finally{if(seq===serial){pending=null;generate.disabled=false;}}
  });
- apply.addEventListener('click',()=>{if(!valid)return;try{options.apply(valid);dlg.close();}catch(e){status.textContent=e.message||'The settings could not be applied.';}});
+ apply.addEventListener('click',()=>{if(!valid)return;try{checkPlayMode();options.apply(valid);dlg.close();}catch(e){status.textContent=e.message||'The settings could not be applied.';}});
  copy.addEventListener('click',async()=>{if(!valid)return;try{await navigator.clipboard.writeText(output.textContent);status.textContent='Copied.';}catch(_){status.textContent='Select the result text to copy it.';}});
  close.addEventListener('click',()=>dlg.close());
  dlg.addEventListener('close',()=>{if(pending)pending.abort();token.value='';dlg.remove();if(typeof options.onClose==='function')options.onClose();});

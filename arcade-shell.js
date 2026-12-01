@@ -598,7 +598,6 @@ export class ArcadeShellController {
         }
       }catch(_error){}
       loading.hidden = true;
-      try{ window.ArcadeAI?.attach(frame, item.folder); }catch(_error){}
       try{ frame.contentWindow?.focus(); }catch(_error){}
     });
     frame.addEventListener("error", () => {
