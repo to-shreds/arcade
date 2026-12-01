@@ -16,7 +16,7 @@
     "test:upwords:browser": "node tools/test-upwords-browser.mjs",
     "test:menus": "node tools/test-multiplayer-menus.mjs",
     "test:arcade-fixes": "node tools/test-arcade-menu-home.mjs && node tools/test-menu-home-browser.mjs && node tools/test-clock-browser.mjs && node tools/test-trivia-kids-browser.mjs",
-    "test:activity-tools": "node tools/test-typing-tools-browser.mjs && node tools/test-face-size-browser.mjs",
+    "test:activity-tools": "node tools/test-typing-tools-browser.mjs && node tools/test-face-size-browser.mjs && node tools/test-ai-setup-browser.mjs",
     "test:tv": "node --test tv/core.test.mjs && node tools/test-tv-startup-browser.mjs && node tools/test-family-activities.mjs --tv-only",
     "test:bug-heist": "node --test bug-squish/heist.test.mjs && node tools/test-bug-heist-browser.mjs",
     "test:project-stress": "node tools/test-activity-save-contract.mjs && node tools/test-project-stress-browser.mjs",
