@@ -876,6 +876,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
           </div></div>
       </div>
 
+      <div class="opt" style="margin:8px 0"><label for="turnRuleSel">Turn rule (local games)</label><select id="turnRuleSel" style="width:100%;padding:8px"><option value="miss">Keep playing after a match</option><option value="always">Alternate every turn</option></select></div>
       <section class="memory-online" id="memoryOnlineSetup" aria-label="Multiplayer">
         <div class="memory-online-title">MULTIPLAYER</div>
         <div style="text-align:center;font-size:11px;color:#aaa;margin:-3px 0 7px">Multiplayer rooms support 2–4 players. Local play supports up to 8.</div>
@@ -904,6 +905,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       </section>
 
       <div class="panel-footer"><div class="hr"></div>
+      <button type="button" class="btn-large" id="memoryAiSetup" style="margin-bottom:8px">AI SETUP</button>
       <button class="btn-large" id="startBtn">PLAY ON THIS DEVICE</button>
       <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">LOAD SAVED GAME</button></div></div>
   </div>
@@ -918,6 +920,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         <button type="button" class="btn-large" id="menuUndoBtn">UNDO LAST ATTEMPT</button>
         <button type="button" class="btn-large" id="restartBtn">RESTART GAME</button>
         <button type="button" class="btn-large" id="newGameBtn">NEW GAME</button>
+        <button type="button" class="btn-large" id="memoryAiMenu">AI SETUP</button>
         <button type="button" class="btn-large" id="saveBtn">SAVE GAME</button>
         <button type="button" class="btn-large" id="loadBtn">LOAD GAME</button>
         <button type="button" class="btn-large" id="backBtn">BACK TO ARCADE</button>
@@ -947,6 +950,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     </div>
   </div>
 
+<script src="../arcade-ai-client.js"></script>
 <script src="../multiplayer/arcade-multiplayer.js"></script>
 <script src="online-model.js"></script>
 <script src="room-client.js"></script>
@@ -1013,6 +1017,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   const teamNameField4 = $("teamNameField4");
 
   const startBtn = $("startBtn");
+  const turnRuleSel = $("turnRuleSel");
   const startBackBtn = $("startBackBtn");
   const menuBtn = $("menuBtn");
   const undoBtnSmall = $("undoBtnSmall");
@@ -1596,6 +1601,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     setSelectValue(playersSel, state.players);
     setSelectValue(sizeSel, `${state.cols}x${state.rows}`);
     setSelectValue(matchSel, state.matchSize);
+    setSelectValue(turnRuleSel, state.turnRule === "always" ? "always" : "miss");
     const nameFields = [name1,name2,name3,name4,name5,name6,name7,name8];
     const teamFields = [team1,team2,team3,team4,team5,team6,team7,team8];
     nameFields.forEach((el, i) => { if(el && state.names && state.names[i] != null) el.value = state.names[i]; });
@@ -1633,6 +1639,47 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     syncSetupFromState();
     startNewGame();
   }
+
+
+  function validateAiMemory(result){
+    if(!result || !Array.isArray(result.players) || result.players.length<1 || result.players.length>8 ||
+      !result.players.every(p=>p && typeof p.name==="string" && p.name.trim() && p.name.length<=14 && Number.isInteger(p.team) && p.team>=1 && p.team<=4) ||
+      !Array.isArray(result.teamNames) || result.teamNames.length>4 || !result.teamNames.every(n=>typeof n==="string" && n.length<=18) ||
+      !Array.from(sizeSel.options).some(o=>o.value===result.size) ||
+      ![2,3].includes(result.matchSize) || !["miss","always"].includes(result.turnRule)) return null;
+    return {players:result.players.map(p=>({name:p.name.trim(),team:p.team})),teamNames:result.teamNames.slice(),size:result.size,matchSize:result.matchSize,turnRule:result.turnRule};
+  }
+  function applyAiMemory(result){
+    const v=validateAiMemory(result);
+    if(!v || onlineMode) throw Error("AI setup is only available for local games.");
+    if(state && !window.confirm("Replace the current game with this setup?")) throw Error("Current game preserved.");
+    returnToSetup();
+    setSelectValue(playersSel,v.players.length);
+    setSelectValue(sizeSel,v.size);
+    setSelectValue(matchSel,v.matchSize);
+    setSelectValue(turnRuleSel,v.turnRule);
+    [name1,name2,name3,name4,name5,name6,name7,name8].forEach((el,i)=>{if(el)el.value=v.players[i]?.name||"";});
+    [team1,team2,team3,team4,team5,team6,team7,team8].forEach((el,i)=>setSelectValue(el,v.players[i]?.team||((i%4)+1)));
+    [teamName1,teamName2,teamName3,teamName4].forEach((el,i)=>{if(el)el.value=v.teamNames[i]||"";});
+    refreshPlayerTeamUI();
+    startNewGame();
+  }
+  function openAiMemory(){
+    if(onlineMode){alert("Leave the online room before configuring a local game.");return;}
+    if(!window.PersonalAI){alert("The AI assistant is unavailable.");return;}
+    window.PersonalAI.open({
+      task:"arcade-memory",parentOnly:true,title:"Set up Memory",
+      note:"Adults only. Send a typed local-game setup instruction to the external AI service. Do not include sensitive personal information. Review the proposal before starting.",
+      placeholder:"Four players on two teams, alternating after every turn, on the largest board.",
+      context:()=>JSON.stringify({size:sizeSel.value,matchSize:Number(matchSel.value),turnRule:turnRuleSel.value}),
+      validate:validateAiMemory,
+      format:v=>v.players.map((p,i)=>(i+1)+". "+p.name+" ("+(v.teamNames[p.team-1]||"Team "+p.team)+")").join("\n")+"\nBoard: "+v.size+"\nMatch: "+v.matchSize+"\nTurn rule: "+(v.turnRule==="always"?"Alternate every turn":"Continue after a match"),
+      apply:applyAiMemory,applyLabel:"Start this game"
+    });
+  }
+  window.MemoryAI=Object.freeze({open:openAiMemory});
+  $("memoryAiSetup").addEventListener("click",openAiMemory);
+  $("memoryAiMenu").addEventListener("click",openAiMemory);
 
   function startNewGame(){
     if(onlineMode){ leaveOnlineRoom().then((left) => { if(left) startNewGame(); }); return; }
@@ -1673,6 +1720,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
       cols, rows,
       matchSize,
+      turnRule: turnRuleSel.value === "always" ? "always" : "miss",
       freeCount,
       totalMatches,
       deck: makeDeck("weird", totalMatches, matchSize, 0),
@@ -2296,6 +2344,10 @@ function renderScoreBar(){
       state.stats[pIdx2].curStreak += 1;
       if(state.stats[pIdx2].curStreak > state.stats[pIdx2].longestStreak) state.stats[pIdx2].longestStreak = state.stats[pIdx2].curStreak;
       if(state.players > 1) state.scores[state.turn-1] += 1;
+      if(!onlineMode && state.players > 1 && state.turnRule === "always" && state.matchedKeys.size < state.totalMatches){
+        state.turn = (state.turn % state.players) + 1;
+        showTurnSplash();
+      }
     } else {
       picked.forEach(hide);
       state.stats[pIdx2].misses += 1;
@@ -2465,6 +2517,7 @@ function renderScoreBar(){
       cols: state.cols,
       rows: state.rows,
       matchSize: state.matchSize,
+      turnRule: state.turnRule === "always" ? "always" : "miss",
       freeCount: state.freeCount,
       totalMatches: state.totalMatches,
       deck: state.deck,
@@ -2547,6 +2600,7 @@ function renderScoreBar(){
       cols: Math.max(2, parseInt(saved.cols, 10) || 4),
       rows: Math.max(2, parseInt(saved.rows, 10) || 4),
       matchSize: Math.max(2, Math.min(3, parseInt(saved.matchSize, 10) || 2)),
+      turnRule: !options.online && saved.turnRule === "always" ? "always" : "miss",
       freeCount: Math.max(0, parseInt(saved.freeCount, 10) || 0),
       totalMatches: Math.max(1, parseInt(saved.totalMatches, 10) || 1),
       deck: saved.deck,
