@@ -22,3 +22,6 @@ jobs:
       - run: node --test tools/test-r2-library.mjs
       - run: node --check retro/app.mjs && node --check retro/library-view.mjs && node --check arcade-shell.js
       - run: node --input-type=module --check < comic-reader/reader.js
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/test-retro-app-browser.mjs
