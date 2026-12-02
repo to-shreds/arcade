@@ -86,13 +86,24 @@ load cancellation, restricted controls, and guest save preservation after a
 room ends. These fixture tests do not measure real gameplay latency.
 
 The real WebRTC suite separately checks both streamed rooms and data-only
-synchronized rooms. The local execution environment supplies no ICE candidates,
-so actual network delivery must pass the GitHub Actions browser gate. No
-physical Android tablet, Bluetooth controller, cross-network TURN session, or
+synchronized rooms. The [strict GitHub Actions browser gate](https://github.com/to-shreds/arcade/actions/runs/46977781568)
+passed actual reliable bidirectional data delivery without media tracks, existing
+streaming, both real NES engine variants, catalog, shared shell, and the complete
+offline package. The local execution environment supplied no ICE candidates;
+that local limitation was resolved for release verification by the strict CI run.
+No physical Android tablet, Bluetooth controller, cross-network TURN session, or
 button-to-screen latency measurement has been performed for this change.
 
-Release verification and publication results are recorded in `HANDOFF.md` and
-the Arcade project status after the final checks.
+[PR 24](https://github.com/to-shreds/arcade/pull/24) was merged as
+`5c4817366c6aaeacfed00c5c99652d0f4ac34b4f`. [Pages publication](https://github.com/to-shreds/arcade/actions/runs/46978719867)
+and [Worker publication](https://github.com/to-shreds/arcade/actions/runs/46978723004)
+succeeded. Direct live readback matched the full manifest and nine changed
+runtime assets. The production probe verified protocol 1, exact sync metadata,
+compatible guest joining, older-client rejection, host authority, controller
+assignment, and guest/host cleanup. Live snapshot `2.15.0-netplay.1` contains
+597 files and 36,178,142 bytes. The live service reports no configured relay;
+only direct connections are currently available. Download identity and current
+project readiness are recorded in `HANDOFF.md` and the Arcade project status.
 
 ## Why N64 remains on streaming
 
