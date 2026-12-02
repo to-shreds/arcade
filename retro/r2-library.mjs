@@ -56,8 +56,9 @@ export async function downloadObject(config,item,options={}){
   if(item.endpoint!==safe.endpoint||![...COLLECTIONS].some(c=>validObject(item,c)))throw Error('Refresh the private library before downloading.');
   const res=await requestLibrary(safe,'file',{key:item.key,version:item.version},{...options,etag:item.etag});
   if(res.headers.get('etag')!=='"'+item.etag+'"')throw Error('The private file changed. Refresh the library.');
-  const declared=Number(res.headers.get('content-length'));
-  if(declared!==item.size)throw Error('The private file size changed. Refresh the library.');
+  // Cloudflare may stream without a Content-Length header; the final byte count is always checked.
+  const lengthHeader=res.headers.get('content-length');
+  if(lengthHeader!==null&&!res.headers.get('content-encoding')&&Number(lengthHeader)!==item.size)throw Error('The private file size changed. Refresh the library.');
   let received=0;
   const stream=res.body&&typeof TransformStream==='function'?res.body.pipeThrough(new TransformStream({transform(chunk,controller){
     received+=chunk.byteLength;if(received>item.size)throw Error('The private download exceeded its expected size.');
