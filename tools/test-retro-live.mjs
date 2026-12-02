@@ -8,7 +8,11 @@ const DEFAULT_BASE='https://arcade-chess.jonathanjablon.workers.dev';
 const ORIGIN='https://to-shreds.github.io';
 const CODE=/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
 const TOKEN=/^[a-f0-9]{48}$/;
-class SmokeFailure extends Error {}
+// Seven read attempts at most: 31 seconds of backoff plus the existing request timeouts.
+const CAPABILITY_RETRY_DELAYS_MS=[1000,2000,4000,8000,8000,8000];
+class SmokeFailure extends Error {
+  constructor(message,{retryable=false}={}){super(message);this.retryable=retryable;}
+}
 const check=(condition,message)=>{if(!condition)throw new SmokeFailure(message);};
 
 function serviceBase(value){
@@ -27,12 +31,12 @@ function expected(response,status,label){
   check(response.value?.ok===(status>=200&&status<300),`${label}: unexpected API result.`);
 }
 
-export async function runRetroLiveSmoke({base=process.env.RETRO_LIVE_BASE||DEFAULT_BASE,fetcher=globalThis.fetch,log=console.log}={}){
+export async function runRetroLiveSmoke({base=process.env.RETRO_LIVE_BASE||DEFAULT_BASE,fetcher=globalThis.fetch,log=console.log,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
   const failures=[];let host=null,guest=null,created=false,creationAttempted=false;
   let guestCleanup='not joined',hostCleanup='not created',closedVerified=false;
   const noteFailure=error=>failures.push(error instanceof SmokeFailure?error.message:'Unexpected smoke failure; response and credential details withheld.');
   let origin;
-  async function request(path,{body,token,label}={}){
+  async function request(path,{body,token,label,retryPropagation=false}={}){
     let response;
     try{
       response=await fetcher(origin+'/api/retro'+path,{
@@ -40,15 +44,32 @@ export async function runRetroLiveSmoke({base=process.env.RETRO_LIVE_BASE||DEFAU
         headers:{Origin:ORIGIN,Accept:'application/json',...(body===undefined?{}:{'Content-Type':'application/json'}),...(token?{Authorization:`Bearer ${token}`}:{})},
         ...(body===undefined?{}:{body:JSON.stringify(body)})
       });
+      // Cloudflare may briefly route this read to an older deployment or an
+      // unavailable edge. Check status before JSON parsing because its error
+      // response may be HTML. No mutation enables this retry classification.
+      if(retryPropagation&&(response.status===404||response.status>=500)){
+        try{await response.body?.cancel();}catch{}
+        throw new SmokeFailure(`${label}: service unavailable during deployment propagation (HTTP ${response.status}).`,{retryable:true});
+      }
       const text=await response.text();check(new TextEncoder().encode(text).length<=65536,`${label}: response exceeded the smoke-test limit.`);
       let value;try{value=JSON.parse(text);}catch{throw new SmokeFailure(`${label}: response was not JSON (HTTP ${response.status}).`);}
       return {status:response.status,value,origin:response.headers.get('access-control-allow-origin')};
-    }catch(error){if(error instanceof SmokeFailure)throw error;throw new SmokeFailure(`${label}: request failed or timed out; sensitive details withheld.`);}
+    }catch(error){if(error instanceof SmokeFailure)throw error;throw new SmokeFailure(`${label}: request failed or timed out; sensitive details withheld.`,{retryable:retryPropagation});}
+  }
+  async function waitForCapabilities(){
+    for(let attempt=0;;attempt++){
+      try{return await request('/capabilities',{label:'Capabilities',retryPropagation:true});}
+      catch(error){
+        if(!error.retryable||attempt>=CAPABILITY_RETRY_DELAYS_MS.length)throw error;
+        log(`WAIT capabilities: deployment propagation; retry ${attempt+1} of ${CAPABILITY_RETRY_DELAYS_MS.length}.`);
+        await wait(CAPABILITY_RETRY_DELAYS_MS[attempt]);
+      }
+    }
   }
   const path=()=>`/rooms/${host.code}`;
   try{
     origin=serviceBase(base);
-    const capabilities=await request('/capabilities',{label:'Capabilities'});expected(capabilities,200,'Capabilities');
+    const capabilities=await waitForCapabilities();expected(capabilities,200,'Capabilities');
     const caps=capabilities.value;
     check(caps.maxPlayers===4&&Number.isInteger(caps.maxDevices)&&caps.maxDevices>=2&&typeof caps.relayConfigured==='boolean','Capabilities: incompatible room limits or relay metadata.');
     log(`PASS capabilities: ${caps.maxPlayers} players, ${caps.maxDevices} devices, relay ${caps.relayConfigured?'configured':'not configured'}.`);
