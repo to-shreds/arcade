@@ -12,18 +12,18 @@
 </head>
 <body><main>
 <h1>Private storage connection check</h1>
-<small>Diagnostic revision 2</small>
+<small>Diagnostic revision 3</small>
 <p>Test the production Worker directly, without saving your password or changing your Arcade settings.</p>
 <small>Worker: r2-webdav.jonathanjablon.workers.dev</small>
 <form id="checkForm" novalidate>
 <label for="key">Arcade read-only password</label>
 <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
 <label style="display:flex;align-items:center;gap:8px;font-weight:400"><input id="show" type="checkbox" style="width:auto">Show password while entering it</label>
-<button id="test" type="submit">Test connection</button>
+<button id="test" type="submit">Test connection and inspect ROM folders</button>
 </form>
 <pre id="result" role="status" aria-live="polite">Ready. Your password is sent only to your Cloudflare Worker over HTTPS. It is never included in the displayed result.</pre>
 <button id="copy" type="button">Copy diagnostic result</button>
-<p><small>Use a fresh Chrome Incognito tab to avoid cached Arcade code. This check does not download ROMs or display their names.</small></p>
+<p><small>Use a fresh Chrome Incognito tab to avoid cached Arcade code. This check scans folder metadata only and does not download ROMs or display their filenames.</small></p>
 </main>
 <script>
 'use strict';
@@ -53,6 +53,49 @@ async function probe(token,fetchImpl=fetch,encoded=false){
   }catch(e){return {network:true,timeout:controller.signal.aborted}}
   finally{clearTimeout(timeout)}
 }
+async function scanLayout(token,encoded=false,fetchImpl=fetch,onProgress=()=>{}){
+ const total={files:0,markers:0,unrelated:0,folders:new Map(),pages:0,complete:false,error:''};
+ let cursor=null;const seen=new Set();
+ for(let page=0;page<40;page++){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+  try{
+   const url=new URL('/__arcade_library/v1/layout',worker);
+   if(cursor!==null)url.searchParams.set('cursor',cursor);
+   const res=await fetchImpl(url.href,{method:'GET',headers:{Authorization:keyAuthorization(token,encoded)},cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+   if(!res.ok){total.error='Folder scan returned HTTP '+res.status+(res.status===404?' (layout update not deployed)':'');break;}
+   const d=await res.json();
+   const count=v=>Number.isSafeInteger(v)&&v>=0;
+   if(d?.version!==1||![d.files,d.markers,d.unrelated].every(count)||!Array.isArray(d.folders)||!(d.cursor===null||typeof d.cursor==='string')||d.folders.some(f=>typeof f.path!=='string'||![f.files,f.markers,f.eligible].every(count)||!f.excluded||!f.extensions||![...Object.values(f.excluded),...Object.values(f.extensions)].every(count)))throw Error('Invalid folder report');
+   total.pages++;total.files+=d.files;total.markers+=d.markers;total.unrelated+=d.unrelated;
+   for(const f of d.folders){
+    let g=total.folders.get(f.path);
+    if(!g){g={path:f.path,files:0,markers:0,eligible:0,excluded:new Map(),extensions:new Map()};total.folders.set(f.path,g);}
+    for(const k of ['files','markers','eligible'])g[k]+=f[k];
+    for(const k of ['excluded','extensions'])for(const [name,n] of Object.entries(f[k]))g[k].set(name,(g[k].get(name)||0)+n);
+   }
+   onProgress(total.pages,total.files);
+   if(d.cursor===null){total.complete=true;break;}
+   if(!d.cursor||seen.has(d.cursor)){total.error='Invalid repeated continuation cursor';break;}
+   cursor=d.cursor;seen.add(cursor);
+  }catch(e){total.error=controller.signal.aborted?'Folder scan timed out.':'Folder scan could not complete: '+(e.message==='Invalid folder report'?e.message:'network or invalid response');break;}
+  finally{clearTimeout(timer);}
+ }
+ return total;
+}
+function formatLayout(t){
+ const groups=[...t.folders.values()].sort((a,b)=>a.path.localeCompare(b.path));
+ const eligible=groups.reduce((n,g)=>n+g.eligible,0);
+ const out=['Folder scan: '+(t.complete?'complete':'partial'), 'Files in bound bucket: '+t.files+' | folder markers: '+t.markers,'Files matching current ROM rules: '+eligible, 'Other files not inspected as ROMs: '+t.unrelated];
+ if(t.error)out.push(t.error);
+ else if(!t.complete)out.push('Stopped after 40 pages to limit requests. Counts are partial.');
+ for(const g of groups){
+  out.push('',g.path+' | '+g.files+' files, '+g.eligible+' eligible'+(g.markers?' | '+g.markers+' folder markers':''));
+  if(g.extensions.size)out.push('Extensions: '+[...g.extensions].map(([k,v])=>k+' ('+v+')').join(', '));
+  for(const [reason,n] of g.excluded)out.push('Excluded: '+n+' '+reason);
+ }
+ if(!groups.length&&t.complete)out.push('No ROM-related folders or recognized ROM extensions were found in the bound bucket.');
+ return out.join('\n');
+}
 function describe(r){
  if(r.network)return r.timeout?'Timed out (15 seconds).':'Network or CORS error (no readable HTTP response).';
  if(r.invalid)return 'HTTP 200, but the response is not an Arcade catalog.';
@@ -78,16 +121,20 @@ form.addEventListener('submit',async event=>{
     const unauth=await probe(null);
     lines.push('Without password: '+describe(unauth));
     out.textContent=lines.join('\n')+'\nChecking password…';
+    let encoded=false;
     let authed=await probe(token);
     lines.push('With password: '+describe(authed),safeMetadata(authed));
-    if(authed.status===401&&authed.revision==='r2-auth-check-1'&&authed.reason==='key-rejected'&&/^[A-Za-z0-9_-]+$/.test(token)){
+    if(authed.status===401&&['r2-auth-check-1','r2-layout-check-1'].includes(authed.revision)&&authed.reason==='key-rejected'&&/^[A-Za-z0-9_-]+$/.test(token)){
       const alternate=await probe(token,fetch,true);
       lines.push('Alternate encoding: '+describe(alternate),safeMetadata(alternate));
-      if(alternate.status===200&&!alternate.invalid)authed=alternate;
+      if(alternate.status===200&&!alternate.invalid){authed=alternate;encoded=true;}
     }
     lines.push('');
     if(authed.status===200&&!authed.invalid){
-      lines.push('Password accepted. '+(authed.count||authed.more?'The Worker returned a catalog.':'No matching ROMs on the first page. Check the ROMs/console folder structure.'));
+      lines.push('Password accepted.','');
+      out.textContent=lines.join('\n')+'Inspecting folder metadata…';
+      const layout=await scanLayout(token,encoded,fetch,(pages,files)=>{out.textContent=lines.join('\n')+'Inspecting folder metadata… '+pages+' pages, '+files+' files';});
+      lines.push(formatLayout(layout));
     }else if(unauth.status===401&&authed.status===401){
       lines.push('The active response rejected the password. The reason and Worker revision above identify the next check. Do not share the password.');
     }else if(unauth.status===401&&authed.network){
