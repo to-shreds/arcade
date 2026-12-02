@@ -35,12 +35,12 @@ export function recommendationCatalog(rows,system){
   if(!titles.has(key))titles.set(key,{title,row});
  }
  const entries=[],byId=new Map();
- let truncated=false;
+ let truncated=false,characters=JSON.stringify({console:selected.label,entries:[]}).length;
  for(const {title,row} of titles.values()){
   if(entries.length>=1800){truncated=true;break;}
-  const entry={id:entries.length+1,title};
-  if(JSON.stringify({console:selected.label,entries:[...entries,entry]}).length>100000){truncated=true;break;}
-  entries.push(entry);byId.set(entry.id,row);
+  const entry={id:entries.length+1,title},length=JSON.stringify(entry).length+(entries.length?1:0);
+  if(characters+length>100000){truncated=true;break;}
+  characters+=length;entries.push(entry);byId.set(entry.id,row);
  }
  return {context:JSON.stringify({console:selected.label,entries}),byId,count:entries.length,total:titles.size,truncated};
 }
