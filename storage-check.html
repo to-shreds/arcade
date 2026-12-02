@@ -12,20 +12,23 @@
 </head>
 <body><main>
 <h1>Private storage connection check</h1>
+<small>Diagnostic revision 2</small>
 <p>Test the production Worker directly, without saving your password or changing your Arcade settings.</p>
 <small>Worker: r2-webdav.jonathanjablon.workers.dev</small>
 <form id="checkForm" novalidate>
 <label for="key">Arcade read-only password</label>
 <input id="key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+<label style="display:flex;align-items:center;gap:8px;font-weight:400"><input id="show" type="checkbox" style="width:auto">Show password while entering it</label>
 <button id="test" type="submit">Test connection</button>
 </form>
 <pre id="result" role="status" aria-live="polite">Ready. Your password is sent only to your Cloudflare Worker over HTTPS. It is never included in the displayed result.</pre>
+<button id="copy" type="button">Copy diagnostic result</button>
 <p><small>Use a fresh Chrome Incognito tab to avoid cached Arcade code. This check does not download ROMs or display their names.</small></p>
 </main>
 <script>
 'use strict';
-function keyAuthorization(key){
-  if(/^[A-Za-z0-9_-]+$/.test(key))return 'Bearer '+key;
+function keyAuthorization(key,encoded=false){
+  if(!encoded&&/^[A-Za-z0-9_-]+$/.test(key))return 'Bearer '+key;
   const bytes=new TextEncoder().encode(key);let binary='';
   for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
   return 'ArcadeKey '+btoa(binary);
@@ -33,19 +36,20 @@ function keyAuthorization(key){
 
 const worker='https://r2-webdav.jonathanjablon.workers.dev';
 const form=document.getElementById('checkForm'),key=document.getElementById('key'),button=document.getElementById('test'),out=document.getElementById('result');
-async function probe(token,fetchImpl=fetch){
+async function probe(token,fetchImpl=fetch,encoded=false){
   const controller=new AbortController();
   const timeout=setTimeout(()=>controller.abort(),15000);
   try{
     const url=new URL('/__arcade_library/v1/list',worker);
     url.searchParams.set('collection','roms');
     url.searchParams.set('check',Date.now().toString(36));
-    const res=await fetchImpl(url.href,{method:'GET',headers:token===null?{}:{Authorization:keyAuthorization(token)},cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
-    if(res.status!==200)return {status:res.status};
+    const res=await fetchImpl(url.href,{method:'GET',headers:token===null?{}:{Authorization:keyAuthorization(token,encoded)},cache:'no-store',redirect:'error',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal});
+    const diagnostic={revision:res.headers?.get('X-Arcade-Revision')||'',reason:res.headers?.get('X-Arcade-Auth-Result')||'',ray:res.headers?.get('CF-Ray')||''};
+    if(res.status!==200)return {status:res.status,...diagnostic};
     let data;
-    try{data=await res.json()}catch{return {status:200,invalid:true}}
+    try{data=await res.json()}catch{return {status:200,invalid:true,...diagnostic}}
     if(data?.version!==1||!Array.isArray(data.objects)||!(data.cursor===null||typeof data.cursor==='string'))return {status:200,invalid:true};
-    return {status:200,count:data.objects.length,more:data.cursor!==null};
+    return {status:200,count:data.objects.length,more:data.cursor!==null,...diagnostic};
   }catch(e){return {network:true,timeout:controller.signal.aborted}}
   finally{clearTimeout(timeout)}
 }
@@ -53,10 +57,14 @@ function describe(r){
  if(r.network)return r.timeout?'Timed out (15 seconds).':'Network or CORS error (no readable HTTP response).';
  if(r.invalid)return 'HTTP 200, but the response is not an Arcade catalog.';
  if(r.status===200)return 'HTTP 200: '+r.count+' ROMs on the first catalog page'+(r.more?' (more pages exist).':'.');
- if(r.status===401)return 'HTTP 401: Unauthorized.';
+ if(r.status===401){const reasons={'missing-header':'Authorization header did not reach the Worker.','key-rejected':'Authorization header arrived, but did not match the active secret.'};return 'HTTP 401: '+(reasons[r.reason]||'Unauthorized (no detailed reason from Worker).');}
  if(r.status===503)return 'HTTP 503: Worker unavailable or read-only access is not configured.';
  return 'HTTP '+r.status+'.';
 }
+const show=document.getElementById('show');
+show.addEventListener('change',()=>{key.type=show.checked?'text':'password';});
+document.getElementById('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(out.textContent);}catch{const range=document.createRange();range.selectNodeContents(out);getSelection().removeAllRanges();getSelection().addRange(range);}});
+function safeMetadata(r){return 'Worker revision: '+(r.revision||'not reported')+(r.ray?' | request ID: '+r.ray:'');}
 form.addEventListener('submit',async event=>{
   event.preventDefault();
   if(button.disabled)return;
@@ -70,18 +78,24 @@ form.addEventListener('submit',async event=>{
     const unauth=await probe(null);
     lines.push('Without password: '+describe(unauth));
     out.textContent=lines.join('\n')+'\nChecking password…';
-    const authed=await probe(token);
-    lines.push('With password: '+describe(authed),'');
+    let authed=await probe(token);
+    lines.push('With password: '+describe(authed),safeMetadata(authed));
+    if(authed.status===401&&authed.revision==='r2-auth-check-1'&&authed.reason==='key-rejected'&&/^[A-Za-z0-9_-]+$/.test(token)){
+      const alternate=await probe(token,fetch,true);
+      lines.push('Alternate encoding: '+describe(alternate),safeMetadata(alternate));
+      if(alternate.status===200&&!alternate.invalid)authed=alternate;
+    }
+    lines.push('');
     if(authed.status===200&&!authed.invalid){
       lines.push('Password accepted. '+(authed.count||authed.more?'The Worker returned a catalog.':'No matching ROMs on the first page. Check the ROMs/console folder structure.'));
     }else if(unauth.status===401&&authed.status===401){
-      lines.push('Both requests reached an HTTP responder. The password was rejected. Do not rotate it again before checking the active Worker version.');
+      lines.push('The active response rejected the password. The reason and Worker revision above identify the next check. Do not share the password.');
     }else if(unauth.status===401&&authed.network){
       lines.push('The Worker is reachable without authorization, but the authenticated request could not complete. Check browser/CORS or network restrictions.');
     }else{
       lines.push('Connection not confirmed. The result above distinguishes the HTTP response from a network failure.');
     }
     out.textContent=lines.join('\n');
-  }finally{button.disabled=false;key.value='';}
+  }finally{button.disabled=false;key.value='';key.type='password';show.checked=false;}
 });
 </script></body></html>
