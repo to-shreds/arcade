@@ -73,3 +73,24 @@ test('mixed-case ROM paths and legacy roots retain original keys and console cla
   await assert.rejects(listCollection(config,'roms',{canUseInternet:internet,fetchImpl:async()=>Response.json({version:1,objects:[{...item,key}],cursor:null})}),/invalid file metadata/);
  }
 });
+
+test('large name-first library is alphabetical, searchable, paginated, and grounded by console',async()=>{
+ const {libraryRows,pageRows,recommendationCatalog,resolveRecommendations}=await import('../retro/library-view.mjs');
+ const groups=[['atari2600',535],['gbc',577],['n64',1],['nes',1047],['segaMD',884]];
+ const remote=groups.flatMap(([system,count])=>Array.from({length:count},(_,i)=>({system,title:system+' Game '+(count-i),key:'ROMS/'+system+'/fixture-'+i+'.zip',version:'v1',endpoint:config.endpoint,size:4})));
+ const all=libraryRows([],remote);assert.equal(all.length,3044);assert.equal(pageRows(all).rows.length,100);assert.equal(pageRows(all,30).rows.length,44);
+ const nes=libraryRows([],remote,{system:'nes'});assert.equal(nes.length,1047);assert.equal(nes[0].title,'nes Game 1');assert.equal(nes.at(-1).title,'nes Game 1047');
+ assert.equal(pageRows(nes,999).index,10);assert.equal(libraryRows([],remote,{system:'nes',query:'game 1047'}).length,1);
+ assert.equal(libraryRows([],remote,{online:false}).length,0);assert.equal(libraryRows([],remote,{view:'favorites'}).length,0);
+ const loaded={id:'loaded',system:'nes',title:nes[0].title,r2Key:nes[0].game.key,r2Endpoint:config.endpoint,r2Version:'v1'};
+ assert.equal(libraryRows([loaded],remote).length,3044);assert.equal(libraryRows([loaded],remote,{view:'favorites',favorites:['loaded']}).length,1);
+ const catalog=recommendationCatalog(all,'nes');assert.equal(catalog.count,1047);assert.equal(catalog.truncated,false);
+ const context=JSON.parse(catalog.context);assert.equal(context.console,'Nintendo');assert.equal(context.entries.length,1047);
+ assert.ok(!catalog.context.includes('ROMS/'));assert.ok(!catalog.context.includes(config.endpoint));assert.ok(!catalog.context.includes(config.token));
+ const result=resolveRecommendations({summary:'Find',recommendations:[{id:1047,reason:'Test'}]},catalog);assert.equal(result.recommendations[0].row.title,'nes Game 1047');
+ assert.throws(()=>resolveRecommendations({summary:'',recommendations:[{id:9999,reason:'bad'}]},catalog));
+ assert.throws(()=>resolveRecommendations({summary:'',recommendations:[{id:1,reason:'a'},{id:1,reason:'b'}]},catalog));
+ assert.equal(resolveRecommendations({summary:'No match',recommendations:[]},catalog).recommendations.length,0);
+ const huge=recommendationCatalog(Array.from({length:2000},(_,i)=>({system:'nes',title:'Long '+i+' '+ 'x'.repeat(230)})),'nes');
+ assert.ok(huge.truncated);assert.ok(huge.context.length<=100000);assert.equal(huge.count,JSON.parse(huge.context).entries.length);
+});
