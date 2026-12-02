@@ -141,5 +141,51 @@ try{
     await frame.locator('[data-close="cheatBrowserOverlay"]').click();await frame.locator('#closeMenu').click();await frame.locator('#backLibrary').click();await frame.locator('#joinRoom').click();await frame.locator('#joinCode').fill(`ABCDEF.${'a'.repeat(48)}`);await frame.locator('#joinForm button[type="submit"]').click();await frame.waitForFunction(()=>__retroRoom.room&&!__retroRoom.isHost);
     await page.evaluate(()=>sendNearby(true));await frame.locator('#libraryScreen').waitFor({state:'visible'});assert.equal(await frame.evaluate(()=>__retroRoom.room),null);await context.close();
   }
+
+  // Reproduce the reported large private library at a narrow phone viewport.
+  {
+    const context=await browser.newContext({viewport:{width:320,height:568},hasTouch:true});
+    await context.addInitScript(()=>sessionStorage.setItem('arcade.content-storage.v1',JSON.stringify({endpoint:'https://arcade.test.workers.dev',token:'fixture-r2-key'})));
+    for(const [path,body] of [['emulator',emulatorFixture],['rooms',roomFixture],['runtime',runtimeFixture]])await context.route('**/retro/'+path+'.mjs',route=>route.fulfill({contentType:'text/javascript',body}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    const groups=[['Atari',535,'zip'],['GBC',577,'zip'],['N64',1,'z64'],['NES',1047,'zip'],['Genesis',884,'zip']];
+    const catalog=groups.flatMap(([folder,count,ext])=>Array.from({length:count},(_,i)=>({key:'ROMS/'+folder+'/'+folder+'_Game_'+(count-i)+'.'+ext,size:4,etag:'fixture',version:'v1'})));
+    const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'authorization,content-type','access-control-expose-headers':'etag,content-length'};
+    await context.route('https://arcade.test.workers.dev/**',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+      const url=new URL(route.request().url()),start=Number(url.searchParams.get('cursor')||0),end=start+250;
+      return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({version:1,objects:catalog.slice(start,end),cursor:end<catalog.length?String(end):null})});
+    });
+    let calls=0;
+    await context.route('https://jon-apps-ai.vercel.app/api/assist',async route=>{
+      if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
+      calls++;
+      const body=route.request().postDataJSON(),source=JSON.parse(body.context);
+      assert.equal(body.task,'arcade-recommendations');assert.equal(body.consent,true);assert.equal(source.console,'Nintendo');assert.equal(source.entries.length,1047);
+      assert.ok(!body.context.includes('ROMS/'));assert.ok(!body.context.includes('fixture-r2-key'));
+      return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({provider:'1min.AI',result:{summary:'Try this title',recommendations:[{id:1,reason:'Fixture recommendation'}]},usage:{total_tokens:22}})});
+    });
+    const page=await context.newPage();page.on('pageerror',error=>errors.push('large private list: '+error.message));
+    await page.goto(fixture.base+'/retro/');
+    await page.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('3044 private games'));
+    await page.locator('[data-system="nes"]').click();assert.equal(await page.locator('#gameGrid .game-card').count(),100);
+    assert.equal(await page.locator('#gameGrid .game-card strong').first().textContent(),'NES Game 1');
+    assert.match(await page.locator('#visibleCount').textContent(),/1047 games/);
+    assert.equal(await page.locator('#gameGrid .game-art').count(),0);
+    const geometry=await page.locator('#gameGrid .game-card').first().evaluate(row=>{const a=row.getBoundingClientRect(),b=row.querySelector('strong').getBoundingClientRect();return{height:a.height,visible:b.top>=a.top&&b.bottom<=a.bottom,width:document.documentElement.scrollWidth,inner:innerWidth}});
+    assert.ok(geometry.height>=44&&geometry.visible&&geometry.width<=geometry.inner+1,'names fit in nonshrinking rows');
+    await page.locator('#nextGames').click();assert.equal(await page.locator('#gameGrid .game-card strong').first().textContent(),'NES Game 101');
+    await page.locator('#search').fill('Game 1047');assert.equal(await page.locator('#gameGrid .game-card').count(),1);assert.equal(await page.locator('#gameGrid .game-card strong').textContent(),'NES Game 1047');
+    await page.locator('#recommendGames').click();assert.equal(await page.locator('#recommendConsole').inputValue(),'nes');
+    await page.locator('#recommendPrompt').fill('Two player games');await page.locator('#recommendToken').fill('fixture-token-01234567890123456789');
+    await page.locator('#recommendSubmit').click();assert.equal(calls,0,'no AI calls before adult consent');
+    await page.locator('#recommendConsent').check();await page.locator('#recommendSubmit').click();
+    await page.waitForFunction(()=>document.querySelector('#recommendResults .recommend-result'));assert.match(await page.locator('#recommendStatus').textContent(),/1min.AI/);
+    assert.equal(calls,1);assert.equal(await page.locator('#recommendResults strong').textContent(),'NES Game 1');
+    await page.locator('[data-close="recommendationsOverlay"]').click();assert.equal(await page.locator('#recommendToken').inputValue(),'');
+    await page.locator('#recommendGames').click();await page.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.dispatchEvent(new Event('offline'));});
+    assert(await page.locator('#recommendationsOverlay').isHidden());assert(await page.locator('#recommendGames').isDisabled());assert.equal(calls,1);
+    await context.close();console.log('PASS 3,044 private game list, phone row geometry, A-Z, pagination, console and name filter, scoped AI payload, consent and offline gate');
+  }
   assert.deepEqual(errors,[],'No unexpected UI errors');console.log(`PASS Retro app UI fixtures at ${results.join(', ')}: local file, favorites/search/filter, independent controller seats, cheats, database import, backup-failure preservation, native saves, guest authority, overflow, Home; Nearby/native-archive/offline guards make zero public requests; authenticated dynamic transport changes cancel downloads and guests while preserving host local play`);
 }finally{await browser.close();await fixture.close();}
