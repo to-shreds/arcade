@@ -92,6 +92,8 @@ try {
     await activate(control(dialog, 'Stop'));
     await activate(control(dialog, 'Close'));
     await dialog.waitFor({ state: 'hidden' });
+    // The dialog close event is asynchronous after it becomes hidden.
+    await control(page, 'Define gravity').and(page.locator(':focus')).waitFor({ state: 'attached', timeout: 5000 });
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Define gravity');
     if (!hasTouch) {
       const article = page.locator('.article-copy').first();
@@ -115,6 +117,7 @@ try {
       await title(dialog, 'orbit').waitFor();
       await page.keyboard.press('Escape');
       await dialog.waitFor({ state: 'hidden' });
+      await control(page, 'Define selected word').and(page.locator(':focus')).waitFor({ state: 'attached', timeout: 5000 });
       assert.equal(await control(page, 'Define selected word').evaluate(element => element === document.activeElement), true);
       await activate(page.getByText('Find out more', { exact: true }));
       await title(page, 'One star among many').waitFor();
