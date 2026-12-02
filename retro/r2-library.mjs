@@ -1,4 +1,28 @@
 // Shared private R2 client for Arcade Home, Retro and Comics.
+import {getSystem,extensionOf} from './systems.mjs';
+
+const ROM_FOLDER_ALIASES = Object.freeze({
+  nintendo64:'n64',nintendoentertainmentsystem:'nes',supernintendo:'snes',
+  sega:'segamd',segaroms:'segamd',segagenesis:'segamd',
+  atari2600roms:'atari2600',playstation1:'psx',playstationportable:'psp',msdos:'dos'
+});
+function normalizeFolder(value){
+  const name=String(value||'').trim().toLowerCase().replace(/[ _-]+/g,'');
+  return Object.hasOwn(ROM_FOLDER_ALIASES,name)?ROM_FOLDER_ALIASES[name]:name;
+}
+// Keep original R2 keys for downloads and save identity. The Sega legacy root
+// maps to Genesis; archive contents are not inspected during catalog discovery.
+export function privateRomSystem(key){
+  if(typeof key!=='string'||key.length>1024||/[\u0000-\u001f\u007f\\]/.test(key))return null;
+  const parts=key.split('/');
+  if(parts.some(p=>!p||p.startsWith('.'))||parts.at(-1).length>255)return null;
+  let folder;
+  if(parts[0]?.toLowerCase()==='roms'&&parts.length>=3)folder=normalizeFolder(parts[1]);
+  else if(String(parts[0]||'').trim().toLowerCase().replace(/[ _-]+/g,'')==='segaroms'&&parts.length>=2)folder='segamd';
+  else return null;
+  const system=getSystem(folder);
+  return system&&system.extensions.includes(extensionOf(parts.at(-1)))?system:null;
+}
 const KEY='arcade.content-storage.v1';
 const ROUTE='/__arcade_library/v1/';
 const COLLECTIONS=new Set(['roms','comics','books']);
@@ -40,8 +64,8 @@ export async function requestLibrary(config,action,params,{signal,etag,fetchImpl
   return response;
 }
 function validObject(o,collection){
-  const prefix={roms:'ROMs/',comics:'Comics/',books:'Books/'}[collection];
-  return o&&typeof o.key==='string'&&o.key.length<=1024&&o.key.startsWith(prefix)&&!o.key.split('/').some(p=>!p||p.startsWith('.'))&&!/[\u0000-\u001f\u007f\\]/.test(o.key)&&Number.isSafeInteger(o.size)&&o.size>0&&/^[A-Za-z0-9_-]{1,128}$/.test(o.etag)&&typeof o.version==='string'&&o.version.length>0&&o.version.length<=256;
+  const prefix={comics:'Comics/',books:'Books/'}[collection];
+  return o&&typeof o.key==='string'&&o.key.length<=1024&&(collection==='roms'?Boolean(privateRomSystem(o.key)):Boolean(prefix&&o.key.startsWith(prefix)))&&!o.key.split('/').some(p=>!p||p.startsWith('.'))&&!/[\u0000-\u001f\u007f\\]/.test(o.key)&&Number.isSafeInteger(o.size)&&o.size>0&&/^[A-Za-z0-9_-]{1,128}$/.test(o.etag)&&typeof o.version==='string'&&o.version.length>0&&o.version.length<=256;
 }
 export async function listCollection(config,collection,options={}){
   if(!COLLECTIONS.has(collection))throw Error('Unknown private library.');
