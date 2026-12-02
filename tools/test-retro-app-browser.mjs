@@ -41,7 +41,10 @@ const fixture=await startStaticFixture(),browser=await chromium.launch(browserLa
 try{
   for(const viewport of [{width:1280,height:800},{width:320,height:568},{width:740,height:360}]){
     const context=await browser.newContext({viewport,hasTouch:viewport.width<800});
-    await context.addInitScript(()=>{globalThis.__pads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>globalThis.__pads});});
+    await context.addInitScript(width=>{globalThis.__pads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>globalThis.__pads});globalThis.__orientation=[];globalThis.__fullscreenRequests=0;
+      if(width===320)globalThis.ArcadeNative={setGameOrientation:value=>__orientation.push(value),hasOfflineArchive:()=>false};
+      if(width===740)Element.prototype.requestFullscreen=function(){__fullscreenRequests++;return Promise.reject(Error('Fullscreen not supported'));};
+    },viewport.width);
     await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
     await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
     await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
@@ -62,6 +65,32 @@ try{
     assert.equal(await page.locator('#cheatsList input:checked').count(),0);assert(await page.getByRole('checkbox',{name:'Enable Choose item'}).isDisabled());assert(await page.getByRole('checkbox',{name:'Enable Memory search'}).isDisabled());
     await page.locator('#browseCheats').click();await page.locator('#databaseResults button').waitFor();await page.locator('#databaseResults button').click();await page.waitForFunction(()=>document.querySelectorAll('#cheatsList .cheat-row').length===4);assert.equal(await page.locator('#cheatsList input:checked').count(),0);
     await page.locator('[data-tab="game"]').click();await page.locator('#startGame').click();await page.locator('#menuOverlay').waitFor({state:'hidden'});assert(await page.locator('#playScreen').isVisible());
+    assert(await page.locator('#dpad').isVisible(),'N64 D-pad is available at every viewport');
+    assert(await page.locator('#stick').isVisible(),'N64 retains its separate analog stick');
+    assert(await page.evaluate(()=>document.documentElement.classList.contains('retro-expanded')),'launch automatically expands the game');
+    if(viewport.width===320)assert.deepEqual(await page.evaluate(()=>__orientation),['landscape']);
+    if(viewport.width===740){
+      assert.equal(await page.evaluate(()=>__fullscreenRequests),1);
+      const stage=await page.locator('#gameStage').boundingBox();assert.ok(stage.width>=viewport.width-1&&stage.height>=viewport.height-1,'landscape fallback fills viewport');
+      assert.ok(!(await page.locator('#toast').isVisible()),'unsupported native API is not a game error');
+    }
+    const pressDirection=async index=>{
+      const button=page.locator('#dpad [data-input="'+index+'"]'),box=await button.boundingBox();
+      assert.ok(box&&box.width>=29&&box.height>=29,'D-pad target is visible');
+      await page.evaluate(()=>{__retroEmulator.inputs=[];});
+      if(viewport.width<800){
+        const session=await context.newCDPSession(page);
+        const point={x:box.x+box.width/2,y:box.y+box.height/2};
+        await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+        await page.waitForFunction(index=>__retroEmulator.inputs.some(i=>i.port===0&&i.index===index&&i.value===1),index);
+        await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await session.detach();
+      }else{
+        await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();
+        await page.waitForFunction(index=>__retroEmulator.inputs.some(i=>i.port===0&&i.index===index&&i.value===1),index);await page.mouse.up();
+      }
+      await page.waitForFunction(index=>__retroEmulator.inputs.some(i=>i.port===0&&i.index===index&&i.value===0),index);
+    };
+    for(const index of [4,5,6,7])await pressDirection(index);
     await page.evaluate(()=>{
       globalThis.__pads=[0,1].map(index=>({index,id:`Fixture Bluetooth ${index}`,connected:true,mapping:'standard',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]}));
       __pads[0].buttons[0]={pressed:true,value:1};__pads[1].buttons[1]={pressed:true,value:1};
@@ -84,6 +113,12 @@ try{
       assert(overflow.width<=overflow.inner+1,`no horizontal overflow ${viewport.width} ${tab}`);assert(overflow.dialog.bottom<=viewport.height+1,`dialog fits ${viewport.width} ${tab}`);assert(overflow.body.height>40,`scrollable menu body ${viewport.width} ${tab}`);
     }
     await page.locator('#closeMenu').click();await page.locator('#backLibrary').click();await page.locator('#libraryScreen').waitFor({state:'visible'});
+    assert(!(await page.evaluate(()=>document.documentElement.classList.contains('retro-expanded'))),'return to library restores layout');
+    if(viewport.width===320)assert.equal(await page.evaluate(()=>__orientation.at(-1)),'any');
+    await page.locator('#viewFilter').selectOption('all');await page.locator('#search').fill('');
+    assert.equal(await page.locator('#recentGames .recent-game strong').textContent(),'★ Family Fixture');
+    await page.locator('#recentGames button[aria-label="See all recently played games"]').click();assert.equal(await page.locator('#viewFilter').inputValue(),'recent');
+    assert.equal(await page.locator('#gameGrid .game-card').count(),1);
     await page.locator('#joinRoom').click();await page.locator('#joinCode').fill(`ABCDEF.${'a'.repeat(48)}`);await page.locator('#joinForm button[type="submit"]').click();await page.waitForFunction(()=>document.querySelector('#roomRole').textContent==='Guest');
     await page.locator('[data-tab="saves"]').click();for(const id of ['saveState','loadState','exportState','importState','exportRam','importRam'])assert(await page.locator(`#${id}`).isDisabled(),`guest ${id} disabled`);
     await page.locator('[data-tab="cheats"]').click();for(const id of ['browseCheats','addCheat','importCheats','disableCheats'])assert(await page.locator(`#${id}`).isDisabled(),`guest ${id} disabled`);
@@ -153,7 +188,9 @@ try{
     const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'authorization,content-type','access-control-expose-headers':'etag,content-length'};
     await context.route('https://arcade.test.workers.dev/**',async route=>{
       if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
-      const url=new URL(route.request().url()),start=Number(url.searchParams.get('cursor')||0),end=start+250;
+      const url=new URL(route.request().url());
+      if(url.pathname.endsWith('/file')){assert.equal(url.searchParams.get('key'),'ROMS/NES/NES_Game_1047.zip');return route.fulfill({status:200,headers:{...cors,etag:'"fixture"','content-length':'4'},contentType:'application/octet-stream',body:Buffer.from([1,2,3,4])});}
+      const start=Number(url.searchParams.get('cursor')||0),end=start+250;
       return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({version:1,objects:catalog.slice(start,end),cursor:end<catalog.length?String(end):null})});
     });
     let calls=0;
@@ -183,9 +220,20 @@ try{
     await page.waitForFunction(()=>document.querySelector('#recommendResults .recommend-result'));assert.match(await page.locator('#recommendStatus').textContent(),/1min.AI/);
     assert.equal(calls,1);assert.equal(await page.locator('#recommendResults strong').textContent(),'NES Game 1');
     await page.locator('[data-close="recommendationsOverlay"]').click();assert.equal(await page.locator('#recommendToken').inputValue(),'');
+    await page.locator('#gameGrid .game-card').click();await page.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='NES Game 1047');await page.locator('#startGame').click();
+    await page.locator('#menuOverlay').waitFor({state:'hidden'});
+    assert(await page.locator('#dpad').isVisible());assert(await page.locator('#stick').isHidden(),'NES does not substitute an analog stick for its D-pad');
+    for(const index of [4,5,6,7]){
+      await page.evaluate(()=>{__retroEmulator.inputs=[];});await page.locator('#dpad [data-input="'+index+'"]').tap();
+      await page.waitForFunction(i=>__retroEmulator.inputs.some(x=>x.port===0&&x.index===i&&x.value===1)&&__retroEmulator.inputs.some(x=>x.port===0&&x.index===i&&x.value===0),index);
+    }
+    await page.locator('#backLibrary').click();await page.locator('#libraryScreen').waitFor({state:'visible'});
+    await page.reload();await page.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('3044 private games'));
+    assert.equal(await page.locator('#recentGames .recent-game strong').textContent(),'NES Game 1047');
+    await page.locator('#recentGames .recent-game').click();await page.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='NES Game 1047');await page.locator('#closeMenu').click();
     await page.locator('#recommendGames').click();await page.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.dispatchEvent(new Event('offline'));});
     assert(await page.locator('#recommendationsOverlay').isHidden());assert(await page.locator('#recommendGames').isDisabled());assert.equal(calls,1);
-    await context.close();console.log('PASS 3,044 private game list, phone row geometry, A-Z, pagination, console and name filter, scoped AI payload, consent and offline gate');
+    await context.close();console.log('PASS 3,044 private game list, phone row geometry, A-Z, pagination, console and name filter, scoped AI payload, consent, digital touch input, recent R2 reopen, and offline gate');
   }
   assert.deepEqual(errors,[],'No unexpected UI errors');console.log(`PASS Retro app UI fixtures at ${results.join(', ')}: local file, favorites/search/filter, independent controller seats, cheats, database import, backup-failure preservation, native saves, guest authority, overflow, Home; Nearby/native-archive/offline guards make zero public requests; authenticated dynamic transport changes cancel downloads and guests while preserving host local play`);
 }finally{await browser.close();await fixture.close();}
