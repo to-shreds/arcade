@@ -1,3 +1,11 @@
+# Math Whiz Grade 2 practice (2026-12-01)
+
+Math Whiz now includes a Grade 2 Practice option in its existing menu, not a second Arcade tile. Eight replayable ten-question levels cover place value, two-digit addition, three-digit addition up to 1,000, subtraction, fraction recognition and interactive shading, coins and analog clocks, skip-counting and arrays, and mixed word problems. All levels are available without locking. Hints, retries, explanations, and first-try stars are provided; best stars are stored locally under an independent key. An unfinished mission restarts if left. The original four modes, autosave, multiplayer routes, and catalog are preserved. Grade 2 practice is solo and cannot be opened from an active shared room. The new subpage and Math menu are included in offline snapshot `2.14.4-grade2.1` (556 files, 30636264 bytes).
+
+Verified the exact Grade 2 page in local Chromium DOM checks: 128 completed questions across 390×844, 832×384, 1280×720 and 320×568, all eight full missions at the portrait viewport, hints, retries, shade controls, skip, scoring, and local progress-write logic using an isolated storage fixture. 80,000 randomized generated questions passed model invariants. Browser navigation was blocked by the local browser policy; shared shell navigation, live Pages, physical Android, and full offline snapshot tests remain to be verified. The standard ArcadeSave Home link is included; the original Math page is changed only to add the new local practice button and reduce menu gap. [Grade 2 source](math/grade2.html) · [Library copy](https://chatgpt.com/library?file_id=libfile_fde3_f-0978f99eac6c8191996fe6e2f491a216_99f1f14d4cf0819198ac44cebfa740fa&account_id=personal).
+
+---
+
 # Parent-approved AI game setup (2026-12-01)
 
 The Arcade web release uses offline snapshot `2.14.4-ai.3` with 555 files. Production source is `61de1752509ff835d8127f34674c775994a1dfd2`. Arcade’s existing Android wrapper receives the hosted game updates through its normal online refresh. [Live Arcade](https://to-shreds.github.io/arcade/)
