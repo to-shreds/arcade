@@ -94,3 +94,22 @@ test('large name-first library is alphabetical, searchable, paginated, and groun
  const huge=recommendationCatalog(Array.from({length:2000},(_,i)=>({system:'nes',title:'Long '+i+' '+ 'x'.repeat(230)})),'nes');
  assert.ok(huge.truncated);assert.ok(huge.context.length<=100000);assert.equal(huge.count,JSON.parse(huge.context).entries.length);
 });
+
+test('recent private games survive a new library instance and use only exact available object versions',async()=>{
+ const {RetroLibrary}=await import('../retro/library.mjs'),{libraryRows}=await import('../retro/library-view.mjs');
+ const values=new Map(),localStorage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
+ const lib=new RetroLibrary({localStorage}),id='nes:'+'a'.repeat(64),localId='nes:'+'b'.repeat(64);
+ const item={key:'ROMS/NES/Recent.zip',endpoint:config.endpoint,version:'v1',system:'nes',title:'Recent',size:4,etag:'abcd'};
+ const game={id,system:'nes',title:'Recent',r2Endpoint:item.endpoint,r2Key:item.key,r2Version:item.version,token:'do-not-store-this'};
+ lib.markPlayed(localId);lib.markPlayed(id,game);
+ const reopened=new RetroLibrary({localStorage}),opts={view:'recent',recent:reopened.recent(),recentSources:reopened.recentSources()};
+ assert.deepEqual(reopened.recent(),[id,localId]);assert.ok(!JSON.stringify([...values]).includes('do-not-store-this'));
+ const local={id:localId,system:'nes',title:'Local'};
+ const rows=libraryRows([local],[item],opts);assert.deepEqual(rows.map(x=>x.title),['Recent','Local']);assert.equal(rows[0].remote,true);
+ assert.deepEqual(libraryRows([local],[{...item,version:'v2'},{...item,endpoint:'https://else.workers.dev'}],opts).map(x=>x.title),['Local']);
+ assert.deepEqual(libraryRows([local],[item],{...opts,online:false}).map(x=>x.title),['Local']);
+ assert.equal(libraryRows([game,local],[item],opts).length,2);assert.equal(libraryRows([game,local],[item],opts)[0].remote,false);
+ assert.equal(libraryRows([local],[item],{...opts,query:'recent'}).length,1);
+ for(let i=0;i<55;i++)lib.markPlayed('nes:'+String(i).padStart(64,'0'));
+ assert.equal(lib.recent().length,50);assert.equal(Object.keys(lib.recentSources()).length,0);
+});

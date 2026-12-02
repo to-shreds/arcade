@@ -30,7 +30,16 @@ export function padSnapshot(pad,profile,system='') {
   const p=validateProfile(profile,system),out=EMPTY_INPUT();
   out.axes=p.axes.map((axis,i)=>normalizeAxis(pad.axes?.[axis],p.deadzone,p.centers[i]));
   for(let i=0;i<16;i++){const button=pad.buttons?.[i],raw=typeof button==='number'?button:Number(button?.value)||(button?.pressed?1:0),value=Math.max(0,Math.min(1,raw||0)),target=p.mapping[i];if(target<16)out.buttons[target]=Math.max(out.buttons[target],value);else{const axis=Math.floor((target-16)/2),sign=target%2?-1:1;if(value>Math.abs(out.axes[axis]))out.axes[axis]=value*sign;}}
+  if(DIGITAL_SYSTEMS.has(system)){const directions=directionButtons(...out.axes.slice(0,2));for(let i=0;i<4;i++)out.buttons[4+i]=Math.max(out.buttons[4+i],directions[i]);}
   return out;
+}
+// Older digital consoles need joypad directions, not analog-only axes.
+const DIGITAL_SYSTEMS=new Set(['nes','snes','gb','gbc','gba','segaMD','atari2600','arcade','mame','dos','nds']);
+export function directionButtons(x,y,threshold=.3){
+  return [y < -threshold,y > threshold,x < -threshold,x > threshold].map(Number);
+}
+export function digitalDirections(x,y){
+  const result=EMPTY_INPUT();result.buttons.splice(4,4,...directionButtons(x,y));return result;
 }
 export function inputValues(snapshot) {
   const s=validSnapshot(snapshot)||EMPTY_INPUT();
@@ -48,7 +57,7 @@ const N64_KEY_MAP={...KEY_MAP,ArrowUp:19,ArrowDown:18,ArrowLeft:17,ArrowRight:16
 
 export class ControllerHub {
   constructor({onInput=()=>{},onChange=()=>{},onMenu=()=>{},onNavigate=()=>{},storage=defaultStorage(),window=globalThis.window}={}){
-    this.onInput=onInput;this.onChange=onChange;this.onMenu=onMenu;this.onNavigate=onNavigate;this.storage=storage;this.window=window;this.system='';this.ports=[0,1,2,3];this.assignments=new Map();this.devices=[];this.sources=new Map();this.last=new Map();this.keys=EMPTY_INPUT();this.touch=EMPTY_INPUT();this.inputPort=0;this.menuOpen=true;this.capture=null;this.menuLatch=new Map();this.previousButtons=new Map();this.navAt=0;this.focused=true;this.running=false;this.profiles={};
+    this.onInput=onInput;this.onChange=onChange;this.onMenu=onMenu;this.onNavigate=onNavigate;this.storage=storage;this.window=window;this.system='';this.ports=[0,1,2,3];this.assignments=new Map();this.devices=[];this.sources=new Map();this.last=new Map();this.keys=EMPTY_INPUT();this.touch=EMPTY_INPUT();this.touchDirections=EMPTY_INPUT();this.stick=EMPTY_INPUT();this.inputPort=0;this.menuOpen=true;this.capture=null;this.menuLatch=new Map();this.previousButtons=new Map();this.navAt=0;this.focused=true;this.running=false;this.profiles={};
     try{this.profiles=JSON.parse(storage?.getItem('arcade.retro.controllers.v1')||'{}');if(!this.profiles||typeof this.profiles!=='object'||Array.isArray(this.profiles))this.profiles={};}catch{}
     this.heldKeys=new Set();this._key=e=>this.key(e);this._blur=()=>{if(window?.document.hasFocus?.()&&!window?.document.hidden)return;this.focused=false;this.clear();};this._focus=()=>{this.focused=true;};this._visibility=()=>{if(window?.document.hidden)this._blur();else this._focus();};
     window?.addEventListener('keydown',this._key);window?.addEventListener('keyup',this._key);window?.addEventListener('blur',this._blur);window?.addEventListener('focus',this._focus);window?.document.addEventListener('visibilitychange',this._visibility);
@@ -72,11 +81,19 @@ export class ControllerHub {
   }
   updateKeys(map){this.keys=EMPTY_INPUT();for(const code of this.heldKeys){const key=map[code];if(key===undefined)continue;if(key<16)this.keys.buttons[key]=1;else this.keys.axes[Math.floor((key-16)/2)]+=key%2?-1:1;}this.keys.axes=this.keys.axes.map(value=>Math.max(-1,Math.min(1,value)));}
   touchButton(index,pressed){if(Number.isInteger(index)&&index>=0&&index<16){this.touch.buttons[index]=pressed?1:0;this.publish();}}
-  touchAxis(x,y){this.touch.axes[0]=Math.max(-1,Math.min(1,x));this.touch.axes[1]=Math.max(-1,Math.min(1,y));this.publish();}
-  clear(){this.heldKeys.clear();this.keys=EMPTY_INPUT();this.touch=EMPTY_INPUT();this.sources.clear();for(let port=0;port<4;port++){this.last.set(port,{at:0,key:''});this.onInput(port,EMPTY_INPUT());}}
+  activateTouch(){if(this.window?.document?.hidden||this.menuOpen)return false;this.focused=true;return true;}
+  touchDpad(x,y){this.touchDirections=digitalDirections(x,y,.3);this.publish();}
+  touchAxis(x,y){
+    this.stick=EMPTY_INPUT();
+    this.stick.axes[0]=Math.max(-1,Math.min(1,Number(x)||0));this.stick.axes[1]=Math.max(-1,Math.min(1,Number(y)||0));
+    if(DIGITAL_SYSTEMS.has(this.system))this.stick.buttons.splice(4,4,...directionButtons(this.stick.axes[0],this.stick.axes[1]));
+    this.publish();
+  }
+  clearTouch(){this.touch=EMPTY_INPUT();this.touchDirections=EMPTY_INPUT();this.stick=EMPTY_INPUT();this.publish();}
+  clear(){this.heldKeys.clear();this.keys=EMPTY_INPUT();this.touch=EMPTY_INPUT();this.touchDirections=EMPTY_INPUT();this.stick=EMPTY_INPUT();this.sources.clear();for(let port=0;port<4;port++){this.last.set(port,{at:0,key:''});this.onInput(port,EMPTY_INPUT());}}
   publish(now=globalThis.performance?.now?.()||Date.now()){
     for(let port=0;port<4;port++){
-      const inputs=[];if(this.focused&&!this.menuOpen&&this.ports.includes(port)){if(port===this.inputPort)inputs.push(this.keys,this.touch);for(const[index,snapshot]of this.sources)if(this.assignments.get(index)===port)inputs.push(snapshot);}
+      const inputs=[];if(this.focused&&!this.menuOpen&&this.ports.includes(port)){if(port===this.inputPort)inputs.push(this.keys,this.touch,this.touchDirections,this.stick);for(const[index,snapshot]of this.sources)if(this.assignments.get(index)===port)inputs.push(snapshot);}
       const snapshot=mergeInputs(inputs),key=JSON.stringify(snapshot),last=this.last.get(port);
       if(!last||key!==last.key||now-last.at>=100){this.last.set(port,{key,at:now});this.onInput(port,snapshot);}
     }

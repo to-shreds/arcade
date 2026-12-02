@@ -25,14 +25,14 @@
   <footer class="library-footer"><span id="gameCount">0 games</span><span>Misc / ROMs</span><button id="about">About &amp; licenses</button></footer>
 </main>
 <main id="playScreen" class="screen play-screen" hidden>
-  <header class="playbar"><button id="backLibrary">Library</button><h2 id="playTitle">Retro game</h2><button id="fullscreen" aria-label="Fullscreen">⛶</button><button id="playMenu" aria-label="Game menu">☰ Menu</button></header>
+  <header class="playbar"><button id="backLibrary">Library</button><h2 id="playTitle">Retro game</h2><button id="fullscreen" aria-label="Expand game" aria-pressed="false">⛶</button><button id="playMenu" aria-label="Game menu">☰ Menu</button></header>
   <div id="gameStage" class="game-stage"><div id="emulatorMount"></div><video id="remoteVideo" playsinline autoplay hidden></video><button id="unmuteRemote" class="unmute" hidden>Tap to enable game audio</button><div id="playLoading" class="play-loading" hidden role="status"></div></div>
   <div id="touchControls" class="touch-controls" hidden aria-label="Touch controller">
-    <div id="stick" class="analog-stick" role="application" aria-label="Analog stick"><span></span></div>
-    <div class="dpad"><button data-input="4" aria-label="Up">▲</button><button data-input="6" aria-label="Left">◀</button><button data-input="5" aria-label="Down">▼</button><button data-input="7" aria-label="Right">▶</button></div>
+    <div class="direction-controls"><div id="stick" class="analog-stick" role="application" aria-label="Analog stick"><span></span></div>
+    <div id="dpad" class="dpad" role="group" aria-label="Directional pad"><button data-input="4" aria-label="Up">▲</button><button data-input="6" aria-label="Left">◀</button><button data-input="5" aria-label="Down">▼</button><button data-input="7" aria-label="Right">▶</button></div></div>
     <div class="middle-buttons"><button data-input="2">Select</button><button data-input="3">Start</button><button data-input="10">L</button><button data-input="11">R</button><button data-input="12" id="touchZ">Z / L2</button></div>
-    <div id="cButtons" class="c-buttons" hidden><button data-axis="3,-1" aria-label="C Up">C▲</button><button data-axis="2,-1" aria-label="C Left">C◀</button><button data-axis="3,1" aria-label="C Down">C▼</button><button data-axis="2,1" aria-label="C Right">C▶</button></div>
-    <div class="face-buttons"><button data-input="1" id="touchY">Y</button><button data-input="9" id="touchX">X</button><button data-input="0" id="touchB">B</button><button data-input="8" id="touchA" class="action-a">A</button></div>
+    <div class="action-controls"><div id="cButtons" class="c-buttons" hidden><button data-axis="3,-1" aria-label="C Up">C▲</button><button data-axis="2,-1" aria-label="C Left">C◀</button><button data-axis="3,1" aria-label="C Down">C▼</button><button data-axis="2,1" aria-label="C Right">C▶</button></div>
+    <div class="face-buttons"><button data-input="1" id="touchY">Y</button><button data-input="9" id="touchX">X</button><button data-input="0" id="touchB">B</button><button data-input="8" id="touchA" class="action-a">A</button></div></div>
   </div>
   <footer class="play-footer"><span id="playStatus" role="status" aria-live="polite">Ready</span><button id="touchToggle">Touch controls</button></footer>
 </main>
