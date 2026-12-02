@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-r2.1",
-  "generatedAt": "2026-12-02T06:58:00.000Z",
+  "version": "2.15.0-r2.2",
+  "generatedAt": "2026-12-02T07:10:00.000Z",
   "fileCount": 593,
-  "totalBytes": 36086600,
+  "totalBytes": 36086842,
   "files": [
     {
       "path": "adventure/game.json",
@@ -272,8 +272,8 @@
     },
     {
       "path": "comic-reader/reader.js",
-      "bytes": 37731,
-      "sha256": "0b64f73fc936f0c1204fe8011836573707f684421939e5c2ff42da86d248abdb"
+      "bytes": 37806,
+      "sha256": "0065bb0b0d2cf79895280eae09a8f3148dcfdbad3b84bd8e9b9d2027632a4dd7"
     },
     {
       "path": "comic-reader/README.md",
@@ -2317,8 +2317,8 @@
     },
     {
       "path": "retro/r2-library.mjs",
-      "bytes": 9407,
-      "sha256": "eed704851e5738e3ff389e51c155df5100775e187c8a1a8e2b65f12f8c707cba"
+      "bytes": 9574,
+      "sha256": "9b375baf22ac76f4ad41fafcb38755d739d9a42f4d516f3f03db0951960ef863"
     },
     {
       "path": "retro/README.md",
