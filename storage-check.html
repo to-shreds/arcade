@@ -12,7 +12,7 @@
 </head>
 <body><main>
 <h1>Private storage connection check</h1>
-<small>Diagnostic revision 3</small>
+<small>Diagnostic revision 4</small>
 <p>Test the production Worker directly, without saving your password or changing your Arcade settings.</p>
 <small>Worker: r2-webdav.jonathanjablon.workers.dev</small>
 <form id="checkForm" novalidate>
@@ -124,7 +124,7 @@ form.addEventListener('submit',async event=>{
     let encoded=false;
     let authed=await probe(token);
     lines.push('With password: '+describe(authed),safeMetadata(authed));
-    if(authed.status===401&&['r2-auth-check-1','r2-layout-check-1'].includes(authed.revision)&&authed.reason==='key-rejected'&&/^[A-Za-z0-9_-]+$/.test(token)){
+    if(authed.status===401&&['r2-auth-check-1','r2-layout-check-1','r2-flex-layout-1'].includes(authed.revision)&&authed.reason==='key-rejected'&&/^[A-Za-z0-9_-]+$/.test(token)){
       const alternate=await probe(token,fetch,true);
       lines.push('Alternate encoding: '+describe(alternate),safeMetadata(alternate));
       if(alternate.status===200&&!alternate.invalid){authed=alternate;encoded=true;}

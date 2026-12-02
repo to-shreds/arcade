@@ -1,5 +1,5 @@
 import {RetroLibrary,filterGames,hashBlob,safeAssetUrl,displayTitle} from './library.mjs';
-import {readConfig,listCollection,downloadObject,mountStorageSettings} from './r2-library.mjs';
+import {readConfig,listCollection,downloadObject,mountStorageSettings,privateRomSystem} from './r2-library.mjs';
 import {SYSTEMS,getSystem,systemsForFile,coreCapability} from './systems.mjs';
 import {RetroEmulator} from './emulator.mjs';
 import {ControllerHub,inputValues,controlNames,EMPTY_INPUT} from './controllers.mjs';
@@ -90,7 +90,7 @@ async function refreshLibrary(){
     if(controller.signal.aborted||refreshAbort!==controller)return;
     if(github.status==='fulfilled')games=github.value.games;
     r2Files=privateList.status==='fulfilled'?privateList.value.flatMap(item=>{
-      const parts=item.key.split('/'),system=getSystem(parts[1]),fileName=parts.at(-1);
+      const parts=item.key.split('/'),system=privateRomSystem(item.key),fileName=parts.at(-1);
       if(!system||fileName.length>255||!system.extensions.some(ext=>fileName.toLowerCase().endsWith('.'+ext)))return [];
       return [{...item,system:system.id,fileName,title:displayTitle(fileName)}];
     }):[];
