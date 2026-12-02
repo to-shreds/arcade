@@ -222,7 +222,11 @@ export class RetroLibrary {
   favorites(){return [...this.preferences().favorites];}
   recent(){return [...this.preferences().recent];}
   toggleFavorite(id){const preferences=this.preferences(),set=new Set(preferences.favorites);set.has(id)?set.delete(id):set.add(id);preferences.favorites=[...set];this.storePreferences(preferences);return set.has(id);}
-  markPlayed(id){const preferences=this.preferences();preferences.recent=[id,...preferences.recent.filter(other=>other!==id)].slice(0,50);return this.storePreferences(preferences);}
+  recentSources(){const p=this.preferences(),sources=p.values.recentR2||{};return Object.fromEntries(p.recent.flatMap(id=>{const s=sources[id];return s&&typeof s.r2Endpoint==='string'&&s.r2Endpoint.length<=512&&typeof s.r2Key==='string'&&s.r2Key.length<=1024&&typeof s.r2Version==='string'&&s.r2Version.length<=256?[[id,{r2Endpoint:s.r2Endpoint,r2Key:s.r2Key,r2Version:s.r2Version}]]:[];}));}
+  markPlayed(id,game){const sources=this.recentSources(),preferences=this.preferences();preferences.recent=[id,...preferences.recent.filter(other=>other!==id)].slice(0,50);
+    if(game?.id===id&&typeof game.r2Endpoint==='string'&&game.r2Endpoint.length<=512&&typeof game.r2Key==='string'&&game.r2Key.length<=1024&&typeof game.r2Version==='string'&&game.r2Version.length<=256)sources[id]={r2Endpoint:game.r2Endpoint,r2Key:game.r2Key,r2Version:game.r2Version};
+    preferences.values={...preferences.values,recentR2:Object.fromEntries(preferences.recent.filter(key=>Object.hasOwn(sources,key)).map(key=>[key,sources[key]]))};return this.storePreferences(preferences);
+  }
   getPreference(key,fallback=null){const values=this.preferences().values;return Object.hasOwn(values,key)?values[key]:fallback;}
   setPreference(key,value){if(typeof key!=='string'||key.length>200||['__proto__','prototype','constructor'].includes(key))fail('Invalid preference key.');const preferences=this.preferences();preferences.values={...preferences.values,[key]:value};return this.storePreferences(preferences);}
   async putSetting(id,value){return this.write('settings',{id,value});}
