@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.14.4-grade2.1",
-  "generatedAt": "2026-12-02T00:18:00.000Z",
+  "version": "2.14.4-grade2.2",
+  "generatedAt": "2026-12-02T00:32:15.220Z",
   "fileCount": 556,
-  "totalBytes": 30636264,
+  "totalBytes": 30639550,
   "files": [
     {
       "path": "adventure/game.json",
@@ -542,8 +542,8 @@
     },
     {
       "path": "math/grade2.html",
-      "bytes": 19233,
-      "sha256": "dea09612544eb770666f051d0e9b7877d1fb25790651932db05f6bd360c32def"
+      "bytes": 22518,
+      "sha256": "d2d854823e82c01edd6dd9ef81a7713e6eceeea5bffc90f2c519df9ce98947c3"
     },
     {
       "path": "math/icon.png",
@@ -552,8 +552,8 @@
     },
     {
       "path": "math/index.html",
-      "bytes": 114333,
-      "sha256": "7dc9dcdaac099e8a54b7cd25c3db501cac21df463795196018c8b7e9be3a93c5"
+      "bytes": 114334,
+      "sha256": "59bb28ac27baa6e6414cc3952477ffff2570fa48e0abb843e34a4705800ef99b"
     },
     {
       "path": "maze/game.json",
