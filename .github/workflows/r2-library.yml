@@ -5,6 +5,10 @@ on:
       - 'retro/r2-library.mjs'
       - 'tools/test-r2-library.mjs'
       - 'retro/app.mjs'
+      - 'retro/library-view.mjs'
+      - 'retro/index.html'
+      - 'retro/retro.css'
+      - 'tools/test-retro-app-browser.mjs'
       - 'comic-reader/reader.js'
       - 'arcade-shell.js'
 jobs:
@@ -16,5 +20,5 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tools/test-r2-library.mjs
-      - run: node --check retro/app.mjs && node --check arcade-shell.js
+      - run: node --check retro/app.mjs && node --check retro/library-view.mjs && node --check arcade-shell.js
       - run: node --input-type=module --check < comic-reader/reader.js
