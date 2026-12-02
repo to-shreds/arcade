@@ -3,6 +3,7 @@ import {
   supportedFile, extensionOf, naturalCompare, imageEntries, githubLibrary, localBook,
   spreadStart, nextPage, previousPage, formatSize
 } from './core.mjs';
+import {readConfig,listCollection,downloadObject,mountStorageSettings,storageInternetAllowed} from '../retro/r2-library.mjs';
 
 const $ = id => document.getElementById(id);
 const UI = Object.fromEntries([
@@ -11,7 +12,7 @@ const UI = Object.fromEntries([
   'prevPage','nextPage','pageSlider','pageCounter','modal','closeMenu','fitMode','readingMode',
   'direction','bookmarkBtn','showBookmarks','keepOffline','removeOffline','menuLibrary',
   'menuHome','menuStatus','bookmarkModal','bookmarksList','closeBookmarks','pageModal',
-  'pageInput','pageForm','closePageInput'
+  'pageInput','pageForm','closePageInput','r2StorageSettings'
 ].map(id => [id, $(id)]));
 const PREF_KEY = 'arcade.comics.preferences.v1';
 const PROGRESS_KEY = 'arcade.comics.progress.v1';
@@ -165,7 +166,7 @@ function renderShelf() {
   UI.books.replaceChildren();
   if (!list.length) {
     const empty = document.createElement('p'); empty.className = 'status';
-    empty.textContent = term ? 'No matching comics.' : 'No comics yet. Upload CBZ or PDF files to Misc/cbz, or tap Open CBZ or PDF.';
+    empty.textContent = term ? 'No matching comics.' : 'No comics yet. Add CBZ or PDF files to private storage or Misc/cbz, or open a local file.';
     UI.books.append(empty); return;
   }
   for (const book of list) {
@@ -180,7 +181,7 @@ function renderShelf() {
     }
     const title = document.createElement('span'); title.className='title'; title.textContent=book.title;
     const info = document.createElement('span'); info.className='meta';
-    info.textContent = `${book.kind.toUpperCase()} · ${book.source==='local' ? 'Device' : 'GitHub'}${meta?.saved ? ' · Saved' : ''}${book.size ? ' · '+formatSize(book.size) : ''}`;
+    info.textContent = `${book.kind.toUpperCase()} · ${book.source==='local' ? 'Device' : book.source==='r2'?'Private storage':'GitHub'}${meta?.saved ? ' · Saved' : ''}${book.size ? ' · '+formatSize(book.size) : ''}`;
     button.append(cover,title,info);
     const s = progress[book.id];
     if (s && Number.isInteger(s.page) && s.count > 1) {
@@ -191,24 +192,35 @@ function renderShelf() {
     button.addEventListener('click', () => openBook(book)); UI.books.append(button);
   }
 }
-async function refreshLibrary() {
-  if (libraryRequest) libraryRequest.abort();
-  const controller = new AbortController(); libraryRequest = controller;
-  UI.refresh.disabled = true; status('Checking GitHub library…');
-  try {
-    const response = await fetch(GITHUB_API, { signal:controller.signal, headers: { Accept: 'application/vnd.github+json' }, cache:'no-store' });
-    if (response.status === 404) { books = books.filter(b => b.source === 'local'); status('GitHub folder Misc/cbz is empty or not yet created. Local books still work.'); return; }
-    if (!response.ok) throw new Error(response.status === 403 ? 'GitHub temporarily refused the listing (possibly an API rate limit).' : `GitHub returned HTTP ${response.status}.`);
-    const result = await response.json();
-    if (!Array.isArray(result)) throw new Error('GitHub did not return a directory listing.');
-    books = [...books.filter(b => b.source === 'local'), ...githubLibrary(result)];
-    const n = books.filter(b => b.source === 'github').length;
-    status(`${n} book${n===1?'':'s'} available on GitHub${metadata.size ? ' · Offline copies are available below' : ''}.`);
-  } catch(e) {
-    if (controller.signal.aborted) return;
-    status(`Couldn't refresh GitHub: ${e.message}. Saved books and local files still work.`, true);
-  } finally { if (libraryRequest === controller) { libraryRequest = null; UI.refresh.disabled = false; renderShelf(); } }
+function privateBook(item){
+  const name=item.key.split('/').at(-1);if(!supportedFile(name))return null;
+  return {id:'r2:'+item.endpoint+':'+item.key,name,title:name.replace(/\.(cbz|pdf)$/i,'').replace(/_+/g,' '),kind:extensionOf(name),source:'r2',size:item.size,r2Item:item};
 }
+async function refreshLibrary() {
+  if(libraryRequest)libraryRequest.abort();
+  const controller=new AbortController();libraryRequest=controller;
+  UI.refresh.disabled=true;status('Checking libraries…');
+  const config=readConfig();
+  async function github(){
+    if(!storageInternetAllowed())return [];
+    const response=await fetch(GITHUB_API,{signal:controller.signal,headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(response.status===404)return [];
+    if(!response.ok)throw Error('GitHub returned HTTP '+response.status+'.');
+    const result=await response.json();if(!Array.isArray(result))throw Error('GitHub did not return a directory listing.');
+    return githubLibrary(result);
+  }
+  try {
+    const [gh,cloud]=await Promise.allSettled([github(),config&&storageInternetAllowed()?Promise.all([listCollection(config,'comics',{signal:controller.signal}),listCollection(config,'books',{signal:controller.signal})]).then(lists=>lists.flat().map(privateBook).filter(Boolean)):Promise.resolve([])]);
+    if(controller.signal.aborted||libraryRequest!==controller)return;
+    books=[...books.filter(b=>b.source==='local'),...(gh.status==='fulfilled'?gh.value:books.filter(b=>b.source==='github')),...(cloud.status==='fulfilled'?cloud.value:[])];
+    const messages=[books.filter(b=>b.source==='github').length+' GitHub books',...(config&&storageInternetAllowed()?[books.filter(b=>b.source==='r2').length+' private books']:[]),gh.status==='rejected'?gh.reason?.message:'',cloud.status==='rejected'?cloud.reason?.message:''].filter(Boolean);
+    status(messages.join(' · '),gh.status==='rejected'||cloud.status==='rejected');
+  }finally{if(libraryRequest===controller){libraryRequest=null;UI.refresh.disabled=false;renderShelf();}}
+}
+function privateStorageChanged(){
+  libraryRequest?.abort();currentDownload?.abort();books=books.filter(b=>b.source!=='r2');renderShelf();refreshLibrary().catch(e=>status(e.message,true));
+}
+function restrictPrivateInternet(){if(!storageInternetAllowed()){libraryRequest?.abort();currentDownload?.abort();books=books.filter(b=>b.source!=='r2');renderShelf();}}
 async function readRemote(book) {
   currentDownload = new AbortController();
   const signal=currentDownload.signal;
@@ -478,11 +490,16 @@ async function openBook(book) {
   updateControls();readerStatus(`Opening ${book.title}…`);
   try {
     let blob = book.file;
-    const offline = metadata.get(book.id)?.saved;
+    const savedMeta=metadata.get(book.id);
+    const offline=savedMeta?.saved&&(!book.r2Item||savedMeta.r2Version===book.r2Item.version||!storageInternetAllowed());
     if(offline)blob=await databaseGet('files',book.id) || blob;
     if(!blob) {
-      if(book.source==='github')blob=await readRemote(book);
-      else throw new Error('Choose the original file again to reopen this book.');
+      if(book.source==='github'){if(!storageInternetAllowed())throw Error('Go online to download this book, or use an offline copy.');blob=await readRemote(book);}
+      else if(book.source==='r2'){
+        const config=readConfig();if(!config||!book.r2Item)throw Error('Connect private storage and refresh the library.');
+        currentDownload=new AbortController();
+        blob=await downloadObject(config,book.r2Item,{signal:currentDownload.signal,onProgress:(loaded,total)=>readerStatus('Downloading '+book.title+': '+Math.round(100*loaded/total)+'%')});
+      }else throw new Error('Choose the original file again to reopen this book.');
     }
     if(generation!==documentGeneration)return;
     activeBlob=blob;
@@ -497,7 +514,7 @@ async function openBook(book) {
     readerStatus(`Could not open this book: ${e.message}`);
     UI.pages.replaceChildren();
     UI.continuous.hidden=true;
-  }finally { currentDownload=null; }
+  }finally { if(generation===documentGeneration)currentDownload=null; }
 }
 function toggleBookmark() {
   if(!activeBook || !count)return;
@@ -520,7 +537,7 @@ async function keepOffline() {
   try {
     const existing=metadata.get(activeBook.id)||{};
     const meta={...existing,id:activeBook.id,name:activeBook.name,title:activeBook.title,
-      kind:activeBook.kind,source:activeBook.source,size:activeBlob.size,saved:true};
+      kind:activeBook.kind,source:activeBook.source,size:activeBlob.size,saved:true,...(activeBook.r2Item?{r2Version:activeBook.r2Item.version}: {})};
     await saveOfflineFile(activeBook.id,activeBlob,meta);
     menuStatus('Saved. This book can now open without Internet.');
     updateControls();
@@ -620,6 +637,10 @@ function bind() {
     await openBook(book);
   });
   UI.refresh.addEventListener('click',refreshLibrary);UI.search.addEventListener('input',renderShelf);
+  mountStorageSettings(UI.r2StorageSettings,{onChange:privateStorageChanged});
+  window.addEventListener('storage',event=>{if(event.key==='arcade.content-storage.v1'||event.key===null)privateStorageChanged();});
+  window.addEventListener('offline',restrictPrivateInternet);window.addEventListener('arcademultiplayerchange',restrictPrivateInternet);
+  window.addEventListener('pagehide',()=>{libraryRequest?.abort();currentDownload?.abort();});
   UI.backShelf.addEventListener('click',closeBook);UI.menuLibrary.addEventListener('click',closeBook);
   UI.menuBtn.addEventListener('click',()=>{UI.fitMode.value=preferences.fit;UI.readingMode.value=preferences.mode;UI.direction.value=preferences.direction;menuStatus('');updateControls();openModal(UI.modal);});
   UI.closeMenu.addEventListener('click',closeModals);UI.closeBookmarks.addEventListener('click',closeModals);
