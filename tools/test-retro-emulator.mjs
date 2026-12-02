@@ -218,15 +218,30 @@ try {
     const stream=await testEmulator.captureStream();
     const audioContext=new AudioContext();await audioContext.resume();const analyser=audioContext.createAnalyser();
     const source=audioContext.createMediaStreamSource(stream);source.connect(analyser);const samples=new Float32Array(analyser.fftSize);
-    await new Promise(resolve=>setTimeout(resolve,400));analyser.getFloatTimeDomainData(samples);
-    const rms=Math.sqrt(samples.reduce((sum,n)=>sum+n*n,0)/samples.length);
+    // Keep the analysis graph active without playing a second copy of the tone.
+    const sink=audioContext.createGain();sink.gain.value=0;analyser.connect(sink);sink.connect(audioContext.destination);
+    // Sources can initialize after capture starts. Wait for measured audio, not
+    // a fixed delay shorter than the adapter's source-discovery interval.
+    const started=performance.now(),measurements=[];let rms=0;
+    do {
+      await new Promise(resolve=>setTimeout(resolve,100));analyser.getFloatTimeDomainData(samples);
+      const measured=Math.sqrt(samples.reduce((sum,n)=>sum+n*n,0)/samples.length);
+      rms=Math.max(rms,measured);measurements.push({elapsedMs:Math.round(performance.now()-started),rms:measured});
+    } while(rms<=0.005 && performance.now()-started<5000);
+    const nativeAudio=testEmulator.frame.contentWindow.EJS_emulator.gameManager.Module.AL.currentCtx;
+    const audioDiagnostics={measurements,analysisContext:audioContext.state,analysisTime:audioContext.currentTime,
+      emulatorContext:nativeAudio?.audioCtx?.state,emulatorTime:nativeAudio?.audioCtx?.currentTime,
+      sourceGains:Object.values(nativeAudio?.sources||{}).filter(Boolean).map(entry=>entry.gain?.gain?.value),
+      tracks:stream.getAudioTracks().map(track=>({state:track.readyState,muted:track.muted,enabled:track.enabled}))};
     // TPAAAP is the native six-letter Game Genie encoding for $8100 = $16.
     const applied=await testEmulator.applyCheats([{name:'Change test palette',code:'TPAAAP',enabled:true}]);
     await new Promise(resolve=>setTimeout(resolve,250));const cheatColor=await pixel();
     await testEmulator.applyCheats([]);await new Promise(resolve=>setTimeout(resolve,250));const restoredColor=await pixel();
-    source.disconnect();await audioContext.close();testEmulator.stopCapture();await testEmulator.stop();
-    return {rms,originalColor,cheatColor,restoredColor,backupBytes:applied.backup?.length||0,biosBytes};
+    source.disconnect();analyser.disconnect();sink.disconnect();await audioContext.close();testEmulator.stopCapture();await testEmulator.stop();
+    return {rms,audioDiagnostics,originalColor,cheatColor,restoredColor,backupBytes:applied.backup?.length||0,biosBytes};
   });
+  await writeFile(resolve(root,'test-results/retro-smoke/audio-evidence.json'),JSON.stringify(audioAndGenie,null,2)+'\n');
+  console.log('NES audio evidence:',JSON.stringify(audioAndGenie));
   assert.deepEqual(audioAndGenie.biosBytes,[1,2,3],'Supplied BIOS files preserve their exact names and contents');
   assert(audioAndGenie.rms>0.005,'Captured emulator audio contains the generated APU signal');
   assert.notDeepEqual(audioAndGenie.originalColor,audioAndGenie.cheatColor,'Native Game Genie changes the ROM palette value');
@@ -234,7 +249,7 @@ try {
   assert(audioAndGenie.backupBytes>0,'Applying cheats returns a pre-cheat save-state backup');
   assert.deepEqual(outsideRequests,[],'Cached console playback makes no external network requests');
   assert.deepEqual(errors,[],'No uncaught browser errors');
-  console.log('PASS original NES audio and Game Genie:',JSON.stringify(audioAndGenie));
+  console.log('PASS original NES audio, native Game Genie effect and removal, cheat backup, and supplied BIOS filename');
   await writeFile(resolve(root,'test-results/retro-smoke/results.json'),JSON.stringify({
     testedAt:new Date().toISOString(),emulatorVersion:'4.2.3',browser:await browser.version(),
     unitChecks:checked,n64:{core:info.core,stateBytes:inputResult.stateBytes,nativeSavePath:inputResult.savePath,fourPorts:true,capturedLitPixels:inputResult.localLitPixels},

@@ -42,8 +42,15 @@ jobs:
           npm run test:retro
           npm test --prefix cloudflare/chess-worker
           node --test multiplayer/test/*.test.mjs
-      - name: Verify real engines, offline storage, menus, and WebRTC
-        run: npm run test:retro:browser
+      - name: Verify offline storage, menus, and transport guards
+        run: |
+          node tools/test-retro-library-browser.mjs
+          node tools/test-retro-runtime-browser.mjs
+          node tools/test-retro-app-browser.mjs
+      - name: Verify real room video, audio, and remote controller delivery
+        run: node tools/test-retro-rooms-browser.mjs
+      - name: Verify real N64 and NES engines, capture, saves, and cheats
+        run: node tools/test-retro-emulator.mjs --browser
       - name: Verify catalog, shell, and complete offline release
         run: |
           node tools/test-catalog-browser.mjs

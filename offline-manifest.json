@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "version": "2.15.0-retro.1",
-  "generatedAt": "2026-12-02T04:41:23.391Z",
+  "version": "2.15.0-retro.2",
+  "generatedAt": "2026-12-02T04:48:22.047Z",
   "fileCount": 592,
   "totalBytes": 36069022,
   "files": [
@@ -2298,7 +2298,7 @@
     {
       "path": "retro/index.html",
       "bytes": 15042,
-      "sha256": "b75ad5549598e91b69874880ac67a1ed92f323c535044fe0b61e079eff66eb30"
+      "sha256": "6847293f2795bd7d8570aa24dce0d1a3e8fc11eafe1fa84ec0080d1f4701b2f1"
     },
     {
       "path": "retro/library.mjs",
