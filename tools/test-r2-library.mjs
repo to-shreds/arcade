@@ -35,3 +35,17 @@ test('chunked private downloads do not require Content-Length but still validate
  await assert.rejects(download([1,2,3]),/Incomplete/);
  await assert.rejects(download([1,2,3,4,5]),/exceeded/);
 });
+
+test('any nonempty key works without application length or character restrictions',async()=>{
+ for(const token of ['a','short','password!@#$%',' leading and trailing ','café 🔑','a'.repeat(512),'!'.repeat(1024)]){
+  const input={...config,token};
+  assert.equal(normalizeConfig(input).token,token);
+  await listCollection(input,'roms',{canUseInternet:internet,fetchImpl:async(url,init)=>{
+   const expected=/^[A-Za-z0-9_-]+$/.test(token)?'Bearer '+token:'ArcadeKey '+Buffer.from(token,'utf8').toString('base64');
+   assert.equal(init.headers.Authorization,expected);
+   assert.equal(new URL(url).searchParams.has('token'),false);
+   return Response.json({version:1,objects:[],cursor:null});
+  }});
+ }
+ assert.throws(()=>normalizeConfig({...config,token:''}),/Enter your read-only access key/);
+});
