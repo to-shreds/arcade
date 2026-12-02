@@ -1,0 +1,29 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeConfig,listCollection,downloadObject} from '../retro/r2-library.mjs';
+const config={endpoint:'https://arcade.test.workers.dev',token:'a'.repeat(40)};
+const item={key:'Comics/Series/A #1.cbz',size:4,etag:'abcd',version:'v1'};
+const internet=()=>true;
+test('private catalog pages, auth headers and no credential in URL',async()=>{
+ let calls=0;
+ const result=await listCollection(config,'comics',{canUseInternet:internet,fetchImpl:async(url,init)=>{
+  assert.equal(init.headers.Authorization,'Bearer '+config.token);assert.equal(init.redirect,'error');assert.equal(init.credentials,'omit');assert.ok(!url.includes(config.token));
+  assert.equal(new URL(url).searchParams.get('cursor'),calls?'next':null);
+  return Response.json({version:1,objects:calls++?[]:[item],cursor:calls===1?'next':null});
+ }});
+ assert.equal(calls,2);assert.deepEqual(result,[{...item,endpoint:config.endpoint}]);
+});
+test('stream size and etag checks',async()=>{
+ const record={...item,endpoint:config.endpoint};let progress=0;
+ const download=(body,etag='"abcd"')=>downloadObject(config,record,{canUseInternet:internet,onProgress:n=>progress=n,fetchImpl:async(url,init)=>{
+  assert.equal(new URL(url).searchParams.get('key'),item.key);assert.equal(init.headers['If-Match'],'"abcd"');
+  return new Response(new Uint8Array(body),{headers:{etag,'content-length':'4'}});
+ }});
+ assert.equal((await download([1,2,3,4])).size,4);assert.equal(progress,4);
+ await assert.rejects(download([1,2,3]),/Incomplete/);await assert.rejects(download([1,2,3,4,5]),/exceeded/);
+ await assert.rejects(download([1,2,3,4],'"different"'),/changed/);
+});
+test('offline and invalid endpoints fail before network',async()=>{
+ assert.throws(()=>normalizeConfig({...config,endpoint:'http://arcade.test.workers.dev'}));
+ await assert.rejects(listCollection(config,'roms',{canUseInternet:()=>false,fetchImpl:()=>assert.fail('network')}),/offline/);
+});
