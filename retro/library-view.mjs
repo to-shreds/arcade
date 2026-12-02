@@ -5,17 +5,20 @@ export const PAGE_SIZE=100;
 const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
 const identity=g=>JSON.stringify([g.r2Endpoint,g.r2Key,g.r2Version]);
 const remoteIdentity=g=>JSON.stringify([g.endpoint,g.key,g.version]);
-export function libraryRows(games,remote,{query='',system='',view='all',favorites=[],recent=[],downloaded=[],online=true}={}){
+export function libraryRows(games,remote,{query='',system='',view='all',favorites=[],recent=[],recentSources={},downloaded=[],online=true}={}){
  const cached=new Set(downloaded),existing=new Set(games.filter(g=>g.r2Endpoint&&g.r2Key&&g.r2Version).map(identity));
  const source=view==='offline'?games.filter(g=>cached.has(g.id)):games;
  const rows=filterGames(source,{query,system,view,favorites,recent}).map(game=>({game,remote:false,title:game.title,system:game.system}));
- const needle=String(query).trim().toLocaleLowerCase();
- if(view==='all'&&online)for(const game of remote){
+ const needle=String(query).trim().toLocaleLowerCase(),history=new Map(recent.map((id,index)=>[id,index])),remoteHistory=new Map();
+ for(const id of recent){const s=recentSources[id];if(s&&!remoteHistory.has(identity(s)))remoteHistory.set(identity(s),history.get(id));}
+ if((view==='all'||view==='recent')&&online)for(const game of remote){
+  if(view==='recent'&&!remoteHistory.has(remoteIdentity(game)))continue;
   if((system&&game.system!==system)||existing.has(remoteIdentity(game)))continue;
   if(needle&&!((game.title+' '+(getSystem(game.system)?.label||'')).toLocaleLowerCase().includes(needle)))continue;
   rows.push({game,remote:true,title:game.title,system:game.system});
  }
- if(view!=='recent')rows.sort((a,b)=>collator.compare(a.title,b.title)||collator.compare(a.system,b.system));
+ if(view==='recent'){const rank=row=>row.remote?remoteHistory.get(remoteIdentity(row.game)):history.get(row.game.id);rows.sort((a,b)=>rank(a)-rank(b));}
+ else rows.sort((a,b)=>collator.compare(a.title,b.title)||collator.compare(a.system,b.system));
  return rows;
 }
 export function pageRows(rows,page=0){
