@@ -6,6 +6,10 @@ on:
       - 'tools/test-r2-library.mjs'
       - 'retro/app.mjs'
       - 'retro/library-view.mjs'
+      - 'retro/library.mjs'
+      - 'retro/controllers.mjs'
+      - 'retro/play-presentation.mjs'
+      - 'tools/test-retro-input-cheats.mjs'
       - 'retro/index.html'
       - 'retro/retro.css'
       - 'tools/test-retro-app-browser.mjs'
@@ -19,8 +23,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tools/test-r2-library.mjs
-      - run: node --check retro/app.mjs && node --check retro/library-view.mjs && node --check arcade-shell.js
+      - run: node --test tools/test-r2-library.mjs tools/test-retro-input-cheats.mjs tools/test-retro-library.mjs
+      - run: node --check retro/app.mjs && node --check retro/library-view.mjs && node --check retro/play-presentation.mjs && node --check arcade-shell.js
       - run: node --input-type=module --check < comic-reader/reader.js
       - run: npm ci
       - run: npx playwright install --with-deps chromium
