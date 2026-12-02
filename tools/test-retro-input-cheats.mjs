@@ -126,3 +126,45 @@ test('database fetch accepts only the selected pinned catalog entry and rejects 
   assert.equal(result.cheats.length,1);assert.equal(requested,`https://raw.githubusercontent.com/libretro/libretro-database/${index.commit}/cht/Nintendo%2064/Fixture%20(USA).cht`);
   await assert.rejects(()=>loadDatabaseCheats(index,{...entry,path:'cht/../evil'},()=>{throw Error('Should not fetch');}),/Unknown/);
 });
+
+test('digital consoles accept joystick direction and preserve separately held D-pad and face input',()=>{
+ const {controller,output}=hub();controller.setSystem('nes');controller.setMenuOpen(false);
+ const latest=()=>new Map(output.map(v=>[v.port,inputValues(v.snapshot)])).get(0);
+ controller.touchDpad(-1,0);controller.touchAxis(0,-1);controller.touchButton(0,true);
+ assert.equal(latest()[6],1);assert.equal(latest()[4],1);assert.equal(latest()[0],1);
+ controller.touchAxis(0,0);assert.equal(latest()[4],0);assert.equal(latest()[6],1);
+ controller.touchDpad(0,0);assert.equal(latest()[6],0);assert.equal(latest()[0],1);
+ controller.clearTouch();assert.deepEqual(latest(),Array(24).fill(0));
+ const device=pad();device.axes=[-.9,.9,0,0];press(device,12);
+ const digital=inputValues(padSnapshot(device,defaultProfile('nes'),'nes'));
+ assert.equal(digital[4],1);assert.equal(digital[5],1);assert.equal(digital[6],1);
+ const analog=inputValues(padSnapshot(device,defaultProfile('n64'),'n64'));
+ assert.equal(analog[6],0);assert.equal(analog[5],0);assert.ok(analog[17]>0);
+ controller.setSystem('n64');controller.touchAxis(1,0);controller.touchDpad(0,1);
+ assert.equal(latest()[16],32767);assert.equal(latest()[5],1);assert.equal(latest()[7],0);
+ controller.setMenuOpen(true);assert.deepEqual(latest(),Array(24).fill(0));
+});
+test('expanded presentation uses native landscape instead of unsupported WebView fullscreen',async()=>{
+ const {createPlayPresentation}=await import('../retro/play-presentation.mjs');
+ const calls=[],classes=new Set(),listeners={};
+ const target={classList:{toggle:(name,on)=>on?classes.add(name):classes.delete(name)},requestFullscreen(){throw Error('Native WebView must not request fullscreen')}};
+ const doc={documentElement:target,fullscreenEnabled:true,addEventListener:(n,f)=>listeners[n]=f};
+ const win={ArcadeNative:{setGameOrientation:value=>calls.push(value)}};
+ const p=createPlayPresentation({document:doc,window:win});
+ await p.enter();assert.equal(p.expanded,true);assert.ok(classes.has('retro-expanded'));assert.deepEqual(calls,['landscape']);
+ p.leave();assert.equal(p.expanded,false);assert.ok(!classes.has('retro-expanded'));assert.deepEqual(calls,['landscape','any']);
+});
+test('fullscreen attempts synchronously, keeps dialogs inside the root, and falls back without throwing',async()=>{
+ const {createPlayPresentation}=await import('../retro/play-presentation.mjs');
+ let requests=0,unlocks=0,exits=0,lock='';const listeners={};const classes=new Set();
+ const target={classList:{toggle:(n,on)=>on?classes.add(n):classes.delete(n)}};
+ const doc={documentElement:target,fullscreenEnabled:true,fullscreenElement:null,addEventListener:(n,f)=>listeners[n]=f,exitFullscreen:async()=>{exits++;doc.fullscreenElement=null;listeners.fullscreenchange?.();}};
+ target.requestFullscreen=()=>{requests++;doc.fullscreenElement=target;return Promise.resolve();};
+ const win={screen:{orientation:{lock:async v=>{lock=v},unlock:()=>unlocks++}}};
+ const p=createPlayPresentation({document:doc,window:win});
+ const pending=p.enter();assert.equal(requests,1);await pending;assert.equal(doc.fullscreenElement,target);assert.equal(lock,'landscape');
+ p.leave();assert.equal(exits,1);assert.equal(unlocks,1);assert.equal(p.expanded,false);
+ target.requestFullscreen=()=>{requests++;return Promise.reject(Error('Fullscreen not supported'))};
+ await p.enter();assert.equal(p.expanded,true);assert.ok(classes.has('retro-expanded'));p.leave();
+ doc.fullscreenEnabled=false;await p.enter();assert.equal(requests,2);assert.equal(p.expanded,true);p.leave();
+});
