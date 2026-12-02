@@ -16,9 +16,11 @@
   <section class="library-tools" aria-label="Game library tools"><button id="loadLocal" class="primary"><svg><use href="#pad"/></svg> Open game file</button><button id="joinRoom">Join room</button><button id="controllerManager">Controllers <span id="padCount">0</span></button><button id="refresh" aria-label="Refresh game library">↻</button></section>
   <section class="search-tools"><input id="search" type="search" placeholder="Find a game" aria-label="Search games" autocomplete="off"><select id="viewFilter" aria-label="Library view"><option value="all">All games</option><option value="favorites">Favorites</option><option value="recent">Recently played</option><option value="offline">Downloaded</option></select></section>
   <nav id="systems" class="system-tabs" aria-label="Filter by console"></nav>
+  <div class="library-summary"><span id="visibleCount" aria-live="polite">0 games</span><button id="recommendGames" type="button">AI recommendations</button></div>
   <button id="cancelR2Download" type="button" hidden>Cancel private download</button>
   <p id="libraryStatus" class="status" role="status" aria-live="polite">Loading game library…</p>
-  <section id="gameGrid" class="game-grid" aria-label="Games"></section>
+  <section id="gameGrid" class="game-grid game-list" aria-label="Games"></section>
+  <nav id="libraryPager" class="library-pager" aria-label="Game list pages" hidden><button id="previousGames" type="button">Previous</button><span id="pageInfo"></span><button id="nextGames" type="button">Next</button></nav>
   <section id="emptyLibrary" class="empty-library" hidden><svg><use href="#pad"/></svg><h2>Ready for your games</h2><p>Open a game from this device, or add games to GitHub or your private Arcade storage. Games appear here automatically after the library updates.</p><a href="https://github.com/to-shreds/Misc/tree/main/ROMs" target="_blank" rel="noopener noreferrer">Open the ROMs folder</a><p class="muted">N64 · NES · SNES · Game Boy · Genesis · PlayStation · more</p></section>
   <footer class="library-footer"><span id="gameCount">0 games</span><span>Misc / ROMs</span><button id="about">About &amp; licenses</button></footer>
 </main>
@@ -49,10 +51,23 @@
 <div id="pickerOverlay" class="modal" hidden><section class="dialog compact" role="dialog" aria-modal="true" aria-labelledby="pickerTitle"><header class="dialog-header"><h2 id="pickerTitle">Choose a console</h2><button data-close="pickerOverlay" aria-label="Close console picker">✕</button></header><p id="localFileName"></p><label class="field">Console<select id="localSystem"></select></label><p id="localSystemNote" class="muted"></p><button id="confirmLocal" class="primary">Open game</button></section></div>
 <div id="joinOverlay" class="modal" hidden><form id="joinForm" class="dialog compact" aria-labelledby="joinTitle"><header class="dialog-header"><h2 id="joinTitle">Join a room</h2><button type="button" data-close="joinOverlay" aria-label="Close join room">✕</button></header><label class="field">Your name<input id="joinName" maxlength="32" required value="Player"></label><label class="field">Invitation link or full room key<textarea id="joinCode" rows="3" required placeholder="Paste the host’s invitation"></textarea></label><label class="field">Controllers on this device<select id="joinPorts"><option value="1">One player</option><option value="2">Two players</option><option value="3">Three players</option><option value="4">Four players</option><option value="0">Watch only</option></select></label><p class="muted">The host assigns player slots after you join.</p><button type="submit" class="primary">Join room</button><p id="joinStatus" class="status" role="status"></p></form></div>
 <div id="cheatBrowserOverlay" class="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="cheatBrowserTitle"><header class="dialog-header"><h2 id="cheatBrowserTitle">Find game cheats</h2><button data-close="cheatBrowserOverlay" aria-label="Close cheat database">✕</button></header><input id="databaseSearch" type="search" aria-label="Search cheat database" placeholder="Game title, region, or revision"><p class="muted">Choose the exact region and revision. These title matches are suggestions; imported codes start disabled.</p><div id="databaseResults" class="list"></div><p id="databaseStatus" class="status" role="status"></p></section></div>
+<div id="recommendationsOverlay" class="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="recommendationsTitle">
+ <header class="dialog-header"><h2 id="recommendationsTitle">Find a game with AI</h2><button data-close="recommendationsOverlay" aria-label="Close AI recommendations">✕</button></header>
+ <div class="dialog-body"><form id="recommendForm" class="recommend-form">
+ <label class="field">Console<select id="recommendConsole" required></select></label>
+ <p id="recommendCatalogInfo" class="muted"></p>
+ <label class="field">What would you like to play?<textarea id="recommendPrompt" rows="3" maxlength="1000" required placeholder="Two-player co-op, puzzle games, something like Mario…"></textarea></label>
+ <label class="field">Personal AI access token (not saved)<input id="recommendToken" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+ <label class="recommend-consent"><input id="recommendConsent" type="checkbox" required><span>I am an adult and authorize sending my question and the game titles for this console to the configured AI providers.</span></label>
+ <button id="recommendSubmit" class="primary" type="submit">Find games</button>
+ <p class="muted">OpenRouter first, then 1min.AI if needed. ROM files, storage keys, and file paths are never sent. Recommendations may contain errors; review them before playing.</p>
+ </form><p id="recommendStatus" class="status" role="status" aria-live="polite"></p><div id="recommendResults" class="list" aria-label="Recommended games"></div></div>
+</section></div>
 <input id="romPicker" type="file" hidden><input id="biosPicker" type="file" hidden><input id="cheatPicker" type="file" hidden><input id="savePicker" type="file" hidden>
 <div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
 <script src="../arcade-save.js"></script>
 <script src="../multiplayer/vendor/qrcode-generator-2.0.4.min.js"></script>
+<script src="../arcade-ai-client.js"></script>
 <script type="module" src="app.mjs"></script>
 </body>
 </html>
