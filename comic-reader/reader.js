@@ -214,7 +214,8 @@ async function refreshLibrary() {
     const [gh,cloud]=await Promise.allSettled([github(),config&&storageInternetAllowed()?Promise.all([listCollection(config,'comics',{signal:controller.signal}),listCollection(config,'books',{signal:controller.signal})]).then(lists=>lists.flat().map(privateBook).filter(Boolean)):Promise.resolve([])]);
     if(controller.signal.aborted||libraryRequest!==controller)return;
     books=[...books.filter(b=>b.source==='local'),...(gh.status==='fulfilled'?gh.value:books.filter(b=>b.source==='github')),...(cloud.status==='fulfilled'?cloud.value:[])];
-    const messages=[books.filter(b=>b.source==='github').length+' GitHub books',...(config&&storageInternetAllowed()?[books.filter(b=>b.source==='r2').length+' private books']:[]),gh.status==='rejected'?gh.reason?.message:'',cloud.status==='rejected'?cloud.reason?.message:''].filter(Boolean);
+    const githubCount=books.filter(b=>b.source==='github').length;
+    const messages=[githubCount+' book'+(githubCount===1?'':'s')+' available on GitHub',...(config&&storageInternetAllowed()?[books.filter(b=>b.source==='r2').length+' private books']:[]),gh.status==='rejected'?gh.reason?.message:'',cloud.status==='rejected'?cloud.reason?.message:''].filter(Boolean);
     status(messages.join(' · '),gh.status==='rejected'||cloud.status==='rejected');
   }finally{if(libraryRequest===controller){libraryRequest=null;UI.refresh.disabled=false;renderShelf();}}
 }
