@@ -1,0 +1,20 @@
+name: Private R2 library checks
+on:
+  pull_request:
+    paths:
+      - 'retro/r2-library.mjs'
+      - 'tools/test-r2-library.mjs'
+      - 'retro/app.mjs'
+      - 'comic-reader/reader.js'
+      - 'arcade-shell.js'
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tools/test-r2-library.mjs
+      - run: node --check retro/app.mjs && node --check arcade-shell.js
+      - run: node --input-type=module --check < comic-reader/reader.js
