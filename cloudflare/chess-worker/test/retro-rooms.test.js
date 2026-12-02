@@ -7,6 +7,7 @@ const ORIGIN = 'http://localhost:8787';
 const headers = token => ({ Origin: ORIGIN, 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) });
 const source = buildSync({ entryPoints: [new URL('../src/index.js', import.meta.url).pathname], bundle: true, format: 'esm', platform: 'browser', write: false }).outputFiles[0].text;
 const game = { id: 'test-rom', title: 'Controller test', system: 'n64', players: 4 };
+const sync = { protocol:1,runtime:'4.2.3',core:'fceumm',romHash:'a'.repeat(64),configurationHash:'b'.repeat(64) };
 function next(socket, predicate) { return new Promise((resolve, reject) => { const timeout = setTimeout(() => { socket.removeEventListener('message', listen); reject(new Error('Room event timed out')); }, 2500); const listen = event => { const value = JSON.parse(event.data); if (!predicate(value)) return; clearTimeout(timeout); socket.removeEventListener('message', listen); resolve(value); }; socket.addEventListener('message', listen); }); }
 
 test('Retro private rooms keep authenticated ownership, signals, reconnects and relay limits', async t => {
@@ -109,4 +110,41 @@ test('TURN credentials are short lived, cached per member, and revoked on host e
     await room.fetch(request());assert.equal(reservations,1);assert.equal(calls.length,1);assert.equal(JSON.parse(calls[0].options.body).ttl,600);assert.equal(calls[0].options.headers.authorization,'Bearer server-only-secret');
     await room.fetch(new Request('https://retro.internal/actions',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${host.token}`},body:JSON.stringify({type:'leave'})}));assert(calls.some(call=>call.url.endsWith('/short-user/revoke')));
   }finally{globalThis.fetch=original;}
+});
+
+test('synchronized rooms validate pinned manifests, require compatible clients, and retain private ownership',async t=>{
+  const mf=new Miniflare({modules:true,script:source,compatibilityDate:'2026-08-06',bindings:{ALLOWED_ORIGINS:ORIGIN},durableObjects:{RETRO_ROOMS:{className:'RetroRoom',useSQLite:true}}});t.after(()=>mf.dispose());
+  const request=(path,data,token)=>mf.dispatchFetch('http://worker/api/retro'+path,{method:data===undefined?'GET':'POST',headers:headers(token),...(data===undefined?{}:{body:JSON.stringify(data)})});
+  const syncGame={...game,system:'nes'};
+  const capabilities=await(await request('/capabilities')).json();assert.equal(capabilities.netplayProtocol,1);
+  for(const data of [
+    {mode:'other',game:syncGame},
+    {mode:'sync',game:syncGame},
+    ...[{protocol:2},{runtime:'latest'},{core:'snes9x'},{romHash:'a'.repeat(63)},{configurationHash:4}].map(change=>({mode:'sync',game:syncGame,sync:{...sync,...change}})),
+    {mode:'sync',game,sync}
+  ])assert.equal((await request('/rooms',data)).status,400);
+  const host=await(await request('/rooms',{mode:'sync',game:syncGame,sync:{...sync,romHash:'A'.repeat(64),token:'not metadata',romUrl:'https://private.example/rom'},localPorts:[0]})).json();
+  assert.equal(host.ok,true);assert.equal(host.room.mode,'sync');assert.equal(host.room.streaming,false);assert.deepEqual(host.room.sync,sync);assert.equal(JSON.stringify(host.room).includes('private.example'),false);assert.equal(JSON.stringify(host.room).includes('not metadata'),false);
+  const path='/rooms/'+host.room.code;
+  const old=await request(path+'/join',{invite:host.room.invite,name:'Old client'});assert.equal(old.status,409);assert.match((await old.json()).error,/Refresh Arcade/);
+  assert.equal((await request(path+'/join',{invite:host.room.invite,netplayProtocol:2})).status,409);
+  const guest=await(await request(path+'/join',{invite:host.room.invite,name:'Guest',netplayProtocol:1})).json();assert.equal(guest.ok,true);assert.deepEqual(guest.room.sync,sync);assert.equal(guest.room.invite,undefined);assert.equal(JSON.stringify(guest.room).includes(host.token),false);
+  assert.equal((await request(path+'/join',{reconnectToken:guest.token})).status,409);
+  const reconnect=await(await request(path+'/join',{reconnectToken:guest.token,netplayProtocol:1})).json();assert.equal(reconnect.memberId,guest.memberId);
+  assert.equal((await request(path+'/actions',{type:'assign',port:0,memberId:guest.memberId},guest.token)).status,403);
+  assert.equal((await request(path+'/actions',{type:'mode',mode:'stream'},host.token)).status,400);
+  assert.equal((await request(path+'/actions',{type:'streaming',value:true},host.token)).status,400);
+  assert.equal((await request(path+'/actions',{type:'frame',frame:1,inputs:[]},host.token)).status,400);
+  const assigned=await(await request(path+'/actions',{type:'assign',port:1,memberId:guest.memberId},host.token)).json();assert.deepEqual(assigned.room.slots,[host.memberId,guest.memberId,null,null]);assert.deepEqual(assigned.room.sync,sync);
+  assert.equal((await request(path+'/actions',{type:'leave'},host.token)).status,200);
+  assert.equal((await request(path+'/state',undefined,guest.token)).status,410);
+});
+
+test('existing durable room records and old clients retain streaming defaults',async()=>{
+  const state=fakeState(),room=new RetroRoom(state,{});await Promise.resolve();
+  const host=await(await room.fetch(new Request('https://retro.internal/create',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({code:'ABCDEF',game})}))).json();
+  assert.equal(host.room.mode,'stream');assert.equal(host.room.sync,null);assert.equal(host.room.streaming,true);
+  delete room.room.mode;delete room.room.sync;
+  const view=room.publicRoom(host.memberId);assert.equal(view.mode,'stream');assert.equal(view.sync,null);
+  const guest=await(await room.fetch(new Request('https://retro.internal/join',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({invite:host.room.invite})}))).json();assert.equal(guest.ok,true);assert.equal(guest.room.mode,'stream');
 });

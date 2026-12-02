@@ -1,4 +1,5 @@
 import { EMULATOR_VERSION, DEFAULT_CORE_BASE, resolveCore, normalizeInput, normalizeCoreCheats, coreAssetFiles, stableGameName } from './emulator.mjs';
+import { NetplayFrameDriver, supportsNetplay, stateHash } from './netplay-driver.mjs';
 
 const vendorBase = new URL(`./vendor/emulatorjs/${EMULATOR_VERSION}/data/`, import.meta.url).href;
 const statusElement = document.querySelector('#status');
@@ -14,6 +15,8 @@ let autosave = null;
 let loadError = null;
 let expectedCheats = [];
 let observer = null;
+let netplayDriver = null;
+let frameHooksInstalled = false;
 
 function emit(type,detail) {
   if (parent !== window) parent.postMessage({ source:'arcade-retro-player',type,detail },location.origin);
@@ -26,6 +29,7 @@ function cleanBytes(bytes,limit=128*1024*1024) {
 }
 function audioContext() { return manager?.Module?.AL?.currentCtx?.audioCtx || null; }
 function syncSaveDisk() {
+  if (savedOptions?.settings?.sessionOnly === true) return Promise.resolve();
   return new Promise((resolve,reject) => {
     const timer=setTimeout(()=>reject(new Error('Saving took too long. Export your save before leaving.')),5000);
     manager.FS.syncfs(false,error => {clearTimeout(timer);error?reject(error):resolve();});
@@ -140,11 +144,14 @@ async function load(options) {
         statusElement.hidden=true;
         observer?.disconnect(); observer=null;
         audioWarning();
-        autosave=setInterval(()=>{ if(running) saveRam().catch(error=>emit('error',{message:`Game save could not be stored: ${error.message}`})); },30000);
+        if(settings.sessionOnly !== true) autosave=setInterval(()=>{ if(running) saveRam().catch(error=>emit('error',{message:`Game save could not be stored: ${error.message}`})); },30000);
+        const threaded=emulator.preGetSetting('ejs_threads') === 'enabled' || window.EJS_threads;
         const capabilities={ version:EMULATOR_VERSION,core,states:manager.supportsStates(),ram:emulator.saveFileExt!==false,
           video:typeof emulator.canvas?.captureStream==='function',audio:!!audioContext(),ports:4,
           cheats:!['fbneo','mame2003','mame2003_plus','stella2014','dosbox_pure','ppsspp'].includes(core),
-          rewind:settings.rewind===true };
+          rewind:settings.rewind===true, legacy:!(emulator.supportsWebgl2 && emulator.webgl2Enabled),threads:threaded,
+          sessionOnly:settings.sessionOnly === true,
+          netplay:frameHooksInstalled && manager.supportsStates() && supportsNetplay({core,threads:threaded}) };
         if(options.cheats?.length) {
           const result=await applyCheats(options.cheats);
           if(result.backup) emit('cheatbackup',{bytes:result.backup});
@@ -161,6 +168,19 @@ async function load(options) {
       try {
         // Arcade controls upgrades. Disable the upstream localhost-only update fetch.
         window.EmulatorJS.prototype.checkForUpdates=()=>{};
+        // Emscripten snapshots these hooks during module initialization. Forward
+        // through the live driver so ordinary play is unaffected between rooms.
+        const originalInitModule=window.EmulatorJS.prototype.initModule;
+        window.EmulatorJS.prototype.initModule=function(...args){
+          const runtime=window.EJS_Runtime;
+          window.EJS_Runtime=config=>{
+            frameHooksInstalled=true;
+            return runtime({...config,preMainLoop:()=>netplayDriver ? netplayDriver.before() : true,
+              postMainLoop:()=>netplayDriver?.after()});
+          };
+          try { return originalInitModule.apply(this,args); }
+          finally { window.EJS_Runtime=runtime; }
+        };
         const originalDownload=window.EmulatorJS.prototype.downloadFile;
         window.EmulatorJS.prototype.downloadFile=function(path,progress,notWithPath,opts={}){
           if(settings.networkAllowed===false && typeof path==='string') {
@@ -188,7 +208,15 @@ async function load(options) {
         const originalConfig=window.EJS_GameManager.prototype.getRetroArchCfg;
         const originalMount=window.EJS_GameManager.prototype.mountFileSystems;
         window.EJS_GameManager.prototype.getRetroArchCfg=function(){return originalConfig.call(this).replace(/^savefile_directory\s*=.*$/m,`savefile_directory = "${saveDirectory}"`);};
-        window.EJS_GameManager.prototype.mountFileSystems=async function(){await originalMount.call(this);this.mkdir(saveDirectory);};
+        window.EJS_GameManager.prototype.mountFileSystems=async function(){
+          if(settings.sessionOnly === true) {
+            // A guest must never mount the local cartridge saves, even briefly.
+            // Mount a disposable memory filesystem at the native save path.
+            this.mkdir('/data');this.mkdir('/data/saves');
+            this.FS.mount(this.FS.filesystems.MEMFS,{},'/data/saves');
+          } else await originalMount.call(this);
+          this.mkdir(saveDirectory);
+        };
         emulator=window.EJS_emulator=new window.EmulatorJS('#game',{
           gameUrl:localRom,biosUrl:localBios,system:core,gameName:gameKey,gameId:1,dataPath:vendorBase,filePaths:paths,
           startOnLoad:true,noAutoFocus:true,defaultControllers:emptyControls,VirtualGamepadSettings:[],cheats:[],
@@ -208,15 +236,16 @@ async function load(options) {
 
 function input(port,index,value) {
   assertRunning();
-  if(paused) return false;
+  if(paused || netplayDriver) return false;
   manager.simulateInput(...normalizeInput(port,index,value));
   return true;
 }
 function releaseAll() { if(manager) for(let port=0;port<4;port++) for(let index=0;index<24;index++) manager.simulateInput(port,index,0); }
 function saveState() { assertRunning(); if(!manager.supportsStates()) throw new Error('This console does not support save states.'); return new Uint8Array(manager.getState()); }
-function loadState(bytes) { assertRunning(); releaseAll(); manager.loadState(cleanBytes(bytes)); return true; }
+function loadState(bytes) { assertRunning(); if(netplayDriver) throw new Error('Use room synchronization to restore a game during synchronized play.'); releaseAll(); manager.loadState(cleanBytes(bytes)); return true; }
 async function saveRam() {
   assertRunning();
+  if(savedOptions?.settings?.sessionOnly === true) return null;
   if(emulator.saveFileExt===false) return null;
   const bytes=manager.getSaveFile();
   await syncSaveDisk();
@@ -224,6 +253,7 @@ async function saveRam() {
 }
 async function importRam(bytes) {
   assertRunning();
+  if(netplayDriver || savedOptions?.settings?.sessionOnly === true) throw new Error('Cartridge saves cannot be imported during synchronized play.');
   if(emulator.saveFileExt===false) throw new Error('This console does not support cartridge save import.');
   const clean=cleanBytes(bytes,32*1024*1024);
   const backup=manager.getSaveFile();
@@ -234,10 +264,40 @@ async function importRam(bytes) {
   await syncSaveDisk();
   return { backup:backup?new Uint8Array(backup):null };
 }
-function pause() { assertRunning(); releaseAll(); manager.toggleMainLoop(0); paused=true; }
-function resume() { assertRunning(); manager.toggleMainLoop(1); paused=false; requestAudioResume(); return true; }
+function pause() { assertRunning(); if(netplayDriver) return false; releaseAll(); manager.toggleMainLoop(0); paused=true; }
+function resume() { assertRunning(); if(netplayDriver) {requestAudioResume();return false;} manager.toggleMainLoop(1); paused=false; requestAudioResume(); return true; }
+function startNetplay(callbacks) {
+  assertRunning();
+  const core=resolveCore(savedOptions.game);
+  if(!frameHooksInstalled || !supportsNetplay({core,threads:window.EJS_threads || emulator.preGetSetting('ejs_threads') === 'enabled'}) || !manager.supportsStates()) {
+    throw new Error('Synchronized play is not available for this console. Use streaming.');
+  }
+  if(expectedCheats.some(cheat=>cheat.enabled)) throw new Error('Turn off cheats before starting synchronized play.');
+  if(netplayDriver) throw new Error('Synchronized play is already active.');
+  releaseAll();
+  manager.toggleFastForward(0);manager.toggleSlowMotion(0);manager.simulateInput(0,28,0);
+  netplayDriver=new NetplayFrameDriver(manager,callbacks);
+  manager.toggleMainLoop(1);paused=false;requestAudioResume();
+  return netplayDriver;
+}
+function resetNetplayFrame(frame=0) {
+  if(!netplayDriver) throw new Error('Synchronized play is not active.');
+  return netplayDriver.reset(frame);
+}
+function loadNetplayState(bytes,frame=0) {
+  if(!netplayDriver) throw new Error('Synchronized play is not active.');
+  return netplayDriver.loadCheckpoint(cleanBytes(bytes),frame);
+}
+function stopNetplay() {
+  if(!netplayDriver) return false;
+  netplayDriver.stop();netplayDriver=null;releaseAll();paused=true;
+  return true;
+}
+function netplayState() { return saveState(); }
+function netplayStateHash() { return stateHash(saveState()); }
 async function applyCheats(cheats) {
   assertRunning();
+  if(netplayDriver) throw new Error('Cheats cannot change during synchronized play.');
   const clean=normalizeCoreCheats(cheats,resolveCore(savedOptions.game));
   const wasPaused=paused;
   if(!wasPaused) pause();
@@ -264,11 +324,12 @@ function setVolume(value) {
 function getCoreOptions() { assertRunning(); return manager.getCoreOptions(); }
 function setCoreOption(name,value) {
   assertRunning();
+  if(netplayDriver) throw new Error('Console options cannot change during synchronized play.');
   if(typeof name!=='string'||name.length>120||typeof value!=='string'||value.length>160) throw new Error('Invalid console option.');
   manager.setVariable(name,value);
 }
-function setFastForward(enabled,ratio=2) { assertRunning(); manager.setFastForwardRatio(Math.max(1,Math.min(4,Number(ratio)||2))); manager.toggleFastForward(enabled?1:0); }
-function setRewind(enabled) { assertRunning(); if(enabled&&!emulator.rewindEnabled) throw new Error('Enable rewind before starting this game.'); manager.simulateInput(0,28,enabled?1:0); }
+function setFastForward(enabled,ratio=2) { assertRunning(); if(netplayDriver) throw new Error('Speed controls are unavailable during synchronized play.'); manager.setFastForwardRatio(Math.max(1,Math.min(4,Number(ratio)||2))); manager.toggleFastForward(enabled?1:0); }
+function setRewind(enabled) { assertRunning(); if(netplayDriver) throw new Error('Rewind is unavailable during synchronized play.'); if(enabled&&!emulator.rewindEnabled) throw new Error('Enable rewind before starting this game.'); manager.simulateInput(0,28,enabled?1:0); }
 
 async function captureStream({height=480,fps=60,audio=true}={}) {
   assertRunning();
@@ -326,6 +387,7 @@ async function stop() {
   cancelBoot?.(); cancelBoot=null;
   clearInterval(autosave);autosave=null;
   observer?.disconnect();observer=null;
+  stopNetplay();
   stopCapture();releaseAll();
   if(running) {
     try { await saveRam(); } catch(error) { emit('error',{message:`Game save could not be stored: ${error.message}`}); }
@@ -345,5 +407,5 @@ for (const type of ['keydown','keyup']) window.addEventListener(type,event=>{
   event.preventDefault();
   emit('keyboard',{type,code:event.code,key:event.key,repeat:event.repeat});
 },true);
-window.ArcadeRetroPlayer=Object.freeze({load,input,captureStream,stopCapture,saveState,loadState,saveRam,importRam,pause,resume,applyCheats,setVolume,setCoreOption,getCoreOptions,setFastForward,setRewind,stop});
+window.ArcadeRetroPlayer=Object.freeze({load,input,captureStream,stopCapture,saveState,loadState,saveRam,importRam,pause,resume,applyCheats,setVolume,setCoreOption,getCoreOptions,setFastForward,setRewind,startNetplay,resetNetplayFrame,loadNetplayState,stopNetplay,netplayState,netplayStateHash,stop});
 emit('ready',{version:EMULATOR_VERSION});

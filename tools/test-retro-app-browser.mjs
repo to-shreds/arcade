@@ -2,20 +2,21 @@
 // UI integration fixtures only. Actual emulator execution and real WebRTC are
 // exercised by separate adapter/room tests; this suite does not claim gameplay.
 import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
 import {chromium,browserLaunchOptions} from './browser-runtime.mjs';
 import {startStaticFixture} from './static-fixture.mjs';
 
 const emulatorFixture = `
 export class RetroEmulator extends EventTarget {
  constructor(container,{onStatus}={}){super();this.container=container;this.onStatus=onStatus;this.capabilities=null;this.inputs=[];this.cheats=[];globalThis.__retroEmulator=this;}
- async load(options){this.options=options;this.capabilities={states:true,rewind:true,cheats:true};this.container.innerHTML='<canvas width="320" height="240" aria-label="Emulator UI fixture"></canvas>';const c=this.container.firstChild;c.getContext('2d').fillRect(0,0,320,240);this.onStatus?.({message:'UI emulator fixture ready'});}
- async stop(){this.capabilities=null;this.container.replaceChildren();}
+ async load(options){this.options=options;if(options.settings?.sessionOnly&&globalThis.__delaySyncLoad)await new Promise((resolve,reject)=>{this.rejectLoad=()=>reject(new DOMException('Cancelled','AbortError'));});this.capabilities={states:true,rewind:true,cheats:true,netplay:true,legacy:options.settings?.legacy===true};this.loadCount=(this.loadCount||0)+1;this.container.innerHTML='<canvas width="320" height="240" aria-label="Emulator UI fixture"></canvas>';const c=this.container.firstChild;c.getContext('2d').fillRect(0,0,320,240);this.onStatus?.({message:'UI emulator fixture ready'});}
+ async stop(){this.rejectLoad?.();this.rejectLoad=null;this.capabilities=null;this.container.replaceChildren();}
  input(port,index,value){this.inputs.push({port,index,value});}
  pause(){this.paused=true;}resume(){this.paused=false;}
  saveState(){return new Uint8Array([1,3,5,7,9]);}loadState(bytes){this.restored=Array.from(bytes);}
- async saveRam(){return new Uint8Array([2,4,6,8]);}async importRam(bytes){this.ram=Array.from(bytes);}
+ async saveRam(){this.saveRamCalls=(this.saveRamCalls||0)+1;return new Uint8Array([2,4,6,8]);}async importRam(bytes){this.ram=Array.from(bytes);}
  async applyCheats(cheats){this.cheats=cheats;return {backup:this.saveState()};}
- async captureStream(){return this.container.firstChild.captureStream(30);}stopCapture(){}
+ async captureStream(){return this.container.firstChild.captureStream(30);}stopCapture(){this.captureStops=(this.captureStops||0)+1;}
  setVolume(value){this.volume=value;}setFastForward(value){this.fastForward=value;}setRewind(value){this.rewind=value;}
  getCoreOptions(){return [];}setCoreOption(){}
 }
@@ -23,28 +24,46 @@ export class RetroEmulator extends EventTarget {
 const roomFixture = `
 export function parseRetroInvite(value){return String(value).includes('ABCDEF.')?{code:'ABCDEF',invite:'a'.repeat(48)}:null;}
 export class RetroRoomClient {
- constructor(options){this.options=options;this.room=null;this.memberId=null;this.inputs=[];globalThis.__retroRoom=this;}
+ constructor(options){this.options=options;this.room=null;this.memberId=null;this.inputs=[];this.sentData=[];this.hostCalls=0;globalThis.__retroRoom=this;}
  get isHost(){return this.room?.hostId===this.memberId;}
  async leave(){this.room=null;this.memberId=null;this.options.onState(null);}
- async host({game,localPorts}){this.memberId='host';this.room={code:'ABCDEF',game,hostId:'host',slots:Array.from({length:4},(_,i)=>localPorts.includes(i)?'host':null),members:[{id:'host',name:'Host',connected:true}],locked:false};this.options.onState(this.room);}
- async join(){this.memberId='guest';this.room={code:'ABCDEF',game:{id:'fixture',title:'Remote Fixture',system:'n64'},hostId:'host',slots:['host','guest',null,null],members:[{id:'host',name:'Host',connected:true},{id:'guest',name:'Guest',connected:true}],locked:false};this.options.onState(this.room);}
+ async host({game,localPorts,mode='stream',sync}){this.hostCalls++;this.memberId='host';this.room={code:this.hostCalls===1?'ABCDEF':'ABCDEG',game,mode,sync,hostId:'host',slots:Array.from({length:4},(_,i)=>localPorts.includes(i)?'host':null),members:[{id:'host',name:'Host',connected:true}],locked:false};this.options.onState(this.room);}
+ async join(){this.memberId='guest';this.room={code:'ABCDEF',game:{id:'fixture',title:'Remote Fixture',system:'n64'},hostId:'host',slots:['host','guest',null,null],members:[{id:'host',name:'Host',connected:true},{id:'guest',name:'Guest',connected:true}],locked:false,...globalThis.__nextSyncRoom};this.options.onState(this.room);}
+ isDataOpen(){return true;}
+ sendData(id,message){this.sentData.push({id,message});if(message.type==='describe'&&globalThis.__nextSyncConfiguration)queueMicrotask(()=>this.options.onData(id,{type:'configuration',configuration:__nextSyncConfiguration,manifest:this.room.sync}));return true;}
  async setQuality(){}async setRelay(){}sendInput(port,input){this.inputs.push({port,input});}
  async assign(port,id){this.room.slots[port]=id;this.options.onState(this.room);}
  async lock(value){this.room.locked=value;this.options.onState(this.room);}async kick(){}
  inviteUrl(base){return base+'#retro=ABCDEF.'+'a'.repeat(48);}
 }
 `;
+const netplayFixture=`
+export const createSyncConfiguration=configuration=>({...configuration,coreOptions:{...configuration.coreOptions}});
+const digest=async value=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(value)))),x=>x.toString(16).padStart(2,'0')).join('');
+export async function syncManifest(game,configuration){return{protocol:1,runtime:'4.2.3',core:game.core,romHash:game.sha256,configurationHash:await digest(configuration)};}
+export async function verifySyncConfiguration(configuration,manifest){if(await digest(configuration)!==manifest.configurationHash)throw Error('Settings mismatch');return configuration;}
+export class RetroNetplay{
+ constructor({room,emulator,configuration,onStatus}){this.room=room;this.emulator=emulator;this.configuration=configuration;this.onStatus=onStatus;this.inputs=[];globalThis.__netplay=this;}
+ async start(){this.started=true;this.onStatus({type:'ready',message:'Synchronized UI fixture ready'});}
+ receive(){}peerState(){}updateRoom(){}setInput(port,values){this.inputs.push({port,values});}
+ async resynchronize(){this.resynced=true;}
+ destroy(){this.destroyed=true;this.emulator.pause();}
+}
+`;
 const runtimeFixture=`export async function downloadConsole(){return true;} export async function cachedConsole(){return null;} export function releaseConsoleAssets(){}`;
 const rom={name:'Family_Fixture.z64',mimeType:'application/octet-stream',buffer:Buffer.from([0x80,0x37,0x12,0x40,1,2,3,4,5,6])};
 const cheatFile={name:'fixture.cht',mimeType:'text/plain',buffer:Buffer.from('cheats = 3\ncheat0_desc = "Infinite lives"\ncheat0_code = "80000000 0001"\ncheat0_enable = true\ncheat1_desc = "Choose item"\ncheat1_code = "80000001 ????"\ncheat2_desc = "Memory search"\ncheat2_code = "80000002 0001"\ncheat2_handler = 1\n')};
 const fixture=await startStaticFixture(),browser=await chromium.launch(browserLaunchOptions),errors=[],results=[];
+await mkdir('test-results/retro-app',{recursive:true});
 try{
+  if(!process.argv.includes('--sync-only')){
   for(const viewport of [{width:1280,height:800},{width:320,height:568},{width:740,height:360}]){
     const context=await browser.newContext({viewport,hasTouch:viewport.width<800});
     await context.addInitScript(width=>{globalThis.__pads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>globalThis.__pads});globalThis.__orientation=[];globalThis.__fullscreenRequests=0;
       if(width===320)globalThis.ArcadeNative={setGameOrientation:value=>__orientation.push(value),hasOfflineArchive:()=>false};
       if(width===740)Element.prototype.requestFullscreen=function(){__fullscreenRequests++;return Promise.reject(Error('Fullscreen not supported'));};
     },viewport.width);
+    await context.route('**/retro/netplay.mjs',route=>route.fulfill({contentType:'text/javascript',body:netplayFixture}));
     await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
     await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
     await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
@@ -128,6 +147,7 @@ try{
   for(const mode of ['nearby','native-archive','offline']){
     const context=await browser.newContext({viewport:{width:390,height:844}}),external=[];
     await context.addInitScript(mode=>{globalThis.__pads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>__pads});if(mode==='native-archive')globalThis.ArcadeNative={hasOfflineArchive:()=>true};if(mode==='offline')Object.defineProperty(navigator,'onLine',{configurable:true,value:false});},mode);
+    await context.route('**/retro/netplay.mjs',route=>route.fulfill({contentType:'text/javascript',body:netplayFixture}));
     await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
     await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
     await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
@@ -153,6 +173,7 @@ try{
         return nativeFetch(input,options);
       };
     });
+    await context.route('**/retro/netplay.mjs',route=>route.fulfill({contentType:'text/javascript',body:netplayFixture}));
     await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
     await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
     await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:`export async function cachedConsole(){return null;}export function releaseConsoleAssets(){}export async function downloadConsole(library,core,{signal}){globalThis.__runtimeSignal=signal;return new Promise((resolve,reject)=>{const abort=()=>reject(new DOMException('Cancelled','AbortError'));if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});});}`}));
@@ -181,7 +202,7 @@ try{
   {
     const context=await browser.newContext({viewport:{width:320,height:568},hasTouch:true});
     await context.addInitScript(()=>sessionStorage.setItem('arcade.content-storage.v1',JSON.stringify({endpoint:'https://arcade.test.workers.dev',token:'fixture-r2-key'})));
-    for(const [path,body] of [['emulator',emulatorFixture],['rooms',roomFixture],['runtime',runtimeFixture]])await context.route('**/retro/'+path+'.mjs',route=>route.fulfill({contentType:'text/javascript',body}));
+    for(const [path,body] of [['emulator',emulatorFixture],['rooms',roomFixture],['runtime',runtimeFixture],['netplay',netplayFixture]])await context.route('**/retro/'+path+'.mjs',route=>route.fulfill({contentType:'text/javascript',body}));
     await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
     const groups=[['Atari',535,'zip'],['GBC',577,'zip'],['N64',1,'z64'],['NES',1047,'zip'],['Genesis',884,'zip']];
     const catalog=groups.flatMap(([folder,count,ext])=>Array.from({length:count},(_,i)=>({key:'ROMS/'+folder+'/'+folder+'_Game_'+(count-i)+'.'+ext,size:4,etag:'fixture',version:'v1'})));
@@ -235,5 +256,63 @@ try{
     assert(await page.locator('#recommendationsOverlay').isHidden());assert(await page.locator('#recommendGames').isDisabled());assert.equal(calls,1);
     await context.close();console.log('PASS 3,044 private game list, phone row geometry, A-Z, pagination, console and name filter, scoped AI payload, consent, digital touch input, recent R2 reopen, and offline gate');
   }
-  assert.deepEqual(errors,[],'No unexpected UI errors');console.log(`PASS Retro app UI fixtures at ${results.join(', ')}: local file, favorites/search/filter, independent controller seats, cheats, database import, backup-failure preservation, native saves, guest authority, overflow, Home; Nearby/native-archive/offline guards make zero public requests; authenticated dynamic transport changes cancel downloads and guests while preserving host local play`);
+  }
+  for(const viewport of [{width:390,height:844},{width:740,height:360}]){
+    const context=await browser.newContext({viewport,hasTouch:true});
+    await context.route('**/retro/netplay.mjs',route=>route.fulfill({contentType:'text/javascript',body:netplayFixture}));
+    await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
+    await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
+    await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    const page=await context.newPage();page.on('pageerror',error=>errors.push('sync '+viewport.width+': '+error.message));
+    await page.goto(fixture.base+'/retro/');await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
+    const nes={...rom,name:'Family_Fixture.nes'};
+    await page.locator('#romPicker').setInputFiles(nes);await page.locator('#confirmLocal').click();await page.locator('#startGame').click();await page.locator('#menuOverlay').waitFor({state:'hidden'});
+    await page.locator('#playMenu').click();await page.locator('[data-tab="room"]').click();
+    assert.equal(await page.locator('#roomMode').inputValue(),'stream','streaming is the default');
+    await page.locator('#createRoom').click();await page.waitForFunction(()=>__retroRoom.room?.mode==='stream');
+    await page.evaluate(()=>{__retroEmulator.capabilities.netplay=false;globalThis.__priorStops=__retroEmulator.captureStops||0;});
+    await page.locator('#switchRoomMode').click();await page.waitForFunction(()=>document.querySelector('#menuStatus').textContent.includes('not available for this emulator'));
+    assert.equal(await page.evaluate(()=>__retroRoom.room.mode),'stream','unsupported fallback keeps the existing streaming room');assert.equal(await page.evaluate(()=>__retroEmulator.captureStops||0),await page.evaluate(()=>__priorStops),'unsupported fallback does not stop video capture');
+    await page.evaluate(()=>{__retroEmulator.capabilities.netplay=true;});
+    await page.locator('#switchRoomMode').click();await page.waitForFunction(()=>__netplay?.started&&__retroRoom.room?.mode==='sync');
+    assert.equal(await page.evaluate(()=>__retroEmulator.loadCount),1,'switch preserves the existing host emulator');
+    assert.equal(await page.locator('#roomCode').textContent(),'ABCDEG','switch creates a new invitation');
+    assert.equal(await page.locator('#roomModeLabel').textContent(),'Synchronized play');
+    await page.locator('[data-tab="saves"]').click();for(const id of ['saveState','loadState','exportState','importState','exportRam','importRam'])assert(await page.locator('#'+id).isDisabled(),'synchronized '+id+' guarded');
+    await page.locator('[data-tab="cheats"]').click();assert(await page.locator('#addCheat').isDisabled());
+    await page.locator('[data-tab="options"]').click();assert(await page.locator('#streamHeight').isDisabled());assert(await page.locator('#fastForward').isDisabled());
+    await page.locator('[data-tab="room"]').click();await page.locator('#syncResync').click();assert(await page.evaluate(()=>__netplay.resynced));
+    const geometry=await page.locator('#menuOverlay .dialog').evaluate(node=>({right:node.getBoundingClientRect().right,bottom:node.getBoundingClientRect().bottom,scrollWidth:document.documentElement.scrollWidth,width:innerWidth,height:innerHeight}));
+    assert.ok(geometry.scrollWidth<=geometry.width+1&&geometry.right<=geometry.width+1&&geometry.bottom<=geometry.height+1,'sync menu fits phone and landscape');
+    await page.screenshot({path:'test-results/retro-app/netplay-room-'+viewport.width+'.png'});
+    await page.locator('#switchRoomMode').click();await page.waitForFunction(()=>__retroRoom.room?.mode==='stream');assert(await page.evaluate(()=>__netplay.destroyed));
+    assert.equal(await page.evaluate(()=>__retroEmulator.loadCount),1,'return to streaming keeps host progress');
+    await page.locator('#leaveRoom').click();await page.locator('#closeMenu').click();await page.locator('#backLibrary').click();await page.locator('#libraryScreen').waitFor({state:'visible'});
+    await page.evaluate(async bytes=>{
+      const {RetroLibrary}=await import('/retro/library.mjs');const library=new RetroLibrary();const file=new File([new Uint8Array(bytes)],'Family_Fixture.nes');const game=await library.localGame(file,'nes');await library.putSave(game,game.core,'ram',new Uint8Array([55,66,77]));
+      const {syncManifest,createSyncConfiguration}=await import('/retro/netplay.mjs');globalThis.__nextSyncConfiguration=createSyncConfiguration({core:game.core,legacy:false,coreOptions:{},biosHash:'',fileName:game.fileName});
+      globalThis.__nextSyncRoom={mode:'sync',game:{id:game.id,title:game.title,system:game.system,players:2},sync:await syncManifest(game,__nextSyncConfiguration)};globalThis.__guestGame=game;
+      globalThis.__guestSaveWrites=0;const write=RetroLibrary.prototype.putSave;RetroLibrary.prototype.putSave=function(...args){__guestSaveWrites++;return write.apply(this,args);};
+    },Array.from(nes.buffer));
+    await page.locator('#joinRoom').click();await page.locator('#joinCode').fill('ABCDEF.'+'a'.repeat(48));await page.locator('#joinForm button[type="submit"]').click();
+    await page.waitForFunction(()=>document.querySelector('#syncOpenFile').disabled===false);assert(await page.locator('#syncGamePicker').isVisible());
+    await page.screenshot({path:'test-results/retro-app/netplay-guest-'+viewport.width+'.png'});
+    await page.locator('#syncRomPicker').setInputFiles({...nes,buffer:Buffer.from([9,8,7])});await page.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('different game file'));
+    assert.equal(await page.evaluate(()=>__retroEmulator.loadCount),1,'wrong ROM rejected before starting an emulator');
+    await page.evaluate(()=>{globalThis.__delaySyncLoad=true;});await page.locator('#syncRomPicker').setInputFiles(nes);await page.waitForFunction(()=>__retroEmulator.rejectLoad);await page.locator('#syncCancelLoad').click();await page.waitForFunction(()=>!document.querySelector('#syncOpenFile').disabled);
+    assert.equal(await page.evaluate(()=>__retroRoom.room.mode),'sync','cancelling emulator boot leaves the invitation available for retry');assert.equal(await page.evaluate(()=>__retroEmulator.capabilities),null,'cancelling stops the incomplete emulator');
+    await page.evaluate(()=>{__delaySyncLoad=false;});await page.locator('#syncRomPicker').setInputFiles(nes);await page.waitForFunction(()=>__retroEmulator.options.settings.sessionOnly&&__netplay.started&&!__netplay.destroyed);
+    assert.equal(await page.evaluate(()=>__retroEmulator.options.cheats.length),0);assert.equal(await page.evaluate(()=>__retroEmulator.options.settings.rewind),false);
+    assert.equal(await page.evaluate(()=>__retroEmulator.ram?.join(',')||''),'','guest does not restore personal save RAM');
+    assert(await page.locator('#remoteVideo').isHidden(),'synchronized guest renders its own emulator');
+    await page.locator('[data-tab="saves"]').click();assert(await page.locator('#saveState').isDisabled());
+    await page.locator('#closeMenu').click();await page.evaluate(()=>{__retroRoom.room=null;__retroRoom.memberId=null;__retroRoom.options.onState(null);});
+    await page.locator('#playMenu').click();await page.locator('[data-tab="saves"]').click();assert(await page.locator('#saveState').isDisabled(),'room-ending event cannot remove guest save protection');
+    await page.locator('#closeMenu').click();await page.locator('#backLibrary').click();await page.locator('#libraryScreen').waitFor({state:'visible'});
+    assert.equal(await page.evaluate(()=>__guestSaveWrites),0,'guest load, disconnect, and exit write no personal saves');
+    assert.equal(await page.evaluate(async()=>{const{RetroLibrary}=await import('/retro/library.mjs');const saved=await new RetroLibrary().getSave(__guestGame,__guestGame.core,'ram');return Array.from(saved.data).join(',');}),'55,66,77','existing personal save survives the guest session');
+    await context.close();console.log('PASS synchronized fallback UI '+viewport.width+'×'+viewport.height+': mode switch, host state preservation, settings/cheat guards, ROM mismatch, guest save isolation, and compact layout');
+  }
+  assert.deepEqual(errors,[],'No unexpected UI errors');if(!process.argv.includes('--sync-only'))console.log(`PASS Retro app UI fixtures at ${results.join(', ')}: local file, favorites/search/filter, independent controller seats, cheats, database import, backup-failure preservation, native saves, guest authority, overflow, Home; Nearby/native-archive/offline guards make zero public requests; authenticated dynamic transport changes cancel downloads and guests while preserving host local play`);
 }finally{await browser.close();await fixture.close();}

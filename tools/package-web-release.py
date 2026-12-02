@@ -21,6 +21,7 @@ for entry in manifest['files']:
     if len(data) != entry['bytes'] or hashlib.sha256(data).hexdigest() != entry['sha256']:
         raise SystemExit(f"Stale offline manifest: {entry['path']}")
 paths.update(['offline-manifest.json', 'README.md', 'CHANGELOG.md', 'HANDOFF.md'])
+paths.add('docs/arcade-netplay-fallback.md')
 paths.update(str(path.relative_to(root)) for path in (root / 'licenses').rglob('*') if path.is_file())
 paths.update(str(path.relative_to(root)) for path in (root / 'docs').glob('arcade-stress-test-*.md'))
 args.output.parent.mkdir(parents=True, exist_ok=True)

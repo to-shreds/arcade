@@ -1,10 +1,23 @@
-/* Browser-hosted multiplayer. Only the host runs an emulator. */
+/* Private WebRTC rooms: host video streaming or synchronized local emulators. */
 export const DEFAULT_ROOM_SERVICE = 'https://arcade-chess.jonathanjablon.workers.dev';
+export const NETPLAY_PROTOCOL = 1;
+export const MAX_NETPLAY_MESSAGE_BYTES = 32768;
+export const MAX_NETPLAY_BUFFER_BYTES = 512 * 1024;
+const NETPLAY_CHANNEL = 'arcade-netplay-v1';
+const SYNC_CORE_SYSTEMS = Object.freeze({ fceumm: 'nes' });
+const utf8 = new TextEncoder();
 const EMPTY = () => ({ buttons: Array(16).fill(0), axes: Array(4).fill(0) });
 const noop = () => {};
 const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 0));
 const safeCall = (fn, ...args) => { try { fn(...args); } catch (error) { console.error('Retro room callback failed', error); } };
 const uuid = () => crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
+
+export function normalizeSyncManifest(value, system) {
+  if (!value || value.protocol !== NETPLAY_PROTOCOL || value.runtime !== '4.2.3' || SYNC_CORE_SYSTEMS[value.core] !== system ||
+      typeof value.romHash !== 'string' || !/^[a-f0-9]{64}$/i.test(value.romHash) ||
+      typeof value.configurationHash !== 'string' || !/^[a-f0-9]{64}$/i.test(value.configurationHash)) return null;
+  return { protocol: NETPLAY_PROTOCOL, runtime: '4.2.3', core: value.core, romHash: value.romHash.toLowerCase(), configurationHash: value.configurationHash.toLowerCase() };
+}
 
 export function normalizeInput(value) {
   if (!value || !Array.isArray(value.buttons) || !Array.isArray(value.axes) || value.buttons.length > 16 || value.axes.length > 4) return null;
@@ -20,10 +33,11 @@ export function parseRetroInvite(value) {
 }
 
 export class RetroRoomClient {
-  constructor({ baseUrl = DEFAULT_ROOM_SERVICE, onState = noop, onStream = noop, onInput = noop, onStatus = noop, canUseInternet = null } = {}) {
+  constructor({ baseUrl = DEFAULT_ROOM_SERVICE, onState = noop, onStream = noop, onInput = noop, onStatus = noop, onData = noop, onPeerState = noop, canUseInternet = null } = {}) {
     this.baseUrl = new URL(baseUrl).origin;
     if (new URL(baseUrl).protocol !== 'https:' && !/^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/.test(this.baseUrl)) throw new Error('Room service must use HTTPS.');
     this.onState = onState; this.onStream = onStream; this.onInput = onInput; this.onStatus = onStatus;
+    this.onData = onData; this.onPeerState = onPeerState;
     this.canUseInternet = canUseInternet;
     this.room = null; this.memberId = null; this.token = null; this.stream = null; this.socket = null;
     this.peers = new Map(); this.localInput = new Map(); this.remoteInput = new Map();
@@ -78,13 +92,20 @@ export class RetroRoomClient {
     } finally { clearTimeout(timeout); this.requests.delete(controller); }
   }
 
-  async host({ name, game, stream, localPorts = [0], allowRelay = true }) {
+  async host({ name, game, stream, localPorts = [0], allowRelay = true, mode = 'stream', sync = null }) {
     this._guard();
-    if (!stream?.getVideoTracks?.().length) throw new Error('Start a game before hosting. A video stream is required.');
+    if (!['stream', 'sync'].includes(mode)) throw new Error('Choose streaming or synchronized play.');
+    const manifest = mode === 'sync' ? normalizeSyncManifest(sync, game?.system) : null;
+    if (mode === 'sync' && !manifest) throw new Error('This game or emulator configuration does not support synchronized play.');
+    if (mode === 'stream' && !stream?.getVideoTracks?.().length) throw new Error('Start a game before hosting. A video stream is required.');
     await this.leave();
-    this.stream = stream;
+    this.stream = mode === 'stream' ? stream : null;
     const generation = this.generation;
-    const result = await this._request('/api/retro/rooms', { name, game, localPorts, allowRelay }, null);
+    const result = await this._request('/api/retro/rooms', { name, game, localPorts, allowRelay, mode, ...(manifest ? { sync: manifest } : {}) }, null);
+    if (mode === 'sync' && (result.room?.mode !== 'sync' || JSON.stringify(normalizeSyncManifest(result.room.sync, game.system)) !== JSON.stringify(manifest))) {
+      await this._discardMembership(result);
+      throw new Error('The room service does not support this synchronized play version yet. Use streaming or try again after it updates.');
+    }
     this._guard();
     if (generation !== this.generation) throw new Error('Room request cancelled.');
     this._start(result);
@@ -97,11 +118,21 @@ export class RetroRoomClient {
     if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(code)) throw new Error('Enter a valid room code or complete invitation link.');
     await this.leave();
     const generation = this.generation;
-    const result = await this._request(`/api/retro/rooms/${code}/join`, { invite, name, requestedPorts, reconnectToken }, null);
+    const result = await this._request(`/api/retro/rooms/${code}/join`, { invite, name, requestedPorts, reconnectToken, netplayProtocol: NETPLAY_PROTOCOL }, null);
+    if (result.room?.mode === 'sync' && !normalizeSyncManifest(result.room.sync, result.room.game?.system)) {
+      await this._discardMembership(result);
+      throw new Error('This synchronized room needs a different Arcade version. Refresh Arcade before joining.');
+    }
     this._guard();
     if (generation !== this.generation) throw new Error('Room request cancelled.');
     this._start(result);
     return this.room;
+  }
+
+  async _discardMembership(result) {
+    const code = result?.room?.code, token = result?.token;
+    if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/.test(code || '') || !/^[a-f0-9]{48}$/i.test(token || '')) return;
+    try { await this._request(`/api/retro/rooms/${code}/actions`, { type: 'leave' }, token); } catch {}
   }
 
   _start(result) {
@@ -118,17 +149,17 @@ export class RetroRoomClient {
     if (previous) for (let port = 0; port < 4; port++) {
       if (previous.slots[port] !== room.slots[port]) {
         this.remoteInput.delete(port); this.localInput.delete(port);
-        safeCall(this.onInput, port, EMPTY());
+        if (room.mode !== 'sync') safeCall(this.onInput, port, EMPTY());
       }
     }
     for (const [id] of this.peers) {
       if (!room.members.some(member => member.id === id && member.connected)) this._closePeer(id);
     }
     safeCall(this.onState, room);
-    if (this.isHost && this.stream && this.connected) {
+    if (this.isHost && (this.stream || room.mode === 'sync') && this.connected) {
       for (const member of room.members) if (member.id !== this.memberId && member.connected && !this.peers.has(member.id)) this._offer(member.id).catch(error => this._status('error', error.message));
     }
-    if (!this.isHost && !room.streaming) this._status('paused', 'The host paused streaming.');
+    if (!this.isHost && room.mode !== 'sync' && !room.streaming) this._status('paused', 'The host paused streaming.');
     if (previous?.allowRelay !== room.allowRelay) this.ice = null;
     if (JSON.stringify(previous?.quality) !== JSON.stringify(room.quality)) this._applyQuality().catch(noop);
   }
@@ -165,7 +196,7 @@ export class RetroRoomClient {
       this._later(async () => {
         if (this.closed || gen !== this.generation) return;
         try {
-          const result = await this._request(`/api/retro/rooms/${this.room.code}/join`, { reconnectToken: this.token });
+          const result = await this._request(`/api/retro/rooms/${this.room.code}/join`, { reconnectToken: this.token, netplayProtocol: NETPLAY_PROTOCOL });
           if (this.closed || gen !== this.generation) return;
           this._setRoom(result.room); this._connect();
         } catch (error) {
@@ -217,7 +248,7 @@ export class RetroRoomClient {
 
   async _makePeer(id) {
     if (this.peers.has(id)) { const existing = this.peers.get(id); await existing.ready; return existing; }
-    const entry = { pc: null, data: null, pendingCandidates: [], lastReceived: new Map(), makingOffer: false, inputTimes: [], lastStats: null, bitrate: this.room.quality.bitrate };
+    const entry = { pc: null, data: null, pendingCandidates: [], lastReceived: new Map(), makingOffer: false, inputTimes: [], lastStats: null, bitrate: this.room.quality.bitrate, peerState: null };
     let resolveReady, rejectReady;
     entry.ready = new Promise((resolve, reject) => { resolveReady = resolve; rejectReady = reject; });
     entry.ready.catch(noop);
@@ -233,21 +264,31 @@ export class RetroRoomClient {
       pc.onicecandidate = event => this._send({ type: 'signal', to: id, signal: { type: 'candidate', candidate: event.candidate?.toJSON() || null } });
       pc.onconnectionstatechange = () => {
         if (this.closed || this.peers.get(id) !== entry) return;
-        if (pc.connectionState === 'connected') { clearTimeout(entry.connectionTimer); this.timers.delete(entry.connectionTimer); this._status('playing', 'Game stream connected.', { peerId: id }); this._applyQuality().catch(noop); }
-        else if (pc.connectionState === 'disconnected') { this._releasePeerInputs(id); this._status('reconnecting', 'Game connection interrupted. Reconnecting.', { peerId: id }); }
+        if (pc.connectionState === 'connected') { clearTimeout(entry.connectionTimer); this.timers.delete(entry.connectionTimer); this._status('playing', this.room.mode === 'sync' ? 'Synchronized game connection established.' : 'Game stream connected.', { peerId: id }); if (this.room.mode === 'sync' && entry.data?.readyState === 'open') this._peerState(id, entry, 'open'); this._applyQuality().catch(noop); }
+        else if (pc.connectionState === 'disconnected') { this._releasePeerInputs(id); if (this.room.mode === 'sync') this._peerState(id, entry, 'disconnected'); this._status('reconnecting', 'Game connection interrupted. Reconnecting.', { peerId: id }); }
         else if (pc.connectionState === 'failed') {
           this._releasePeerInputs(id);
+          if (this.room.mode === 'sync') this._peerState(id, entry, 'disconnected');
           if (this.isHost) this._offer(id, true).catch(error => this._status('error', error.message));
           else this._send({ type: 'signal', to: this.room.hostId, signal: { type: 'restart' } });
         }
       };
       if (this.isHost) {
-        for (const track of this.stream?.getTracks() || []) pc.addTrack(track, this.stream);
-        this._bindData(id, entry, pc.createDataChannel('controllers', { ordered: false, maxRetransmits: 0 }));
+        if (this.room.mode === 'sync') this._bindSyncData(id, entry, pc.createDataChannel(NETPLAY_CHANNEL, { ordered: true }));
+        else {
+          for (const track of this.stream?.getTracks() || []) pc.addTrack(track, this.stream);
+          this._bindData(id, entry, pc.createDataChannel('controllers', { ordered: false, maxRetransmits: 0 }));
+        }
       } else {
-        pc.ondatachannel = event => { if (event.channel.label === 'controllers') this._bindData(id, entry, event.channel); else event.channel.close(); };
+        pc.ondatachannel = event => {
+          if (this.closed || gen !== this.generation || this.peers.get(id) !== entry) { event.channel.close(); return; }
+          if (this.room.mode === 'sync' && event.channel.label === NETPLAY_CHANNEL && event.channel.ordered && event.channel.maxRetransmits === null && event.channel.maxPacketLifeTime === null) this._bindSyncData(id, entry, event.channel);
+          else if (this.room.mode !== 'sync' && event.channel.label === 'controllers') this._bindData(id, entry, event.channel);
+          else event.channel.close();
+        };
         pc.ontrack = event => {
           if (this.closed || this.peers.get(id) !== entry) return;
+          if (this.room.mode === 'sync') { event.track.stop(); return; }
           const firstTrack = !entry.stream;
           entry.stream ||= event.streams[0] || new MediaStream();
           if (!entry.stream.getTracks().some(track => track.id === event.track.id)) entry.stream.addTrack(event.track);
@@ -257,6 +298,59 @@ export class RetroRoomClient {
       resolveReady();
       return entry;
     } catch (error) { rejectReady(error); if (this.peers.get(id) === entry) this.peers.delete(id); throw error; }
+  }
+
+  _peerState(id, entry, state) {
+    if (entry.peerState === state) return;
+    entry.peerState = state;
+    safeCall(this.onPeerState, id, state);
+  }
+
+  _syncPeer(id, entry) {
+    return !this.closed && this.room?.mode === 'sync' && this.peers.get(id) === entry &&
+      (this.isHost ? id !== this.memberId : id === this.room.hostId) &&
+      this.room.members.some(member => member.id === id && member.connected);
+  }
+
+  _bindSyncData(id, entry, data) {
+    if (entry.data && entry.data !== data) { this._peerState(id, entry, 'closed'); entry.data.close(); }
+    entry.data = data;
+    entry.syncReceived = []; entry.syncSent = [];
+    const gen = this.generation;
+    const live = () => gen === this.generation && entry.data === data && this._syncPeer(id, entry);
+    data.onopen = () => { if (live()) this._peerState(id, entry, 'open'); };
+    data.onclose = () => { if (live()) this._peerState(id, entry, 'closed'); };
+    data.onerror = () => { if (live()) this._peerState(id, entry, 'disconnected'); };
+    data.onmessage = event => {
+      if (!live() || data.readyState !== 'open' || !this._internetAllowed()) return;
+      if (typeof event.data !== 'string' || event.data.length > MAX_NETPLAY_MESSAGE_BYTES || utf8.encode(event.data).byteLength > MAX_NETPLAY_MESSAGE_BYTES) { data.close(); this._peerState(id, entry, 'closed'); return; }
+      const time = performance.now();
+      entry.syncReceived = entry.syncReceived.filter(t => time - t < 1000);
+      if (entry.syncReceived.length >= 500) { data.close(); this._peerState(id, entry, 'closed'); return; }
+      entry.syncReceived.push(time);
+      let value; try { value = JSON.parse(event.data); } catch { return; }
+      if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+      safeCall(this.onData, id, value);
+    };
+    if (data.readyState === 'open' && live()) this._peerState(id, entry, 'open');
+  }
+
+  isDataOpen(id) {
+    const entry = this.peers.get(id);
+    return Boolean(entry && this._syncPeer(id, entry) && entry.data?.readyState === 'open' && !['disconnected', 'failed', 'closed'].includes(entry.pc?.connectionState));
+  }
+
+  sendData(id, message) {
+    if (!this._internetAllowed() || !this.isDataOpen(id) || !message || typeof message !== 'object' || Array.isArray(message)) return false;
+    const entry = this.peers.get(id), data = entry.data;
+    let encoded; try { encoded = JSON.stringify(message); } catch { return false; }
+    if (typeof encoded !== 'string' || encoded.length > MAX_NETPLAY_MESSAGE_BYTES) return false;
+    const bytes = utf8.encode(encoded).byteLength;
+    if (bytes > MAX_NETPLAY_MESSAGE_BYTES || data.bufferedAmount + bytes > MAX_NETPLAY_BUFFER_BYTES) return false;
+    const time = performance.now();
+    entry.syncSent = (entry.syncSent || []).filter(t => time - t < 1000);
+    if (entry.syncSent.length >= 400) return false;
+    try { data.send(encoded); entry.syncSent.push(time); return true; } catch { return false; }
   }
 
   _bindData(id, entry, data) {
@@ -284,7 +378,7 @@ export class RetroRoomClient {
   }
 
   async _offer(id, restart = false) {
-    if (!this.isHost || !this.stream || !this.connected) return;
+    if (!this.isHost || (!this.stream && this.room.mode !== 'sync') || !this.connected) return;
     const entry = await this._makePeer(id), pc = entry.pc;
     if (!pc || entry.makingOffer || pc.signalingState !== 'stable') return;
     entry.makingOffer = true;
@@ -323,7 +417,7 @@ export class RetroRoomClient {
   }
 
   sendInput(port, snapshot) {
-    if (this.closed || !Number.isInteger(port) || port < 0 || port > 3 || this.room.slots[port] !== this.memberId) return false;
+    if (this.closed || this.room?.mode === 'sync' || !Number.isInteger(port) || port < 0 || port > 3 || this.room.slots[port] !== this.memberId) return false;
     const clean = normalizeInput(snapshot);
     if (!clean) return false;
     if (this.isHost) return false; // Local controls go directly to the emulator.
@@ -364,6 +458,7 @@ export class RetroRoomClient {
 
   _closePeer(id) {
     const entry = this.peers.get(id); if (!entry) return;
+    if (this.room?.mode === 'sync') this._peerState(id, entry, 'closed');
     this.peers.delete(id); this._releasePeerInputs(id);
     clearTimeout(entry.connectionTimer); this.timers.delete(entry.connectionTimer);
     try { entry.data?.close(); entry.pc?.close(); } catch {}
@@ -371,6 +466,7 @@ export class RetroRoomClient {
 
   async setStream(stream) {
     if (!this.isHost) throw new Error('Only the host can stream a game.');
+    if (this.room.mode === 'sync') throw new Error('End synchronized play before hosting a streaming room.');
     if (stream && !stream.getVideoTracks?.().length) throw new Error('A video stream is required.');
     this.stream = stream;
     for (const [id, entry] of [...this.peers]) {
@@ -452,7 +548,7 @@ export class RetroRoomClient {
           const target = this.room.quality.bitrate;
           entry.bitrate = this.room.quality.adaptive === false ? target : loss > .05 || rtt > .3 ? Math.max(350000, Math.round(entry.bitrate * .75)) : Math.min(target, Math.round(entry.bitrate * 1.08));
         }
-        peerMetrics.push({ id, relay: relayed, rtt, bytes, bitrate: entry.bitrate, loss });
+        peerMetrics.push({ id, relay: relayed, rtt, bytes, bitrate: this.room.mode === 'sync' ? null : entry.bitrate, loss });
       }
       if (peerMetrics.length) this._status('stats', '', { peers: peerMetrics });
       await this._applyQuality();
