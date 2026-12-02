@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.14.4-grade2.2",
-  "generatedAt": "2026-12-02T00:32:15.220Z",
-  "fileCount": 556,
-  "totalBytes": 30639550,
+  "version": "2.15.0-retro.1",
+  "generatedAt": "2026-12-02T04:41:23.391Z",
+  "fileCount": 592,
+  "totalBytes": 36069022,
   "files": [
     {
       "path": "adventure/game.json",
@@ -172,8 +172,8 @@
     },
     {
       "path": "catalog.json",
-      "bytes": 32067,
-      "sha256": "f6d89b1bcbb37504d8f63644fdaf1c7a48e878e5e3f84b2fbea341f3eb57d0b1"
+      "bytes": 32707,
+      "sha256": "742b3e663aaf26e0d45c6a401dd633031452bcee0d1471363a51ee3ac1add679"
     },
     {
       "path": "chat-room/game.json",
@@ -2256,6 +2256,186 @@
       "sha256": "f850e2391f7e38bd8a9a3ea80789c37c4790a08c2512e60426a0aae0b1188ced"
     },
     {
+      "path": "retro/app.mjs",
+      "bytes": 52733,
+      "sha256": "acba931f97593b73216add8adeb3f3190e63cac2ffe208a4489955d106acd277"
+    },
+    {
+      "path": "retro/CHEAT-DATABASE-LICENSE.txt",
+      "bytes": 20137,
+      "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2"
+    },
+    {
+      "path": "retro/cheat-index.json",
+      "bytes": 3237087,
+      "sha256": "2b1870626ca6c4658385365053a5e6b9dfb6a8b8f010aacffdd46c7ed6a890eb"
+    },
+    {
+      "path": "retro/cheats.mjs",
+      "bytes": 5221,
+      "sha256": "45c16712cca8540901f76c41336ca8ee3003508d2bbef5e4c9a86fbc6122cc22"
+    },
+    {
+      "path": "retro/controllers.mjs",
+      "bytes": 11338,
+      "sha256": "1ff0292c1ea01157298cd3e28792fa8addbc55f0c6ea067b08d4a621924055fe"
+    },
+    {
+      "path": "retro/emulator.mjs",
+      "bytes": 10773,
+      "sha256": "bd0af297d6609d49a060ccb4351eb90ef4022102f4e05b5d0c06240d802d6c65"
+    },
+    {
+      "path": "retro/game.json",
+      "bytes": 453,
+      "sha256": "025bd6e888a1479d78f6f39bafc1562fa5cf7edcda3e8de6a4f83772114a4c22"
+    },
+    {
+      "path": "retro/icon.svg",
+      "bytes": 823,
+      "sha256": "989f9b20f5c927f07fee43093fa477011262bef00b2f5558ebbc519fa42fdabd"
+    },
+    {
+      "path": "retro/index.html",
+      "bytes": 15042,
+      "sha256": "b75ad5549598e91b69874880ac67a1ed92f323c535044fe0b61e079eff66eb30"
+    },
+    {
+      "path": "retro/library.mjs",
+      "bytes": 24840,
+      "sha256": "9df331360a66bee98b2cb741d4b645c8aeca1f29cc69bb4560d075392ba8796d"
+    },
+    {
+      "path": "retro/player.html",
+      "bytes": 1156,
+      "sha256": "5910561dc857ecfe9fb6b9910747103f57e6ec3ae03355af094c7123a65eab90"
+    },
+    {
+      "path": "retro/player.mjs",
+      "bytes": 20298,
+      "sha256": "46fbdf71154ef7985932c5b8a72dba75095ba7aba99be22af24c3a7da52f39bc"
+    },
+    {
+      "path": "retro/README.md",
+      "bytes": 9705,
+      "sha256": "5acdb31d83ce9b33e6e9cd4a9a9110f7d78aaa63ba801c3ab34b4f27203f22e3"
+    },
+    {
+      "path": "retro/retro.css",
+      "bytes": 13784,
+      "sha256": "3b2a6cc1a4a5ec1d8820b0bb9d2c35cd08ddd65e333006d08df68228e25cf727"
+    },
+    {
+      "path": "retro/rooms.mjs",
+      "bytes": 28770,
+      "sha256": "67cdcc61190887f24507eaded7568efd7c3ef2c95294678132cf64e9b322f8b5"
+    },
+    {
+      "path": "retro/runtime.mjs",
+      "bytes": 2856,
+      "sha256": "db082834ad08527d6459e99803ba2ace0a7d5d7dea1e29515c17367a8885874f"
+    },
+    {
+      "path": "retro/systems.mjs",
+      "bytes": 5797,
+      "sha256": "123bd09753ea32be88f385e8eb28f58410bbe20f7dd1f874393cd05d4faa9e2a"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/compression/extract7z.js",
+      "bytes": 280155,
+      "sha256": "4ac9933b995a516cb6b3ca4027db860278372a20c21c405d93ceb1998498853a"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/compression/extractzip.js",
+      "bytes": 196199,
+      "sha256": "3cc825428724213acd43d30552a78008e0869b2326de17dee240dbff9ee2f629"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/compression/libunrar.js",
+      "bytes": 66684,
+      "sha256": "bc35b98ec95020ec047f4762de3e66629741eee3826022195498d2a1e0fc102c"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/compression/libunrar.wasm",
+      "bytes": 173799,
+      "sha256": "e4ea9bd0b13a9767916b424469e30205f47f267ecd9125ed56fb9ff0b9bc1b58"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/emulator.bundle.js",
+      "bytes": 584711,
+      "sha256": "80860fe9cab72d8750cd55bc7816d9d5721c5b6babc2db395ca27970ae4dab49"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/emulator.css",
+      "bytes": 33532,
+      "sha256": "0ba5b1ce183b6ecb95c17e54e89fbae77697ebb94ec23caca5fd19f9b569defe"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/loader.js",
+      "bytes": 7594,
+      "sha256": "69e0903bf1e2f62ced78895e7e511fa26e11316f7eb734925c35e919ba1287b2"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/src/compression.js",
+      "bytes": 6409,
+      "sha256": "bd6723ec29fee8de81118cfbddfcb53301b8f41f7c6fb22c2de44dedbf111c2c"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/src/emulator.js",
+      "bytes": 341775,
+      "sha256": "24ebac4baf739892046b82c3bdf01d5b6795b801b77d289e43a4c7d59f9666be"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/src/GameManager.js",
+      "bytes": 19048,
+      "sha256": "f026130eda3648557498c54c70cbb5b36fd71b088e7e42e5a13e413aab11d888"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/src/gamepad.js",
+      "bytes": 6054,
+      "sha256": "27707ee9256cf3e1a6f32d1c3c42f2aed991d637773699fff566008229cc09c8"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/src/nipplejs.js",
+      "bytes": 20259,
+      "sha256": "cf745190f5dc5db942ad54f5683d56c6d6da445646f4b4fc23c049c9985a04df"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/src/shaders.js",
+      "bytes": 139565,
+      "sha256": "79bcd4c35740b2858fc28f2f1894ddb8f483f1aba6f564869a713515726fe902"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/src/socket.io.min.js",
+      "bytes": 46831,
+      "sha256": "b0e735814f8dcfecd6cdb8a7ce95a297a7e1e5f2727a29e6f5901801d52fa0c5"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/src/storage.js",
+      "bytes": 4600,
+      "sha256": "06759f310bb2d782d2728e1d3417a0d8f613eff935d2959c1a705670041a6f2e"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/data/version.json",
+      "bytes": 126,
+      "sha256": "d8991427000a96fb97daefdb62178071e9bbff911760706148e584ae8d69f9e7"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/LICENSE",
+      "bytes": 35111,
+      "sha256": "a617fab6d251b3302b1cb2c1c94f52d1c584f6fcb2fc218ec1a475bc08053a61"
+    },
+    {
+      "path": "retro/vendor/emulatorjs/4.2.3/sources.json",
+      "bytes": 4247,
+      "sha256": "241e3865ac1577e62d1510603a802233af17721d80932d011819af656658c98f"
+    },
+    {
+      "path": "retro/vendor/README.md",
+      "bytes": 1323,
+      "sha256": "e4365d6de175b15d0be9077f3d33ded0c937941bca1fa1ce13ee796703a7c52d"
+    },
+    {
       "path": "robot-workshop/app.mjs",
       "bytes": 22619,
       "sha256": "e313798aa8e15bc02bbdfee039e469b81d8b03929007d824132b4c6ce6b13c48"
@@ -2402,8 +2582,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 29049,
-      "sha256": "6f569dc58a955c405713e645c40ba40447422f6d8fcb6e46d3050f6ca5696531"
+      "bytes": 29046,
+      "sha256": "2e379fe6739b2b10ba5243e55b24151c364852e0a3d73779f1e68a7536f0d9d5"
     },
     {
       "path": "tanks/battle-view.css",

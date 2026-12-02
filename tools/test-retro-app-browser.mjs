@@ -1,0 +1,145 @@
+#!/usr/bin/env node
+// UI integration fixtures only. Actual emulator execution and real WebRTC are
+// exercised by separate adapter/room tests; this suite does not claim gameplay.
+import assert from 'node:assert/strict';
+import {chromium,browserLaunchOptions} from './browser-runtime.mjs';
+import {startStaticFixture} from './static-fixture.mjs';
+
+const emulatorFixture = `
+export class RetroEmulator extends EventTarget {
+ constructor(container,{onStatus}={}){super();this.container=container;this.onStatus=onStatus;this.capabilities=null;this.inputs=[];this.cheats=[];globalThis.__retroEmulator=this;}
+ async load(options){this.options=options;this.capabilities={states:true,rewind:true,cheats:true};this.container.innerHTML='<canvas width="320" height="240" aria-label="Emulator UI fixture"></canvas>';const c=this.container.firstChild;c.getContext('2d').fillRect(0,0,320,240);this.onStatus?.({message:'UI emulator fixture ready'});}
+ async stop(){this.capabilities=null;this.container.replaceChildren();}
+ input(port,index,value){this.inputs.push({port,index,value});}
+ pause(){this.paused=true;}resume(){this.paused=false;}
+ saveState(){return new Uint8Array([1,3,5,7,9]);}loadState(bytes){this.restored=Array.from(bytes);}
+ async saveRam(){return new Uint8Array([2,4,6,8]);}async importRam(bytes){this.ram=Array.from(bytes);}
+ async applyCheats(cheats){this.cheats=cheats;return {backup:this.saveState()};}
+ async captureStream(){return this.container.firstChild.captureStream(30);}stopCapture(){}
+ setVolume(value){this.volume=value;}setFastForward(value){this.fastForward=value;}setRewind(value){this.rewind=value;}
+ getCoreOptions(){return [];}setCoreOption(){}
+}
+`;
+const roomFixture = `
+export function parseRetroInvite(value){return String(value).includes('ABCDEF.')?{code:'ABCDEF',invite:'a'.repeat(48)}:null;}
+export class RetroRoomClient {
+ constructor(options){this.options=options;this.room=null;this.memberId=null;this.inputs=[];globalThis.__retroRoom=this;}
+ get isHost(){return this.room?.hostId===this.memberId;}
+ async leave(){this.room=null;this.memberId=null;this.options.onState(null);}
+ async host({game,localPorts}){this.memberId='host';this.room={code:'ABCDEF',game,hostId:'host',slots:Array.from({length:4},(_,i)=>localPorts.includes(i)?'host':null),members:[{id:'host',name:'Host',connected:true}],locked:false};this.options.onState(this.room);}
+ async join(){this.memberId='guest';this.room={code:'ABCDEF',game:{id:'fixture',title:'Remote Fixture',system:'n64'},hostId:'host',slots:['host','guest',null,null],members:[{id:'host',name:'Host',connected:true},{id:'guest',name:'Guest',connected:true}],locked:false};this.options.onState(this.room);}
+ async setQuality(){}async setRelay(){}sendInput(port,input){this.inputs.push({port,input});}
+ async assign(port,id){this.room.slots[port]=id;this.options.onState(this.room);}
+ async lock(value){this.room.locked=value;this.options.onState(this.room);}async kick(){}
+ inviteUrl(base){return base+'#retro=ABCDEF.'+'a'.repeat(48);}
+}
+`;
+const runtimeFixture=`export async function downloadConsole(){return true;} export async function cachedConsole(){return null;} export function releaseConsoleAssets(){}`;
+const rom={name:'Family_Fixture.z64',mimeType:'application/octet-stream',buffer:Buffer.from([0x80,0x37,0x12,0x40,1,2,3,4,5,6])};
+const cheatFile={name:'fixture.cht',mimeType:'text/plain',buffer:Buffer.from('cheats = 3\ncheat0_desc = "Infinite lives"\ncheat0_code = "80000000 0001"\ncheat0_enable = true\ncheat1_desc = "Choose item"\ncheat1_code = "80000001 ????"\ncheat2_desc = "Memory search"\ncheat2_code = "80000002 0001"\ncheat2_handler = 1\n')};
+const fixture=await startStaticFixture(),browser=await chromium.launch(browserLaunchOptions),errors=[],results=[];
+try{
+  for(const viewport of [{width:1280,height:800},{width:320,height:568},{width:740,height:360}]){
+    const context=await browser.newContext({viewport,hasTouch:viewport.width<800});
+    await context.addInitScript(()=>{globalThis.__pads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>globalThis.__pads});});
+    await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
+    await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
+    await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    await context.route('**/retro/cheat-index.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({schema:1,commit:'a'.repeat(40),games:[{system:'n64',title:'Family Fixture (USA)',path:'cht/Nintendo 64/Family Fixture (USA).cht'}]})}));
+    await context.route('https://raw.githubusercontent.com/libretro/libretro-database/**',route=>route.fulfill({contentType:'text/plain',body:'cheat0_desc = "Database health"\ncheat0_code = "80000003 0001"\n'}));
+    const page=await context.newPage();page.on('pageerror',error=>errors.push(`${viewport.width}: ${error.message}`));
+    await page.goto(`${fixture.base}/retro/`);await page.waitForFunction(()=>document.querySelectorAll('#systems button').length===15&&!document.querySelector('#refresh').disabled);
+    assert(await page.locator('#emptyLibrary').isVisible());assert.match(await page.locator('#emptyLibrary').innerText(),/Ready for your games/);
+    assert.equal(await page.locator('#romPicker').getAttribute('accept'),null,'Android file picker is not MIME restricted');
+    await page.locator('#romPicker').setInputFiles(rom);await page.locator('#pickerOverlay').waitFor({state:'visible'});assert.equal(await page.locator('#localSystem').inputValue(),'n64');await page.locator('#confirmLocal').click();
+    await page.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='Family Fixture');
+    await page.locator('[data-tab="saves"]').click();assert(await page.locator('#saveState').isDisabled());assert(await page.locator('#loadState').isDisabled());
+    await page.locator('[data-tab="game"]').click();await page.locator('#favoriteGame').click();await page.locator('#closeMenu').click();await page.locator('#viewFilter').selectOption('favorites');assert.equal(await page.locator('.game-card').count(),1);
+    await page.locator('#search').fill('not a game');assert.equal(await page.locator('.game-card').count(),0);await page.locator('#search').fill('Family');assert.equal(await page.locator('.game-card').count(),1);
+    await page.locator('[data-system="nes"]').click();assert.equal(await page.locator('.game-card').count(),0);await page.locator('[data-system="n64"]').click();await page.locator('.game-card').click();
+    await page.locator('[data-tab="cheats"]').click();await page.locator('#cheatPicker').setInputFiles(cheatFile);await page.waitForFunction(()=>document.querySelectorAll('#cheatsList .cheat-row').length===3);
+    assert.equal(await page.locator('#cheatsList input:checked').count(),0);assert(await page.getByRole('checkbox',{name:'Enable Choose item'}).isDisabled());assert(await page.getByRole('checkbox',{name:'Enable Memory search'}).isDisabled());
+    await page.locator('#browseCheats').click();await page.locator('#databaseResults button').waitFor();await page.locator('#databaseResults button').click();await page.waitForFunction(()=>document.querySelectorAll('#cheatsList .cheat-row').length===4);assert.equal(await page.locator('#cheatsList input:checked').count(),0);
+    await page.locator('[data-tab="game"]').click();await page.locator('#startGame').click();await page.locator('#menuOverlay').waitFor({state:'hidden'});assert(await page.locator('#playScreen').isVisible());
+    await page.evaluate(()=>{
+      globalThis.__pads=[0,1].map(index=>({index,id:`Fixture Bluetooth ${index}`,connected:true,mapping:'standard',buttons:Array.from({length:17},()=>({pressed:false,value:0})),axes:[0,0,0,0]}));
+      __pads[0].buttons[0]={pressed:true,value:1};__pads[1].buttons[1]={pressed:true,value:1};
+    });
+    await page.waitForFunction(()=>__retroEmulator.inputs.some(i=>i.port===0&&i.index===0&&i.value===1)&&__retroEmulator.inputs.some(i=>i.port===1&&i.index===1&&i.value===1));
+    assert(await page.locator('#touchControls').isHidden(),'touch controls auto-hide after controllers claim seats');
+    await page.evaluate(()=>{__pads=[];});await page.waitForFunction(()=>document.querySelector('#padCount').textContent==='0');
+    assert(await page.locator('#touchControls').isVisible());
+    await page.locator('#playMenu').click();await page.locator('[data-tab="cheats"]').click();
+    await page.evaluate(async()=>{const {RetroLibrary}=await import('/retro/library.mjs');globalThis.__originalRetroWrite=RetroLibrary.prototype.write;RetroLibrary.prototype.write=function(store,value){if(store==='saves')throw Error('Storage fixture full');return __originalRetroWrite.call(this,store,value);};});
+    await page.getByRole('checkbox',{name:'Enable Infinite lives'}).click();await page.waitForFunction(()=>document.querySelector('#menuStatus').textContent==='Storage fixture full');
+    assert.equal(await page.getByRole('checkbox',{name:'Enable Infinite lives'}).isChecked(),false);assert.equal(await page.evaluate(()=>__retroEmulator.cheats.length),0,'failed backup prevents native cheat changes');
+    await page.evaluate(async()=>{const {RetroLibrary}=await import('/retro/library.mjs');RetroLibrary.prototype.write=__originalRetroWrite;});
+    await page.getByRole('checkbox',{name:'Enable Infinite lives'}).check();await page.waitForFunction(()=>__retroEmulator.cheats.length===1);
+    await page.locator('[data-tab="saves"]').click();await page.locator('#saveState').click();await page.waitForFunction(()=>document.querySelector('#menuStatus').textContent==='State saved.');await page.locator('#loadState').click();await page.waitForFunction(()=>Array.isArray(__retroEmulator.restored));
+    assert.equal(await page.evaluate(()=>__retroEmulator.restored.join(',')),'1,3,5,7,9');
+    for(const tab of ['game','controllers','cheats','saves','room','options']){
+      await page.locator(`[data-tab="${tab}"]`).click();
+      const overflow=await page.evaluate(()=>({width:document.documentElement.scrollWidth,inner:innerWidth,dialog:document.querySelector('#menuOverlay .dialog').getBoundingClientRect().toJSON(),body:document.querySelector('.dialog-body').getBoundingClientRect().toJSON()}));
+      assert(overflow.width<=overflow.inner+1,`no horizontal overflow ${viewport.width} ${tab}`);assert(overflow.dialog.bottom<=viewport.height+1,`dialog fits ${viewport.width} ${tab}`);assert(overflow.body.height>40,`scrollable menu body ${viewport.width} ${tab}`);
+    }
+    await page.locator('#closeMenu').click();await page.locator('#backLibrary').click();await page.locator('#libraryScreen').waitFor({state:'visible'});
+    await page.locator('#joinRoom').click();await page.locator('#joinCode').fill(`ABCDEF.${'a'.repeat(48)}`);await page.locator('#joinForm button[type="submit"]').click();await page.waitForFunction(()=>document.querySelector('#roomRole').textContent==='Guest');
+    await page.locator('[data-tab="saves"]').click();for(const id of ['saveState','loadState','exportState','importState','exportRam','importRam'])assert(await page.locator(`#${id}`).isDisabled(),`guest ${id} disabled`);
+    await page.locator('[data-tab="cheats"]').click();for(const id of ['browseCheats','addCheat','importCheats','disableCheats'])assert(await page.locator(`#${id}`).isDisabled(),`guest ${id} disabled`);
+    await page.locator('[data-tab="game"]').click();await page.locator('#menuHome').click();await page.waitForURL(url=>!url.pathname.includes('/retro/'));
+    results.push(`${viewport.width}×${viewport.height}`);await context.close();
+  }
+  for(const mode of ['nearby','native-archive','offline']){
+    const context=await browser.newContext({viewport:{width:390,height:844}}),external=[];
+    await context.addInitScript(mode=>{globalThis.__pads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>__pads});if(mode==='native-archive')globalThis.ArcadeNative={hasOfflineArchive:()=>true};if(mode==='offline')Object.defineProperty(navigator,'onLine',{configurable:true,value:false});},mode);
+    await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
+    await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
+    await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
+    await context.route('https://**',route=>{external.push(route.request().url());return route.abort();});
+    const page=await context.newPage();page.on('pageerror',error=>errors.push(`${mode}: ${error.message}`));
+    await page.goto(`${fixture.base}/retro/${mode==='nearby'?'?_arcadeTransport=nearby':''}`);await page.waitForFunction(()=>document.querySelectorAll('#systems button').length===15&&!document.querySelector('#refresh').disabled);
+    await page.locator('#romPicker').setInputFiles(rom);await page.locator('#confirmLocal').click();await page.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='Family Fixture');
+    await page.locator('#cacheGame').click();await page.waitForFunction(()=>document.querySelector('#menuStatus').textContent.includes('Go online'));
+    await page.locator('#hostRoom').click();await page.waitForFunction(()=>document.querySelector('#menuStatus').textContent.includes('Internet rooms are unavailable'));
+    await page.locator('#startGame').click();await page.waitForFunction(()=>document.querySelector('#menuStatus').textContent.includes('Download this console once while online'));
+    assert.deepEqual(external,[],`${mode} makes no public network requests`);await context.close();
+  }
+  {
+    const context=await browser.newContext({viewport:{width:900,height:800}});
+    await context.addInitScript(()=>{
+      const nativeFetch=globalThis.fetch;
+      globalThis.__heldPublic=[];globalThis.__holdPublic=false;
+      globalThis.fetch=(input,options={})=>{
+        if(__holdPublic&&String(input).startsWith('https://raw.githubusercontent.com/')){
+          __heldPublic.push({url:String(input),signal:options.signal});
+          return new Promise((resolve,reject)=>{const abort=()=>reject(new DOMException('Cancelled','AbortError'));if(options.signal?.aborted)abort();else options.signal?.addEventListener('abort',abort,{once:true});});
+        }
+        return nativeFetch(input,options);
+      };
+    });
+    await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
+    await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
+    await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:`export async function cachedConsole(){return null;}export function releaseConsoleAssets(){}export async function downloadConsole(library,core,{signal}){globalThis.__runtimeSignal=signal;return new Promise((resolve,reject)=>{const abort=()=>reject(new DOMException('Cancelled','AbortError'));if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});});}`}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    await context.route('**/retro/cheat-index.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({schema:1,commit:'a'.repeat(40),games:[{system:'n64',title:'Family Fixture (USA)',path:'cht/Nintendo 64/Family Fixture (USA).cht'}]})}));
+    await context.route('**/retro-shell-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><meta charset="utf-8"><title>Transport bridge fixture</title><style>html,body,iframe{width:100%;height:100%;margin:0;border:0}</style><iframe id="retro" src="/retro/"></iframe><script>window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==document.querySelector('iframe').contentWindow||event.data?.type!=='hello')return;window.retroFrameId=event.data.frameId;sendNearby(false);});window.sendNearby=(nearby,frameId=window.retroFrameId)=>document.querySelector('iframe').contentWindow.postMessage({scope:'arcade-multiplayer',bridgeVersion:1,frameId,type:'transport-state',state:{nearby}},location.origin);</script>`}));
+    const page=await context.newPage();page.on('pageerror',error=>errors.push(`dynamic Nearby: ${error.message}`));await page.goto(`${fixture.base}/retro-shell-fixture`);await page.waitForFunction(()=>Boolean(window.retroFrameId));
+    const frame=page.frames().find(frame=>frame.url().endsWith('/retro/'));assert(frame);
+    await frame.waitForFunction(()=>document.querySelectorAll('#systems button').length===15&&!document.querySelector('#refresh').disabled);
+    await frame.locator('#romPicker').setInputFiles(rom);await frame.locator('#confirmLocal').click();await frame.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='Family Fixture');
+    await frame.locator('#hostRoom').click();await frame.waitForFunction(()=>__retroRoom.isHost&&Boolean(__retroEmulator.capabilities));
+    await frame.locator('[data-tab="game"]').click();await frame.locator('#cacheGame').click();await frame.waitForFunction(()=>Boolean(window.__runtimeSignal));
+    await frame.evaluate(()=>{__holdPublic=true;document.querySelector('#refresh').click();});await frame.waitForFunction(()=>__heldPublic.length===1);
+    await frame.locator('[data-tab="cheats"]').click();await frame.locator('#browseCheats').click();await frame.locator('#databaseResults button').click();await frame.waitForFunction(()=>__heldPublic.length===2);
+    await page.evaluate(()=>sendNearby(true,'wrong_frame'));await frame.evaluate(()=>window.postMessage({scope:'arcade-multiplayer',bridgeVersion:1,frameId:parent.retroFrameId,type:'transport-state',state:{nearby:true}},location.origin));
+    assert.equal(await frame.evaluate(async()=>(await import('/retro/app.mjs')).internetAllowed()),true,'unrelated frame and child-originated messages cannot change transport');assert.equal(await frame.evaluate(()=>__runtimeSignal.aborted),false);
+    await page.evaluate(()=>sendNearby(true));await frame.waitForFunction(()=>__runtimeSignal.aborted&&__heldPublic.every(request=>request.signal?.aborted)&&__retroRoom.room===null);
+    assert.equal(await frame.evaluate(async()=>(await import('/retro/app.mjs')).internetAllowed()),false);assert(await frame.locator('#playScreen').isVisible());assert.equal(await frame.evaluate(()=>Boolean(__retroEmulator.capabilities)),true,'host can continue its local game');
+    const before=await frame.evaluate(()=>__heldPublic.length);await frame.locator('#databaseResults button').click();await frame.waitForFunction(()=>document.querySelector('#databaseStatus').textContent.includes('Go online'));assert.equal(await frame.evaluate(()=>__heldPublic.length),before,'Nearby cannot start another public cheat request');
+    await page.evaluate(()=>sendNearby(false));assert.equal(await frame.evaluate(async()=>(await import('/retro/app.mjs')).internetAllowed()),true);
+    await frame.locator('[data-close="cheatBrowserOverlay"]').click();await frame.locator('#closeMenu').click();await frame.locator('#backLibrary').click();await frame.locator('#joinRoom').click();await frame.locator('#joinCode').fill(`ABCDEF.${'a'.repeat(48)}`);await frame.locator('#joinForm button[type="submit"]').click();await frame.waitForFunction(()=>__retroRoom.room&&!__retroRoom.isHost);
+    await page.evaluate(()=>sendNearby(true));await frame.locator('#libraryScreen').waitFor({state:'visible'});assert.equal(await frame.evaluate(()=>__retroRoom.room),null);await context.close();
+  }
+  assert.deepEqual(errors,[],'No unexpected UI errors');console.log(`PASS Retro app UI fixtures at ${results.join(', ')}: local file, favorites/search/filter, independent controller seats, cheats, database import, backup-failure preservation, native saves, guest authority, overflow, Home; Nearby/native-archive/offline guards make zero public requests; authenticated dynamic transport changes cancel downloads and guests while preserving host local play`);
+}finally{await browser.close();await fixture.close();}

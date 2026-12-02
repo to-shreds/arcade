@@ -1,3 +1,5 @@
+import { handleRetroRequest } from "./retro-rooms.js";
+export { RetroRoom } from "./retro-rooms.js";
 import { RoomModel } from "../../../multiplayer/models/room-model.js";
 import { GenericRoomModel } from "../../../multiplayer/models/generic-room-model.js";
 
@@ -106,6 +108,8 @@ export default {
     if (!cors) return json({ ok: false, error: "Origin is not allowed" }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     try {
+      const retroResponse = await handleRetroRequest(request, env, cors);
+      if (retroResponse) return retroResponse;
       if (url.pathname === "/api/arcade/rooms" && request.method === "POST") {
         const body = await readJson(request);
         if (!body || typeof body !== "object" || Array.isArray(body)) return json({ ok: false, error: "Request body must be an object" }, 400, cors);

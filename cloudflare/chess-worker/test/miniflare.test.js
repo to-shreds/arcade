@@ -33,6 +33,7 @@ test("two independent clients create, join, reconnect and synchronize through Mi
     modulesRoot: sourceRoot,
     modules: [
       { type: "ESModule", path: new URL("../src/index.js", import.meta.url).pathname },
+      { type: "ESModule", path: new URL("../src/retro-rooms.js", import.meta.url).pathname },
       { type: "ESModule", path: new URL("../../../multiplayer/models/room-model.js", import.meta.url).pathname },
       { type: "ESModule", path: new URL("../../../multiplayer/models/generic-room-model.js", import.meta.url).pathname },
       { type: "ESModule", path: new URL("../../../multiplayer/models/shared-activity-validator.js", import.meta.url).pathname },

@@ -1477,6 +1477,35 @@
       "orientation": "any",
       "folder": "dictionary",
       "launchPath": "dictionary/index.html"
+    },
+    {
+      "title": "Retro Gaming Center",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 430,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 4,
+      "categories": [
+        "arcade",
+        "retro"
+      ],
+      "tags": [
+        "touch",
+        "controllers",
+        "emulator",
+        "N64",
+        "ROMs",
+        "private-rooms",
+        "online"
+      ],
+      "orientation": "any",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 4,
+      "folder": "retro",
+      "launchPath": "retro/index.html"
     }
   ],
   "categories": [
@@ -1493,6 +1522,7 @@
     "music",
     "puzzle",
     "reaction",
+    "retro",
     "social",
     "sports",
     "strategy",

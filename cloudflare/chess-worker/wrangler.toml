@@ -21,3 +21,11 @@ new_sqlite_classes = ["ChessRoom"]
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["ArcadeRoom"]
+
+[[durable_objects.bindings]]
+name = "RETRO_ROOMS"
+class_name = "RetroRoom"
+
+[[migrations]]
+tag = "v3-retro"
+new_sqlite_classes = ["RetroRoom"]

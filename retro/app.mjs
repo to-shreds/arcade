@@ -1,0 +1,340 @@
+import {RetroLibrary,filterGames,hashBlob,safeAssetUrl} from './library.mjs';
+import {SYSTEMS,getSystem,systemsForFile,coreCapability} from './systems.mjs';
+import {RetroEmulator} from './emulator.mjs';
+import {ControllerHub,inputValues,controlNames,EMPTY_INPUT} from './controllers.mjs';
+import {RetroRoomClient,parseRetroInvite} from './rooms.mjs';
+import {normalizeCheat,parseCheatFile,exportCheats,storedCheats,rememberCheats,loadCheatIndex,findCheatGames,loadDatabaseCheats,MAX_ACTIVE_CHEATS} from './cheats.mjs';
+import {downloadConsole,cachedConsole,releaseConsoleAssets} from './runtime.mjs';
+
+const $=id=>document.getElementById(id);
+const safeStorage=(()=>{try{return localStorage;}catch{return null;}})();
+let shellNearby=false,refreshAbort=null,cacheAbort=null,databaseAbort=null;
+const shellFrameId=`retro_${Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,'0')).join('')}`;
+export function internetAllowed(){
+  try{const params=new URLSearchParams(location.search),shell=window.ArcadeShell||window.parent?.ArcadeShell,transport=window.ArcadeMultiplayer?.getStatus?.();return !shellNearby&&params.get('_arcadeTransport')!=='nearby'&&params.get('transport')!=='nearby'&&!shell?.getNearbyState?.()?.active&&!transport?.effectiveNearby&&transport?.effectiveTransport!=='nearby'&&!window.ArcadeNative?.hasOfflineArchive?.()&&navigator.onLine!==false;}catch{return false;}
+}
+const library=new RetroLibrary({offlineCheck:()=>!internetAllowed(),localStorage:safeStorage});
+const settings={touch:'auto',volume:.7,height:480,fps:60,bitrate:2500000,relay:true,autoQuality:true,rewind:false,legacy:false,...library.getPreference('settings',{})};
+let games=[],localGames=[],cachedGames=[],selected=null,activeGame=null,activeCore=null,playing=false,loading=false,menuTab='game',consoleFilter='',pendingFile=null,cheats=[],cheatIndex=null,pendingSaveImport='state',mappingPad=null,loadGeneration=0,downloadAbort=null,assetUrls=null,previousFocus=null,toastTimer=null,saveTask=null,roomState=null,pendingRoomAction=false;
+const biosBySystem=new Map();
+const lastInputs=new Map();
+let streamUpdate=Promise.resolve();
+const emulator=new RetroEmulator($('emulatorMount'),{onStatus:info=>{$('playStatus').textContent=info.message||'';$('playLoading').textContent=info.message||'';}});
+const hub=new ControllerHub({storage:safeStorage,onInput:routeInput,onChange:()=>{renderControllers();updateTouch();},onMenu:()=>{if(visibleOverlay())closeTopOverlay();else openMenu('game');},onNavigate:navigate});
+const room=new RetroRoomClient({canUseInternet:internetAllowed,onState:onRoomState,onStream:stream=>{
+  const video=$('remoteVideo');if(!stream){video.pause();video.srcObject=null;video.hidden=true;$('emulatorMount').hidden=!activeGame;$('unmuteRemote').hidden=true;return;}video.srcObject=stream;video.hidden=false;$('emulatorMount').hidden=true;$('playLoading').hidden=true;
+  video.muted=false;video.volume=settings.volume;video.play().catch(()=>{video.muted=true;video.play().catch(()=>{});$('unmuteRemote').hidden=false;});
+},onInput:(port,input)=>applyInput(port,input),onStatus:info=>{
+  if(info.message){$('roomConnection').textContent=info.message;$('playStatus').textContent=info.message;}
+  if(info.type==='stats'){const peers=info.peers||[];$('roomMetrics').textContent=peers.map(p=>`${p.relay?'Relayed':'Direct'}${p.rtt!=null?' · '+Math.round(p.rtt*1000)+' ms':''}${p.bitrate?' · '+(p.bitrate/1e6).toFixed(1)+' Mbps':''}`).join(' | ');}
+  if(info.type==='relay')$('relayNote').textContent=info.message;
+  if(info.type==='error')toast(info.message);
+}});
+
+function el(tag,text,attrs={}){const n=document.createElement(tag);if(text!=null)n.textContent=text;for(const[k,v]of Object.entries(attrs)){if(k==='class')n.className=v;else n.setAttribute(k,String(v));}return n;}
+function icon(id){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',`#${id}`);svg.append(use);return svg;}
+function status(message,error=false,target='menuStatus'){const node=$(target);node.textContent=message||'';node.classList.toggle('error',error);}
+function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,5500);}
+function report(error,target='menuStatus'){if(error?.name==='AbortError')return;status(error?.message||String(error),true,target);toast(error?.message||String(error));}
+function run(fn,target='menuStatus'){return async event=>{try{await fn(event);}catch(error){report(error,target);}};}
+function on(id,type,fn,target){$(id).addEventListener(type,run(fn,target));}
+function fmtBytes(value){return value>=1024**3?`${(value/1024**3).toFixed(1)} GB`:value>=1024**2?`${(value/1024**2).toFixed(1)} MB`:`${Math.ceil(value/1024)} KB`;}
+function download(blob,name){const url=URL.createObjectURL(blob),a=el('a',null,{href:url,download:name.replace(/[\\/:*?"<>|]/g,'_')});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+function saveSettings(){library.setPreference('settings',settings);}
+function visibleOverlay(){return ['cheatBrowserOverlay','joinOverlay','pickerOverlay','menuOverlay'].find(id=>!$(id).hidden);}
+function openOverlay(id){previousFocus=document.activeElement;$(id).hidden=false;hub.setMenuOpen(true);setTimeout(()=>$(id).querySelector('input:not([hidden]),button,select')?.focus(),0);}
+function closeTopOverlay(){const id=visibleOverlay();if(!id)return;if(id==='menuOverlay'){closeMenu();return;}$(id).hidden=true;hub.cancelRemap();hub.setMenuOpen(Boolean(visibleOverlay())||!playing);if(previousFocus?.isConnected)previousFocus.focus();}
+function openMenu(tab='game'){
+  if(activeGame)selected=activeGame;
+  if(playing&&emulator.capabilities&&!room.room){try{emulator.pause();}catch{}}
+  openOverlay('menuOverlay');showTab(tab);status('');
+}
+function closeMenu(){
+  $('menuOverlay').hidden=true;hub.cancelRemap();hub.setMenuOpen(!playing||Boolean(visibleOverlay()));
+  if(playing&&emulator.capabilities){try{emulator.resume();}catch{}}
+  if(previousFocus?.isConnected)previousFocus.focus();else $('playMenu').focus();
+}
+function showTab(tab){
+  menuTab=tab;for(const node of document.querySelectorAll('.tab-panel'))node.hidden=node.id!==`tab-${tab}`;
+  for(const node of document.querySelectorAll('[data-tab]')){node.classList.toggle('selected',node.dataset.tab===tab);node.setAttribute('aria-pressed',String(node.dataset.tab===tab));}
+  $('menuTitle').textContent=selected?.title||'Retro menu';
+  if(tab==='game')renderSelected();if(tab==='controllers')renderControllers();if(tab==='cheats')renderCheats();if(tab==='saves')renderSaves().catch(report);if(tab==='room')renderRoom();if(tab==='options')renderOptions();
+}
+function navigate(action){
+  if(action==='back'){if(visibleOverlay())closeTopOverlay();else if(playing)openMenu();return;}
+  const scope=visibleOverlay()?$(visibleOverlay()):playing?$('playScreen'):$('libraryScreen');
+  const items=[...scope.querySelectorAll('button,a[href],input,select,textarea,summary')].filter(n=>!n.disabled&&n.getClientRects().length&&n.type!=='hidden');
+  if(!items.length)return;let index=items.indexOf(document.activeElement);
+  const focused=document.activeElement;
+  if((action==='left'||action==='right')&&index>=0){const step=action==='left'?-1:1;if(focused.tagName==='SELECT'){const options=[...focused.options].filter(option=>!option.disabled),current=options.indexOf(focused.selectedOptions[0]);focused.value=options[(current+step+options.length)%options.length]?.value||'';focused.dispatchEvent(new Event('change',{bubbles:true}));return;}if(focused.type==='range'){focused.value=String(Math.max(Number(focused.min)||0,Math.min(Number(focused.max)||100,Number(focused.value)+step*(Number(focused.step)||1))));focused.dispatchEvent(new Event('input',{bubbles:true}));focused.dispatchEvent(new Event('change',{bubbles:true}));return;}}
+  if(action==='accept'){if(index>=0&&['BUTTON','A','SUMMARY'].includes(focused.tagName))focused.click();else if(index>=0&&['checkbox','radio'].includes(focused.type))focused.click();else if(index<0)items[0].focus();return;}
+  const direction=action==='up'||action==='left'?-1:1;index=(index+direction+items.length)%items.length;items[index].focus();items[index].scrollIntoView({block:'nearest'});
+}
+document.addEventListener('keydown',event=>{
+  const id=visibleOverlay();if(!id||event.key!=='Tab')return;const items=[...$(id).querySelectorAll('button,a[href],input,select,textarea,summary')].filter(n=>!n.disabled&&n.getClientRects().length);if(!items.length)return;
+  if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1).focus();}else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0].focus();}
+});
+
+async function refreshLibrary(){
+  refreshAbort?.abort();const controller=refreshAbort=new AbortController();$('refresh').disabled=true;status('Refreshing game library…',false,'libraryStatus');
+  try{const result=await library.refresh({signal:controller.signal});cachedGames=await library.listCached().catch(()=>[]);games=result.games;renderLibrary();status(result.warning||(games.length?`${games.length} games in the GitHub library.`:'Add games to Misc/ROMs, or open a game file from this device.'),Boolean(result.warning&&result.source==='empty'),'libraryStatus');}
+  finally{if(refreshAbort===controller){refreshAbort=null;$('refresh').disabled=false;}}
+}
+function allGames(){const merged=new Map();for(const game of [...games,...cachedGames,...localGames])merged.set(game.id,{...merged.get(game.id),...game});return [...merged.values()];}
+function renderSystems(){const nav=$('systems');nav.replaceChildren();for(const system of [{id:'',label:'All consoles'},...SYSTEMS]){const b=el('button',system.label,{'data-system':system.id,'aria-pressed':String(consoleFilter===system.id)});b.classList.toggle('selected',consoleFilter===system.id);b.addEventListener('click',()=>{consoleFilter=system.id;renderSystems();renderLibrary();});nav.append(b);}}
+function renderLibrary(){
+  const view=$('viewFilter').value,downloaded=new Set(cachedGames.map(g=>g.id));
+  let source=allGames();if(view==='offline')source=source.filter(g=>downloaded.has(g.id));
+  const filtered=filterGames(source,{query:$('search').value,system:consoleFilter,view,favorites:library.favorites(),recent:library.recent()});
+  const grid=$('gameGrid');grid.replaceChildren();$('emptyLibrary').hidden=filtered.length>0;grid.hidden=filtered.length===0;
+  $('emptyLibrary').querySelector('h2').textContent=source.length?'No games match this view':'Ready for your games';
+  for(const game of filtered){
+    const system=getSystem(game.system),card=el('button',null,{class:'game-card','aria-label':`Open ${game.title}`,'data-game-id':game.id}),art=el('div',null,{class:'game-art'});
+    if(game.coverUrl&&internetAllowed()){const img=el('img',null,{src:game.coverUrl,alt:'',loading:'lazy',referrerpolicy:'no-referrer'});img.addEventListener('error',()=>img.remove(),{once:true});art.append(img);}else art.append(icon('pad'));
+    art.append(el('span',system?.folder||game.system,{class:'console-label'}));if(downloaded.has(game.id))art.append(el('span','Downloaded',{class:'saved-label'}));
+    const copy=el('div',null,{class:'game-copy'});copy.append(el('strong',`${library.favorites().includes(game.id)?'★ ':''}${game.title}`),el('small',`${game.region?game.region+' · ':''}Up to ${game.players} ${game.players===1?'player':'players'} · ${fmtBytes(game.size)}`));card.append(art,copy);card.addEventListener('click',()=>{selected={...game};openMenu('game');});grid.append(card);
+  }
+  $('gameCount').textContent=`${filtered.length} ${filtered.length===1?'game':'games'}`;
+}
+function renderSelected(){
+  const info=$('selectedInfo');info.replaceChildren();const system=getSystem(selected?.system);
+  if(!selected){info.append(el('h3','Choose a game'),el('p','Open a local ROM, or choose a game from the library.'));}else{info.append(el('h3',selected.title),el('p',`${system.label}${selected.region?' · '+selected.region:''}${selected.revision?' · '+selected.revision:''} · ${fmtBytes(selected.size)}`));}
+  $('coreSelect').replaceChildren();for(const core of system?.cores||[]){const option=el('option',core.replaceAll('_',' '),{value:core});option.selected=core===(activeCore||selected?.core);$('coreSelect').append(option);}
+  $('coreSelect').disabled=Boolean(activeGame)||loading;
+  $('coreNote').textContent=system?.note||'Emulator files download when first needed.';
+  for(const id of ['startGame','hostRoom','favoriteGame','cacheGame','removeGame','loadBios'])$(id).disabled=!selected||loading;
+  $('startGame').textContent=loading?'Loading…':playing?'Resume game':'Play game';
+  $('favoriteGame').textContent=selected&&library.favorites().includes(selected.id)?'Remove favorite':'Add to favorites';
+  $('removeGame').hidden=!selected||!cachedGames.some(g=>g.id===selected.id);
+  $('loadBios').hidden=!system?.bios&&!['nds','arcade','mame'].includes(system?.id);
+  $('biosStatus').textContent=selected&&biosBySystem.has(selected.system)?`BIOS selected: ${biosBySystem.get(selected.system).name||'saved file'}`:'';
+  if(room.room&&!room.isHost){$('hostRoom').disabled=true;$('startGame').textContent='Return to stream';}
+}
+async function chooseLocal(file){
+  if(!file)return;pendingFile=file;const candidates=systemsForFile(file.name);$('localFileName').textContent=file.name;$('localSystem').replaceChildren();
+  for(const system of candidates.length?candidates:SYSTEMS)$('localSystem').append(el('option',system.label,{value:system.id}));
+  if(consoleFilter&&candidates.some(s=>s.id===consoleFilter))$('localSystem').value=consoleFilter;
+  $('localSystemNote').textContent=getSystem($('localSystem').value)?.note||'Choose the console this game was made for.';openOverlay('pickerOverlay');
+}
+async function confirmLocal(){
+  const file=pendingFile;if(!file)return;$('confirmLocal').disabled=true;
+  try{const game=await library.localGame(file,$('localSystem').value);localGames=localGames.filter(g=>g.id!==game.id);localGames.push(game);selected=game;pendingFile=null;$('pickerOverlay').hidden=true;renderLibrary();openMenu('game');}
+  finally{$('confirmLocal').disabled=false;}
+}
+function progress(info){const total=info.total?` / ${fmtBytes(info.total)}`:'';status(`${info.phase==='checksum'?'Checking':'Downloading'} ${fmtBytes(info.loaded||0)}${total}…`);$('playLoading').textContent=$('menuStatus').textContent;}
+function assertGeneration(generation){if(generation!==loadGeneration)throw new DOMException('This game session ended.','AbortError');}
+function assertGameSession(game,core,generation,bridge){if(generation!==null)assertGeneration(generation);if(activeGame!==game||activeCore!==core||emulator.bridge!==bridge||!emulator.capabilities)throw new DOMException('This game session ended.','AbortError');}
+async function startGame(){
+  if(playing){closeMenu();return;}if(!selected||loading)return;
+  const game={...selected,core:$('coreSelect').value||selected.core},system=getSystem(game.system);
+  const capability=coreCapability(game.system,game.core,{crossOriginIsolated,webgl2:!!document.createElement('canvas').getContext('webgl2')});if(!capability.supported)throw Error(capability.reason);
+  const gen=++loadGeneration,controller=downloadAbort=new AbortController();loading=true;renderSelected();$('libraryScreen').hidden=true;$('playScreen').hidden=false;$('emulatorMount').hidden=false;$('remoteVideo').hidden=true;$('playTitle').textContent=game.title;$('playLoading').hidden=false;
+  try{
+    const rom=await library.getBlob(game,{onProgress:progress,signal:controller.signal});if(gen!==loadGeneration)return;
+    let bios=biosBySystem.get(game.system);if(!bios)bios=await library.getSetting(`bios:${game.system}`,null).catch(()=>null);
+    if(gen!==loadGeneration)return;
+    if(!bios&&game.biosUrl){if(!internetAllowed())throw Error('Download the required BIOS while online.');const response=await fetch(safeAssetUrl(game.biosUrl),{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('The BIOS file could not be downloaded.');bios=await response.blob();if(game.biosSha256&&await hashBlob(bios,{signal:controller.signal})!==game.biosSha256)throw Error('The BIOS checksum does not match.');}
+    const loadedAssets=await cachedConsole(library,game.core,{legacy:settings.legacy}).catch(()=>null);
+    if(gen!==loadGeneration){releaseConsoleAssets(loadedAssets);return;}assetUrls=loadedAssets;
+    if(!internetAllowed()&&!assetUrls)throw Error('Download this console once while online, using Download for offline.');
+    let gameCheats=storedCheats(game,game.core,safeStorage);
+    if(!gameCheats.length&&game.cheatsUrl){try{gameCheats=(await library.fetchCheats(game,{signal:controller.signal})).map((c,i)=>normalizeCheat({...c,enabled:false},i));}catch(error){if(error?.name!=='AbortError')toast(error.message);}}
+    if(gen!==loadGeneration)return;
+    await emulator.load({game:{...game,romHash:game.sha256},rom,bios,cheats:[],settings:{volume:settings.volume,rewind:settings.rewind,legacy:settings.legacy,networkAllowed:internetAllowed(),assetUrls:assetUrls||{},coreOptions:library.getPreference(`core:${game.core}`,{})}});
+    if(gen!==loadGeneration)return;
+    const ram=await library.getSave(game,game.core,'ram').catch(()=>null);assertGeneration(gen);if(ram){try{await emulator.importRam(ram.data);}catch(error){assertGeneration(gen);toast(`Saved game could not be restored: ${error.message}`);}}assertGeneration(gen);
+    activeGame=game;selected=game;activeCore=game.core;playing=true;cheats=gameCheats;hub.setSystem(game.system);hub.setPorts(Array.from({length:Math.min(game.players||system.maxPlayers,4)},(_,i)=>i));
+    const activeCheats=cheats.filter(c=>c.enabled&&c.supported&&c.code.length<=240&&!c.code.includes('?'));if(activeCheats.length){try{await applyCheatChanges(activeCheats);}catch(error){assertGeneration(gen);cheats=cheats.map(c=>({...c,enabled:false}));toast(`Cheats were not enabled: ${error.message}`);}}assertGeneration(gen);
+    library.markPlayed(game.id);$('playLoading').hidden=true;$('playStatus').textContent=`${system.label} · ${game.core.replaceAll('_',' ')}`;closeMenu();updateTouch();renderLibrary();
+  }catch(error){if(gen===loadGeneration){playing=false;activeGame=null;activeCore=null;await emulator.stop();releaseConsoleAssets(assetUrls);assetUrls=null;$('playScreen').hidden=true;$('libraryScreen').hidden=false;openMenu('game');}throw error;}
+  finally{if(gen===loadGeneration){loading=false;downloadAbort=null;renderSelected();}}
+}
+async function persistProgress({state=false}={}){
+  if(saveTask){await saveTask;if(!state)return;}if(!activeGame||!emulator.capabilities)return;const game=activeGame,core=activeCore,bridge=emulator.bridge;
+  const task=(async()=>{const ram=await emulator.saveRam();assertGameSession(game,core,null,bridge);if(ram?.byteLength)await library.putSave(game,core,'ram',ram,{label:'In-game save'});assertGameSession(game,core,null,bridge);if(state&&emulator.capabilities.states)await library.putSave(game,core,'auto',emulator.saveState(),{label:'Last session'});})();saveTask=task;
+  try{await task;}finally{if(saveTask===task)saveTask=null;}
+}
+async function stopGame(){
+  loadGeneration++;downloadAbort?.abort();downloadAbort=null;loading=false;
+  await room.leave();roomState=null;try{await persistProgress({state:true});}catch(error){toast(error.message);}
+  playing=false;hub.setMenuOpen(true);hub.clear();await emulator.stop();releaseConsoleAssets(assetUrls);assetUrls=null;activeGame=null;activeCore=null;lastInputs.clear();
+  const video=$('remoteVideo');video.pause();video.srcObject=null;$('unmuteRemote').hidden=true;$('playLoading').hidden=true;$('playScreen').hidden=true;$('libraryScreen').hidden=false;$('menuOverlay').hidden=true;renderLibrary();
+}
+async function goHome(){await stopGame();await window.ArcadeSave.goHome();}
+
+function routeInput(port,input){
+  if(!playing)return;if(room.room&&!room.isHost){room.sendInput(port,input);return;}
+  if(room.room&&room.room.slots[port]!==room.memberId)return;applyInput(port,input);
+}
+function applyInput(port,input){
+  if(!emulator.capabilities)return;const values=inputValues(input),last=lastInputs.get(port)||[];for(let i=0;i<values.length;i++)if(last[i]!==values[i])emulator.input(port,i,values[i]);lastInputs.set(port,values);
+}
+emulator.addEventListener('keyboard',event=>{const value=event.detail;hub.key({...value,preventDefault:()=>{},target:null});});
+emulator.addEventListener('error',event=>toast(event.detail?.message||'Emulator error.'));
+function renderControllers(){
+  $('padCount').textContent=String(hub.devices.length);if(menuTab!=='controllers'||$('menuOverlay').hidden)return;
+  $('keyboardHint').textContent=(activeGame?.system||selected?.system||room.room?.game?.system)==='n64'?'Keyboard: arrows move the analog stick; Z/X are A/B; A/S/D/F are C Left/Down/Right/Up; Q/W are L/R; Space is Z; Enter is Start; I/J/K/L are the D-pad. Escape opens the menu.':'Keyboard: arrows move; Z, X, A, and S are face buttons; Q/W are L/R; Space is L2; Enter is Start. Escape opens the menu.';
+  const list=$('controllersList'),focus=document.activeElement?.dataset?.controller;list.replaceChildren();
+  if(!hub.devices.length)list.append(el('p','No controller detected yet. Pair it in Bluetooth settings, return here, and press a button.',{class:'muted'}));
+  for(const pad of hub.devices){
+    const row=el('div',null,{class:'list-row controller-row'}),copy=el('div',null,{class:'row-copy'});copy.append(el('strong',pad.id||`Controller ${pad.index+1}`),el('small',`Controller ${pad.index+1} · ${pad.mapping==='standard'?'Standard layout':'Custom layout available'}`));
+    const select=el('select',null,{'aria-label':`Player for controller ${pad.index+1}`,'data-controller':pad.index});select.append(el('option','Unassigned',{value:''}));for(const port of hub.ports)select.append(el('option',`Player ${port+1}`,{value:port}));select.value=hub.assignments.has(pad.index)?String(hub.assignments.get(pad.index)):'';select.addEventListener('change',()=>hub.assign(pad.index,select.value===''?null:Number(select.value)));
+    const actions=el('div',null,{class:'controller-actions'}),map=el('button','Map buttons'),calibrate=el('button','Calibrate sticks');map.addEventListener('click',()=>{mappingPad=pad.index;renderMapping();});calibrate.addEventListener('click',()=>{hub.calibrate(pad.index);status('Stick centers saved. Release both sticks while calibrating.',false,'mappingStatus');});actions.append(map,calibrate);row.append(copy,select,actions);list.append(row);
+  }
+  $('inputPort').replaceChildren();if(!hub.ports.length)$('inputPort').append(el('option','Waiting for player slot',{value:-1}));for(const port of hub.ports)$('inputPort').append(el('option',`Player ${port+1}`,{value:port}));$('inputPort').value=String(hub.inputPort);$('inputPort').disabled=!hub.ports.length;
+  if(focus!=null)list.querySelector(`[data-controller="${focus}"]`)?.focus();renderMapping();
+}
+function renderMapping(){
+  const pad=hub.devices.find(p=>p.index===mappingPad),grid=$('mappingGrid');grid.replaceChildren();if(!pad)return;const names=controlNames(activeGame?.system||selected?.system),profile=hub.profile(pad);
+  const targets=(activeGame?.system||selected?.system)==='n64'?[0,1,3,4,5,6,7,10,11,12,16,17,18,19,20,21,22,23]:Array.from({length:24},(_,i)=>i);
+  for(const i of targets){const mapped=profile.mapping.indexOf(i),b=el('button',`${names[i]} · ${mapped>=0?'button '+(mapped+1):'no button'}`);b.addEventListener('click',()=>{status(`Press the controller button for ${names[i]}.`,false,'mappingStatus');hub.remap(pad.index,i,()=>{status(`Saved ${names[i]} mapping.`,false,'mappingStatus');renderMapping();});});grid.append(b);}
+  const dz=el('label','Stick dead zone',{class:'field'}),input=el('input',null,{type:'range',min:.05,max:.45,step:.01,value:profile.deadzone,'aria-label':'Analog stick dead zone'});input.addEventListener('change',()=>{const next=hub.profile(pad);next.deadzone=Number(input.value);hub.saveProfile(pad,next);});dz.append(input);grid.append(dz);
+}
+function updateTouch(){
+  const havePad=[...hub.assignments.values()].some(p=>hub.ports.includes(p));$('touchControls').hidden=!playing||!hub.ports.length||settings.touch==='off'||(settings.touch==='auto'&&havePad);
+  const n64=(activeGame?.system||room.room?.game?.system)==='n64';$('cButtons').hidden=!n64;$('touchB').textContent=n64?'A':'B';$('touchY').textContent=n64?'B':'Y';$('touchA').hidden=n64;$('touchX').hidden=n64;$('touchZ').textContent=n64?'Z':'L2';
+}
+for(const button of document.querySelectorAll('[data-input],[data-axis]')){
+  const pointers=new Set();const set=pressed=>{button.classList.toggle('pressed',pressed);if(button.dataset.input!==undefined)hub.touchButton(Number(button.dataset.input),pressed);else{const[index,value]=button.dataset.axis.split(',').map(Number);hub.touch.axes[index]=pressed?value:0;hub.publish();}};
+  button.addEventListener('pointerdown',event=>{event.preventDefault();button.setPointerCapture(event.pointerId);pointers.add(event.pointerId);set(true);});
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,event=>{pointers.delete(event.pointerId);set(pointers.size>0);});
+}
+let stickPointer=null;
+function moveStick(event){if(event.pointerId!==stickPointer)return;const r=$('stick').getBoundingClientRect(),max=r.width*.34,x=Math.max(-1,Math.min(1,(event.clientX-r.left-r.width/2)/max)),y=Math.max(-1,Math.min(1,(event.clientY-r.top-r.height/2)/max)),magnitude=Math.max(1,Math.hypot(x,y));hub.touchAxis(x/magnitude,y/magnitude);$('stick').firstElementChild.style.transform=`translate(${x/magnitude*max}px,${y/magnitude*max}px)`;}
+$('stick').addEventListener('pointerdown',event=>{event.preventDefault();stickPointer=event.pointerId;$('stick').setPointerCapture(event.pointerId);moveStick(event);});$('stick').addEventListener('pointermove',moveStick);for(const type of ['pointerup','pointercancel','lostpointercapture'])$('stick').addEventListener(type,event=>{if(event.pointerId!==stickPointer)return;stickPointer=null;hub.touchAxis(0,0);$('stick').firstElementChild.style.transform='';});
+
+function isGuest(){return Boolean(room.room&&!room.isHost);}
+function currentGame(){return activeGame||selected;}
+function requireOwner(){if(isGuest())throw Error('Only the host can change cheats or saves.');if(!activeGame||!emulator.capabilities)throw Error('Start a game first.');}
+async function applyCheatChanges(active){
+  requireOwner();if(!emulator.capabilities.cheats)throw Error('This emulator core does not support native cheat codes.');if(active.length>MAX_ACTIVE_CHEATS)throw Error(`Enable up to ${MAX_ACTIVE_CHEATS} cheats at a time.`);
+  const game=activeGame,core=activeCore,gen=loadGeneration,bridge=emulator.bridge,selection=cheats.map(c=>({...c}));active=active.map(c=>({...c}));
+  if(active.some(c=>c.code.length>240||c.code.includes('?')))throw Error('This code needs a shorter native format or replacement values before it can be enabled.');
+  if(emulator.capabilities.states)await library.putSave(game,core,'before-cheats',emulator.saveState(),{label:'Before changing cheats'});assertGameSession(game,core,gen,bridge);
+  await emulator.applyCheats(active);assertGameSession(game,core,gen,bridge);
+  try{rememberCheats(game,core,selection,safeStorage);}catch(error){toast('Cheats changed, but this browser could not remember the selection. Export the codes to keep them.');}
+}
+function renderCheats(){
+  const game=currentGame();if(!activeGame&&game)cheats=storedCheats(game,$('coreSelect').value||game.core,safeStorage);
+  $('cheatIntro').textContent=game?`${getSystem(game.system)?.label}: ${(getSystem(game.system)?.cheats||[]).join(', ')||'Native codes depend on the core'}`:'Choose a game to browse its cheats.';
+  $('cheatAuthority').textContent=isGuest()?'The host controls cheats for everyone in this room.':'Saved selections apply only to this ROM revision and emulator.';
+  const allowed=Boolean(game)&&!isGuest();for(const id of ['browseCheats','addCheat','importCheats','exportCheats','disableCheats','saveCustomCheat'])$(id).disabled=!allowed;
+  const list=$('cheatsList');list.replaceChildren();const needle=$('cheatSearch').value.trim().toLowerCase(),visible=cheats.map((c,i)=>({c,i})).filter(({c})=>c.name.toLowerCase().includes(needle)||c.code.toLowerCase().includes(needle));
+  if(!cheats.length)list.append(el('p','Find preloaded cheats, add a GameShark or Game Genie code, or import a cheat file.',{class:'muted'}));
+  for(const {c,i}of visible.slice(0,100)){
+    const row=el('div',null,{class:'list-row cheat-row'}),toggle=el('input',null,{type:'checkbox','aria-label':`Enable ${c.name}`});toggle.checked=c.enabled;toggle.disabled=!allowed||!c.supported||c.code.length>240||c.code.includes('?')||Boolean(emulator.capabilities&&!emulator.capabilities.cheats);
+    toggle.addEventListener('change',run(async()=>{const old=c.enabled;c.enabled=toggle.checked;try{if(activeGame)await applyCheatChanges(cheats.filter(x=>x.enabled));else rememberCheats(game,$('coreSelect').value||game.core,cheats,safeStorage);status(c.enabled?'Cheat enabled.':'Cheat disabled. A restart or restore may be needed to undo changes already made.');}catch(error){c.enabled=old;toggle.checked=old;throw error;}}));
+    const copy=el('div',null,{class:'row-copy'});copy.append(el('strong',c.name),el('code',c.code));if(c.handler!==0)copy.append(el('small','Requires RetroArch memory editing; not available in this core adapter.'));else if(c.code.length>240)copy.append(el('small','Too long for this stable core’s native code buffer. Use a shorter code.'));else if(c.code.includes('?'))copy.append(el('small','Replace the question marks with valid values before using this code.'));
+    const remove=el('button','✕',{class:'remove-cheat','aria-label':`Remove ${c.name}`});remove.disabled=!allowed;remove.addEventListener('click',run(async()=>{const prior=[...cheats];cheats.splice(i,1);try{if(activeGame&&c.enabled)await applyCheatChanges(cheats.filter(x=>x.enabled));else rememberCheats(game,$('coreSelect').value||game.core,cheats,safeStorage);}catch(error){cheats=prior;throw error;}renderCheats();}));row.append(toggle,copy,remove);list.append(row);
+  }
+  if(visible.length>100)list.append(el('p',`Showing 100 of ${visible.length} cheats. Search to narrow the list.`,{class:'muted'}));
+}
+async function browseCheats(){if(!currentGame())throw Error('Choose a game first.');openOverlay('cheatBrowserOverlay');status('Opening cheat catalog…',false,'databaseStatus');cheatIndex=cheatIndex||await loadCheatIndex();$('databaseSearch').value=currentGame().title.replace(/\([^)]*\)/g,'').trim();renderDatabase();}
+function renderDatabase(){if(!cheatIndex)return;const games=findCheatGames(cheatIndex,currentGame().system,$('databaseSearch').value),list=$('databaseResults');list.replaceChildren();for(const entry of games){const button=el('button',entry.title,{class:'database-entry'});button.addEventListener('click',run(async()=>{if(!internetAllowed())throw Error('Go online to download this cheat file. Previously imported cheats remain available.');status('Downloading cheats…',false,'databaseStatus');const result=await downloadDatabaseCheats(entry);await addCheats(result.cheats);$('cheatBrowserOverlay').hidden=true;status(`Imported ${result.cheats.length} cheats, all disabled.${result.skipped?' Some unsupported entries were skipped.':''}`);renderCheats();},'databaseStatus'));list.append(button);}status(games.length?`${games.length} title matches. Choose the correct region and revision.`:'No matching titles. Try a shorter game name.',false,'databaseStatus');}
+async function downloadDatabaseCheats(entry){
+  databaseAbort?.abort();const controller=databaseAbort=new AbortController();
+  try{return await loadDatabaseCheats(cheatIndex,entry,(url,options={})=>{if(!internetAllowed())throw Error('Go online to download this cheat file.');return fetch(url,{...options,signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});});}
+  finally{if(databaseAbort===controller)databaseAbort=null;}
+}
+async function addCheats(incoming){const game=currentGame();if(!game)throw Error('Choose a game first.');const keys=new Set(cheats.map(c=>`${c.name}|${c.code}`));for(const entry of incoming){const c=normalizeCheat({...entry,enabled:false},cheats.length);if(!keys.has(`${c.name}|${c.code}`)){cheats.push(c);keys.add(`${c.name}|${c.code}`);}}rememberCheats(game,activeCore||$('coreSelect').value||game.core,cheats,safeStorage);}
+
+async function renderSaves(){
+  const game=currentGame(),core=activeCore||$('coreSelect').value||game?.core,list=$('savesList');list.replaceChildren();
+  for(const id of ['saveState','loadState','exportState','importState','exportRam','importRam'])$(id).disabled=!game||isGuest()||(['saveState','loadState','importRam'].includes(id)&&!activeGame);
+  if(!game)return;const saved=await library.listSaves(game,core);if(!saved.length)list.append(el('p','No saved states yet.',{class:'muted'}));
+  for(const item of saved){const row=el('div',null,{class:'list-row'}),copy=el('div',null,{class:'row-copy'});copy.append(el('strong',item.label||item.slot),el('small',new Date(item.updatedAt).toLocaleString()));row.append(copy);list.append(row);}
+  $('saveIntro').textContent=isGuest()?'The host keeps the saved game. Guests cannot overwrite it.':emulator.capabilities&&!emulator.capabilities.states?'This core does not support save states. In-game saves may still be available.':'In-game saves are preserved automatically. Save states capture the current moment.';
+}
+async function saveState(){requireOwner();await library.putSave(activeGame,activeCore,$('saveSlot').value,emulator.saveState(),{label:$('saveSlot').selectedOptions[0].textContent});status('State saved.');await renderSaves();}
+async function loadState(){requireOwner();const game=activeGame,core=activeCore,gen=loadGeneration,bridge=emulator.bridge,saved=await library.getSave(game,core,$('saveSlot').value);assertGameSession(game,core,gen,bridge);if(!saved)throw Error('This save slot is empty.');emulator.loadState(saved.data);hub.clear();lastInputs.clear();status('State restored.');}
+async function exportState(slot=$('saveSlot').value){const game=currentGame();if(!game)throw Error('Choose a game first.');download(await library.exportSave(game,activeCore||$('coreSelect').value||game.core,slot),`${game.title}-${slot}.arcadesave`);status('Save exported.');}
+
+async function hostRoom(){
+  if(pendingRoomAction)return;if(!internetAllowed())throw Error('Internet rooms are unavailable in Nearby or offline mode.');if(isGuest())throw Error('Leave the current room before hosting.');
+  pendingRoomAction=true;
+  try{if(!playing)await startGame();requireOwner();if(room.isHost){openMenu('room');return;}
+    const stream=await emulator.captureStream({height:settings.height,fps:settings.fps,audio:true}),localPorts=[...new Set([hub.inputPort,...hub.assignments.values()])].filter(p=>p>=0);
+    await room.host({name:$('playerName').value.trim()||'Host',game:{id:activeGame.id,title:activeGame.title,system:activeGame.system,players:activeGame.players},stream,localPorts:localPorts.length?localPorts:[0],allowRelay:settings.relay});
+    await room.setQuality({height:settings.height,fps:settings.fps,bitrate:settings.bitrate,adaptive:settings.autoQuality});emulator.resume();openMenu('room');status('Room open. Share the invitation, then assign guest players.');
+  }catch(error){emulator.stopCapture();throw error;}finally{pendingRoomAction=false;}
+}
+function openJoin(){openOverlay('joinOverlay');$('joinName').value=$('playerName').value;status('',false,'joinStatus');}
+async function joinRoom(event){
+  event.preventDefault();const invitation=parseRetroInvite($('joinCode').value);if(!invitation)throw Error('Paste the complete invitation link or full room key from the host.');
+  status('Joining…',false,'joinStatus');if(playing||loading)await stopGame();
+  await room.join({...invitation,name:$('joinName').value.trim()||'Guest',requestedPorts:Number($('joinPorts').value)});
+  playing=true;activeGame=null;activeCore=null;selected=null;$('joinOverlay').hidden=true;$('libraryScreen').hidden=true;$('playScreen').hidden=false;$('emulatorMount').hidden=true;$('remoteVideo').hidden=false;$('playTitle').textContent=room.room.game.title;$('playLoading').textContent='Waiting for the host’s video…';$('playLoading').hidden=true;hub.setSystem(room.room.game.system);hub.setMenuOpen(false);onRoomState(room.room);openMenu('room');
+}
+function onRoomState(state){
+  const wasHost=roomState&&activeGame;roomState=state;if(!state&&wasHost)emulator.stopCapture();
+  if(state){const ports=state.slots.map((id,i)=>id===room.memberId?i:-1).filter(p=>p>=0);if(hub.ports.join()!==ports.join())hub.setPorts(ports);hub.setSystem(state.game.system);$('playTitle').textContent=state.game.title;}
+  else{if(activeGame)hub.setPorts(Array.from({length:Math.min(activeGame.players||4,4)},(_,i)=>i));else{hub.setPorts([]);$('playStatus').textContent='Room ended. Return to the library to choose a game.';}}
+  renderRoom();renderControllers();updateTouch();
+}
+function renderRoom(){
+  const state=room.room;$('roomStart').hidden=Boolean(state);$('roomActive').hidden=!state;$('createRoom').disabled=!selected||loading;
+  if(!state)return;$('roomCode').textContent=state.code;$('roomRole').textContent=room.isHost?'Host':'Guest';$('lockRoom').hidden=!room.isHost;$('lockRoom').textContent=state.locked?'Unlock room':'Lock room';$('leaveRoom').textContent=room.isHost?'End room':'Leave room';$('copyInvite').hidden=!room.isHost;$('showQr').hidden=!room.isHost;
+  const seats=$('roomSeats');seats.replaceChildren();for(let port=0;port<(state.game.players||4);port++){
+    const id=state.slots[port],member=state.members.find(m=>m.id===id),row=el('div',null,{class:'list-row'}),copy=el('div',null,{class:'row-copy'});copy.append(el('strong',`Player ${port+1}`),el('small',member?(member.id===room.memberId?'This device':member.name):'Available'));row.append(copy);
+    if(room.isHost){const select=el('select',null,{'aria-label':`Assign player ${port+1}`});select.append(el('option','Available',{value:''}));for(const m of state.members)select.append(el('option',m.id===room.memberId?'This device':m.name,{value:m.id}));select.value=id||'';select.addEventListener('change',run(()=>room.assign(port,select.value||null)));row.append(select);}seats.append(row);
+  }
+  const members=$('roomMembers');members.replaceChildren();for(const member of state.members){const row=el('div',null,{class:'list-row'}),copy=el('div',null,{class:'row-copy'}),assigned=state.slots.some(id=>id===member.id);copy.append(el('strong',member.name),el('small',`${member.connected?'Connected':'Reconnecting'} · ${assigned?'Playing':'Watching'}${member.requestedPorts?' · '+member.requestedPorts+' requested player slots':''}`));row.append(copy);if(room.isHost&&member.id!==room.memberId){const kick=el('button','Remove');kick.addEventListener('click',run(()=>room.kick(member.id)));row.append(kick);}members.append(row);}
+  $('inviteText').value=room.isHost?room.inviteUrl(new URL('./index.html',location.href).href):'';
+}
+async function copyInvite(){const text=room.inviteUrl(new URL('./index.html',location.href).href);try{await navigator.clipboard.writeText(text);status('Invitation copied.');}catch{$('inviteText').hidden=false;$('inviteText').value=text;$('inviteText').focus();$('inviteText').select();status('Select and copy the invitation above.');}}
+function showQr(){const qr=window.qrcode(0,'M');qr.addData(room.inviteUrl(new URL('./index.html',location.href).href));qr.make();$('roomQr').innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true});$('roomQr').hidden=!$('roomQr').hidden;}
+
+function renderOptions(){
+  $('touchMode').value=settings.touch;$('volume').value=settings.volume;$('streamHeight').value=settings.height;$('streamFps').value=settings.fps;$('streamBitrate').value=settings.bitrate;$('allowRelay').checked=settings.relay;$('autoQuality').checked=settings.autoQuality;$('rewind').checked=settings.rewind;$('legacyCore').checked=settings.legacy;
+  $('fastForward').disabled=!emulator.capabilities||isGuest()||Boolean(room.room);$('rewindNow').disabled=!emulator.capabilities?.rewind||isGuest()||Boolean(room.room);
+  const container=$('coreOptions');container.replaceChildren();if(!emulator.capabilities){container.append(el('p','Start a game to view its core options.',{class:'muted'}));return;}
+  let options;try{options=emulator.getCoreOptions();}catch{return;}if(typeof options==='string')options=options.split('\n').map(line=>{const divider=line.indexOf(';');if(divider<0)return null;const [key,value]=line.slice(0,divider).trim().split('|'),values=line.slice(divider+1).trim().split('|').filter(Boolean);return {key,value:value||values[0],values,desc:key.replace(/^[^-]+-/,'').replaceAll('_',' ')};}).filter(Boolean);if(!Array.isArray(options)||!options.length){container.append(el('p','Core-specific options are unavailable in this engine.',{class:'muted'}));return;}
+  for(const option of options){const name=option.name||option.key,values=option.options||option.values;if(!name||!Array.isArray(values))continue;const select=el('select',null,{'aria-label':option.desc||name});for(const v of values)select.append(el('option',typeof v==='string'?v:v.label||v.value,{value:typeof v==='string'?v:v.value}));select.value=option.value||option.default||values[0];select.disabled=isGuest();select.addEventListener('change',run(()=>{emulator.setCoreOption(name,select.value);const saved=library.getPreference(`core:${activeCore}`,{});saved[name]=select.value;library.setPreference(`core:${activeCore}`,saved);status('Core setting saved. Some changes require a restart.');}));container.append(el('label',option.desc||name),select);}
+}
+async function changeStreamSettings(){
+  const changedCapture=settings.height!==Number($('streamHeight').value)||settings.fps!==Number($('streamFps').value);settings.height=Number($('streamHeight').value);settings.fps=Number($('streamFps').value);settings.bitrate=Number($('streamBitrate').value);settings.autoQuality=$('autoQuality').checked;saveSettings();if(!room.isHost)return;
+  const code=room.room.code,gen=loadGeneration,quality={height:settings.height,fps:settings.fps,bitrate:settings.bitrate,adaptive:settings.autoQuality};
+  streamUpdate=streamUpdate.catch(()=>{}).then(async()=>{if(!room.isHost||room.room.code!==code||gen!==loadGeneration)return;if(changedCapture){const stream=await emulator.captureStream({...quality,audio:true});if(!room.isHost||room.room.code!==code||gen!==loadGeneration){for(const track of stream.getTracks())track.stop();return;}await room.setStream(stream);}if(!room.isHost||room.room.code!==code||gen!==loadGeneration)return;await room.setQuality(quality);status('Streaming settings updated.');});return streamUpdate;
+}
+async function cacheSelected(){
+  const game=currentGame();if(!game)throw Error('Choose a game first.');if(!internetAllowed())throw Error('Go online to download this game and its emulator.');cacheAbort?.abort();const controller=cacheAbort=new AbortController();$('cacheGame').disabled=true;
+  try{await library.cacheGame(game,{onProgress:progress,signal:controller.signal});await downloadConsole(library,activeCore||$('coreSelect').value||game.core,{onProgress:message=>status(message),legacy:settings.legacy,canUseInternet:internetAllowed,signal:controller.signal});cachedGames=await library.listCached();await navigator.storage?.persist?.().catch(()=>false);status('Game and emulator downloaded for this browser.');renderLibrary();renderSelected();}
+  finally{if(cacheAbort===controller){cacheAbort=null;$('cacheGame').disabled=false;}}
+}
+
+on('home','click',goHome);on('menuHome','click',goHome);on('backLibrary','click',stopGame);on('settings','click',()=>openMenu('options'));on('playMenu','click',()=>openMenu('game'));on('controllerManager','click',()=>openMenu('controllers'));on('closeMenu','click',closeMenu);on('about','click',()=>openMenu('options'));
+for(const button of document.querySelectorAll('[data-tab]'))button.addEventListener('click',()=>showTab(button.dataset.tab));for(const button of document.querySelectorAll('[data-close]'))button.addEventListener('click',closeTopOverlay);
+on('refresh','click',refreshLibrary,'libraryStatus');on('search','input',renderLibrary);on('viewFilter','change',renderLibrary);on('loadLocal','click',()=>$('romPicker').click());on('romPicker','change',async()=>{const file=$('romPicker').files[0];$('romPicker').value='';await chooseLocal(file);});on('localSystem','change',()=>{$('localSystemNote').textContent=getSystem($('localSystem').value)?.note||'';});on('confirmLocal','click',confirmLocal);
+on('startGame','click',startGame);on('coreSelect','change',()=>{if(selected&&!activeGame)selected.core=$('coreSelect').value;renderSelected();});on('favoriteGame','click',()=>{if(!selected)return;library.toggleFavorite(selected.id);renderSelected();renderLibrary();});on('cacheGame','click',cacheSelected);on('removeGame','click',async()=>{if(!selected)return;await library.removeCached(selected.id);cachedGames=await library.listCached();status('Downloaded ROM removed. Saved progress is kept.');renderLibrary();renderSelected();});
+on('loadBios','click',()=>$('biosPicker').click());on('biosPicker','change',async()=>{const file=$('biosPicker').files[0];$('biosPicker').value='';if(!file||!selected)return;if(file.size>64*1024*1024)throw Error('Choose a BIOS file or BIOS archive smaller than 64 MB.');biosBySystem.set(selected.system,file);await library.putSetting(`bios:${selected.system}`,file);renderSelected();status('BIOS saved for this console. It will be used on the next launch.');});
+on('inputPort','change',()=>hub.setInputPort(Number($('inputPort').value)));on('touchToggle','click',()=>{settings.touch=$('touchControls').hidden?'on':'off';saveSettings();updateTouch();});on('touchMode','change',()=>{settings.touch=$('touchMode').value;saveSettings();updateTouch();});
+on('fullscreen','click',async()=>{if(document.fullscreenElement)await document.exitFullscreen();else{await $('playScreen').requestFullscreen();try{await screen.orientation?.lock?.('landscape');}catch{}}});on('unmuteRemote','click',async()=>{$('remoteVideo').muted=false;await $('remoteVideo').play();$('unmuteRemote').hidden=true;});
+on('cheatSearch','input',renderCheats);on('browseCheats','click',browseCheats);on('databaseSearch','input',renderDatabase);on('addCheat','click',()=>{$('customCheat').hidden=!$('customCheat').hidden;$('cheatName').focus();});on('saveCustomCheat','click',async()=>{await addCheats([{name:$('cheatName').value,code:$('cheatCode').value}]);$('cheatName').value='';$('cheatCode').value='';$('customCheat').hidden=true;renderCheats();status('Code added. Enable it when ready.');});
+on('importCheats','click',()=>$('cheatPicker').click());on('cheatPicker','change',async()=>{const file=$('cheatPicker').files[0];$('cheatPicker').value='';if(!file)return;if(file.size>2*1024*1024)throw Error('Choose a cheat file smaller than 2 MB.');const result=parseCheatFile(await file.text(),currentGame());await addCheats(result.cheats);renderCheats();status(`Imported ${result.cheats.length} cheats, all disabled.`);});on('exportCheats','click',()=>download(new Blob([exportCheats(cheats,currentGame())],{type:'application/json'}),`${currentGame().title}-cheats.json`));on('disableCheats','click',async()=>{const previous=cheats;cheats=cheats.map(c=>({...c,enabled:false}));try{if(activeGame)await applyCheatChanges([]);else rememberCheats(selected,$('coreSelect').value||selected.core,cheats,safeStorage);}catch(error){cheats=previous;throw error;}renderCheats();status('Cheats disabled. Restore the backup or restart to undo lasting game changes.');});
+on('saveState','click',saveState);on('loadState','click',loadState);on('exportState','click',()=>exportState());on('importState','click',()=>{pendingSaveImport='state';$('savePicker').click();});on('exportRam','click',async()=>{if(activeGame)await persistProgress();await exportState('ram');});on('importRam','click',()=>{pendingSaveImport='ram';$('savePicker').click();});on('savePicker','change',async()=>{const file=$('savePicker').files[0];$('savePicker').value='';if(!file)return;const game=currentGame(),core=activeCore||$('coreSelect').value||game.core,slot=pendingSaveImport==='ram'?'ram':$('saveSlot').value,gen=loadGeneration,bridge=emulator.bridge,restore=slot==='ram'&&activeGame===game;await library.importSave(game,core,slot,file);if(restore){assertGameSession(game,core,gen,bridge);const value=await library.getSave(game,core,slot);assertGameSession(game,core,gen,bridge);await emulator.importRam(value.data);assertGameSession(game,core,gen,bridge);}status('Save imported and verified for this ROM and emulator.');await renderSaves();});
+on('hostRoom','click',hostRoom);on('createRoom','click',hostRoom);on('joinRoom','click',openJoin);on('openJoin','click',openJoin);on('joinForm','submit',joinRoom,'joinStatus');on('copyInvite','click',copyInvite);on('showQr','click',showQr);on('lockRoom','click',()=>room.lock(!room.room.locked));on('leaveRoom','click',async()=>{const host=room.isHost;await room.leave();emulator.stopCapture();if(!host)await stopGame();else{onRoomState(null);status('Room closed. You can continue playing locally.');}});
+on('volume','input',()=>{settings.volume=Number($('volume').value);saveSettings();if(emulator.capabilities)emulator.setVolume(settings.volume);$('remoteVideo').volume=settings.volume;});for(const id of ['streamHeight','streamFps','streamBitrate','autoQuality'])on(id,'change',changeStreamSettings);on('allowRelay','change',async()=>{settings.relay=$('allowRelay').checked;saveSettings();if(room.isHost&&room.setRelay)await room.setRelay(settings.relay);status('Relay preference saved. It applies when creating a room.');});on('rewind','change',()=>{settings.rewind=$('rewind').checked;saveSettings();});on('legacyCore','change',()=>{settings.legacy=$('legacyCore').checked;saveSettings();});
+for(const[id,method]of [['fastForward','setFastForward'],['rewindNow','setRewind']]){const button=$(id);button.addEventListener('pointerdown',run(event=>{requireOwner();if(room.room)throw Error('Speed controls are available during local play.');button.setPointerCapture(event.pointerId);emulator.resume();emulator[method](true);}));for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,()=>{try{emulator[method](false);if(!visibleOverlay())emulator.resume();else emulator.pause();}catch{}});}
+setInterval(()=>{if(playing&&activeGame)persistProgress().catch(error=>toast(error.message));},30000);
+addEventListener('pagehide',()=>{hub.clear();room.leave().catch(()=>{});persistProgress().catch(()=>{});});
+function enforceInternetRestriction(){
+  if(internetAllowed())return;
+  const interrupted=Boolean(loading||cacheAbort||databaseAbort||room.room||pendingRoomAction),stopPlayback=loading||Boolean(room.room&&!room.isHost);
+  refreshAbort?.abort();cacheAbort?.abort();databaseAbort?.abort();downloadAbort?.abort();
+  if(room.room||pendingRoomAction){emulator.stopCapture();hub.clear();}
+  if(stopPlayback)stopGame().catch(error=>report(error));else room.leave().catch(error=>report(error));
+  // Replacing the cards also cancels cover images that were still downloading.
+  renderLibrary();
+  if(interrupted){const message='Internet rooms and downloads stopped for Nearby or offline play.';status(message);toast(message);}
+}
+addEventListener('offline',enforceInternetRestriction);
+addEventListener('arcademultiplayerchange',enforceInternetRestriction);
+addEventListener('message',event=>{
+  if(window.parent===window||event.origin!==location.origin||event.source!==window.parent)return;
+  const message=event.data;
+  if(!message||typeof message!=='object'||message.scope!=='arcade-multiplayer'||message.bridgeVersion!==1||message.frameId!==shellFrameId||!['hello-result','transport-state'].includes(message.type)||typeof message.state?.nearby!=='boolean')return;
+  shellNearby=message.state.nearby;enforceInternetRestriction();
+});
+if(window.parent!==window){try{window.parent.postMessage({scope:'arcade-multiplayer',bridgeVersion:1,frameId:shellFrameId,type:'hello'},location.origin);}catch{}}
+renderSystems();renderLibrary();renderOptions();hub.start();refreshLibrary().catch(error=>report(error,'libraryStatus'));
+const invitation=parseRetroInvite(location.href);if(invitation){openJoin();$('joinCode').value=location.href;history.replaceState(null,'',location.pathname+location.search);}

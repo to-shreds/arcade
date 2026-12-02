@@ -10,6 +10,24 @@ folder with its entry page, icon, and `game.json` metadata. `catalog.json`
 powers the central menu, and the generated offline manifest describes the
 complete web release.
 
+## Release 2.15.0
+
+**Retro Gaming Center** adds browser emulation, a game library built from
+[`to-shreds/Misc/ROMs`](https://github.com/to-shreds/Misc/tree/main/ROMs),
+local Bluetooth controllers, private remote-play invitations, saved progress,
+and console-specific native cheats. N64 is the primary verified system.
+The host runs one emulator; guests receive its video and sound and send their
+controller inputs. The existing Retro Vault remains a separate activity.
+
+Open **Retro Gaming Center** on Arcade Home. Pair controllers through the
+device’s Bluetooth settings, press a button on each, and assign player slots
+in the Retro menu. Use **Download for offline** for each ROM and its console
+engine before going offline. Private Retro rooms require Internet access.
+
+See the [Retro guide](retro/README.md) for ROM folders, GameShark/Game Genie,
+BIOS files, supported engines, and current device limitations, and the
+[verification report](docs/arcade-stress-test-2.15.0.md) for measured coverage.
+
 ## Release 2.14.4
 
 The offline **Encyclopedia** has **1,681 reviewed articles**, including each

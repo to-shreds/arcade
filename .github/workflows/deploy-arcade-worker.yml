@@ -14,6 +14,7 @@ on:
       - "upwords/engine.js"
       - "upwords/dictionary.js"
       - ".github/workflows/deploy-arcade-worker.yml"
+      - "tools/setup-retro-relay.mjs"
   workflow_dispatch:
 
 permissions:
@@ -34,6 +35,13 @@ jobs:
       - name: Test and validate Worker
         working-directory: cloudflare/chess-worker
         run: npm ci && npm test
+
+      - name: Configure optional Retro relay using existing permissions
+        id: retro-relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/setup-retro-relay.mjs
 
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v3

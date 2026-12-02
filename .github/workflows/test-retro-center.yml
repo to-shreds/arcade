@@ -1,0 +1,66 @@
+name: Test Retro Gaming Center
+
+on:
+  push:
+    branches: [main, work/retro-gaming-center]
+    paths:
+      - 'retro/**'
+      - 'tools/*retro*'
+      - 'cloudflare/chess-worker/**'
+      - 'catalog.json'
+      - 'offline-manifest.json'
+      - '.github/workflows/test-retro-center.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: retro-center-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cloudflare/chess-worker/package-lock.json
+      - name: Install pinned browser and Worker dependencies
+        run: |
+          npm ci
+          npm ci --prefix cloudflare/chess-worker
+          npx playwright install --with-deps chromium
+      - name: Check library, controls, cheats, adapter, and room authority
+        run: |
+          npm run test:retro
+          npm test --prefix cloudflare/chess-worker
+          node --test multiplayer/test/*.test.mjs
+      - name: Verify real engines, offline storage, menus, and WebRTC
+        run: npm run test:retro:browser
+      - name: Verify catalog, shell, and complete offline release
+        run: |
+          node tools/test-catalog-browser.mjs
+          node tools/test-shell-navigation.mjs
+          node tools/test-shell-browser.mjs
+          node tools/test-native-keyboard.mjs
+          node tools/test-offline-runtime.mjs
+      - name: Retain verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: retro-gaming-center-verification
+          path: |
+            test-results/retro/
+            test-results/retro-smoke/
+            test-results/retro-app/
+            test-results/retro-library/
+            test-results/catalog/
+          if-no-files-found: warn
+          retention-days: 14

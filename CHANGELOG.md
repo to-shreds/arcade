@@ -1,3 +1,17 @@
+# 2.15.0
+
+- Added Retro Gaming Center with an automatically indexed GitHub ROM folder,
+  local file loading, exact ROM checksums, search, favorites, and recent games.
+- Added four controller ports with Bluetooth gamepad polling, per-controller
+  mapping, calibration, keyboard, touch controls, and N64 analog C buttons.
+- Added private WebRTC rooms to the existing Cloudflare Worker. One device
+  emulates the game and streams video/audio; guests supply assigned inputs.
+- Added searchable licensed cheat titles, GameShark/Game Genie/native code
+  entry, disabled imports, exact-ROM preferences, and pre-cheat save backups.
+- Added save-state slots, portable checked save exports/imports, in-game save
+  restoration, and verified per-game/per-console offline downloads.
+- Preserved the existing Arcade, Retro Vault, Nearby behavior, and Android APK.
+
 # 2.14.4
 
 - Added 322 articles, including a profile for every U.S. state, and expanded
