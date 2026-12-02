@@ -1,4 +1,5 @@
-import {RetroLibrary,filterGames,hashBlob,safeAssetUrl} from './library.mjs';
+import {RetroLibrary,filterGames,hashBlob,safeAssetUrl,displayTitle} from './library.mjs';
+import {readConfig,listCollection,downloadObject,mountStorageSettings} from './r2-library.mjs';
 import {SYSTEMS,getSystem,systemsForFile,coreCapability} from './systems.mjs';
 import {RetroEmulator} from './emulator.mjs';
 import {ControllerHub,inputValues,controlNames,EMPTY_INPUT} from './controllers.mjs';
@@ -9,6 +10,7 @@ import {downloadConsole,cachedConsole,releaseConsoleAssets} from './runtime.mjs'
 const $=id=>document.getElementById(id);
 const safeStorage=(()=>{try{return localStorage;}catch{return null;}})();
 let shellNearby=false,refreshAbort=null,cacheAbort=null,databaseAbort=null;
+let r2Files=[],r2DownloadAbort=null;
 const shellFrameId=`retro_${Array.from(crypto.getRandomValues(new Uint8Array(16)),value=>value.toString(16).padStart(2,'0')).join('')}`;
 export function internetAllowed(){
   try{const params=new URLSearchParams(location.search),shell=window.ArcadeShell||window.parent?.ArcadeShell,transport=window.ArcadeMultiplayer?.getStatus?.();return !shellNearby&&params.get('_arcadeTransport')!=='nearby'&&params.get('transport')!=='nearby'&&!shell?.getNearbyState?.()?.active&&!transport?.effectiveNearby&&transport?.effectiveTransport!=='nearby'&&!window.ArcadeNative?.hasOfflineArchive?.()&&navigator.onLine!==false;}catch{return false;}
@@ -77,9 +79,45 @@ document.addEventListener('keydown',event=>{
 
 async function refreshLibrary(){
   refreshAbort?.abort();const controller=refreshAbort=new AbortController();$('refresh').disabled=true;status('Refreshing game library…',false,'libraryStatus');
-  try{const result=await library.refresh({signal:controller.signal});cachedGames=await library.listCached().catch(()=>[]);games=result.games;renderLibrary();status(result.warning||(games.length?`${games.length} games in the GitHub library.`:'Add games to Misc/ROMs, or open a game file from this device.'),Boolean(result.warning&&result.source==='empty'),'libraryStatus');}
-  finally{if(refreshAbort===controller){refreshAbort=null;$('refresh').disabled=false;}}
+  const config=readConfig();
+  try{
+    const [github,privateList]=await Promise.allSettled([
+      library.refresh({signal:controller.signal}),
+      config&&internetAllowed()?listCollection(config,'roms',{signal:controller.signal,canUseInternet:internetAllowed}):Promise.resolve([])
+    ]);
+    if(controller.signal.aborted||refreshAbort!==controller)return;
+    cachedGames=await library.listCached().catch(()=>[]);
+    if(controller.signal.aborted||refreshAbort!==controller)return;
+    if(github.status==='fulfilled')games=github.value.games;
+    r2Files=privateList.status==='fulfilled'?privateList.value.flatMap(item=>{
+      const parts=item.key.split('/'),system=getSystem(parts[1]),fileName=parts.at(-1);
+      if(!system||fileName.length>255||!system.extensions.some(ext=>fileName.toLowerCase().endsWith('.'+ext)))return [];
+      return [{...item,system:system.id,fileName,title:displayTitle(fileName)}];
+    }):[];
+    renderLibrary();
+    const messages=[games.length+' GitHub games',...(config&&internetAllowed()?[r2Files.length+' private games']:[]),github.status==='fulfilled'?github.value.warning:github.reason?.message,privateList.status==='rejected'?privateList.reason?.message:''].filter(Boolean);
+    status(messages.join(' · '),privateList.status==='rejected'||github.status==='rejected','libraryStatus');
+  }finally{if(refreshAbort===controller){refreshAbort=null;$('refresh').disabled=false;}}
 }
+function sameR2(game,item){return game.r2Endpoint===item.endpoint&&game.r2Key===item.key&&game.r2Version===item.version;}
+async function openR2Game(item){
+  if(!internetAllowed())throw Error('Go online to open this private game.');
+  if(r2DownloadAbort)throw Error('A private game is already downloading. Cancel it or wait for it to finish.');
+  if(playing||loading||room.room||pendingRoomAction)throw Error('Return to the game library before opening a private game.');
+  const config=readConfig();if(!config)throw Error('Connect private storage first.');
+  const controller=r2DownloadAbort=new AbortController();
+  $('cancelR2Download').hidden=false;status('Downloading '+item.title+'…',false,'libraryStatus');
+  try{
+    const blob=await downloadObject(config,item,{signal:controller.signal,canUseInternet:internetAllowed,onProgress:(loaded,total)=>status('Downloading '+item.title+': '+Math.round(100*loaded/total)+'%',false,'libraryStatus')});
+    const file=new File([blob],item.fileName,{type:'application/octet-stream'});
+    const game=await library.localGame(file,item.system,{signal:controller.signal,onProgress:info=>status('Checking ROM '+fmtBytes(info.loaded||0)+'…',false,'libraryStatus')});
+    if(controller.signal.aborted||!internetAllowed()||playing||loading||room.room||pendingRoomAction)return;
+    Object.assign(game,{source:'r2',r2Endpoint:item.endpoint,r2Key:item.key,r2Version:item.version});
+    localGames=localGames.filter(g=>g.id!==game.id);localGames.push(game);selected=game;renderLibrary();openMenu('game');
+    status('Private game verified. Use Download for offline to keep it on this device.',false,'libraryStatus');
+  }finally{if(r2DownloadAbort===controller){r2DownloadAbort=null;$('cancelR2Download').hidden=true;}}
+}
+function privateStorageChanged(){r2DownloadAbort?.abort();r2Files=[];localGames=localGames.filter(g=>g.source!=='r2');if(!playing&&selected?.source==='r2'&&!cachedGames.some(g=>g.id===selected.id))selected=null;renderLibrary();refreshLibrary().catch(error=>report(error,'libraryStatus'));}
 function allGames(){const merged=new Map();for(const game of [...games,...cachedGames,...localGames])merged.set(game.id,{...merged.get(game.id),...game});return [...merged.values()];}
 function renderSystems(){const nav=$('systems');nav.replaceChildren();for(const system of [{id:'',label:'All consoles'},...SYSTEMS]){const b=el('button',system.label,{'data-system':system.id,'aria-pressed':String(consoleFilter===system.id)});b.classList.toggle('selected',consoleFilter===system.id);b.addEventListener('click',()=>{consoleFilter=system.id;renderSystems();renderLibrary();});nav.append(b);}}
 function renderLibrary(){
@@ -94,7 +132,17 @@ function renderLibrary(){
     art.append(el('span',system?.folder||game.system,{class:'console-label'}));if(downloaded.has(game.id))art.append(el('span','Downloaded',{class:'saved-label'}));
     const copy=el('div',null,{class:'game-copy'});copy.append(el('strong',`${library.favorites().includes(game.id)?'★ ':''}${game.title}`),el('small',`${game.region?game.region+' · ':''}Up to ${game.players} ${game.players===1?'player':'players'} · ${fmtBytes(game.size)}`));card.append(art,copy);card.addEventListener('click',()=>{selected={...game};openMenu('game');});grid.append(card);
   }
-  $('gameCount').textContent=`${filtered.length} ${filtered.length===1?'game':'games'}`;
+  const needle=$('search').value.trim().toLowerCase();
+  const remote=view==='all'&&internetAllowed()?r2Files.filter(item=>(!consoleFilter||consoleFilter===item.system)&&(!needle||(item.title+' '+getSystem(item.system).label).toLowerCase().includes(needle))&&!source.some(game=>sameR2(game,item))):[];
+  for(const item of remote){
+    const card=el('button',null,{class:'game-card','aria-label':'Open '+item.title,'data-r2-key':item.key}),art=el('div',null,{class:'game-art'}),copy=el('div',null,{class:'game-copy'});
+    art.append(icon('pad'),el('span',getSystem(item.system).folder,{class:'console-label'}));
+    copy.append(el('strong',item.title),el('small','Private storage · '+fmtBytes(item.size)));
+    card.append(art,copy);card.addEventListener('click',run(()=>openR2Game(item),'libraryStatus'));grid.append(card);
+  }
+  const total=filtered.length+remote.length;
+  $('emptyLibrary').hidden=total>0;grid.hidden=total===0;
+  $('gameCount').textContent=total+' '+(total===1?'game':'games');
 }
 function renderSelected(){
   const info=$('selectedInfo');info.replaceChildren();const system=getSystem(selected?.system);
@@ -160,7 +208,7 @@ async function stopGame(){
   playing=false;hub.setMenuOpen(true);hub.clear();await emulator.stop();releaseConsoleAssets(assetUrls);assetUrls=null;activeGame=null;activeCore=null;lastInputs.clear();
   const video=$('remoteVideo');video.pause();video.srcObject=null;$('unmuteRemote').hidden=true;$('playLoading').hidden=true;$('playScreen').hidden=true;$('libraryScreen').hidden=false;$('menuOverlay').hidden=true;renderLibrary();
 }
-async function goHome(){await stopGame();await window.ArcadeSave.goHome();}
+async function goHome(){r2DownloadAbort?.abort();await stopGame();await window.ArcadeSave.goHome();}
 
 function routeInput(port,input){
   if(!playing)return;if(room.room&&!room.isHost){room.sendInput(port,input);return;}
@@ -316,11 +364,11 @@ on('hostRoom','click',hostRoom);on('createRoom','click',hostRoom);on('joinRoom',
 on('volume','input',()=>{settings.volume=Number($('volume').value);saveSettings();if(emulator.capabilities)emulator.setVolume(settings.volume);$('remoteVideo').volume=settings.volume;});for(const id of ['streamHeight','streamFps','streamBitrate','autoQuality'])on(id,'change',changeStreamSettings);on('allowRelay','change',async()=>{settings.relay=$('allowRelay').checked;saveSettings();if(room.isHost&&room.setRelay)await room.setRelay(settings.relay);status('Relay preference saved. It applies when creating a room.');});on('rewind','change',()=>{settings.rewind=$('rewind').checked;saveSettings();});on('legacyCore','change',()=>{settings.legacy=$('legacyCore').checked;saveSettings();});
 for(const[id,method]of [['fastForward','setFastForward'],['rewindNow','setRewind']]){const button=$(id);button.addEventListener('pointerdown',run(event=>{requireOwner();if(room.room)throw Error('Speed controls are available during local play.');button.setPointerCapture(event.pointerId);emulator.resume();emulator[method](true);}));for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,()=>{try{emulator[method](false);if(!visibleOverlay())emulator.resume();else emulator.pause();}catch{}});}
 setInterval(()=>{if(playing&&activeGame)persistProgress().catch(error=>toast(error.message));},30000);
-addEventListener('pagehide',()=>{hub.clear();room.leave().catch(()=>{});persistProgress().catch(()=>{});});
+addEventListener('pagehide',()=>{r2DownloadAbort?.abort();hub.clear();room.leave().catch(()=>{});persistProgress().catch(()=>{});});
 function enforceInternetRestriction(){
   if(internetAllowed())return;
   const interrupted=Boolean(loading||cacheAbort||databaseAbort||room.room||pendingRoomAction),stopPlayback=loading||Boolean(room.room&&!room.isHost);
-  refreshAbort?.abort();cacheAbort?.abort();databaseAbort?.abort();downloadAbort?.abort();
+  refreshAbort?.abort();cacheAbort?.abort();databaseAbort?.abort();downloadAbort?.abort();r2DownloadAbort?.abort();
   if(room.room||pendingRoomAction){emulator.stopCapture();hub.clear();}
   if(stopPlayback)stopGame().catch(error=>report(error));else room.leave().catch(error=>report(error));
   // Replacing the cards also cancels cover images that were still downloading.
@@ -336,5 +384,8 @@ addEventListener('message',event=>{
   shellNearby=message.state.nearby;enforceInternetRestriction();
 });
 if(window.parent!==window){try{window.parent.postMessage({scope:'arcade-multiplayer',bridgeVersion:1,frameId:shellFrameId,type:'hello'},location.origin);}catch{}}
+mountStorageSettings($('r2StorageSettings'),{canUseInternet:internetAllowed,onChange:privateStorageChanged});
+on('cancelR2Download','click',()=>{r2DownloadAbort?.abort();status('Private download cancelled.',false,'libraryStatus');});
+addEventListener('storage',event=>{if(event.key==='arcade.content-storage.v1'||event.key===null)privateStorageChanged();});
 renderSystems();renderLibrary();renderOptions();hub.start();refreshLibrary().catch(error=>report(error,'libraryStatus'));
 const invitation=parseRetroInvite(location.href);if(invitation){openJoin();$('joinCode').value=location.href;history.replaceState(null,'',location.pathname+location.search);}

@@ -13,16 +13,17 @@
   <header class="topbar">
     <button id="arcadeHome" class="icon-action" type="button" aria-label="Back to Arcade" title="Back to Arcade"><svg class="house" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Arcade</span></button>
     <h1>Comic Library</h1>
-    <button id="refresh" type="button" class="icon-action" title="Refresh GitHub library" aria-label="Refresh library">↻</button>
+    <button id="refresh" type="button" class="icon-action" title="Refresh libraries" aria-label="Refresh library">↻</button>
   </header>
   <section class="shelf-tools">
     <button id="chooseFile" class="primary" type="button">Open CBZ or PDF</button>
     <input id="filePicker" type="file" hidden aria-label="Choose a comic file">
     <input id="search" type="search" placeholder="Find a comic" aria-label="Search books" autocomplete="off">
   </section>
-  <div id="libraryStatus" class="status" role="status" aria-live="polite">Loading GitHub library…</div>
+  <div id="r2StorageSettings"></div>
+  <div id="libraryStatus" class="status" role="status" aria-live="polite">Loading libraries…</div>
   <section id="books" class="book-grid" aria-label="Available books"></section>
-  <footer class="shelf-foot">GitHub library: <span class="path">to-shreds/Misc/cbz</span> · CBZ and PDF</footer>
+  <footer class="shelf-foot">Private storage and GitHub · CBZ and PDF</footer>
 </main>
 <main id="reader" class="screen" hidden aria-label="Comic reader">
   <header id="readerHeader" class="topbar reader-head">

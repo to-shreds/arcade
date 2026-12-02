@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-retro.2",
-  "generatedAt": "2026-12-02T04:48:22.047Z",
-  "fileCount": 592,
-  "totalBytes": 36069022,
+  "version": "2.15.0-r2.2",
+  "generatedAt": "2026-12-02T07:10:00.000Z",
+  "fileCount": 593,
+  "totalBytes": 36086842,
   "files": [
     {
       "path": "adventure/game.json",
@@ -52,8 +52,8 @@
     },
     {
       "path": "arcade-shell.js",
-      "bytes": 82455,
-      "sha256": "f35344a847b6d04e0936a3bbf138059f90fc3558a63c2bd8f1bd268be38b61b8"
+      "bytes": 83294,
+      "sha256": "f53c606a55aa99cd4931766b40876bf2a5e863a3fba5f5fa6d630b5d47866640"
     },
     {
       "path": "arcade-speech.js",
@@ -262,8 +262,8 @@
     },
     {
       "path": "comic-reader/index.html",
-      "bytes": 5089,
-      "sha256": "85af822bbccac40f1260ec0667b7753ea20adc2c5035700f69a9fa85c65e4fcd"
+      "bytes": 5082,
+      "sha256": "662a6f36fde1a6520234057dcbc6eceb6cb0e5e7727a33dd4820c0a8e898f3e2"
     },
     {
       "path": "comic-reader/reader.css",
@@ -272,8 +272,8 @@
     },
     {
       "path": "comic-reader/reader.js",
-      "bytes": 35016,
-      "sha256": "d5a44f8701fd75c771a4dfa90e8c4e931a53c615e9e8e8a6bb88a52b6257a779"
+      "bytes": 37806,
+      "sha256": "0065bb0b0d2cf79895280eae09a8f3148dcfdbad3b84bd8e9b9d2027632a4dd7"
     },
     {
       "path": "comic-reader/README.md",
@@ -2257,8 +2257,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 52733,
-      "sha256": "acba931f97593b73216add8adeb3f3190e63cac2ffe208a4489955d106acd277"
+      "bytes": 57229,
+      "sha256": "16bfd12e9f6839fcd8081ed766c6b28d5456550972e3d61c10c2f4d0013a9de4"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2297,8 +2297,8 @@
     },
     {
       "path": "retro/index.html",
-      "bytes": 15042,
-      "sha256": "6847293f2795bd7d8570aa24dce0d1a3e8fc11eafe1fa84ec0080d1f4701b2f1"
+      "bytes": 15174,
+      "sha256": "3f26b2837aaeb8ed23323bb898102ac8180d234d3277b647916efbb35a12548d"
     },
     {
       "path": "retro/library.mjs",
@@ -2314,6 +2314,11 @@
       "path": "retro/player.mjs",
       "bytes": 20298,
       "sha256": "46fbdf71154ef7985932c5b8a72dba75095ba7aba99be22af24c3a7da52f39bc"
+    },
+    {
+      "path": "retro/r2-library.mjs",
+      "bytes": 9574,
+      "sha256": "9b375baf22ac76f4ad41fafcb38755d739d9a42f4d516f3f03db0951960ef863"
     },
     {
       "path": "retro/README.md",
@@ -2582,8 +2587,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 29046,
-      "sha256": "2e379fe6739b2b10ba5243e55b24151c364852e0a3d73779f1e68a7536f0d9d5"
+      "bytes": 29042,
+      "sha256": "13af003981741f5dc3f53d71043a343500f49f06d66013403d8d82522128f2de"
     },
     {
       "path": "tanks/battle-view.css",

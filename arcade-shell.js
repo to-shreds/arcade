@@ -210,7 +210,7 @@ export class ArcadeShellController {
     settings.id = "arcadeSettingsOverlay";
     settings.className = "shell-overlay";
     settings.hidden = true;
-    settings.innerHTML = '<section class="nearby-panel compact" role="dialog" aria-modal="true" aria-labelledby="arcadeSettingsTitle"><button class="shell-close" id="arcadeSettingsClose" type="button" aria-label="Close Arcade settings">✕</button><h2 id="arcadeSettingsTitle">Arcade Settings</h2><p class="arcade-settings-copy">Multiplayer games ding when your turn begins. Desktop notifications can also let you know when Arcade is in the background.</p><div class="arcade-settings-list"><div class="arcade-setting"><div><strong>Turn sound</strong><small id="turnSoundHelp">Plays on phones, tablets, the APK, and computers.</small></div><button id="turnSoundSetting" type="button" aria-describedby="turnSoundHelp"></button></div><div class="arcade-setting"><div><strong id="turnNotificationLabel">Desktop notifications</strong><small id="turnNotificationHelp">Shows a notification only while Arcade is hidden or unfocused.</small></div><button id="turnNotificationSetting" type="button" aria-describedby="turnNotificationHelp"></button></div></div><div class="arcade-settings-actions"><button id="arcadeManageLibrary" type="button" hidden>Manage Games</button><button id="arcadeSettingsDone" class="shell-primary" type="button">Done</button></div></section>';
+    settings.innerHTML = '<section class="nearby-panel compact" role="dialog" aria-modal="true" aria-labelledby="arcadeSettingsTitle"><button class="shell-close" id="arcadeSettingsClose" type="button" aria-label="Close Arcade settings">✕</button><h2 id="arcadeSettingsTitle">Arcade Settings</h2><p class="arcade-settings-copy">Multiplayer games ding when your turn begins. Desktop notifications can also let you know when Arcade is in the background.</p><div class="arcade-settings-list"><div class="arcade-setting"><div><strong>Turn sound</strong><small id="turnSoundHelp">Plays on phones, tablets, the APK, and computers.</small></div><button id="turnSoundSetting" type="button" aria-describedby="turnSoundHelp"></button></div><div class="arcade-setting"><div><strong id="turnNotificationLabel">Desktop notifications</strong><small id="turnNotificationHelp">Shows a notification only while Arcade is hidden or unfocused.</small></div><button id="turnNotificationSetting" type="button" aria-describedby="turnNotificationHelp"></button></div></div><div id="arcadeContentStorage"></div><div class="arcade-settings-actions"><button id="arcadeManageLibrary" type="button" hidden>Manage Games</button><button id="arcadeSettingsDone" class="shell-primary" type="button">Done</button></div></section>';
     if(this.legacyAndroidUpgrade){
       const upgrade = document.createElement("section");
       upgrade.id = "legacyAndroidUpgradeDetails";
@@ -798,6 +798,16 @@ export class ArcadeShellController {
     }
     const manage = $("#arcadeManageLibrary");
     if(manage) manage.hidden = !(window.ArcadeNative && typeof window.ArcadeNative.openManager === "function");
+    const storage = $("#arcadeContentStorage");
+    if(storage && !storage.dataset.r2Mounted && !storage.dataset.loading){
+      const allowed=()=>{try{return navigator.onLine!==false&&!this.session.snapshot().active&&!window.ArcadeNative?.hasOfflineArchive?.();}catch{return false;}};
+      if(!allowed()){storage.textContent="Private storage setup is available online.";return;}
+      storage.dataset.loading="1";
+      import("./retro/r2-library.mjs").then(({mountStorageSettings,storageInternetAllowed})=>{
+        storage.replaceChildren();
+        mountStorageSettings(storage,{canUseInternet:()=>allowed()&&storageInternetAllowed()});
+      }).catch(()=>{storage.textContent="Private storage settings could not load. Refresh the Arcade.";}).finally(()=>{delete storage.dataset.loading;});
+    }
   }
 
   _usableOpener(value){
