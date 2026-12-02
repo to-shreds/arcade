@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-r2.2",
-  "generatedAt": "2026-12-02T07:10:00.000Z",
+  "version": "2.15.0-r2.3",
+  "generatedAt": "2026-12-02T13:15:00.000Z",
   "fileCount": 593,
-  "totalBytes": 36086842,
+  "totalBytes": 36087230,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2317,8 +2317,8 @@
     },
     {
       "path": "retro/r2-library.mjs",
-      "bytes": 9574,
-      "sha256": "9b375baf22ac76f4ad41fafcb38755d739d9a42f4d516f3f03db0951960ef863"
+      "bytes": 9962,
+      "sha256": "82fa1b7986a9fb6b0d1a246570dd7038d7419dd737f906fa791185d2e1a638a0"
     },
     {
       "path": "retro/README.md",
@@ -2588,7 +2588,7 @@
     {
       "path": "sw.js",
       "bytes": 29042,
-      "sha256": "13af003981741f5dc3f53d71043a343500f49f06d66013403d8d82522128f2de"
+      "sha256": "d0b8b79275230bb62a09c8cc158163975073483f451c8e55738d9c8caa616c27"
     },
     {
       "path": "tanks/battle-view.css",
