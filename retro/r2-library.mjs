@@ -2,13 +2,20 @@
 const KEY='arcade.content-storage.v1';
 const ROUTE='/__arcade_library/v1/';
 const COLLECTIONS=new Set(['roms','comics','books']);
-const tokenPattern=/^[A-Za-z0-9_-]{32,128}$/;
+// Preserve the legacy bearer format for simple keys; encode arbitrary UTF-8 keys
+// for safe HTTP header transport, including spaces and punctuation.
+function keyAuthorization(key){
+  if(/^[A-Za-z0-9_-]+$/.test(key))return 'Bearer '+key;
+  const bytes=new TextEncoder().encode(key);let binary='';
+  for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return 'ArcadeKey '+btoa(binary);
+}
 export function normalizeConfig(input){
   let url;
   try{url=new URL(String(input?.endpoint||'').trim());}catch{throw Error('Enter your full HTTPS workers.dev URL.');}
   if(url.protocol!=='https:'||!url.hostname.endsWith('.workers.dev')||url.port||url.username||url.password||url.hash||url.search||url.pathname!=='/')throw Error('Use the root HTTPS workers.dev address from Cloudflare.');
-  const token=String(input?.token||'').trim();
-  if(!tokenPattern.test(token))throw Error('Enter your separate 32–128 character read-only access key.');
+  const token=typeof input?.token==='string'?input.token:'';
+  if(!token.length)throw Error('Enter your read-only access key.');
   return {endpoint:url.origin,token};
 }
 export function readConfig(){
@@ -27,7 +34,7 @@ export async function requestLibrary(config,action,params,{signal,etag,fetchImpl
   if(!canUseInternet())throw Error('Private storage is unavailable in Nearby or offline mode.');
   const safe=normalizeConfig(config),url=new URL(ROUTE+action,safe.endpoint);
   for(const [k,v] of Object.entries(params))if(v!=null)url.searchParams.set(k,v);
-  const headers={Authorization:'Bearer '+safe.token};if(etag)headers['If-Match']='"'+etag+'"';
+  const headers={Authorization:keyAuthorization(safe.token)};if(etag)headers['If-Match']='"'+etag+'"';
   const response=await fetchImpl(url.href,{headers,signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
   if(!response.ok)throw Error(response.status===401?'Private storage access key was rejected.':response.status===503?'Set ARCADE_READ_TOKEN in the Cloudflare Worker.':response.status===412?'This file changed. Refresh the library and try again.':response.status===404?'Private library or file not found. Check the Worker deployment and address.':'Private storage returned HTTP '+response.status+'.');
   return response;
@@ -73,7 +80,7 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
   container.dataset.r2Mounted='1';
   const details=document.createElement('details');details.style.margin='0.5rem 0';
   const summary=document.createElement('summary');summary.textContent='Private Arcade storage';details.append(summary);
-  const form=document.createElement('form');form.style.cssText='display:grid;gap:8px;padding:8px 0;';
+  const form=document.createElement('form');form.noValidate=true;form.style.cssText='display:grid;gap:8px;padding:8px 0;';
   const input=(label,type,placeholder)=>{const wrapper=document.createElement('label');wrapper.style.cssText='display:grid;gap:4px;';wrapper.textContent=label;const node=document.createElement('input');node.type=type;node.placeholder=placeholder;node.autocomplete='off';node.spellcheck=false;node.style.cssText='width:100%;min-width:0;';wrapper.append(node);form.append(wrapper);return node;};
   const endpoint=input('Worker URL','url','https://r2-webdav.example.workers.dev');
   const token=input('Read-only access key','password','ARCADE_READ_TOKEN');token.autocomplete='new-password';
