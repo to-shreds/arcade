@@ -153,7 +153,7 @@ export class RetroLibrary {
       request.onupgradeneeded=()=>{const db=request.result;for(const name of ['catalog','roms','saves','settings'])if(!db.objectStoreNames.contains(name))db.createObjectStore(name,{keyPath:'id'});};
       request.onsuccess=()=>{const db=request.result;db.onversionchange=()=>{db.close();this.dbPromise=null;};resolve(db);};
       request.onerror=()=>{this.dbPromise=null;reject(new Error('Browser storage could not be opened. Export progress before leaving this page.',{cause:request.error}));};
-      request.onblocked=()=>{this.dbPromise=null;reject(new Error('Close other Retro Gaming Center tabs, then retry the storage operation.'));};
+      request.onblocked=()=>{this.dbPromise=null;reject(new Error('Close other Emulator City! tabs, then retry the storage operation.'));};
     });
     return this.dbPromise;
   }
