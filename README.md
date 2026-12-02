@@ -12,14 +12,14 @@ complete web release.
 
 ## Release 2.15.0
 
-**Retro Gaming Center** adds browser emulation, a game library built from
+**Emulator City!** adds browser emulation, a game library built from
 [`to-shreds/Misc/ROMs`](https://github.com/to-shreds/Misc/tree/main/ROMs),
 local Bluetooth controllers, private remote-play invitations, saved progress,
 and console-specific native cheats. N64 is the primary verified system.
 The host runs one emulator; guests receive its video and sound and send their
 controller inputs. The existing Retro Vault remains a separate activity.
 
-Open **Retro Gaming Center** on Arcade Home. Pair controllers through the
+Open **Emulator City!** on Arcade Home. Pair controllers through the
 device’s Bluetooth settings, press a button on each, and assign player slots
 in the Retro menu. Use **Download for offline** for each ROM and its console
 engine before going offline. Private Retro rooms require Internet access.

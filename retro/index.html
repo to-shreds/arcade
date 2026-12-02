@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090d1e">
 <meta name="referrer" content="no-referrer">
-<title>Retro Gaming Center | Arcade</title>
+<title>Emulator City! | Arcade</title>
 <link rel="stylesheet" href="../arcade-ui.css">
 <link rel="stylesheet" href="retro.css">
 </head>
 <body class="arcade-shell">
 <svg aria-hidden="true" class="svg-defs"><defs><symbol id="house" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H14v-7h-4v7H3z"/></symbol><symbol id="pad" viewBox="0 0 32 24"><path d="M9 4h14c4 0 5 5 6 10s-2 9-6 4l-2-2H11l-2 2c-4 5-7 1-6-4s2-10 6-10Z"/><path d="M10 7v8M6 11h8M22 9h.01M25 12h.01"/></symbol></defs></svg>
 <main id="libraryScreen" class="screen">
-  <header class="topbar"><button id="home" class="home-button" aria-label="Back to Arcade"><svg><use href="#house"/></svg><span>Arcade</span></button><div class="heading"><h1>Retro Gaming Center</h1><p>Your games. Everyone’s controllers.</p></div><button id="settings" aria-label="Open Retro settings">☰</button></header>
+  <header class="topbar"><button id="home" class="home-button" aria-label="Back to Arcade"><svg><use href="#house"/></svg><span>Arcade</span></button><div class="heading"><h1>Emulator City!</h1><p>Your games. Everyone’s controllers.</p></div><button id="settings" aria-label="Open Emulator City! settings">☰</button></header>
   <section class="library-tools" aria-label="Game library tools"><button id="loadLocal" class="primary"><svg><use href="#pad"/></svg> Open game file</button><button id="joinRoom">Join room</button><button id="controllerManager">Controllers <span id="padCount">0</span></button><button id="refresh" aria-label="Refresh game library">↻</button></section>
   <section class="search-tools"><input id="search" type="search" placeholder="Find a game" aria-label="Search games" autocomplete="off"><select id="viewFilter" aria-label="Library view"><option value="all">All games</option><option value="favorites">Favorites</option><option value="recent">Recently played</option><option value="offline">Downloaded</option></select></section>
   <nav id="systems" class="system-tabs" aria-label="Filter by console"></nav>
@@ -37,8 +37,8 @@
   <footer class="play-footer"><span id="playStatus" role="status" aria-live="polite">Ready</span><button id="touchToggle">Touch controls</button></footer>
 </main>
 <div id="menuOverlay" class="modal" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-  <header class="dialog-header"><h2 id="menuTitle">Retro menu</h2><button id="closeMenu" aria-label="Close menu">✕</button></header>
-  <nav id="menuTabs" class="menu-tabs" aria-label="Retro menu"><button data-tab="game">Game</button><button data-tab="controllers">Controllers</button><button data-tab="cheats">Cheats</button><button data-tab="saves">Saves</button><button data-tab="room">Room</button><button data-tab="options">Settings</button></nav>
+  <header class="dialog-header"><h2 id="menuTitle">Game menu</h2><button id="closeMenu" aria-label="Close menu">✕</button></header>
+  <nav id="menuTabs" class="menu-tabs" aria-label="Game menu"><button data-tab="game">Game</button><button data-tab="controllers">Controllers</button><button data-tab="cheats">Cheats</button><button data-tab="saves">Saves</button><button data-tab="room">Room</button><button data-tab="options">Settings</button></nav>
   <div class="dialog-body">
     <section id="tab-game" class="tab-panel"><div id="selectedInfo" class="selected-info"></div><label class="field">Emulator<select id="coreSelect"></select></label><p id="coreNote" class="muted"></p><div class="action-grid"><button id="startGame" class="primary">Play game</button><button id="hostRoom">Host online room</button><button id="favoriteGame">Add to favorites</button><button id="cacheGame">Download for offline</button><button id="removeGame">Remove download</button><button id="loadBios">Choose BIOS file</button></div><p id="biosStatus" class="muted"></p><p class="muted">One running console is shared in online rooms. Games with console multiplayer can use several controllers. Handheld link-cable play is not included.</p><button id="menuHome" class="home-button"><svg><use href="#house"/></svg> Back to Arcade</button></section>
     <section id="tab-controllers" class="tab-panel" hidden><p>Pair controllers in your device’s Bluetooth settings, then press a button. Use Start + Select together to open this menu.</p><div id="controllersList" class="list"></div><label class="field">Keyboard and touch player<select id="inputPort"></select></label><p id="keyboardHint" class="muted">Keyboard: arrows move; Z, X, A, and S are face buttons; Q/W are L/R; Space is Z/L2; Enter is Start. Escape opens the menu.</p><p id="mappingStatus" role="status" class="status"></p><div id="mappingGrid" class="mapping-grid"></div></section>

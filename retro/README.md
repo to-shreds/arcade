@@ -1,6 +1,6 @@
-# Retro Gaming Center
+# Emulator City!
 
-Open Retro Gaming Center from Arcade Home, or visit
+Open Emulator City! from Arcade Home, or visit
 [the Retro page](https://to-shreds.github.io/arcade/retro/).
 The emulator runs on the device that starts the game. Private rooms stream
 that device’s video and sound to guests and return their controller inputs.

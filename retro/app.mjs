@@ -62,7 +62,7 @@ function closeMenu(){
 function showTab(tab){
   menuTab=tab;for(const node of document.querySelectorAll('.tab-panel'))node.hidden=node.id!==`tab-${tab}`;
   for(const node of document.querySelectorAll('[data-tab]')){node.classList.toggle('selected',node.dataset.tab===tab);node.setAttribute('aria-pressed',String(node.dataset.tab===tab));}
-  $('menuTitle').textContent=selected?.title||'Retro menu';
+  $('menuTitle').textContent=selected?.title||'Game menu';
   if(tab==='game')renderSelected();if(tab==='controllers')renderControllers();if(tab==='cheats')renderCheats();if(tab==='saves')renderSaves().catch(report);if(tab==='room')renderRoom();if(tab==='options')renderOptions();
 }
 function navigate(action){
