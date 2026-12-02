@@ -181,7 +181,8 @@ function renderShelf() {
     }
     const title = document.createElement('span'); title.className='title'; title.textContent=book.title;
     const info = document.createElement('span'); info.className='meta';
-    info.textContent = `${book.kind.toUpperCase()} · ${book.source==='local' ? 'Device' : book.source==='r2'?'Private storage':'GitHub'}${meta?.saved ? ' · Saved' : ''}${book.size ? ' · '+formatSize(book.size) : ''}`;
+    const savedLabel=meta?.saved?(book.r2Item&&meta.r2Version!==book.r2Item.version?' · Update available':' · Saved'):'';
+    info.textContent = `${book.kind.toUpperCase()} · ${book.source==='local' ? 'Device' : book.source==='r2'?'Private storage':'GitHub'}${savedLabel}${book.size ? ' · '+formatSize(book.size) : ''}`;
     button.append(cover,title,info);
     const s = progress[book.id];
     if (s && Number.isInteger(s.page) && s.count > 1) {
@@ -386,7 +387,7 @@ async function createCover(id) {
     const context=canvas.getContext('2d'); context.drawImage(image,0,0,width,height);
     const cover=canvas.toDataURL('image/jpeg',.65);
     const existing=metadata.get(id) || {};
-    await putMetadata({id,source:activeBook?.source||existing.source,kind:activeBook?.kind||existing.kind,
+    await putMetadata({...existing,id,source:activeBook?.source||existing.source,kind:activeBook?.kind||existing.kind,
       title:activeBook?.title||existing.title,name:activeBook?.name||existing.name,size:activeBook?.size||existing.size||0,
       saved:!!existing.saved,cover });
   }catch(_){ /* Cover art is optional. */ }
@@ -405,9 +406,12 @@ function updateControls() {
   UI.pageCounter.textContent=`${page+1} / ${Math.max(1,count)}`;
   UI.prevPage.disabled = !count || page <= 0;
   UI.nextPage.disabled = !count || page >= count-1;
-  const saved = !!metadata.get(activeBook?.id)?.saved;
-  UI.keepOffline.hidden = saved;
-  UI.removeOffline.hidden = !saved;
+  const savedMeta=metadata.get(activeBook?.id);
+  const saved=!!savedMeta?.saved;
+  const currentCopy=saved&&(!activeBook?.r2Item||savedMeta.r2Version===activeBook.r2Item.version);
+  UI.keepOffline.hidden=currentCopy||!activeBlob||!count;
+  UI.keepOffline.textContent=saved&&!currentCopy?'Update offline copy':'Keep offline';
+  UI.removeOffline.hidden=!saved;
   UI.bookmarkBtn.textContent = bookmarkPages(activeBook?.id).includes(page) ? 'Remove bookmark' : 'Bookmark this page';
 }
 async function renderSingle() {
@@ -493,6 +497,7 @@ async function openBook(book) {
     const savedMeta=metadata.get(book.id);
     const offline=savedMeta?.saved&&(!book.r2Item||savedMeta.r2Version===book.r2Item.version||!storageInternetAllowed());
     if(offline)blob=await databaseGet('files',book.id) || blob;
+    if(generation!==documentGeneration)return;
     if(!blob) {
       if(book.source==='github'){if(!storageInternetAllowed())throw Error('Go online to download this book, or use an offline copy.');blob=await readRemote(book);}
       else if(book.source==='r2'){
@@ -532,13 +537,14 @@ function showBookmarks() {
   openModal(UI.bookmarkModal);
 }
 async function keepOffline() {
-  if(!activeBook || !activeBlob)return;
+  if(!activeBook || !activeBlob||!count)return;
+  const book=activeBook,blob=activeBlob;
   menuStatus('Saving book to this device…');UI.keepOffline.disabled=true;
   try {
-    const existing=metadata.get(activeBook.id)||{};
-    const meta={...existing,id:activeBook.id,name:activeBook.name,title:activeBook.title,
-      kind:activeBook.kind,source:activeBook.source,size:activeBlob.size,saved:true,...(activeBook.r2Item?{r2Version:activeBook.r2Item.version}: {})};
-    await saveOfflineFile(activeBook.id,activeBlob,meta);
+    const existing=metadata.get(book.id)||{};
+    const meta={...existing,id:book.id,name:book.name,title:book.title,
+      kind:book.kind,source:book.source,size:blob.size,saved:true,...(book.r2Item?{r2Version:book.r2Item.version}: {})};
+    await saveOfflineFile(book.id,blob,meta);
     menuStatus('Saved. This book can now open without Internet.');
     updateControls();
   }catch(e){menuStatus(`Could not save offline copy: ${e.name==='QuotaExceededError'?'Device storage is full.':e.message}`);}
