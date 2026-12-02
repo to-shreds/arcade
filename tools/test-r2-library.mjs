@@ -27,3 +27,11 @@ test('offline and invalid endpoints fail before network',async()=>{
  assert.throws(()=>normalizeConfig({...config,endpoint:'http://arcade.test.workers.dev'}));
  await assert.rejects(listCollection(config,'roms',{canUseInternet:()=>false,fetchImpl:()=>assert.fail('network')}),/offline/);
 });
+
+test('chunked private downloads do not require Content-Length but still validate size',async()=>{
+ const record={...item,endpoint:config.endpoint};
+ const download=body=>downloadObject(config,record,{canUseInternet:internet,fetchImpl:async()=>new Response(new Uint8Array(body),{headers:{etag:'"abcd"'}})});
+ assert.equal((await download([1,2,3,4])).size,4);
+ await assert.rejects(download([1,2,3]),/Incomplete/);
+ await assert.rejects(download([1,2,3,4,5]),/exceeded/);
+});
