@@ -2,9 +2,10 @@
 
 Open Emulator City! from Arcade Home, or visit
 [the Retro page](https://to-shreds.github.io/arcade/retro/).
-The emulator runs on the device that starts the game. Private rooms stream
-that device’s video and sound to guests and return their controller inputs.
-Guests do not need another copy of the game or a separate emulator session.
+Streaming is the default for private rooms: the host runs the emulator and
+shares video and sound, while guests return controller inputs. Guests do
+not need another copy of the game in this mode. Synchronized play is an
+optional experimental fallback that runs the same game on each device.
 
 ## Add games
 
@@ -73,6 +74,46 @@ Retro Internet rooms stop in Nearby or offline mode. The existing Arcade
 Nearby transport is separate and does not stream these emulators. Selecting
 Nearby cancels pending Retro Internet downloads and closes remote peers;
 an already running local game remains playable.
+
+### Synchronized play fallback
+
+Open the Room tab and choose Synchronized play before hosting, or choose
+Try synchronized play in an existing streaming room. Switching modes creates
+a new room. Share the new invitation with everyone. The host keeps the
+current game running; guests choose the identical game file from their own
+device or library. Private storage access uses each guest’s own connection.
+The room never transfers ROM files or private-storage credentials.
+
+The verified fallback currently supports NES with FCEUmm, in the legacy and
+WebGL2 variants. N64 and the other emulators remain available through streaming.
+N64 state restoration did not pass the synchronization check. The interface reports the available
+consoles, and checks the exact ROM file checksum, core version, compatibility
+mode, console options, and any BIOS before synchronizing. Two different ZIP
+archives containing the same ROM can still have different file checksums.
+
+This mode exchanges numbered controller frames and an initial saved game
+state over a reliable WebRTC data channel. Every device uses the same inputs
+for each frame; a short input buffer accommodates packet timing. Every 120
+frames, the devices compare game-state checksums before continuing. Missing
+inputs pause progress. A mismatch stops play and lets the host Resynchronize
+or Create streaming room. Reconnecting or reassigning players establishes a
+fresh shared state before play resumes.
+
+Both devices must be fast enough to run the emulator, and network delay still
+matters. This is delay-based synchronization, not rollback, and it is not a
+guarantee of lower latency on every network. Initial state transfers can be
+large. Direct connectivity and optional TURN relay requirements are the same
+as for streamed rooms; synchronized play does not bypass an unavailable relay.
+
+The host retains the shared game progress. Guest emulators use temporary save
+storage and never overwrite personal in-game saves or manual save slots. Cheats,
+save imports and restores, speed controls, and emulator setting changes are
+locked during synchronized play. End the room before using those controls.
+No additional paid service or subscription is configured by this feature;
+the existing room, download, and optional relay usage still applies.
+
+See [the synchronized-play verification notes](../docs/arcade-netplay-fallback.md)
+for the exact tested scope and remaining device acceptance.
 
 ## GameShark, Game Genie, and other cheats
 

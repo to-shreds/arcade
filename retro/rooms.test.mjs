@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RetroRoomClient, normalizeInput, parseRetroInvite } from './rooms.mjs';
+import { RetroRoomClient, normalizeInput, parseRetroInvite, normalizeSyncManifest, NETPLAY_PROTOCOL, MAX_NETPLAY_MESSAGE_BYTES, MAX_NETPLAY_BUFFER_BYTES } from './rooms.mjs';
 const EMPTY = () => ({ buttons: Array(16).fill(0), axes: Array(4).fill(0) });
 const roomState = () => ({ code:'ABCDEF',version:1,hostId:'host',me:'host',game:{id:'test',system:'n64',players:4},slots:['host','guest',null,null],members:[{id:'host',connected:true},{id:'guest',connected:true},{id:'spectator',connected:true}],quality:{height:480,fps:60,bitrate:2500000,adaptive:true},allowRelay:false,streaming:true });
+const syncManifest = () => ({ protocol:NETPLAY_PROTOCOL,runtime:'4.2.3',core:'fceumm',romHash:'a'.repeat(64),configurationHash:'b'.repeat(64) });
+const syncState = () => ({ ...roomState(),mode:'sync',sync:syncManifest(),game:{id:'nes-test',title:'NES fixture',system:'nes',players:4},streaming:false });
+function syncClient({memberId='host',...options}={}) {
+  const client=new RetroRoomClient(options);client.closed=false;client.memberId=memberId;client.room=syncState();return client;
+}
+function channel() { return { readyState:'open',bufferedAmount:0,sent:[],send(value){this.sent.push(value);},close(){this.readyState='closed';} }; }
 
 test('private invitation parsing requires complete code and key, with hash kept out of query', async () => {
   const key = 'a'.repeat(48);
@@ -59,4 +65,83 @@ test('leaving while host creation is pending aborts request and rejects late act
     await client.leave();
     await assert.rejects(pending,/cancelled/);assert.equal(signal.aborted,true);assert.equal(client.closed,true);assert.equal(client.room,null);
   }finally{globalThis.fetch=original;await client.destroy();}
+});
+
+test('sync manifests validate exact runtime, console, and hashes and discard private fields',()=>{
+  const manifest=syncManifest();
+  assert.deepEqual(normalizeSyncManifest({...manifest,romHash:'A'.repeat(64),token:'private',romUrl:'https://private.example/game'},'nes'),manifest);
+  for(const changed of [{protocol:2},{runtime:'latest'},{core:'unknown'},{romHash:'a'.repeat(63)},{configurationHash:false},{romHash:{toString:()=>manifest.romHash}}]) assert.equal(normalizeSyncManifest({...manifest,...changed},'nes'),null);
+  assert.equal(normalizeSyncManifest(manifest,'n64'),null);
+  assert.equal(normalizeSyncManifest({...manifest,core:'mupen64plus_next'},'n64'),null);
+});
+
+test('sync creation needs no video, preserves the manifest, and defaults old creation to streaming',async()=>{
+  const client=new RetroRoomClient(),requests=[];
+  client._request=async(path,body)=>{requests.push({path,body});return{room:syncState(),memberId:'host',token:'c'.repeat(48)};};
+  client._start=result=>{client.room=result.room;};
+  await client.host({mode:'sync',sync:{...syncManifest(),token:'do-not-send'},game:syncState().game,stream:null});
+  assert.equal(requests[0].body.mode,'sync');assert.deepEqual(requests[0].body.sync,syncManifest());assert.equal(client.stream,null);
+  await assert.rejects(client.host({game:syncState().game}),/video stream/);
+  await assert.rejects(client.host({mode:'automatic',game:syncState().game}),/streaming or synchronized/);
+  client.room=null;await client.destroy();
+});
+
+test('old room service cannot silently turn sync into streaming; created membership is removed',async()=>{
+  const client=new RetroRoomClient(),requests=[];
+  client._request=async(path,body,token)=>{requests.push({path,body,token});return{room:roomState(),memberId:'host',token:'c'.repeat(48)};};
+  await assert.rejects(client.host({mode:'sync',sync:syncManifest(),game:syncState().game}),/does not support/);
+  assert.equal(requests.length,2);assert.equal(requests[1].path,'/api/retro/rooms/ABCDEF/actions');assert.equal(requests[1].body.type,'leave');assert.equal(requests[1].token,'c'.repeat(48));assert.equal(client.room,null);assert.equal(client.closed,true);
+  await client.destroy();
+});
+
+test('new clients advertise their netplay protocol when joining',async()=>{
+  const client=new RetroRoomClient(),requests=[];
+  client._request=async(path,body)=>{requests.push({path,body});return{room:syncState(),memberId:'guest',token:'d'.repeat(48)};};client._start=result=>{client.room=result.room;};
+  await client.join({code:'ABCDEF',invite:'a'.repeat(48)});assert.equal(requests[0].body.netplayProtocol,NETPLAY_PROTOCOL);
+  client.room=null;await client.destroy();
+});
+
+test('reliable sync delivery is bidirectional and bound to current authenticated peers',()=>{
+  const received=[],states=[],client=syncClient({onData:(id,value)=>received.push({id,value}),onPeerState:(id,state)=>states.push({id,state})});
+  const entry={},data=channel();client.peers.set('guest',entry);client._bindSyncData('guest',entry,data);
+  assert.equal(client.isDataOpen('guest'),true);assert.deepEqual(states,[{id:'guest',state:'open'}]);
+  data.onmessage({data:JSON.stringify({type:'ready',epoch:1})});assert.deepEqual(received,[{id:'guest',value:{type:'ready',epoch:1}}]);
+  assert.equal(client.sendData('guest',{type:'frame',frame:1}),true);assert.equal(data.sent.length,1);
+  const oldMessage=data.onmessage,newData=channel();client._bindSyncData('guest',entry,newData);oldMessage({data:'{"type":"stale"}'});assert.equal(received.length,1);
+  client.room.members.find(m=>m.id==='guest').connected=false;newData.onmessage({data:'{"type":"disconnected"}'});assert.equal(received.length,1);assert.equal(client.isDataOpen('guest'),false);assert.equal(client.sendData('guest',{type:'frame'}),false);
+  client._end('done');
+  const guest=syncClient({memberId:'guest',onData:(id,value)=>received.push({id,value})}),hostData=channel(),hostEntry={};guest.peers.set('host',hostEntry);guest._bindSyncData('host',hostEntry,hostData);hostData.onmessage({data:'{"type":"frame","frame":3}'});assert.equal(received.at(-1).id,'host');
+  const otherData=channel(),otherEntry={};guest.peers.set('spectator',otherEntry);guest._bindSyncData('spectator',otherEntry,otherData);otherData.onmessage({data:'{"type":"frame","frame":4}'});assert.equal(received.at(-1).value.frame,3);assert.equal(guest.sendData('spectator',{type:'input'}),false);guest._end('done');
+});
+
+test('sync channels reject invalid JSON shapes, excess UTF-8 bytes, stale generations, and flooding',()=>{
+  const received=[],client=syncClient({onData:(_id,value)=>received.push(value)}),entry={},data=channel();client.peers.set('guest',entry);client._bindSyncData('guest',entry,data);
+  for(const raw of ['null','[]','"text"','{bad',new Uint8Array(8)])data.onmessage({data:raw});assert.equal(received.length,0);
+  assert.equal(data.readyState,'closed');
+  const fresh=channel();client._bindSyncData('guest',entry,fresh);fresh.onmessage({data:JSON.stringify({payload:'😀'.repeat(9000)})});assert.equal(fresh.readyState,'closed');
+  const limited=channel();client._bindSyncData('guest',entry,limited);for(let i=0;i<501;i++)limited.onmessage({data:JSON.stringify({type:'ack',frame:i})});assert.equal(received.length,500);assert.equal(limited.readyState,'closed');
+  const stale=channel();client._bindSyncData('guest',entry,stale);client.generation++;stale.onmessage({data:'{"type":"stale"}'});assert.equal(received.length,500);client._end('done');
+});
+
+test('sync sends stop at the byte queue limit, reject huge payloads, and do not use unreliable controls',()=>{
+  const client=syncClient({memberId:'guest'}),entry={},data=channel();client.peers.set('host',entry);client._bindSyncData('host',entry,data);
+  data.bufferedAmount=MAX_NETPLAY_BUFFER_BYTES;assert.equal(client.sendData('host',{type:'input'}),false);assert.equal(data.sent.length,0);
+  data.bufferedAmount=0;assert.equal(client.sendData('host',{text:'x'.repeat(MAX_NETPLAY_MESSAGE_BYTES)}),false);assert.equal(client.sendData('host',{text:'😀'.repeat(9000)}),false);
+  const loop={};loop.loop=loop;assert.equal(client.sendData('host',loop),false);assert.equal(client.sendData('host',[]),false);
+  assert.equal(client.sendInput(1,EMPTY()),false);assert.equal(data.sent.length,0);
+  for(let i=0;i<400;i++)assert.equal(client.sendData('host',{type:'input',frame:i}),true);assert.equal(client.sendData('host',{type:'input',frame:400}),false);
+  client._end('done');
+});
+
+test('sync ownership updates notify room state without injecting unsynchronized controller releases',()=>{
+  const inputs=[],states=[],client=syncClient({onInput:(port,input)=>inputs.push({port,input}),onState:state=>states.push(state)});
+  const changed={...syncState(),version:2,slots:['host',null,null,null]};client._setRoom(changed);
+  assert.equal(states.at(-1),changed);assert.equal(inputs.length,0);client._end('done');
+});
+
+test('sync peer offers use reliable ordered data and add no media tracks',async()=>{
+  const Native=globalThis.RTCPeerConnection,created=[];
+  globalThis.RTCPeerConnection=class { constructor(){this.connectionState='new';created.push(this);}createDataChannel(label,options){this.channel={...channel(),readyState:'connecting',label,options};return this.channel;}addTrack(){throw Error('sync must not add video or audio');}close(){this.connectionState='closed';} };
+  const client=syncClient();client._getIce=async()=>[];
+  try{const entry=await client._makePeer('guest');assert.equal(created.length,1);assert.equal(entry.data.label,'arcade-netplay-v1');assert.deepEqual(entry.data.options,{ordered:true});await assert.rejects(client.setStream({}),/End synchronized/);}finally{client._end('done');globalThis.RTCPeerConnection=Native;}
 });

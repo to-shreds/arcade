@@ -24,8 +24,8 @@
     "test:short-menus": "node tools/test-short-menu-scroll-browser.mjs",
     "test:new-games:models": "node --test train-trouble/*.test.mjs robot-workshop/*.test.mjs tools/static-response.test.mjs tools/test-cached-movie-range.mjs",
     "test:new-games:browser": "node tools/test-robot-workshop-browser.mjs && node tools/test-train-trouble-browser.mjs && node tools/test-new-games-browser.mjs",
-    "test:retro": "node tools/test-retro-library.mjs && node tools/test-retro-input-cheats.mjs && node tools/test-retro-emulator.mjs && node --test retro/rooms.test.mjs",
-    "test:retro:browser": "node tools/test-retro-library-browser.mjs && node tools/test-retro-runtime-browser.mjs && node tools/test-retro-app-browser.mjs && node tools/test-retro-emulator.mjs --browser && node tools/test-retro-rooms-browser.mjs"
+    "test:retro": "node tools/test-retro-library.mjs && node tools/test-retro-input-cheats.mjs && node tools/test-retro-emulator.mjs && node --test retro/rooms.test.mjs retro/netplay.test.mjs",
+    "test:retro:browser": "node tools/test-retro-library-browser.mjs && node tools/test-retro-runtime-browser.mjs && node tools/test-retro-app-browser.mjs && node tools/test-retro-netplay-driver-browser.mjs && node tools/test-retro-emulator.mjs --browser && node tools/test-retro-rooms-browser.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

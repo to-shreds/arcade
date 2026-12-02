@@ -17,6 +17,8 @@ on:
       - "tools/setup-retro-relay.mjs"
       - "tools/test-retro-live.mjs"
       - "tools/test-retro-live.test.mjs"
+      - "tools/test-retro-sync-live.mjs"
+      - "tools/test-retro-sync-live.test.mjs"
   workflow_dispatch:
 
 permissions:
@@ -46,6 +48,9 @@ jobs:
       - name: Verify bounded deployment probe retries
         run: node --test tools/test-retro-live.test.mjs
 
+      - name: Verify synchronized deployment probe cleanup
+        run: node --test tools/test-retro-sync-live.test.mjs
+
       - name: Configure optional Retro relay using existing permissions
         id: retro-relay
         env:
@@ -63,6 +68,9 @@ jobs:
 
       - name: Verify production Retro room lifecycle
         run: node tools/test-retro-live.mjs
+
+      - name: Verify production synchronized room lifecycle
+        run: node tools/test-retro-sync-live.mjs
 
       - name: Install browser for configured relay verification
         if: steps.retro-relay.outputs.relay_setup == 'installed' || steps.retro-relay.outputs.relay_setup == 'existing'

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-emulator-city.1",
-  "generatedAt": "2026-12-02T21:03:45.109Z",
-  "fileCount": 595,
-  "totalBytes": 36114424,
+  "version": "2.15.0-netplay.1",
+  "generatedAt": "2026-12-02T21:43:34.591Z",
+  "fileCount": 597,
+  "totalBytes": 36178142,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2257,8 +2257,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 66203,
-      "sha256": "41bf3be45f4f6bd4277389f982c2aa1bcfc2a8f878c801f37b5c6fad373eac9e"
+      "bytes": 80704,
+      "sha256": "bde8b037d864899e623a4592a05764ead3168ad32fb390274558afb10205e448"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2282,8 +2282,8 @@
     },
     {
       "path": "retro/emulator.mjs",
-      "bytes": 10773,
-      "sha256": "bd0af297d6609d49a060ccb4351eb90ef4022102f4e05b5d0c06240d802d6c65"
+      "bytes": 11282,
+      "sha256": "47dcf817be2e1fdf9cdae9ccac8a88730e8fb08676706cdf5743d258d56a5715"
     },
     {
       "path": "retro/game.json",
@@ -2297,8 +2297,8 @@
     },
     {
       "path": "retro/index.html",
-      "bytes": 17372,
-      "sha256": "81609bff1f1737026c245e853b203c377e4cecf2817d7800004d2abd889ef29f"
+      "bytes": 18939,
+      "sha256": "154a72b7fb71e28c6c8a1dae6dbaedf142a6b61a0ca7e8b4e8ad7ad644c93505"
     },
     {
       "path": "retro/library-view.mjs",
@@ -2309,6 +2309,16 @@
       "path": "retro/library.mjs",
       "bytes": 25716,
       "sha256": "22a656d9fe1ffb0f666c29e2f6b3b72322bbb1b3845d156b011cec4b40f8a803"
+    },
+    {
+      "path": "retro/netplay-driver.mjs",
+      "bytes": 7167,
+      "sha256": "7112824e8ab998ee17d9fc70a1f96e4a665e6952e1cb620ae2eb50f6d3c5090a"
+    },
+    {
+      "path": "retro/netplay.mjs",
+      "bytes": 26277,
+      "sha256": "e04398b9dfa49c127313bf08ae969d9170ab1b271d0aa6a5062422d9ef7dd8e2"
     },
     {
       "path": "retro/play-presentation.mjs",
@@ -2322,8 +2332,8 @@
     },
     {
       "path": "retro/player.mjs",
-      "bytes": 20298,
-      "sha256": "46fbdf71154ef7985932c5b8a72dba75095ba7aba99be22af24c3a7da52f39bc"
+      "bytes": 24283,
+      "sha256": "a800b76d54d82afc9460344c51a84708f31307633f4a129df3dfcd5b2e34b76f"
     },
     {
       "path": "retro/r2-library.mjs",
@@ -2332,18 +2342,18 @@
     },
     {
       "path": "retro/README.md",
-      "bytes": 9695,
-      "sha256": "e0d01955257c49921938d58d3dfd075693adcebb822cda12a315b59f567927fa"
+      "bytes": 12195,
+      "sha256": "6ba2d3f24fdd69faffb76d2e508da2ebfc57586c601f378df2cb39494f259460"
     },
     {
       "path": "retro/retro.css",
-      "bytes": 20099,
-      "sha256": "94aad02646d4020bc9cea0ccae73c9335325eab5b88b4a5adf33344d5ce8bbad"
+      "bytes": 20581,
+      "sha256": "7785c38b50cc500cfd7debcac399953d442b97e7e8204d9c3f0de40208c23571"
     },
     {
       "path": "retro/rooms.mjs",
-      "bytes": 28770,
-      "sha256": "67cdcc61190887f24507eaded7568efd7c3ef2c95294678132cf64e9b322f8b5"
+      "bytes": 35506,
+      "sha256": "5d473082cf5ac149c7c7e6e7e9d8a2aec1b8cedcae1f121953e718b1513bbea4"
     },
     {
       "path": "retro/runtime.mjs",
@@ -2597,8 +2607,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 29040,
-      "sha256": "e1377506ac01f27c7a7a504d8d8b280407884b946ee354aea790289f0a687591"
+      "bytes": 29034,
+      "sha256": "b5711bdf37ab99122c6475d672ebb76e7f5639a91ad83d71eb543457241dfb8a"
     },
     {
       "path": "tanks/battle-view.css",

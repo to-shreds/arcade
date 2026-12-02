@@ -1,5 +1,5 @@
 /* Private signaling and controller ownership for browser-hosted retro games.
- * Video/audio and controller snapshots travel through WebRTC, never this Worker.
+ * Media, controller snapshots, and synchronized game data use WebRTC, never this Worker.
  */
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
@@ -18,6 +18,15 @@ const code = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => AL
 const tokenFrom = request => /^Bearer ([a-f0-9]{48})$/i.exec(request.headers.get('authorization') || '')?.[1] || '';
 const text = (value, length = 80) => String(value ?? '').trim().replace(/[\x00-\x1f\x7f]/g, '').slice(0, length);
 const configured = env => !!(env.RETRO_TURN_KEY_ID && env.RETRO_TURN_API_TOKEN);
+const NETPLAY_PROTOCOL = 1;
+const SYNC_CORE_SYSTEMS = Object.freeze({ fceumm: 'nes' });
+
+function syncManifest(value, system) {
+  if (!value || value.protocol !== NETPLAY_PROTOCOL || value.runtime !== '4.2.3' || SYNC_CORE_SYSTEMS[value.core] !== system ||
+      typeof value.romHash !== 'string' || !/^[a-f0-9]{64}$/i.test(value.romHash) ||
+      typeof value.configurationHash !== 'string' || !/^[a-f0-9]{64}$/i.test(value.configurationHash)) fail(400, 'This game or emulator configuration does not support synchronized play.');
+  return { protocol: NETPLAY_PROTOCOL, runtime: '4.2.3', core: value.core, romHash: value.romHash.toLowerCase(), configurationHash: value.configurationHash.toLowerCase() };
+}
 
 async function bodyOf(request) {
   if (!(request.headers.get('content-type') || '').toLowerCase().includes('application/json')) fail(415, 'Content-Type must be application/json.');
@@ -40,7 +49,7 @@ export async function handleRetroRequest(request, env, cors) {
   if (!url.pathname.startsWith('/api/retro/')) return null;
   try {
     if (!env.RETRO_ROOMS) return json({ ok: false, error: 'Retro rooms are not configured yet.' }, 503, cors);
-    if (url.pathname === '/api/retro/capabilities' && request.method === 'GET') return json({ ok: true, relayConfigured: configured(env), maxPlayers: 4, maxDevices: MAX_MEMBERS, roomLifetimeMinutes: ROOM_LIFETIME / 60000, relayBudgetGB: Number(env.RETRO_RELAY_BUDGET_GB) || 800 }, 200, cors);
+    if (url.pathname === '/api/retro/capabilities' && request.method === 'GET') return json({ ok: true, relayConfigured: configured(env), netplayProtocol: NETPLAY_PROTOCOL, maxPlayers: 4, maxDevices: MAX_MEMBERS, roomLifetimeMinutes: ROOM_LIFETIME / 60000, relayBudgetGB: Number(env.RETRO_RELAY_BUDGET_GB) || 800 }, 200, cors);
     if (url.pathname === '/api/retro/rooms' && request.method === 'POST') {
       const body = await bodyOf(request);
       const limiter = env.RETRO_ROOMS.get(env.RETRO_ROOMS.idFromName('_create-limits'));
@@ -122,6 +131,7 @@ export class RetroRoom {
     return {
       code: room.code, version: room.version, hostId: room.hostId, me: memberId,
       game: room.game, slots: room.slots.slice(), locked: room.locked,
+      mode: room.mode || 'stream', sync: room.mode === 'sync' ? room.sync : null,
       streaming: room.streaming, closed: room.closed, expiresAt: room.expiresAt,
       quality: room.quality, allowRelay: room.allowRelay,
       relayConfigured: configured(this.env),
@@ -185,9 +195,12 @@ export class RetroRoom {
           const localPorts = Array.isArray(body.localPorts) ? body.localPorts : [0];
           if (localPorts.some(port => !Number.isInteger(port) || port < 0 || port >= maxPlayers)) fail(400, 'Invalid controller slot.');
           if (!body.game || typeof body.game !== 'object' || !text(body.game.title)) fail(400, 'Select a game before hosting.');
+          const mode = body.mode === undefined ? 'stream' : body.mode;
+          if (mode !== 'stream' && mode !== 'sync') fail(400, 'Choose streaming or synchronized play.');
+          const sync = mode === 'sync' ? syncManifest(body.sync, body.game.system) : null;
           this.room = {
             code: body.code, invite: random(), hostId: id, createdAt: time, expiresAt: time + ROOM_LIFETIME,
-            version: 0, locked: false, closed: false, streaming: true, allowRelay: body.allowRelay !== false,
+            version: 0, locked: false, closed: false, mode, sync, streaming: mode === 'stream', allowRelay: body.allowRelay !== false,
             game: { id: text(body.game.id, 160), title: text(body.game.title), system: text(body.game.system, 32), players: maxPlayers },
             quality: { height: 480, fps: 60, bitrate: 2500000, adaptive: true },
             slots: Array.from({ length: 4 }, (_, port) => localPorts.includes(port) ? id : null),
@@ -200,6 +213,7 @@ export class RetroRoom {
         if (url.pathname === '/join') {
           this.rate('join', 30);
           const body = await bodyOf(request);
+          if (this.room.mode === 'sync' && body.netplayProtocol !== NETPLAY_PROTOCOL) fail(409, 'Refresh Arcade to join this synchronized play room.');
           if (body.reconnectToken) {
             const member = this.auth(body.reconnectToken);
             member.seenAt = now();
@@ -309,7 +323,10 @@ export class RetroRoom {
       if (!Array.isArray(action.ports) || action.ports.some(port => !Number.isInteger(port) || port < 0 || port >= this.room.game.players)) fail(400, 'Invalid local controllers.');
       this.room.slots = this.room.slots.map((id, port) => action.ports.includes(port) ? member.id : id === member.id ? null : id);
     } else if (action.type === 'lock') this.room.locked = action.value === true;
-    else if (action.type === 'streaming') this.room.streaming = action.value === true;
+    else if (action.type === 'streaming') {
+      if (this.room.mode === 'sync') fail(400, 'End synchronized play before hosting a streaming room.');
+      this.room.streaming = action.value === true;
+    }
     else if (action.type === 'relay') { this.room.allowRelay = action.value === true; if (!this.room.allowRelay) await Promise.allSettled(Object.values(this.room.members).map(value => this.revokeIce(value))); }
     else if (action.type === 'quality') {
       this.room.quality = {

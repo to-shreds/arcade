@@ -185,6 +185,12 @@ export class RetroEmulator extends EventTarget {
   getCoreOptions() { return this.requireBridge().getCoreOptions(); }
   setFastForward(enabled, ratio = 2) { return this.requireBridge().setFastForward(enabled,ratio); }
   setRewind(enabled) { return this.requireBridge().setRewind(enabled); }
+  startNetplay(callbacks) { return this.requireBridge().startNetplay(callbacks); }
+  resetNetplayFrame(frame = 0) { return this.requireBridge().resetNetplayFrame(frame); }
+  loadNetplayState(bytes, frame = 0) { return this.requireBridge().loadNetplayState(new Uint8Array(bytes), frame); }
+  stopNetplay() { return this.bridge?.stopNetplay?.() || false; }
+  netplayStateHash() { return this.requireBridge().netplayStateHash(); }
+  netplayState() { return new Uint8Array(this.requireBridge().netplayState()); }
   async stop(cancelLoads = true) {
     if (cancelLoads) this.loadRequest++;
     this.captureRequest++;
