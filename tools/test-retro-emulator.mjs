@@ -42,7 +42,9 @@ test('N64 GameShark validates native types and memory bounds before touching the
 });
 test('core identifiers match the pinned runtime',()=>{
   assert.equal(resolveCore({system:'gbc'}),'gambatte');
+  assert.equal(resolveCore({system:'n64'}),'parallel_n64');
   assert.equal(resolveCore({system:'n64',core:'parallel_n64'}),'parallel_n64');
+  assert.equal(resolveCore({system:'n64',core:'mupen64plus_next'}),'mupen64plus_next');
   assert.throws(()=>resolveCore({core:'parallel-n64'}));
   assert(coreAssetFiles('mupen64plus_next').includes('cores/mupen64plus_next-legacy-wasm.data'));
   assert.deepEqual(coreAssetFiles('ppsspp'),['cores/reports/ppsspp.json','cores/ppsspp-thread-wasm.data','cores/ppsspp-assets.zip']);
@@ -128,7 +130,7 @@ try {
     }
     const assetUrls=await cachedConsole({getSetting:async key=>settings.get(key)},'mupen64plus_next');
     const rom=await (await fetch('/test-results/retro-smoke-assets/JoypadTest.z64')).blob();
-    return testEmulator.load({game:{id:'test-joypad-4ae94192',sha256:'210c6ddc39deed0e7d1f3892bc83caf0b93433f0887ba3056dcec60bd046846c',system:'n64',title:'Homebrew Joypad Test'},rom,settings:{assetUrls,networkAllowed:false}});
+    return testEmulator.load({game:{id:'test-joypad-4ae94192',sha256:'210c6ddc39deed0e7d1f3892bc83caf0b93433f0887ba3056dcec60bd046846c',system:'n64',core:'mupen64plus_next',title:'Homebrew Joypad Test'},rom,settings:{assetUrls,networkAllowed:false}});
   });
   assert.equal(info.core,'mupen64plus_next');assert.equal(info.video,true);assert.equal(info.ports,4);
   console.log('Core option format sample:',await page.evaluate(()=>testEmulator.getCoreOptions().split('\n').slice(0,3)));

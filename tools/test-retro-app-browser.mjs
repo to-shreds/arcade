@@ -75,6 +75,7 @@ try{
     assert(await page.locator('#emptyLibrary').isVisible());assert.match(await page.locator('#emptyLibrary').innerText(),/Ready for your games/);
     assert.equal(await page.locator('#romPicker').getAttribute('accept'),null,'Android file picker is not MIME restricted');
     await page.locator('#romPicker').setInputFiles(rom);await page.locator('#pickerOverlay').waitFor({state:'visible'});assert.equal(await page.locator('#localSystem').inputValue(),'n64');await page.locator('#confirmLocal').click();
+    await page.waitForFunction(()=>document.querySelector('#coreSelect')?.value==='parallel_n64');
     await page.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='Family Fixture');
     await page.locator('[data-tab="saves"]').click();assert(await page.locator('#saveState').isDisabled());assert(await page.locator('#loadState').isDisabled());
     await page.locator('[data-tab="game"]').click();await page.locator('#favoriteGame').click();await page.locator('#closeMenu').click();await page.locator('#viewFilter').selectOption('favorites');assert.equal(await page.locator('.game-card').count(),1);

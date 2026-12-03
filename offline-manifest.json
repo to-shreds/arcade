@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-netplay.1",
-  "generatedAt": "2026-12-02T21:43:34.591Z",
+  "version": "2.15.0-parallel-adaptive.1",
+  "generatedAt": "2026-12-03T01:07:59.462Z",
   "fileCount": 597,
-  "totalBytes": 36178142,
+  "totalBytes": 36184058,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2257,8 +2257,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 80704,
-      "sha256": "bde8b037d864899e623a4592a05764ead3168ad32fb390274558afb10205e448"
+      "bytes": 80742,
+      "sha256": "c4fd4084882ff8bd4b894bf34d28727239578780dc7ce2dd2c448632d29017ae"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2282,8 +2282,8 @@
     },
     {
       "path": "retro/emulator.mjs",
-      "bytes": 11282,
-      "sha256": "47dcf817be2e1fdf9cdae9ccac8a88730e8fb08676706cdf5743d258d56a5715"
+      "bytes": 11278,
+      "sha256": "7f6afc8eea8158d6f71e3e2e290b873445e99c559ec4ccffd606401c7e6b2903"
     },
     {
       "path": "retro/game.json",
@@ -2342,8 +2342,8 @@
     },
     {
       "path": "retro/README.md",
-      "bytes": 12195,
-      "sha256": "6ba2d3f24fdd69faffb76d2e508da2ebfc57586c601f378df2cb39494f259460"
+      "bytes": 12817,
+      "sha256": "89c032ffd00b90f612915a383694ac44beeedd69d5285a61a250589cdd7d1289"
     },
     {
       "path": "retro/retro.css",
@@ -2352,8 +2352,8 @@
     },
     {
       "path": "retro/rooms.mjs",
-      "bytes": 35506,
-      "sha256": "5d473082cf5ac149c7c7e6e7e9d8a2aec1b8cedcae1f121953e718b1513bbea4"
+      "bytes": 40713,
+      "sha256": "da404da0eb5049516cb0de9f85d3c98a0d86c46b265960f7e96d3f4aefd59cc9"
     },
     {
       "path": "retro/runtime.mjs",
@@ -2362,8 +2362,8 @@
     },
     {
       "path": "retro/systems.mjs",
-      "bytes": 5797,
-      "sha256": "123bd09753ea32be88f385e8eb28f58410bbe20f7dd1f874393cd05d4faa9e2a"
+      "bytes": 5840,
+      "sha256": "6f8711a89650e88fbc1cc705808f10ff6489ddaca1405abe5817a61abbd282fe"
     },
     {
       "path": "retro/vendor/emulatorjs/4.2.3/data/compression/extract7z.js",
@@ -2607,8 +2607,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 29034,
-      "sha256": "b5711bdf37ab99122c6475d672ebb76e7f5639a91ad83d71eb543457241dfb8a"
+      "bytes": 29044,
+      "sha256": "5670ecbf88e15bfcb34495efdc2fdf6f5698c0ed9f804b2521a144e6c10eaa0f"
     },
     {
       "path": "tanks/battle-view.css",

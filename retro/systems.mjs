@@ -2,7 +2,7 @@
 // https://github.com/EmulatorJS/EmulatorJS/blob/v4.2.3/data/src/emulator.js
 export const EMULATOR_VERSION = '4.2.3';
 export const SYSTEMS = Object.freeze([
-  {id:'n64',label:'Nintendo 64',folder:'N64',core:'mupen64plus_next',cores:['mupen64plus_next','parallel_n64'],extensions:['z64','n64','v64','zip','7z'],maxPlayers:4,cheats:['GameShark'],note:'Choose ParaLLEl if a game does not render correctly with Mupen64Plus.'},
+  {id:'n64',label:'Nintendo 64',folder:'N64',core:'parallel_n64',cores:['parallel_n64','mupen64plus_next'],extensions:['z64','n64','v64','zip','7z'],maxPlayers:4,cheats:['GameShark'],note:'ParaLLEl N64 is the default. Try Mupen64Plus-Next for games that run better with it or to access its existing saves.'},
   {id:'nes',label:'Nintendo',folder:'NES',core:'fceumm',cores:['fceumm','nestopia'],extensions:['nes','fds','unf','unif','zip','7z'],maxPlayers:4,cheats:['Game Genie','Pro Action Replay']},
   {id:'snes',label:'Super Nintendo',folder:'SNES',core:'snes9x',cores:['snes9x'],extensions:['sfc','smc','fig','swc','zip','7z'],maxPlayers:4,cheats:['Game Genie','Pro Action Replay']},
   {id:'gb',label:'Game Boy',folder:'GameBoy',core:'gambatte',cores:['gambatte'],extensions:['gb','dmg','zip','7z'],maxPlayers:1,cheats:['Game Genie','GameShark'],note:'Link-cable multiplayer is not provided by streamed controller ports.'},

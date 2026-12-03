@@ -12,6 +12,76 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, Number(value) || 
 const safeCall = (fn, ...args) => { try { fn(...args); } catch (error) { console.error('Retro room callback failed', error); } };
 const uuid = () => crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join('');
 
+
+/* Adaptive video ceilings per peer. Never change emulator timing or audio.
+ * WebRTC's congestion controller still controls actual sending. */
+const finite = value => typeof value === 'number' && Number.isFinite(value);
+const qualityKey = q => [q.height,q.fps,q.bitrate,q.adaptive !== false].join(':');
+export function streamQualityFeedback(stats, previous) {
+  let pair, outbound, remote;
+  for (const s of stats.values()) {
+    if (s.type === 'transport' && s.selectedCandidatePairId) pair = stats.get(s.selectedCandidatePairId) || pair;
+    if (s.type === 'candidate-pair' && s.selected && !pair) pair = s;
+    if (s.type === 'outbound-rtp' && (s.kind || s.mediaType) === 'video' && (!outbound || (s.bytesSent || 0) > (outbound.bytesSent || 0))) outbound = s;
+  }
+  if (outbound) {
+    remote = stats.get(outbound.remoteId);
+    if (!remote) for (const s of stats.values()) if (s.type === 'remote-inbound-rtp' && s.localId === outbound.id) { remote = s; break; }
+  }
+  const reportKey = remote && finite(remote.timestamp) ? [remote.id, remote.timestamp].join(':') : null;
+  const reportCounter = remote && (finite(remote.reportsReceived) || finite(remote.roundTripTimeMeasurements)) ?
+    [remote.id,remote.reportsReceived ?? '',remote.roundTripTimeMeasurements ?? ''].join(':') : reportKey;
+  const fresh = reportCounter !== null && reportCounter !== previous?.reportCounter;
+  const rtt = finite(pair?.currentRoundTripTime) ? pair.currentRoundTripTime : fresh && finite(remote?.roundTripTime) ? remote.roundTripTime : null;
+  const localCandidate = pair && stats.get(pair.localCandidateId), remoteCandidate = pair && stats.get(pair.remoteCandidateId);
+  return {
+    reportCounter, rtt, loss:fresh && finite(remote?.fractionLost) ? Math.max(0,Math.min(1,remote.fractionLost)) : null,
+    capacity:finite(pair?.availableOutgoingBitrate) && pair.availableOutgoingBitrate > 0 ? pair.availableOutgoingBitrate : null,
+    cpu:outbound?.qualityLimitationReason === 'cpu',
+    relay:localCandidate?.candidateType === 'relay' || remoteCandidate?.candidateType === 'relay',
+    bytes:(pair?.bytesSent || 0) + (pair?.bytesReceived || 0)
+  };
+}
+export function nextStreamQuality(quality, previous, feedback = {}) {
+  const key = qualityKey(quality);
+  const initial = {key, bitrate:quality.bitrate,height:quality.height,fps:quality.fps,clean:0,badCpu:0,baseRtt:null};
+  if (quality.adaptive === false) return initial;
+  const state = previous?.key === key ? {...previous} : initial;
+  const levels = [...new Set([240,360,480,720,1080,quality.height].filter(h=>h<=quality.height))].sort((a,b)=>a-b);
+  const lower = levels.filter(h=>h<state.height).at(-1) ?? state.height;
+  const higher = levels.find(h=>h>state.height) ?? state.height;
+  const floor = Math.min(350000,quality.bitrate);
+  const {rtt,loss,capacity,cpu} = feedback;
+  if (finite(rtt) && rtt >= 0) state.baseRtt = state.baseRtt === null ? rtt : Math.min(rtt,state.baseRtt + .001);
+  const queueing = finite(rtt) && rtt > (state.baseRtt ?? rtt) + .07;
+  const congested = (finite(loss) && loss >= .04) || queueing ||
+    (finite(capacity) && capacity < state.bitrate * .9 + 64000);
+  if (cpu || congested) {
+    state.clean=0; state.badCpu=cpu ? state.badCpu+1 : 0;
+    if (congested) {
+      const ceiling=finite(capacity)?Math.max(floor,Math.floor(capacity*.8-64000)):quality.bitrate;
+      state.bitrate=Math.max(floor,Math.min(quality.bitrate,ceiling,Math.round(state.bitrate*.7)));
+    }
+    const pixelBudget = state.bitrate < 650000 ? 240 : state.bitrate < 1100000 ? 360 : state.bitrate < 2200000 ? 480 : state.bitrate < 4000000 ? 720 : 1080;
+    if (cpu || state.height>pixelBudget) state.height=Math.min(lower,pixelBudget);
+    if (cpu && state.badCpu>=2 && state.height<=360) state.fps=Math.min(30,quality.fps);
+  } else {
+    state.badCpu=0;
+    const healthy=(finite(rtt) || finite(capacity) || finite(loss)) && (!finite(loss)||loss<.02) &&
+      (!finite(rtt)||rtt<=(state.baseRtt ?? rtt)+.04) && (!finite(capacity)||capacity>=state.bitrate*1.2+64000);
+    state.clean=healthy?state.clean+1:0;
+    if (state.clean>=8) {
+      state.clean=0;
+      const ceiling=finite(capacity)?Math.max(floor,Math.floor(capacity*.8-64000)):quality.bitrate;
+      state.bitrate=Math.min(quality.bitrate,Math.max(state.bitrate,Math.min(ceiling,Math.round(state.bitrate*1.15))));
+      const budget=higher<=240?350000:higher<=360?650000:higher<=480?1100000:higher<=720?2200000:4000000;
+      if (state.fps<quality.fps && state.bitrate>=Math.min(quality.bitrate,1100000)) state.fps=quality.fps;
+      else if (state.bitrate>=Math.min(quality.bitrate,budget)) state.height=higher;
+    }
+  }
+  return state;
+}
+
 export function normalizeSyncManifest(value, system) {
   if (!value || value.protocol !== NETPLAY_PROTOCOL || value.runtime !== '4.2.3' || SYNC_CORE_SYSTEMS[value.core] !== system ||
       typeof value.romHash !== 'string' || !/^[a-f0-9]{64}$/i.test(value.romHash) ||
@@ -276,7 +346,10 @@ export class RetroRoomClient {
       if (this.isHost) {
         if (this.room.mode === 'sync') this._bindSyncData(id, entry, pc.createDataChannel(NETPLAY_CHANNEL, { ordered: true }));
         else {
-          for (const track of this.stream?.getTracks() || []) pc.addTrack(track, this.stream);
+          for (const track of this.stream?.getTracks() || []) {
+            if (track.kind === 'video') try { track.contentHint = 'motion'; } catch {}
+            pc.addTrack(track, this.stream);
+          }
           this._bindData(id, entry, pc.createDataChannel('controllers', { ordered: false, maxRetransmits: 0 }));
         }
       } else {
@@ -497,21 +570,36 @@ export class RetroRoomClient {
   }
 
   async _applyQuality() {
-    if (!this.isHost) return;
-    const quality = this.room.quality;
-    for (const entry of this.peers.values()) {
+    if (!this.isHost || this.room.mode === 'sync') return;
+    const generation=this.generation, tasks=[];
+    for (const [id,entry] of this.peers) {
       if (!entry.pc) continue;
-      for (const sender of entry.pc.getSenders()) if (sender.track?.kind === 'video') {
-        const params = sender.getParameters();
-        if (!params.encodings?.length) continue;
-        const sourceHeight = sender.track.getSettings?.().height || quality.height;
-        params.encodings[0].maxBitrate = Math.min(quality.bitrate, entry.bitrate || quality.bitrate);
-        params.encodings[0].maxFramerate = quality.fps;
-        params.encodings[0].scaleResolutionDownBy = Math.max(1, sourceHeight / quality.height);
-        params.degradationPreference = 'maintain-framerate';
-        await sender.setParameters(params).catch(noop);
-      }
+      const live=()=>this.isHost && this.room.mode!=='sync' && generation===this.generation && this.peers.get(id)===entry;
+      const apply=async()=>{
+        if (!live()) return;
+        const quality=this.room.quality;
+        if (entry.adaptation?.key!==qualityKey(quality) || quality.adaptive===false)
+          entry.adaptation=nextStreamQuality(quality,null);
+        const target=entry.adaptation;
+        entry.bitrate=target.bitrate;
+        for (const sender of entry.pc.getSenders()) if (sender.track?.kind==='video' && live()) {
+          const params=sender.getParameters(), encoding=params.encodings?.[0];
+          if (!encoding) continue;
+          const sourceHeight=sender.track.getSettings?.().height || quality.height;
+          const scale=Math.max(1,sourceHeight/target.height);
+          if (encoding.maxBitrate===target.bitrate && encoding.maxFramerate===target.fps && encoding.scaleResolutionDownBy===scale) continue;
+          encoding.maxBitrate=target.bitrate; encoding.maxFramerate=target.fps; encoding.scaleResolutionDownBy=scale;
+          params.degradationPreference='maintain-framerate';
+          try { await sender.setParameters(params); } catch {
+            if (!live()) return;
+            try { const retry=sender.getParameters(), enc=retry.encodings?.[0]; if(enc){enc.maxBitrate=target.bitrate;enc.maxFramerate=target.fps;enc.scaleResolutionDownBy=scale;await sender.setParameters(retry);} } catch {}
+          }
+        }
+      };
+      entry.qualityTask=(entry.qualityTask||Promise.resolve()).catch(noop).then(apply);
+      tasks.push(entry.qualityTask);
     }
+    await Promise.all(tasks);
   }
 
   async _renewIce() {
@@ -526,34 +614,31 @@ export class RetroRoomClient {
 
   async _monitor() {
     if (this.closed) return;
+    const generation=this.generation;
+    const live=()=>!this.closed && generation===this.generation;
     try {
       if (this.ice?.expiresAt && this.ice.expiresAt <= Date.now() + 90000) { this.ice = null; await this._renewIce(); }
+      if (!live()) return;
       const peerMetrics = [];
       for (const [id, entry] of this.peers) {
-        if (!entry.pc || entry.pc.connectionState === 'closed') continue;
-        const stats = await entry.pc.getStats();
-        let pair, remote, lost = 0, packets = 0, rtt = 0, bytes = 0;
-        for (const stat of stats.values()) {
-          if (stat.type === 'transport' && stat.selectedCandidatePairId) pair = stats.get(stat.selectedCandidatePairId);
-          if (stat.type === 'candidate-pair' && stat.selected) pair = stat;
-          if (stat.type === 'remote-inbound-rtp' && stat.kind === 'video') { lost = stat.packetsLost || 0; packets = stat.packetsReceived || 0; rtt = stat.roundTripTime || 0; }
+        if (!entry.pc || entry.pc.connectionState !== 'connected') continue;
+        let stats;
+        try { stats=await entry.pc.getStats(); } catch { continue; }
+        if (!live()) return;
+        if (this.peers.get(id)!==entry) continue;
+        const feedback=streamQualityFeedback(stats,entry.lastStats);
+        entry.lastStats=feedback;
+        if (this.isHost && this.room.mode!=='sync' && this.room.quality) {
+          entry.adaptation=nextStreamQuality(this.room.quality,entry.adaptation,feedback);
+          entry.bitrate=entry.adaptation.bitrate;
         }
-        if (pair) { remote = stats.get(pair.remoteCandidateId); bytes = (pair.bytesSent || 0) + (pair.bytesReceived || 0); rtt ||= pair.currentRoundTripTime || 0; }
-        const local = pair && stats.get(pair.localCandidateId);
-        const relayed = local?.candidateType === 'relay' || remote?.candidateType === 'relay';
-        const prior = entry.lastStats;
-        const loss = prior && packets > prior.packets ? Math.max(0, lost - prior.lost) / Math.max(1, packets - prior.packets + lost - prior.lost) : 0;
-        entry.lastStats = { bytes, lost, packets };
-        if (this.isHost && this.room.quality) {
-          const target = this.room.quality.bitrate;
-          entry.bitrate = this.room.quality.adaptive === false ? target : loss > .05 || rtt > .3 ? Math.max(350000, Math.round(entry.bitrate * .75)) : Math.min(target, Math.round(entry.bitrate * 1.08));
-        }
-        peerMetrics.push({ id, relay: relayed, rtt, bytes, bitrate: this.room.mode === 'sync' ? null : entry.bitrate, loss });
+        peerMetrics.push({id,relay:feedback.relay,rtt:feedback.rtt,bytes:feedback.bytes,bitrate:this.room.mode==='sync'?null:entry.adaptation?.bitrate??null,
+          loss:feedback.loss,height:entry.adaptation?.height??null,fps:entry.adaptation?.fps??null,cpu:feedback.cpu});
       }
-      if (peerMetrics.length) this._status('stats', '', { peers: peerMetrics });
-      await this._applyQuality();
-    } catch (error) { if (!this.closed) this._status('diagnostic', error.message); }
-    if (!this.closed) this._later(() => this._monitor(), 5000);
+      if (peerMetrics.length) this._status('stats', '', {peers:peerMetrics});
+      if (live()) await this._applyQuality();
+    } catch (error) { if (live()) this._status('diagnostic', error.message); }
+    if (live()) this._later(() => this._monitor(), this.isHost && this.room.mode!=='sync' && this.peers.size ? 1000 : 5000);
   }
 
   inviteUrl(baseUrl = globalThis.location?.href) {

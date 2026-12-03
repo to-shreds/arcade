@@ -9,7 +9,7 @@ export const CORE_NAMES = Object.freeze([
   'melonds', 'desmume', 'desmume2015', 'ppsspp', 'stella2014', 'fbneo',
   'fbalpha2012_cps1', 'fbalpha2012_cps2', 'mame2003_plus', 'mame2003', 'dosbox_pure',
 ]);
-const SYSTEM_CORES = Object.freeze({ n64:'mupen64plus_next', nes:'fceumm', snes:'snes9x',
+const SYSTEM_CORES = Object.freeze({ n64:'parallel_n64', nes:'fceumm', snes:'snes9x',
   gb:'gambatte', gbc:'gambatte', gba:'mgba', segaMD:'genesis_plus_gx', genesis:'genesis_plus_gx',
   psx:'pcsx_rearmed', nds:'melonds', psp:'ppsspp', atari2600:'stella2014',
   arcade:'fbneo', mame:'mame2003_plus', dos:'dosbox_pure' });
