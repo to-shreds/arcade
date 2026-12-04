@@ -32,7 +32,10 @@ test('streaming SHA-256 agrees with Node for padding edges, large random input, 
   assert.equal(new Sha256().update(new TextEncoder().encode('abc')).digest(),'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
 });
 test('systems use stable core identifiers and capability gates',()=>{
-  assert.equal(getSystem('N64').cores[1],'parallel_n64');
+  assert.equal(getSystem('N64').core,'parallel_n64');
+  assert.deepEqual(getSystem('N64').cores,['parallel_n64','mupen64plus_next']);
+  assert.equal(game().core,'parallel_n64');
+  assert.equal(game({core:'mupen64plus_next'}).core,'mupen64plus_next');
   assert.equal(getSystem('GameBoyColor').core,'gambatte');
   assert.equal(systemForFile('GAME.Z64').id,'n64');assert.equal(systemForFile('disk.zip'),null);
   assert.equal(coreCapability('psp','ppsspp',{webgl2:true}).supported,false);
@@ -50,7 +53,7 @@ test('catalog validates identity, URLs, core, and player limits without trusting
   assert.throws(()=>validateManifest({version:2,games:[]}),/format/);
 });
 test('local file identity survives rename and differs for changed bytes or console',async()=>{
-  const first=await localGame(new File([bytes],'First.z64'),'n64');
+  const first=await localGame(new File([bytes],'First.z64'),'n64');assert.equal(first.core,'parallel_n64');
   const renamed=await localGame(new File([bytes],'Renamed.z64'),'n64');assert.equal(first.id,renamed.id);
   const changed=await localGame(new File([new Uint8Array([1,2,3])],'First.z64'),'n64');assert.notEqual(changed.id,first.id);
   assert.notEqual(gameId('nes',first.sha256),first.id);
@@ -94,7 +97,7 @@ test('save slots are separated by ROM and core; exports detect wrong ROM and cor
   const library=new MemoryLibrary(),entry=game(),state=randomBytes(1027);
   await library.putSave(entry,entry.core,1,state,{label:'Before cheats'});
   assert.deepEqual(Buffer.from((await library.getSave(entry,entry.core,1)).data),state);
-  assert.equal(await library.getSave(entry,'parallel_n64',1),null);
+  assert.equal(await library.getSave(entry,'mupen64plus_next',1),null);
   const file=await library.exportSave(entry,entry.core,1);await library.importSave(entry,entry.core,2,file);
   assert.equal((await library.listSaves(entry,entry.core)).length,2);
   const changed=game({sha256:'a'.repeat(64)});await assert.rejects(()=>library.importSave(changed,changed.core,1,file),/different ROM/);
@@ -115,7 +118,7 @@ test('cheat packs require the exact ROM, optional core match, and start disabled
   const entry=game(),pack={version:1,system:'n64',sha256:entry.sha256,cheats:[{name:'Custom test',code:'80000000 0001',format:'GameShark'}]};
   assert.equal(validateCheatPack(pack,entry)[0].enabled,false);
   assert.throws(()=>validateCheatPack({...pack,sha256:'a'.repeat(64)},entry),/exact ROM/);
-  assert.throws(()=>validateCheatPack({...pack,core:'parallel_n64'},entry),/exact ROM/);
+  assert.throws(()=>validateCheatPack({...pack,core:'mupen64plus_next'},entry),/exact ROM/);
   assert.throws(()=>validateCheatPack({...pack,cheats:[{name:'x',code:'<script>bad</script>'}]},entry),/invalid/);
 });
 test('indexer creates exact hashes, encoded URLs, metadata and external large-game records',()=>withRoot(async root=>{

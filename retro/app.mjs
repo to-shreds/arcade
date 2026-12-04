@@ -35,7 +35,7 @@ const room=new RetroRoomClient({canUseInternet:internetAllowed,onState:onRoomSta
   video.muted=false;video.volume=settings.volume;video.play().catch(()=>{video.muted=true;video.play().catch(()=>{});$('unmuteRemote').hidden=false;});
 },onInput:(port,input)=>{if(room.room?.mode!=='sync')applyInput(port,input);},onData:onRoomData,onPeerState:onRoomPeer,onStatus:info=>{
   if(info.message){$('roomConnection').textContent=info.message;$('playStatus').textContent=info.message;}
-  if(info.type==='stats'){const peers=info.peers||[];$('roomMetrics').textContent=peers.map(p=>`${p.relay?'Relayed':'Direct'}${p.rtt!=null?' · '+Math.round(p.rtt*1000)+' ms':''}${p.bitrate?' · '+(p.bitrate/1e6).toFixed(1)+' Mbps':''}`).join(' | ');}
+  if(info.type==='stats'){const peers=info.peers||[];$('roomMetrics').textContent=peers.map(p=>`${p.relay?'Relayed':'Direct'}${p.rtt!=null?' · '+Math.round(p.rtt*1000)+' ms':''}${p.bitrate?' · target '+(p.bitrate/1e6).toFixed(1)+' Mbps · '+p.height+'p/'+p.fps+' FPS':''}`).join(' | ');}
   if(info.type==='relay')$('relayNote').textContent=info.message;
   if(info.type==='error')toast(info.message);
 }});

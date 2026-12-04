@@ -56,7 +56,14 @@ assigns slots to devices; each guest can then assign their local controllers
 to the slots they own. Local and remote controllers can play together.
 
 The host controls cheats, saves, room locking, player removal, and streaming
-quality. A host can continue playing locally after ending a room. Closing
+quality. Automatic stream quality checks active host peers about once per
+second and reduces video bitrate/resolution under network congestion or encoder
+CPU pressure, using 30 FPS if sustained CPU pressure requires it. Quality recovers
+gradually after clean samples. Manual settings are ceilings; turning off automatic
+quality restores the requested settings. The game simulation and audio remain
+unchanged. The Room panel reports the configured video targets, not measured FPS.
+The browser can still adapt independently, and weak host hardware or networks can
+still cause stalls. A host can continue playing locally after ending a room. Closing
 the host’s page ends the streamed session. Keep the host device awake and
 the game visible. A game’s original local multiplayer rules still apply;
 sharing a one-player game does not create a multiplayer mode.
@@ -179,7 +186,7 @@ are in `vendor/emulatorjs/4.2.3`.
 
 | Console | Default core | Notes |
 | --- | --- | --- |
-| Nintendo 64 | `mupen64plus_next` | Primary real-engine verification; alternate `parallel_n64` available. |
+| Nintendo 64 | `parallel_n64` | Default for games without explicit core metadata; `mupen64plus_next` remains selectable, including for its existing saves. |
 | NES | `fceumm` | Real sound and Game Genie effect verified. |
 | SNES | `snes9x` | Native cheats depend on code format. |
 | Game Boy / Color | `gambatte` | One emulated handheld; no link cable. |

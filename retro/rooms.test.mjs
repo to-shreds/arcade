@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { RetroRoomClient, normalizeInput, parseRetroInvite, normalizeSyncManifest, NETPLAY_PROTOCOL, MAX_NETPLAY_MESSAGE_BYTES, MAX_NETPLAY_BUFFER_BYTES } from './rooms.mjs';
+import { RetroRoomClient, normalizeInput, parseRetroInvite, normalizeSyncManifest, NETPLAY_PROTOCOL, MAX_NETPLAY_MESSAGE_BYTES, MAX_NETPLAY_BUFFER_BYTES, nextStreamQuality, streamQualityFeedback } from './rooms.mjs';
 const EMPTY = () => ({ buttons: Array(16).fill(0), axes: Array(4).fill(0) });
 const roomState = () => ({ code:'ABCDEF',version:1,hostId:'host',me:'host',game:{id:'test',system:'n64',players:4},slots:['host','guest',null,null],members:[{id:'host',connected:true},{id:'guest',connected:true},{id:'spectator',connected:true}],quality:{height:480,fps:60,bitrate:2500000,adaptive:true},allowRelay:false,streaming:true });
 const syncManifest = () => ({ protocol:NETPLAY_PROTOCOL,runtime:'4.2.3',core:'fceumm',romHash:'a'.repeat(64),configurationHash:'b'.repeat(64) });
@@ -144,4 +144,59 @@ test('sync peer offers use reliable ordered data and add no media tracks',async(
   globalThis.RTCPeerConnection=class { constructor(){this.connectionState='new';created.push(this);}createDataChannel(label,options){this.channel={...channel(),readyState:'connecting',label,options};return this.channel;}addTrack(){throw Error('sync must not add video or audio');}close(){this.connectionState='closed';} };
   const client=syncClient();client._getIce=async()=>[];
   try{const entry=await client._makePeer('guest');assert.equal(created.length,1);assert.equal(entry.data.label,'arcade-netplay-v1');assert.deepEqual(entry.data.options,{ordered:true});await assert.rejects(client.setStream({}),/End synchronized/);}finally{client._end('done');globalThis.RTCPeerConnection=Native;}
+});
+
+test('adaptive streaming backs off promptly and recovers conservatively; manual overrides are exact',()=>{
+  const q=roomState().quality;
+  let s=nextStreamQuality(q,null,{capacity:700000,rtt:.35,loss:.1});
+  assert(s.bitrate<=500000);assert.equal(s.height,240);assert.equal(s.fps,60);
+  for(let i=0;i<7;i++)s=nextStreamQuality(q,s,{capacity:8000000,rtt:.03,loss:0});
+  assert(s.bitrate<=500000);assert.equal(s.height,240);
+  s=nextStreamQuality(q,s,{capacity:8000000,rtt:.03,loss:0});assert(s.bitrate>496000);
+  assert.deepEqual(nextStreamQuality({...q,adaptive:false},s,{cpu:true,loss:.8}),{key:'480:60:2500000:false',bitrate:2500000,height:480,fps:60,clean:0,badCpu:0,baseRtt:null});
+  s=nextStreamQuality({...q,height:360,fps:30,bitrate:1000000},s,{});assert.equal(s.height,360);assert.equal(s.fps,30);assert.equal(s.bitrate,1000000);
+  const low={...q,height:240,fps:30,bitrate:350000};
+  for(let i=0;i<20;i++)s=nextStreamQuality(low,s,{capacity:1000,cpu:true});
+  assert.equal(s.height,240);assert.equal(s.fps,30);assert.equal(s.bitrate,350000);
+  s=nextStreamQuality(q,null,{rtt:.3,capacity:8000000});assert.equal(s.bitrate,q.bitrate);
+  s=nextStreamQuality(q,s,{rtt:.45,capacity:8000000});assert(s.bitrate<q.bitrate);
+});
+test('encoder pressure reduces video resolution before frame rate; unavailable stats do not increase quality',()=>{
+  const q=roomState().quality;
+  let s=nextStreamQuality(q,null,{cpu:true});assert.equal(s.height,360);assert.equal(s.fps,60);assert.equal(s.bitrate,q.bitrate);
+  s=nextStreamQuality(q,s,{cpu:true});assert.equal(s.height,240);assert.equal(s.fps,30);
+  for(let i=0;i<30;i++)s=nextStreamQuality(q,s,{});
+  assert.equal(s.fps,30);assert.equal(s.height,240);
+  for(let i=0;i<8;i++)s=nextStreamQuality(q,s,{rtt:.03,capacity:8000000});
+  assert.equal(s.fps,60);assert.equal(s.height,240);
+});
+test('stats use selected ICE pair and associated fresh video receiver report, not absent packet counters',()=>{
+  const reports=new Map([
+    ['transport',{type:'transport',selectedCandidatePairId:'pair'}],
+    ['pair',{type:'candidate-pair',localCandidateId:'local',remoteCandidateId:'remote',availableOutgoingBitrate:1200000,currentRoundTripTime:.08,bytesSent:500}],
+    ['local',{candidateType:'host'}],['remote',{candidateType:'relay'}],
+    ['out',{id:'out',type:'outbound-rtp',kind:'video',remoteId:'in',bytesSent:100,qualityLimitationReason:'cpu'}],
+    ['in',{id:'in',type:'remote-inbound-rtp',kind:'video',localId:'out',timestamp:1000,roundTripTimeMeasurements:3,fractionLost:.12}],
+    ['audio',{type:'remote-inbound-rtp',kind:'audio',fractionLost:.9}]
+  ]);
+  let f=streamQualityFeedback(reports);assert.equal(f.loss,.12);assert.equal(f.rtt,.08);assert.equal(f.relay,true);assert.equal(f.cpu,true);assert.equal(f.capacity,1200000);
+  reports.get('in').timestamp=2000;assert.equal(streamQualityFeedback(reports,f).loss,null);
+  reports.get('in').roundTripTimeMeasurements=4;assert.equal(streamQualityFeedback(reports,f).loss,.12);
+  assert.equal(streamQualityFeedback(new Map(),null).loss,null);
+});
+test('quality application is per peer, skips duplicate writes and never alters sync or audio',async()=>{
+  const client=new RetroRoomClient();client.closed=false;client.memberId='host';client.room=roomState();
+  function peer(feedback){
+    let params={encodings:[{}]},writes=0,audioWrites=0;
+    const sender={track:{kind:'video',getSettings:()=>({height:480})},getParameters:()=>JSON.parse(JSON.stringify(params)),async setParameters(p){params=p;writes++;}};
+    const audio={track:{kind:'audio'},getParameters:()=>({encodings:[{}]}),async setParameters(){audioWrites++;}};
+    return {pc:{getSenders:()=>[sender,audio]},adaptation:nextStreamQuality(client.room.quality,null,feedback),read:()=>({params,writes,audioWrites})};
+  }
+  const slow=peer({capacity:700000}),fast=peer({capacity:8000000});client.peers.set('guest',slow);client.peers.set('spectator',fast);
+  await Promise.all([client._applyQuality(),client._applyQuality()]);
+  assert.equal(slow.read().params.encodings[0].scaleResolutionDownBy,2);assert.equal(fast.read().params.encodings[0].scaleResolutionDownBy,1);
+  assert.equal(slow.read().writes,1);assert.equal(fast.read().writes,1);assert.equal(slow.read().audioWrites,0);
+  client.room={...client.room,quality:{...client.room.quality,adaptive:false}};
+  await client._applyQuality();assert.equal(slow.read().params.encodings[0].maxBitrate,2500000);
+  client.room={...client.room,mode:'sync'};await client._applyQuality();assert.equal(slow.read().writes,2);
 });
