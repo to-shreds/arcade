@@ -255,7 +255,7 @@ async function denied(page) {
   await button(page,'Free Build').click();await addDisplay(page,'Recover this edit');
   await button(page,'Save').click();
   const recovery=modal(page);await recovery.getByRole('heading',{name:'Keep your edits'}).waitFor();
-  assert.doesNotMatch(await notice(page).textContent(),/saved on this device/i);
+  assert.doesNotMatch(await notice(page).textContent(),/in this browser. Open Saved projects/i);
   await button(recovery,'Export project').click();
   const form=modal(page),json=JSON.parse(await form.getByLabel('Project JSON').inputValue());
   assert.equal(json.workflows[0].blocks[0].args.value,'Recover this edit');
