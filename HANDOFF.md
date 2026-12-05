@@ -1,10 +1,10 @@
 # Arcade usability and downloads (2026-12-05)
 
-The usability snapshot `2.15.0-usability.1` is based on the published ParaLLEl release. It reviews 56 enabled entries and the disabled Backyard Baseball entry. Home search, load recovery, mobile navigation, and the Settings ZIP action are covered alongside 51 activity fixes. The [activity review](docs/arcade-usability-review.md) records the findings in catalog order.
+The usability snapshot `2.15.0-usability.2` is based on the published ParaLLEl release. It reviews 56 enabled entries and the disabled Backyard Baseball entry. Home search, load recovery, mobile navigation, and the Settings ZIP action are covered alongside 51 activity fixes. Solitaire restores the original chooser when a guest joins before dealing locally and then leaves. The [activity review](docs/arcade-usability-review.md) records the findings in catalog order.
 
 Use **Arcade Settings → Download Arcade files** for the current source ZIP. Android wrappers offer a copyable link for use in a browser. The separately packaged web runtime includes `START-HERE.txt` for serving the extracted files locally. Build with `python3 tools/package-web-release.py --output <zip>`. Keep the download archive outside the runtime manifest. Its version, integrity, deployment, and download links belong in ProjectStatus.
 
-The offline runtime is 598 verified files and 36,945,817 bytes. Preserve the existing APK, private storage, saved-game formats, network authority, and the N64 core default. Physical phones and tablets, live room use, private storage access, and TV playback with a real account remain outside the local browser checks. See [ProjectStatus](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/STATUS.md) for publication and verification details.
+The offline runtime is 598 verified files and 36,947,028 bytes. Preserve the existing APK, private storage, saved-game formats, network authority, and the N64 core default. Physical phones and tablets, live room use, private storage access, and TV playback with a real account remain outside the local browser checks. See [ProjectStatus](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/STATUS.md) for publication and verification details.
 
 # ParaLLEl N64 default and adaptive streaming published (2026-12-04)
 
