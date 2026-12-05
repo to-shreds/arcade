@@ -33,7 +33,7 @@ npm run test:project-stress
 npm run test:browser
 ```
 
-The browser harness accepts the repository's usual `ARCADE_CHROMIUM` executable override. Set `AUTOMATION_LAB_PREVIOUS_ROOT` to a clean checkout of the preceding release to exercise a real old snapshot and failed update before the candidate installs. The browser evidence directory is `test-results/automation-lab/`. To use the independent release archive, extract it, run `python3 -m http.server 8787` in the extracted folder, and open `http://localhost:8787/`.
+The browser harness accepts the repository's usual `ARCADE_CHROMIUM` executable override. Set `AUTOMATION_LAB_PREVIOUS_ROOT` to a clean checkout of the preceding release to exercise a real old snapshot and failed update before the candidate installs. The browser evidence directory is `test-results/automation-lab/`. To use the independent release archive, extract it, run `python3 -m http.server 8787` in the extracted folder, and open `http://localhost:8787/`. The Arcade shell automatically registers its service worker on the production GitHub Pages origin. For manual snapshot testing on localhost or a separate HTTPS origin, open the Arcade root and run `await navigator.serviceWorker.register('./sw.js')` in its browser console, reload, and choose Offline. Wait for Offline Ready before taking the browser offline. The automated upgrade test performs this registration itself.
 
 Changes to deployable content require regeneration with `node tools/generate-offline-manifest.mjs --version <new-snapshot-id>`. Package with `python3 tools/package-web-release.py --output <zip>`. The Settings download continues to use GitHub's main-branch source ZIP. The runtime ZIP is independently reproducible from the committed manifest.
 
