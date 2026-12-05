@@ -5,6 +5,10 @@ on:
       - arcade-ai-client.js
       - arcade-ai.js
       - memory/index.html
+      - retro/**
+      - chat-room/index.html
+      - tools/test-chat-browser.mjs
+      - tools/test-retro-app-browser.mjs
       - tools/test-ai-setup-browser.mjs
       - .github/workflows/arcade-ai-setup.yml
       - offline-manifest.json
@@ -13,7 +17,7 @@ permissions:
 jobs:
   ai-setup:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -22,4 +26,6 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: node tools/test-ai-setup-browser.mjs
+      - run: node tools/test-retro-app-browser.mjs --recommend-only
+      - run: node tools/test-chat-browser.mjs
       - run: node tools/test-offline-runtime.mjs

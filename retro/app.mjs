@@ -52,7 +52,7 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=el('a',null,{
 function saveSettings(){library.setPreference('settings',settings);}
 function visibleOverlay(){return ['recommendationsOverlay','cheatBrowserOverlay','joinOverlay','pickerOverlay','menuOverlay'].find(id=>!$(id).hidden);}
 function openOverlay(id){resetTouchControls();previousFocus=document.activeElement;$(id).hidden=false;hub.setMenuOpen(true);setTimeout(()=>$(id).querySelector('input:not([hidden]),button,select')?.focus(),0);}
-function closeTopOverlay(){const id=visibleOverlay();if(!id)return;if(id==='menuOverlay'){closeMenu();return;}if(id==='recommendationsOverlay')clearRecommendationRequest(true);$(id).hidden=true;hub.cancelRemap();hub.setMenuOpen(Boolean(visibleOverlay())||!playing);if(previousFocus?.isConnected)previousFocus.focus();}
+function closeTopOverlay(){const id=visibleOverlay();if(!id)return;if(id==='menuOverlay'){closeMenu();return;}if(id==='recommendationsOverlay')clearRecommendationRequest();$(id).hidden=true;hub.cancelRemap();hub.setMenuOpen(Boolean(visibleOverlay())||!playing);if(previousFocus?.isConnected)previousFocus.focus();}
 function openMenu(tab='game'){
   if(activeGame)selected=activeGame;
   if(playing&&emulator.capabilities&&!room.room){try{emulator.pause();}catch{}}
@@ -124,7 +124,7 @@ async function openR2Game(item){
     status('Private game verified. Use Download for offline to keep it on this device.',false,'libraryStatus');
   }finally{if(r2DownloadAbort===controller){r2DownloadAbort=null;$('cancelR2Download').hidden=true;}}
 }
-function privateStorageChanged(){if(!$('recommendationsOverlay').hidden)clearRecommendationRequest(true);r2DownloadAbort?.abort();r2Files=[];localGames=localGames.filter(g=>g.source!=='r2');if(!playing&&selected?.source==='r2'&&!cachedGames.some(g=>g.id===selected.id))selected=null;renderLibrary();refreshLibrary().catch(error=>report(error,'libraryStatus'));}
+function privateStorageChanged(){if(!$('recommendationsOverlay').hidden)clearRecommendationRequest();r2DownloadAbort?.abort();r2Files=[];localGames=localGames.filter(g=>g.source!=='r2');if(!playing&&selected?.source==='r2'&&!cachedGames.some(g=>g.id===selected.id))selected=null;renderLibrary();refreshLibrary().catch(error=>report(error,'libraryStatus'));}
 function allGames(){const merged=new Map();for(const game of [...games,...cachedGames,...localGames])merged.set(game.id,{...merged.get(game.id),...game});return [...merged.values()];}
 function renderSystems(){const nav=$('systems');nav.replaceChildren();for(const system of [{id:'',label:'All consoles'},...SYSTEMS]){const b=el('button',system.label,{'data-system':system.id,'aria-pressed':String(consoleFilter===system.id)});b.classList.toggle('selected',consoleFilter===system.id);b.addEventListener('click',()=>{consoleFilter=system.id;libraryPage=0;renderSystems();renderLibrary();});nav.append(b);}}
 function currentLibraryRows(options={}){
@@ -173,10 +173,10 @@ function renderLibrary(){
  $('previousGames').disabled=page.index===0;$('nextGames').disabled=page.index+1>=page.pages;
  $('recommendGames').disabled=!internetAllowed()||!(allGames().length||r2Files.length);
 }
-function clearRecommendationRequest(clearToken=false){
+function clearRecommendationRequest(){
  recommendGeneration++;recommendAbort?.abort();recommendAbort=null;recommendCatalog=null;
  $('recommendSubmit').disabled=false;$('recommendResults').replaceChildren();$('recommendStatus').textContent='';
- $('recommendConsent').checked=false;if(clearToken)$('recommendToken').value='';
+ $('recommendConsent').checked=false;
 }
 function updateRecommendationCatalog(){
  clearRecommendationRequest();
@@ -199,18 +199,18 @@ async function requestRecommendations(event){
  event.preventDefault();if(recommendAbort)return;
  if(!internetAllowed())throw Error('AI recommendations require internet access.');
  if(!$('recommendConsent').checked)throw Error('An adult must approve the request.');
- const prompt=$('recommendPrompt').value.trim(),token=$('recommendToken').value;
+ const prompt=$('recommendPrompt').value.trim();
  if(!prompt)throw Error('Describe the games you want to find.');
  const catalog=recommendationCatalog(currentLibraryRows({query:'',system:'',view:'all'}),$('recommendConsole').value);
  if(!catalog.count)throw Error('No games are available for this console.');
  if(!window.PersonalAI?.request)throw Error('The shared AI client is unavailable. Update the Arcade.');
  const generation=++recommendGeneration,controller=new AbortController();recommendAbort=controller;
  $('recommendSubmit').disabled=true;$('recommendResults').replaceChildren();
- status('Finding games with OpenRouter or 1min.AI…',false,'recommendStatus');
+ status('Finding games with OpenRouter Free…',false,'recommendStatus');
  try{
-  const data=await window.PersonalAI.request({task:'arcade-recommendations',instruction:prompt,context:catalog.context,consent:true,token,signal:controller.signal});
+  const data=await window.PersonalAI.request({task:'arcade-recommendations',instruction:prompt,context:catalog.context,consent:true,signal:controller.signal});
   if(generation!==recommendGeneration||$('recommendationsOverlay').hidden||!internetAllowed())return;
-  const result=resolveRecommendations(data.result,catalog),provider=data.provider==='OpenRouter'?'OpenRouter':data.provider==='1min.AI'?'1min.AI':'AI';
+  const result=resolveRecommendations(data.result,catalog),provider=data.provider==='OpenRouter'?'OpenRouter Free':'AI';
   const count=Number.isFinite(data.usage?.total_tokens)?' · '+data.usage.total_tokens+' tokens':'';
   status(provider+count+' · '+(result.recommendations.length?result.recommendations.length+' recommendations':'No suitable matches'),false,'recommendStatus');
   const list=$('recommendResults');if(result.summary)list.append(el('p',result.summary,{class:'muted'}));
@@ -596,7 +596,7 @@ on('clearLibraryFilters','click',()=>{
  consoleFilter='';$('search').value='';$('viewFilter').value='all';libraryPage=0;
  renderSystems();renderLibrary();$('search').focus();
 });
-on('refresh','click',()=>{libraryPage=0;return refreshLibrary();},'libraryStatus');on('search','input',()=>{libraryPage=0;renderLibrary();});on('viewFilter','change',()=>{libraryPage=0;renderLibrary();});on('previousGames','click',()=>{libraryPage--;renderLibrary();});on('nextGames','click',()=>{libraryPage++;renderLibrary();});on('recommendGames','click',openRecommendations,'libraryStatus');on('recommendConsole','change',updateRecommendationCatalog,'recommendStatus');on('recommendForm','submit',requestRecommendations,'recommendStatus');$('recommendConsent').addEventListener('change',()=>{if(!$('recommendConsent').checked&&recommendAbort)clearRecommendationRequest();});for(const id of ['recommendPrompt','recommendToken'])$(id).addEventListener('input',()=>{clearRecommendationRequest();});on('loadLocal','click',()=>$('romPicker').click());on('romPicker','change',async()=>{const file=$('romPicker').files[0];$('romPicker').value='';await chooseLocal(file);});on('localSystem','change',()=>{$('localSystemNote').textContent=getSystem($('localSystem').value)?.note||'';});on('confirmLocal','click',confirmLocal);
+on('refresh','click',()=>{libraryPage=0;return refreshLibrary();},'libraryStatus');on('search','input',()=>{libraryPage=0;renderLibrary();});on('viewFilter','change',()=>{libraryPage=0;renderLibrary();});on('previousGames','click',()=>{libraryPage--;renderLibrary();});on('nextGames','click',()=>{libraryPage++;renderLibrary();});on('recommendGames','click',openRecommendations,'libraryStatus');on('recommendConsole','change',updateRecommendationCatalog,'recommendStatus');on('recommendForm','submit',requestRecommendations,'recommendStatus');$('recommendConsent').addEventListener('change',()=>{if(!$('recommendConsent').checked&&recommendAbort)clearRecommendationRequest();});$('recommendPrompt').addEventListener('input',()=>{clearRecommendationRequest();});on('loadLocal','click',()=>$('romPicker').click());on('romPicker','change',async()=>{const file=$('romPicker').files[0];$('romPicker').value='';await chooseLocal(file);});on('localSystem','change',()=>{$('localSystemNote').textContent=getSystem($('localSystem').value)?.note||'';});on('confirmLocal','click',confirmLocal);
 on('startGame','click',startGame);on('coreSelect','change',()=>{if(selected&&!activeGame)selected.core=$('coreSelect').value;renderSelected();});on('favoriteGame','click',()=>{if(!selected)return;library.toggleFavorite(selected.id);renderSelected();renderLibrary();});on('cacheGame','click',cacheSelected);on('removeGame','click',async()=>{if(!selected)return;await library.removeCached(selected.id);cachedGames=await library.listCached();status('Downloaded ROM removed. Saved progress is kept.');renderLibrary();renderSelected();});
 on('loadBios','click',()=>$('biosPicker').click());on('biosPicker','change',async()=>{const file=$('biosPicker').files[0];$('biosPicker').value='';if(!file||!selected)return;if(file.size>64*1024*1024)throw Error('Choose a BIOS file or BIOS archive smaller than 64 MB.');biosBySystem.set(selected.system,file);await library.putSetting(`bios:${selected.system}`,file);renderSelected();status('BIOS saved for this console. It will be used on the next launch.');});
 on('inputPort','change',()=>hub.setInputPort(Number($('inputPort').value)));on('touchToggle','click',()=>{settings.touch=$('touchControls').hidden?'on':'off';saveSettings();updateTouch();});on('touchMode','change',()=>{settings.touch=$('touchMode').value;saveSettings();updateTouch();});
@@ -612,7 +612,7 @@ setInterval(()=>{if(playing&&activeGame)persistProgress().catch(error=>toast(err
 addEventListener('pagehide',()=>{presentation.leave();resetTouchControls();recommendAbort?.abort();r2DownloadAbort?.abort();hub.clear();syncAbort?.abort();stopNetplaySession();room.leave().catch(()=>{});persistProgress().catch(()=>{});});
 function enforceInternetRestriction(){
   if(internetAllowed())return;
-  if(!$('recommendationsOverlay').hidden){clearRecommendationRequest(true);$('recommendationsOverlay').hidden=true;hub.setMenuOpen(Boolean(visibleOverlay())||!playing);}
+  if(!$('recommendationsOverlay').hidden){clearRecommendationRequest();$('recommendationsOverlay').hidden=true;hub.setMenuOpen(Boolean(visibleOverlay())||!playing);}
   const interrupted=Boolean(loading||cacheAbort||databaseAbort||room.room||pendingRoomAction),stopPlayback=loading||Boolean(room.room&&!room.isHost);
   refreshAbort?.abort();cacheAbort?.abort();databaseAbort?.abort();downloadAbort?.abort();r2DownloadAbort?.abort();
   if(room.room||pendingRoomAction){emulator.stopCapture();hub.clear();}

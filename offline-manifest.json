@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-chat-web-push.2",
-  "generatedAt": "2026-12-05T23:22:00.000Z",
+  "version": "2.15.0-all-ai-tokenless.1",
+  "generatedAt": "2026-12-05T23:34:38.761Z",
   "fileCount": 602,
-  "totalBytes": 37080627,
+  "totalBytes": 37078353,
   "files": [
     {
       "path": "adventure/game.json",
@@ -32,8 +32,8 @@
     },
     {
       "path": "arcade-ai-client.js",
-      "bytes": 9934,
-      "sha256": "790d55e41fc14efcfc5f4ef4c6091f57f4adddcaca377949aaec84d2a4238de0"
+      "bytes": 8430,
+      "sha256": "5aa404f5bff6d8636c3a17e3328df3adab72fa64899ace77bc165fffd946bc49"
     },
     {
       "path": "arcade-ai.js",
@@ -192,8 +192,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 115358,
-      "sha256": "0e0babab44ddb3a4578283dcb16ffaad0d32ceee3fea316c14699872ef0faf9c"
+      "bytes": 114954,
+      "sha256": "eede31d924dd642771e8d6870c0f2442aa09c16e394a65f76bd78d9704e0866e"
     },
     {
       "path": "checkers/game.json",
@@ -2262,8 +2262,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 81074,
-      "sha256": "4f8540acdb9270ccbcdbabe0388e0ee2d7278ecff63f07379f7e1cf938b90ec0"
+      "bytes": 80890,
+      "sha256": "15b9a5ecd9b2628187f5113c24194ee4499473f0871c90852d01b0b09ed47a94"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2302,8 +2302,8 @@
     },
     {
       "path": "retro/index.html",
-      "bytes": 18961,
-      "sha256": "a77ea16d35ae3640da8dce14f57b8c0a68b6a733990348a52e85a09363bb0956"
+      "bytes": 18769,
+      "sha256": "b90d08aa00eb6822687e682fd575ca815f48b7f68ef0678996833e454b1e985f"
     },
     {
       "path": "retro/library-view.mjs",
@@ -2612,8 +2612,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 31882,
-      "sha256": "11f0d54dc9d5f0971a3f7886d71a3c3550f52937c37aa0952a57738806b8eb23"
+      "bytes": 31892,
+      "sha256": "87c4e22d8ea940495b7e380298fc7edb6ab0eeac12ca73943beda7556c704ceb"
     },
     {
       "path": "tanks/battle-view.css",

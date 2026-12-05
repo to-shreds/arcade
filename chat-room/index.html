@@ -468,7 +468,7 @@
         fields.append(botButton("Start game",()=>botAct("chat-bot-start",{game:botChoice,level:botLevel,mode:botMode,count:Number(botCount),category:botCategory,...(botUsePack&&botLocalPack?{pack:botLocalPack}:{})}),"primaryBtn"));
         const note=botEl("p","Built-in games are ready without AI. Players who are connected when a game starts join that round.");note.className="botProgress";fields.append(note);
         if(room.playerId===room.hostPlayerId){const details=botEl("details");const sum=botEl("summary","Grown-up content settings");details.append(sum);const parent=botEl("div",undefined,"botParent");details.append(parent);fields.append(details);
-          const p=botEl("p","The room host can limit games and difficulty for this room. AI generation requires your adult access token. No chat messages are sent.");parent.append(p);
+          const p=botEl("p","The room host can limit games and difficulty for this room. Free AI can generate extra content for adult review. No chat messages are sent.");parent.append(p);
           const roomConfig=botEl("details");roomConfig.append(botEl("summary","Allowed games and difficulty"));const configBody=botEl("div",undefined,"botSetup");roomConfig.append(configBody);parent.append(roomConfig);const gameChecks=[],levelChecks=[];
           for(const [key,name] of BOT_GAMES){const l=botEl("label",name),c=botEl("input");c.type="checkbox";c.checked=settings.games.includes(key);c.value=key;l.prepend(c);configBody.append(l);gameChecks.push(c)}
           for(const [key,name] of BOT_LEVELS){const l=botEl("label",name),c=botEl("input");c.type="checkbox";c.checked=settings.levels.includes(key);c.value=key;l.prepend(c);configBody.append(l);levelChecks.push(c)}
@@ -484,14 +484,13 @@
           botSelect(gen,"Content type",BOT_GAMES.filter(g=>["madlibs","words","trivia"].includes(g[0])),genType,v=>genType=v,"botGenType");
           botSelect(gen,"Difficulty",BOT_LEVELS,genLevel,v=>genLevel=v,"botGenLevel");
           botSelect(gen,"Topic",[["mixed","Surprise me"],["animals","Animals"],["space","Space"],["sports","Sports"],["school","School"],["nature","Nature"],["adventure","Adventure"]],genTopic,v=>genTopic=v,"botGenTopic");
-          const token=botEl("input");token.type="password";token.autocomplete="off";token.maxLength=260;token.placeholder="Personal AI access token";token.id="botAiToken";const tokenLabel=botEl("label","Adult access token (not saved)");tokenLabel.append(token);gen.append(tokenLabel);
           const consent=botEl("input");consent.type="checkbox";consent.id="botAiConsent";const consentLabel=botEl("label","I am an adult and authorize this free content request.");consentLabel.prepend(consent);gen.append(consentLabel);
           const genStatus=botEl("div",undefined,"botProgress");genStatus.setAttribute("role","status");genStatus.id="botAiStatus";let generating=false;
           const generate=botButton("Generate free pack",async()=>{
-            if(generating)return;if(!consent.checked||token.value.trim().length<24){genStatus.textContent="Enter your personal AI access token and confirm adult authorization.";return}
+            if(generating)return;if(!consent.checked){genStatus.textContent="Confirm adult authorization before generating.";return}
             if(nearbyActive()||navigator.onLine===false){genStatus.textContent="AI generation requires Internet access. Built-in games still work.";return}
-            const secret=token.value.trim(),sentRoom=session?.token;token.value="";consent.checked=false;generating=true;generate.disabled=true;genStatus.textContent="Generating a free pack…";
-            try{const response=await fetch("https://jon-apps-ai.vercel.app/api/game-bot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+secret},body:JSON.stringify({type:genType,level:genLevel,topic:genTopic,consent:true}),credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(45000)});
+            const sentRoom=session?.token;consent.checked=false;generating=true;generate.disabled=true;genStatus.textContent="Generating a free pack…";
+            try{const response=await fetch("https://jon-apps-ai.vercel.app/api/game-bot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:genType,level:genLevel,topic:genTopic,consent:true}),credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(45000)});
               const data=await response.json();if(!response.ok)throw Error(typeof data.error==="string"?data.error:"Free generation unavailable.");if(data.provider!=="OpenRouter Free"||!data.pack||data.reviewRequired!==true)throw Error("Unexpected response. Nothing was saved.");
               if(!gen.isConnected||session?.token!==sentRoom)return;
               inp.value=JSON.stringify(data.pack,null,2);agree.checked=false;genStatus.textContent="Pack generated. Review the content and answers below, check the review box, then save it. Nothing has been shared yet.";inp.scrollIntoView({block:"nearest",behavior:"smooth"});
