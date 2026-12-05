@@ -22,10 +22,9 @@ function keys(obj,required,optional=[]) {
 export function validName(s) { ensure(typeof s==='string'&&s.trim().length>0&&s.length<=100,'Choose a name from 1 to 100 characters.');return s; }
 function sizeGuard(root) {
   let nodes=0;
-  const seen=new Set(),todo=[[root,0]];
+  const todo=[[root,0]];
   while(todo.length){const [v,d]=todo.pop();ensure(++nodes<100000&&d<100,'This project is too large or nested too deeply.');
     if(v===null||typeof v!=='object')continue;
-    ensure(!seen.has(v),'A project can only contain JSON data.');seen.add(v);
     ensure(Array.isArray(v)||plain(v),'Unknown project data.');
     for(const [k,child] of Object.entries(v)){ensure(!badKeys.has(k),'Unsupported field in project.');todo.push([child,d+1]);}
   }
