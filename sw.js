@@ -1,4 +1,4 @@
-const WORKER_VERSION = '2026-12-05-usability-v2';
+const WORKER_VERSION = '2026-12-05-chat-v2';
 const SNAPSHOT_PREFIX = 'family-arcade-snapshot-';
 const META_CACHE = 'family-arcade-snapshot-meta';
 const ACTIVE_KEY = new URL('__arcade_active_snapshot__', self.registration.scope).href;
@@ -672,4 +672,18 @@ self.addEventListener('message', event => {
 
 self.addEventListener('fetch', event => {
   event.respondWith(handleFetch(event));
+});
+
+// Notifications produced by the live chat page (not a background push service).
+self.addEventListener('notificationclick', event => {
+  const code = event.notification.data?.arcadeChatRoom;
+  if (typeof code !== 'string' || !/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return;
+  event.notification.close();
+  event.waitUntil((async () => {
+    const target = new URL('chat-room/index.html?room=' + code, self.registration.scope).href;
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const chat = windows.find(client => client.url === target);
+    if (chat) return chat.focus();
+    return self.clients.openWindow(target);
+  })());
 });

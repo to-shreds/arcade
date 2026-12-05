@@ -404,12 +404,12 @@ export class GenericRoomModel {
       if (action.image != null && room.game !== "chat") throw httpError(400, "Images can be shared in Arcade Chat rooms");
       const image = normalizeChatImage(action.image);
       const text = normalizeChatText(action.text, !!image);
-      const reply = room.chatFeatures === 2 && action.replyTo ? chatItem(room, action.replyTo) : null;
-      if (reply?.deletedAt) throw httpError(409,"That message has been deleted");
       const clientMessageId = action.clientMessageId;
       if (clientMessageId !== undefined && (typeof clientMessageId !== "string" || !/^[A-Za-z0-9_-]{12,64}$/.test(clientMessageId))) throw httpError(400, "Message identifier is invalid");
       // A retry after a dropped HTTP response must not append a second copy.
       if (clientMessageId && room.chat.some((message) => message.playerId === member.playerId && message.clientMessageId === clientMessageId)) return this.public(room, member.playerId, connectedPlayerIds);
+      const reply = room.chatFeatures === 2 && action.replyTo ? chatItem(room, action.replyTo) : null;
+      if (reply?.deletedAt) throw httpError(409,"That message has been deleted");
       const timestamp = Date.now();
       if (timestamp - Number(member.lastChatAt || 0) < CHAT_MIN_INTERVAL_MS) throw httpError(429, "Please wait a moment before sending another message");
       if (!member.chatWindowStartedAt || timestamp - member.chatWindowStartedAt >= CHAT_BURST_WINDOW_MS) {

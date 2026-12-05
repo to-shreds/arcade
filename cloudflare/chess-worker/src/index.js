@@ -419,7 +419,8 @@ export class ArcadeRoom {
         if (!member) throw Object.assign(new Error("Typing is unavailable"), {status:403});
         const now = Date.now();
         if (action.active && now - Number(attachment.lastTypingAt || 0) < 1200) return;
-        socket.serializeAttachment({...attachment, lastTypingAt: now});
+        if (!action.active && !attachment.typingActive) return;
+        socket.serializeAttachment({...attachment, typingActive: action.active, lastTypingAt: action.active ? now : attachment.lastTypingAt});
         const payload = JSON.stringify({type:"chat-typing",playerId:member.playerId,active:action.active});
         for (const peer of this.state.getWebSockets()) {
           if (peer === socket || peer.readyState !== WebSocket.OPEN) continue;
