@@ -201,6 +201,8 @@ try {
   await b.waitForFunction(()=>window.__room?.gameBot?.type==='madlibs');
   await b.locator('#gameBotBtn').click();
   await b.waitForFunction(()=>document.querySelector('#extraContent').textContent.includes('Waiting for Alice'));
+  // Game start and answer use the same 150 ms per-member action rate limit.
+  await wait(220);
   await a.locator('#botCustomAnswer').fill('banana robot');
   await a.locator('#extraContent button').filter({hasText:/^Use$/}).click();
   await b.waitForFunction(()=>window.__room?.gameBot?.number===2&&window.__room?.gameBot?.canAnswer);
