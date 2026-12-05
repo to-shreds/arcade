@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-chat-web-push.2",
-  "generatedAt": "2026-12-05T23:22:00.000Z",
-  "fileCount": 602,
-  "totalBytes": 37080627,
+  "version": "2.15.0-chat-in-app-alerts.1",
+  "generatedAt": "2026-12-05T23:45:00.000Z",
+  "fileCount": 603,
+  "totalBytes": 37103110,
   "files": [
     {
       "path": "adventure/game.json",
@@ -47,13 +47,13 @@
     },
     {
       "path": "arcade-shell.css",
-      "bytes": 13798,
-      "sha256": "0444cc348814c80d5806b4993ef73075f755a8a9f12d728f34eb487add985c99"
+      "bytes": 15687,
+      "sha256": "1fdfcc2d47c3a8e5a8f3d16235f5d4feaf1049fb6e99c1d24ca9704ccf136c2b"
     },
     {
       "path": "arcade-shell.js",
-      "bytes": 85333,
-      "sha256": "91a81587a7cabf65ed1845922d5031eb82265b8e6e1419c757042c257ff04869"
+      "bytes": 85951,
+      "sha256": "d26c28101a23a5a67f626dc76e79aca0dc5d8246fae06fbff27a1d6402191f69"
     },
     {
       "path": "arcade-speech.js",
@@ -192,8 +192,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 115358,
-      "sha256": "0e0babab44ddb3a4578283dcb16ffaad0d32ceee3fea316c14699872ef0faf9c"
+      "bytes": 118453,
+      "sha256": "098e6184accb7271e4d0af612de06d9e96b365dbc5c587f2ae7d218b236be413"
     },
     {
       "path": "checkers/game.json",
@@ -724,6 +724,11 @@
       "path": "multiplayer/arcade-shell-core.mjs",
       "bytes": 15339,
       "sha256": "3e48cf39cfbe8bcb1980a8799e5d7cab8f1ef7f6fcacb4b1b9bfa7786c0f3e96"
+    },
+    {
+      "path": "multiplayer/chat-alerts.mjs",
+      "bytes": 16876,
+      "sha256": "30d12d81296e6d516ae3e58b42ffdd06bb489b65d829cf143fb39a55a0eab4bb"
     },
     {
       "path": "multiplayer/models/chat-game-bot.js",
@@ -2612,8 +2617,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 31882,
-      "sha256": "11f0d54dc9d5f0971a3f7886d71a3c3550f52937c37aa0952a57738806b8eb23"
+      "bytes": 31887,
+      "sha256": "51c074bee55d16d9f5c6c043472bd6fae4620ba039e33142e1233a97bdafa45b"
     },
     {
       "path": "tanks/battle-view.css",
