@@ -20,7 +20,7 @@ export function openStudio(container,options) {
   const owner='studio-'+(++nextStudioId),prefs=options.prefs??{}, activity=options.activity;
   const ui={recentBlocks:Array.isArray(prefs.recentBlocks)?[...prefs.recentBlocks]:[]};
   let flowId=history.project.workflows[0].id,tab='workflow',runtime,driver,board,debuggerView;
-  let disposed=false,wasArmed=false,checkSerial=0,revision=0,activePrompt='',highlight=null,lastDebugPaint=0,recentSignature=JSON.stringify(ui.recentBlocks);
+  let disposed=false,wasArmed=false,checkSerial=0,revision=0,activePrompt='',highlight=null,lastDebugPaint=0,lastFollowed=null,recentSignature=JSON.stringify(ui.recentBlocks);
   let currentSpeed=speeds.some(s=>s.id===prefs.speed)?prefs.speed:'normal';
   const root=el('section',{class:'automation-studio','aria-label':'Automation Lab workbench'});
   const title=el('h1',{},history.project.name);
@@ -73,7 +73,16 @@ export function openStudio(container,options) {
       actions.append(checkBtn);
     }
     if(copyButton)actions.append(copyButton);
-    if(options.onRestart)actions.append(action('Restart exercise',()=>options.onRestart()));
+    if(options.onRestart)actions.append(action('Restart exercise',async()=>{
+      const originalRevision=revision;
+      driver.stop();audio.stop();
+      try{
+        const fresh=await options.onRestart();
+        if(disposed||originalRevision!==revision||!fresh)return;
+        if(edit(draft=>Object.assign(draft,structuredClone(fresh),{id:draft.id})))notify('Exercise restarted. Undo restores your edits.');
+        selectTab('workflow');
+      }catch(err){notify(note(err));}
+    }));
     const hints=[activity.hint,activity.moreHint].flat().filter(Boolean);
     if(hints.length){
       const help=el('details',{class:'studio-help'},el('summary',{},'Hint'),el('p',{},String(hints[0])));
@@ -90,7 +99,7 @@ export function openStudio(container,options) {
   const run=action('Run',()=>start(),{class:'studio-primary','data-run':true});
   const pause=action('Pause',()=>{audio.stop();driver.pause();});
   const resume=action('Resume',()=>{audio.prepare();driver.resume();});
-  const step=action('Step',()=>{if(runtime.status==='error')driver.reset();audio.prepare();driver.step();});
+  const step=action('Step',()=>{if(runtime.status==='error')driver.reset();if(runtime.status==='running')audio.stop();audio.prepare();driver.step();});
   const stop=action('Stop',()=>{driver.stop();audio.stop();},{class:'studio-stop','data-stop':true});
   const reset=action('Reset',()=>{driver.reset();audio.stop();audioCaption.hidden=true;});
   const speed=el('select',{'aria-label':'Execution speed'},...speeds.map(s=>el('option',{value:s.id},s.name)));speed.value=currentSpeed;
@@ -137,7 +146,10 @@ export function openStudio(container,options) {
     if(!wide.matches && tab==='workflow')selectTab('playground');
     audioFeedback.clear();audioCaption.hidden=true;audio.prepare();feedback.hidden=true;
     driver.run();
-    if(!wide.matches)deck.scrollIntoView({block:'nearest',behavior:'instant'});
+    if(!wide.matches){
+      if(runtime.prompts.length)revealOnPhone(promptArea);
+      else if(deck.getBoundingClientRect().top>innerHeight-140)revealOnPhone(tabs,true);
+    }
   }
   function refreshEditor(){
     if(disposed)return;
@@ -171,7 +183,7 @@ export function openStudio(container,options) {
     root.dataset.tab=tab;root.dataset.wide=String(wide.matches);
     for(const id of Object.keys(panels)){
       const selected=tab===id;
-      const paired=wide.matches&&['workflow','playground'].includes(tab)&&['workflow','playground'].includes(id);
+      const paired=wide.matches&&tab==='workflow'&&id==='playground';
       panels[id].hidden=!(selected||paired);tabButtons[id].setAttribute('aria-selected',String(selected));tabButtons[id].tabIndex=selected?0:-1;
     }
   }
@@ -190,6 +202,23 @@ export function openStudio(container,options) {
     if(!location||highlight||flowId!==location.workflowId)return;
     highlight=panels.workflow.querySelector('[data-block-id="'+CSS.escape(location.blockId)+'"]');
     if(highlight){highlight.classList.add('is-current');highlight.setAttribute('aria-current','step');}
+  }
+  function revealOnPhone(node,force=false){
+    if(wide.matches)return;
+    const rect=node.getBoundingClientRect(),toolbar=controls.getBoundingClientRect().height;
+    if(force||rect.top<toolbar||rect.bottom>innerHeight){
+      node.style.scrollMarginTop=(toolbar+8)+'px';
+      node.scrollIntoView({block:'start',behavior:'instant'});
+    }
+  }
+  function followStep(){
+    const location=runtime.location;
+    if(!runtime.armed||!location||panels.workflow.hidden||(runtime.status!=='paused'&&currentSpeed!=='slow'))return;
+    if(lastFollowed===location)return;
+    lastFollowed=location;
+    if(flowId===location.workflowId && panels.workflow.querySelector('[data-block-id="'+CSS.escape(location.blockId)+'"]'))return;
+    flowId=location.workflowId;ui.revealBlock=location.blockId;
+    renderWorkflow(panels.workflow,api());highlight=null;
   }
   function showPrompt(){
     const p=runtime.prompts[0];
@@ -218,6 +247,7 @@ export function openStudio(container,options) {
     actions.append(action('Cancel input',()=>driver.input(()=>runtime.cancelInput(p.id))));
     form.append(actions,error);
     promptArea.append(el('p',{class:'studio-context'},workflow+' asks'),title,form);
+    revealOnPhone(promptArea);
   }
   function update(force=false){
     if(disposed||!runtime)return;
@@ -232,7 +262,8 @@ export function openStudio(container,options) {
       wasArmed=armed;refreshEditor();
       if(!armed)audio.stop();
     }
-    board?.update();highlightLocation();showPrompt();
+    if(!panels.playground.hidden)board?.update();
+    followStep();highlightLocation();showPrompt();
     if(runtime.error){
       if(problem.hidden||problem.dataset.message!==runtime.error.message){
         problem.replaceChildren(el('strong',{},runtime.error.message));problem.dataset.message=runtime.error.message;

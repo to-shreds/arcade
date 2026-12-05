@@ -6,7 +6,10 @@ import { button, dialog, el } from './dom.mjs';
 
 const palette = { cyan:'#69e2ea', green:'#7de5a3', amber:'#ffd278', red:'#ff858a', blue:'#8ab4ff', purple:'#bc9cfa', pink:'#ff9fcd', white:'#f4f4f6' };
 const capitalize = value => value[0].toUpperCase() + value.slice(1);
-function label(title, input) { return el('label',{class:'studio-field'},el('span',{},title),input); }
+function label(title, input) {
+  input.setAttribute('aria-label',title);
+  return el('label',{class:'studio-field'},el('span',{},title),input);
+}
 function select(choices,initial,labels={}) {
   const input=el('select');
   for(const value of choices)input.append(el('option',{value},labels[value] ?? capitalize(value)));
@@ -125,10 +128,13 @@ function addTile(board,o,apiProvider,interact) {
   },{'data-object-control':true});
   control.append(name,face);
   tile.append(control);
-  let range=null,meter=null,picture=null;
+  let range=null,meter=null,picture=null,timerState=null;
   if(o.type==='slider'){
     range=el('input',{type:'range','aria-label':o.name,'data-object-slider':true});
-    range.addEventListener('input',()=>{if(apiProvider().runtime?.status==='running')interact(o.id,range.valueAsNumber);});
+    let changedOnPointer=false;
+    range.addEventListener('pointerdown',()=>{changedOnPointer=false;});
+    range.addEventListener('input',()=>{if(apiProvider().runtime?.status==='running'){changedOnPointer=true;interact(o.id,range.valueAsNumber);}});
+    range.addEventListener('click',()=>{if(!changedOnPointer&&apiProvider().runtime?.status==='running')interact(o.id,range.valueAsNumber);});
     tile.append(range);
   }
   if(o.type==='progress'){meter=el('progress',{'aria-label':o.name});tile.append(meter);}
@@ -138,14 +144,19 @@ function addTile(board,o,apiProvider,interact) {
   if(o.type==='light')graphic.classList.add('studio-lamp');
   if(o.type==='switch')graphic.classList.add('studio-toggle');
   if(o.type==='shape')graphic.classList.add('studio-shape');
-  if(o.type==='timer')text(graphic,'◷');
+  if(o.type==='timer'){
+    text(graphic,'◷');timerState=el('small',{class:'studio-object-state'});control.append(timerState);
+  }
   tile.addEventListener('dragstart',e=>{
     if(apiProvider().running||!e.dataTransfer){e.preventDefault();return;}
     e.dataTransfer.setData('application/x-automation-lab-object',o.id);e.dataTransfer.effectAllowed='move';
   });
-  let pictureKey=null;
+  let pictureKey=null,previousProps=null,previousStatus=null,previousTime='';
   return {tile,update(p,api){
     const rt=api.runtime,live=api.running,canPress=rt?.status==='running';
+    const time=o.type==='timer'?((rt?.property(o.id,'elapsed')??0).toFixed(1)+'/'+rt?.timers.get(o.id)?.state):'';
+    if(previousProps===p && previousStatus===rt?.status && previousTime===time)return;
+    previousProps=p;previousStatus=rt?.status;previousTime=time;
     tile.draggable=!live;
     tile.style.setProperty('--object-color',palette[p.color]);
     face.style.setProperty('--object-rotation',p.rotation+'deg');
@@ -161,13 +172,16 @@ function addTile(board,o,apiProvider,interact) {
       const seconds=rt?.property(o.id,'elapsed')??0;
       const elapsed=p.duration>0?Math.max(0,p.duration-seconds):seconds;
       shown=elapsed.toFixed(1)+' s';
+      const state=rt?.timers.get(o.id)?.state;
+      const reading=p.duration>0?'Remaining · '+seconds.toFixed(1)+' s elapsed':'Elapsed';
+      text(timerState,reading+(state&&live?' · '+capitalize(state):''));
     }else if(Object.hasOwn(p,'text'))shown=p.text;
     else if(Object.hasOwn(p,'value'))shown=String(p.value);
     else if(type==='shape')shown=capitalize(p.shape);
     else shown=capitalize(p.image);
     text(value,shown);
     tile.dataset.on=String(Boolean(p.on));
-    control.setAttribute('aria-label',live?(type==='button'?(p.text || o.name):o.name+' · '+shown):'Edit '+o.name);
+    control.setAttribute('aria-label',live?(type==='button'?(p.text && p.text!==o.name?o.name+' · '+p.text:o.name):o.name+' · '+shown):'Edit '+o.name);
     control.disabled=live && (!canPress||type==='slider');
     if(type==='switch'&&live)control.setAttribute('aria-pressed',String(p.on));else control.removeAttribute('aria-pressed');
     if(range){

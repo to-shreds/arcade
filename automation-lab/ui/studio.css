@@ -175,7 +175,7 @@
 .studio-history [data-trace-kind=error] button { border-color:#de948a; }
 .automation-studio [data-block-id].is-current { outline:2px solid #f3d888; outline-offset:1px; }
 @media(min-width:1000px) {
-  .automation-studio:is([data-tab=workflow],[data-tab=playground]) .studio-deck { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); align-items:start; }
+  .automation-studio[data-tab=workflow] .studio-deck { grid-template-columns:minmax(0,1.12fr) minmax(0,1fr); align-items:start; }
 }
 @media(max-width:550px) {
   .automation-studio { --studio-inset:8px; --studio-cell-height:82px; gap:8px; }
@@ -200,3 +200,5 @@
 }
 
 .studio-project-heading .studio-rename { padding:4px; background:transparent; font-size:1.1rem; }
+
+.studio-object-state { color:var(--muted,#bed0da); font-size:.7rem; font-weight:550; line-height:1.2; }

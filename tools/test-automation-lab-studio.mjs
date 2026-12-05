@@ -55,3 +55,58 @@ export async function studioLifecycle(page){
   assert.equal(Number.parseFloat(await clock.textContent()),0,'Leaving and reopening restores the initial timer state');
   await page.locator('[data-runtime-status]').filter({hasText:/^Ready$/}).waitFor();
 }
+
+export async function studioObjects(page,capture) {
+  const action=(name,within=page)=>within.getByRole('button',{name,exact:true});
+  const p=newProject('Object shelf','qa-objects');
+  const types=['button','switch','light','text','number','counter','timer','slider','progress','character','shape','image'];
+  p.objects=types.map((type,i)=>makeObject(type[0].toUpperCase()+type.slice(1),type,i,'obj-'+type));
+  p.objects[0].props.text='Move';
+  p.objects.find(o=>o.type==='text').props.text='Ready';
+  p.objects.find(o=>o.type==='progress').props.value=65;
+  const move=makeWorkflow('Move character',{type:'button',source:'obj-button'},'move-character');
+  const b=createBlock('move',p,'move');Object.assign(b.args,{target:'obj-character',x:1,y:1});move.blocks=[b];p.workflows.push(move);
+  const flip=makeWorkflow('Switch lamp',{type:'switch',source:'obj-switch'},'switch-lamp');
+  const lamp=createBlock('light',p,'light-switch');Object.assign(lamp.args,{target:'obj-light',value:{object:'obj-switch',property:'on'}});flip.blocks=[lamp];p.workflows.push(flip);
+  await action('Import project').click();
+  const modal=()=>page.getByRole('dialog').last();
+  await modal().getByLabel('Paste project JSON').fill(exportProject(p));
+  await action('Import copy',modal()).click();
+  await page.getByRole('tab',{name:'Playground',exact:true}).click();
+  const board=page.locator('[data-playground-board]');
+  const tile=type=>board.locator('[data-object-type="'+type+'"]').first();
+  assert.equal(await board.locator('[data-object-id]').count(),12);
+  for(const type of ['character','image'])assert(await tile(type).locator('img').evaluate(img=>img.complete&&img.naturalWidth>0));
+  await tile('light').getByRole('button').click();
+  await action('Remove',modal()).click();
+  await modal().getByRole('alert').filter({hasText:/Switch lamp/}).waitFor();
+  await modal().getByRole('button',{name:/Close Edit/}).click();
+  await tile('character').getByRole('button').click();
+  await action('Duplicate',modal()).click();
+  assert.equal(await board.locator('[data-object-type="character"]').count(),2);
+  const duplicate=board.locator('[data-object-name="Character copy"]');
+  await duplicate.getByRole('button').click();
+  await modal().getByLabel('Color',{exact:true}).selectOption('purple');
+  await modal().getByLabel('Rotation (degrees)').fill('45');
+  await modal().getByLabel('Picture').selectOption('rocket');
+  await action('Apply changes',modal()).click();
+  assert.match(await duplicate.locator('img').getAttribute('src'),/rocket\.png$/);
+  await duplicate.getByRole('button').click();await action('Remove',modal()).click();
+  assert.equal(await board.locator('[data-object-type="character"]').count(),1);
+  await action('Undo').click();await duplicate.waitFor();
+  await action('Run').click();
+  await tile('switch').getByRole('button').click();await tile('light').locator('[data-object-value]').filter({hasText:/^On/}).waitFor();
+  const original=board.locator('[data-object-id="obj-character"]');
+  const col=()=>original.locator('..').getAttribute('data-column');
+  const row=()=>original.locator('..').getAttribute('data-row');
+  assert.equal(await col(),'1');assert.equal(await row(),'2');
+  await tile('button').getByRole('button').click();assert.equal(await col(),'2');assert.equal(await row(),'3');
+  const slider=tile('slider').getByRole('slider');
+  await slider.focus();await page.keyboard.press('End');
+  assert.equal(await slider.inputValue(),'10');
+  if(capture)await capture(page,'playground-objects');
+  await action('Stop').click();await action('Reset').click();
+  assert.equal(await col(),'1');assert.equal(await row(),'2');
+  assert.match(await tile('light').innerText(),/Off/);
+  assert.equal(await slider.inputValue(),'0');
+}
