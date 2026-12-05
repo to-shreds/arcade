@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-tanks-chat-v2.3",
-  "generatedAt": "2026-12-05T20:58:00.000Z",
-  "fileCount": 601,
-  "totalBytes": 37006135,
+  "version": "2.15.0-chat-game-bot.3",
+  "generatedAt": "2026-12-05T21:35:00.000Z",
+  "fileCount": 602,
+  "totalBytes": 37062809,
   "files": [
     {
       "path": "adventure/game.json",
@@ -192,8 +192,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 78273,
-      "sha256": "7eafb9dbed1188619b5d57497e8656b47e157cb0b76fff87144fd79d6b53005d"
+      "bytes": 100193,
+      "sha256": "b952c6fba0ed635f11c0ce844e884de207fc055014224a51c2549135be54e8d9"
     },
     {
       "path": "checkers/game.json",
@@ -726,14 +726,19 @@
       "sha256": "3e48cf39cfbe8bcb1980a8799e5d7cab8f1ef7f6fcacb4b1b9bfa7786c0f3e96"
     },
     {
+      "path": "multiplayer/models/chat-game-bot.js",
+      "bytes": 34439,
+      "sha256": "5af0a5dbe3d4722950354cab1df5cc9ab18c055b6d47ff7de79b2d962ca0c8df"
+    },
+    {
       "path": "multiplayer/models/chess-engine.js",
       "bytes": 17400,
       "sha256": "da311b34472dec92c627081600f39abe42df0f4d21a47403d05789b7d4a7ed58"
     },
     {
       "path": "multiplayer/models/generic-room-model.js",
-      "bytes": 31162,
-      "sha256": "910499e79e2da85b3045e2544a7c7a069a9f6c2b4404fef072d53bea776ea0b6"
+      "bytes": 31476,
+      "sha256": "d4187695d952a338a241ed8ba976d1ad3b6a792922f96a7cd5ce780a80767c0f"
     },
     {
       "path": "multiplayer/models/generic-transition-validators.js",
@@ -2607,8 +2612,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 29724,
-      "sha256": "ed915afd71bc51d86fcdafd3164782dc7e3fa08fc327e9bf91a596378646ff66"
+      "bytes": 29725,
+      "sha256": "a9a991020877abfc924d16a38cb0b33671c88ae1c2f859df8435a8d744edb33a"
     },
     {
       "path": "tanks/battle-view.css",
