@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab.2",
-  "generatedAt": "2026-12-05T22:01:11.073Z",
+  "version": "2.15.0-automation-lab.3",
+  "generatedAt": "2026-12-05T22:17:47.798Z",
   "fileCount": 656,
-  "totalBytes": 37384567,
+  "totalBytes": 37387420,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2882,8 +2882,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 29726,
-      "sha256": "ede061012cda7036295f942d2870cad5f568d34124b6d17bba8d827d68ce662b"
+      "bytes": 32579,
+      "sha256": "b55c91a0833b18deb47016393a80918a89db5d3b9526c37df5ff094894fd6020"
     },
     {
       "path": "tanks/battle-view.css",

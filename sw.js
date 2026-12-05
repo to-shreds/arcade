@@ -1,4 +1,4 @@
-const WORKER_VERSION = '2026-12-05-automation-lab-v2';
+const WORKER_VERSION = '2026-12-05-automation-lab-v3';
 const SNAPSHOT_PREFIX = 'family-arcade-snapshot-';
 // Keep new snapshots outside the prefix swept by older worker generations.
 const SCOPED_SNAPSHOT_PREFIX = 'family-arcade-offline-v2-' + encodeURIComponent(self.registration.scope) + '|';
