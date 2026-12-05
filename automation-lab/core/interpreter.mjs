@@ -10,8 +10,12 @@ export function newTask(workflow,event,cause) {
   invocation(task,workflow);return task;
 }
 export function currentCall(task) { return task.stack.findLast(f=>f.kind==='call')?.workflow; }
-function loopFrame(task) {
-  for(let i=task.stack.length-1;i>=0;i--){const f=task.stack[i];if(f.kind==='call')break;if(f.kind==='loop')return f;}
+function loopFrame(task,type) {
+  for(let i=task.stack.length-1;i>=0;i--){
+    const frame=task.stack[i];
+    if(frame.kind==='call')break;
+    if(frame.kind==='loop'&&(!type||frame.block.type===type))return frame;
+  }
 }
 function context(run,task) {
   const ctx={
@@ -26,9 +30,12 @@ function context(run,task) {
     e:expr=>evaluate(expr,{random:run.random,variable:ctx.v,property:ctx.get,special(key){
       if(key==='event')return copy(task.event.value);
       if(key==='clock')return run.clock.now/1000;
-      const f=loopFrame(task);ensure(f,'This value needs a surrounding loop.');
-      if(key==='iteration')return f.iteration;
-      ensure(f.block.type==='each','Current item needs a For each loop.');return f.items[f.iteration-1];
+      if(key==='iteration'){
+        const enclosing=loopFrame(task);ensure(enclosing,'Current iteration needs a surrounding loop.');
+        return enclosing.iteration;
+      }
+      const each=loopFrame(task,'each');ensure(each,'Current item needs a For each loop.');
+      return each.items[each.iteration-1];
     }}),
     branch(b){
       const options=[{when:b.args.condition,body:b.body},...b.elseIf];
@@ -51,7 +58,7 @@ function context(run,task) {
     },
     wait(seconds){
       number(seconds);ensure(seconds>=0&&seconds<=86400,'Wait needs 0 to 86,400 seconds.');
-      const ms=Math.round(seconds*1000);if(ms>0)task.cause={steps:0};
+      const ms=seconds===0?0:Math.max(1,Math.round(seconds*1000));
       task.waiting=true;run.scheduler.later(run.clock.now+ms,'wake',task);
       run.record('wait','Wait '+seconds+' seconds',task,{seconds});
     },
@@ -77,6 +84,9 @@ export function executeOne(run,task) {
     if(frame.kind==='call'||(frame.kind==='sequence'&&frame.index>=frame.blocks.length)){task.stack.pop();continue;}
     const b=frame.kind==='loop'?frame.block:frame.blocks[frame.index++];
     task.blockId=b.id;run.location={workflowId:currentCall(task).id,blockId:b.id};
+    // A serial self-trigger can enqueue its next invocation before it waits.
+    // Count immediate work across that lineage only while virtual time is stationary.
+    if(task.cause.time!==run.clock.now){task.cause.time=run.clock.now;task.cause.steps=0;}
     ensure(++task.cause.steps<=limits.immediate,'This workflow keeps running without waiting. Check its loops and events.');
     if(frame.kind==='loop'){
       let again=true;
@@ -87,7 +97,7 @@ export function executeOne(run,task) {
       }
       if(!again){task.stack.pop();run.record('loopEnd','Finished loop',task);return true;}
       frame.iteration++;
-      run.record('iteration','Iteration '+frame.iteration+(frame.total!==undefined?' of '+frame.total:''),task,{iteration:frame.iteration,loopType:b.type});
+      run.record('iteration','Iteration '+frame.iteration+(frame.total!==undefined?' of '+frame.total:''),task,{iteration:frame.iteration,loopType:b.type,loopDepth:task.stack.filter(f=>f.kind==='loop').length});
       task.stack.push(seq(b.body));return true;
     }
     run.record('instruction',blocks[b.type].label,task,{type:b.type});

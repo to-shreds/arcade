@@ -38,7 +38,9 @@ export class Runtime {
   }
   fail(error,task){
     const info={message:error.message,blockId:task?.blockId??null,workflowId:task?(currentCall(task)?.id??task.root):null};
-    this.record('error',info.message,task);this.stop();this.status='error';this.error=info;
+    // A trace observer can itself report an error. It must never prevent cancellation.
+    try{this.record('error',info.message,task);}catch{}
+    this.stop();this.status='error';this.error=info;
   }
   variable(id){ensure(this.vars.has(id),'That variable no longer exists.');return copy(this.state.variables[id]);}
   property(id,key){
@@ -50,16 +52,18 @@ export class Runtime {
   elapsed(id){const t=this.timers.get(id);return t.elapsed+(t.state==='running'?this.clock.now-t.since:0);}
   setVar(id,value,task){
     const v=this.vars.get(id);ensure(v,'That variable no longer exists.');valueOf(v.type,value);
-    const changed=!same(this.state.variables[id],value);this.state.variables[id]=copy(value);
-    this.record('variable',v.name+' is now '+display(value),task,{target:id,value:copy(value),changed});
+    const changed=!same(this.state.variables[id],value);
     if(changed)this.enqueue('variable',id,value,task?.cause);
+    this.state.variables[id]=copy(value);
+    this.record('variable',v.name+' is now '+display(value),task,{target:id,value:copy(value),changed});
   }
   setProperty(id,key,value,task){
     const o=this.objects.get(id),props=this.state.objects[id];ensure(o&&own(props,key),'That object property no longer exists.');
     const next={...props,[key]:propertyValue(key,value)};validProps(o.type,next);
-    const changed=!same(props[key],value);this.state.objects[id]=next;
-    this.record('property',o.name+' '+key+' = '+display(value),task,{target:id,property:key,value,changed});
+    const changed=!same(props[key],value);
     if(changed&&((o.type==='slider'&&key==='value')||(o.type==='switch'&&key==='on')))this.enqueue(o.type,id,value,task?.cause);
+    this.state.objects[id]=next;
+    this.record('property',o.name+' '+key+' = '+display(value),task,{target:id,property:key,value,changed});
   }
   output(id,value,task){
     const o=this.objects.get(id);const key=o.type==='text'?'text':'value';
@@ -69,17 +73,23 @@ export class Runtime {
   controlTimer(id,action,task){
     const t=this.timers.get(id);ensure(t,'That timer no longer exists.');
     if(action==='start'&&t.state==='running')return;
+    if(action==='pause'&&t.state!=='running')return;
     this.scheduler.cancel('timer:'+id);const elapsed=this.elapsed(id);
     if(action==='start'){
-      t.elapsed=t.state==='paused'?elapsed:0;t.since=this.clock.now;t.state='running';
-      const duration=this.property(id,'duration')*1000;
-      if(duration>0)this.scheduler.later(this.clock.now+Math.max(0,Math.round(duration-t.elapsed)),'timer',id,'timer:'+id);
+      const startingElapsed=t.state==='paused'?elapsed:0;
+      const seconds=this.property(id,'duration');
+      if(seconds>0){
+        const length=Math.max(1,Math.round(seconds*1000));
+        this.scheduler.later(this.clock.now+Math.max(0,length-startingElapsed),'timer',id,'timer:'+id);
+      }
+      t.elapsed=startingElapsed;t.since=this.clock.now;t.state='running';
     }else{t.elapsed=action==='reset'?0:elapsed;t.state=action==='pause'?'paused':'stopped';}
     this.record('timer',this.objects.get(id).name+' · '+action,task,{target:id,action});
   }
   interval(w){this.scheduler.later(this.clock.now+Math.round(w.trigger.seconds*1000),'interval',w,'interval:'+w.id);}
-  enable(id,on){if(this.enabled.get(id)===on)return;this.enabled.set(id,on);const w=this.flows.get(id);
+  enable(id,on){if(this.enabled.get(id)===on)return;const w=this.flows.get(id);
     if(w.trigger.type==='interval'){this.scheduler.cancel('interval:'+id);if(on)this.interval(w);}
+    this.enabled.set(id,on);
   }
   enqueue(type,source='',value=true,cause={steps:0}){
     if(!this.armed)return;this.scheduler.later(this.clock.now,'event',{type,source,value:copy(value),cause});
@@ -99,6 +109,11 @@ export class Runtime {
   ask(task,args,evaluate){
     const question=string(evaluate(args.question)),choices=args.kind==='selection'?list(evaluate(args.choices)):[];
     ensure(args.kind!=='selection'||choices.length,'Add at least one choice.');
+    const destination=this.vars.get(args.variable);
+    if(args.kind==='selection'){
+      try{for(const choice of choices)valueOf(destination.type,choice);}
+      catch{throw new Error('Every choice must fit '+destination.name+', a '+destination.type+' variable.');}
+    }else ensure(destination.type===args.kind,'This question needs a '+args.kind+' variable to hold the answer.');
     const id=this.epoch+'-'+(++this.promptNumber);
     const prompt={id,workflowId:currentCall(task).id,blockId:task.blockId,kind:args.kind,question,choices:copy(choices),variable:args.variable,task};
     task.waiting=true;this.prompts.push(prompt);this.record('input',question,task,{inputKind:args.kind});
@@ -109,8 +124,16 @@ export class Runtime {
     const i=this.prompts.findIndex(p=>p.id===id);if(i<0||!this.armed)return false;
     const p=this.prompts[i];if(p.kind==='selection')ensure(p.choices.some(x=>same(x,value)),'Choose one of the offered answers.');
     else valueOf(p.kind,value);
-    valueOf(this.vars.get(p.variable).type,value);this.prompts.splice(i,1);p.task.cause={steps:0};this.setVar(p.variable,value,p.task);
-    this.scheduler.later(this.clock.now,'wake',p.task);return true;
+    valueOf(this.vars.get(p.variable).type,value);
+    // Check space for both the variable notification and the wake before consuming the prompt.
+    // Invalid user answers remain recoverable. Exhausted scheduler space ends the run.
+    const slots=same(this.state.variables[p.variable],value)?1:2;
+    try{
+      ensure(this.scheduler.events.length+slots<=limits.queue,'Too many events are waiting to accept this answer. Check for repeated events.');
+      this.prompts.splice(i,1);p.task.cause={steps:0};this.setVar(p.variable,value,p.task);
+      this.scheduler.later(this.clock.now,'wake',p.task);
+    }catch(error){this.fail(error,p.task);return false;}
+    return true;
   }
   cancelInput(id){const i=this.prompts.findIndex(p=>p.id===id);if(i<0)return;const [p]=this.prompts.splice(i,1);p.task.stack.length=0;p.task.waiting=false;this.scheduler.ready.push(p.task);}
   admit(w,event){
@@ -124,8 +147,13 @@ export class Runtime {
   deliver(entry){
     if(entry.kind==='wake'){entry.data.waiting=false;this.scheduler.ready.push(entry.data);return;}
     if(entry.kind==='interval'){const w=entry.data;if(this.enabled.get(w.id)){this.admit(w,{value:true,cause:{steps:0}});this.interval(w);}return;}
-    if(entry.kind==='timer'){const id=entry.data,t=this.timers.get(id);t.elapsed=this.elapsed(id);t.state='finished';this.enqueue('timer',id,t.elapsed/1000);return;}
-    const event=entry.data;
+    if(entry.kind==='timer'){
+      const id=entry.data,t=this.timers.get(id);t.elapsed=this.elapsed(id);t.state='finished';
+      this.dispatch({type:'timer',source:id,value:t.elapsed/1000,cause:{steps:0}});return;
+    }
+    this.dispatch(entry.data);
+  }
+  dispatch(event){
     for(const w of this.flows.values()){
       const t=w.trigger;if(!this.enabled.get(w.id)||t.type!==event.type||t.type==='manual'||t.type==='interval')continue;
       if((t.source??t.name??'')===event.source)this.admit(w,event);
@@ -157,13 +185,20 @@ export class Runtime {
     ensure(Number.isFinite(target)&&target>=this.clock.now,'Virtual time must move forward.');
     if(this.status!=='running')return true;
     for(let i=0;i<limit;i++)if(!this.tick(target)){if(this.status==='running')this.clock.advanceTo(target);return true;}
+    if(this.status!=='running')return true;
+    if(!this.scheduler.ready.length&&this.scheduler.nextTime()>target){this.clock.advanceTo(target);return true;}
     return false;
   }
   advance(ms=0,limit=150000){
     ensure(Number.isFinite(ms)&&ms>=0,'Advance by a positive duration.');
     ensure(this.pump(this.clock.now+ms,limit),'This test reached its instruction budget.');return this;
   }
-  step(){if(this.status==='idle'||this.status==='stopped')this.run();this.pause();if(this.status==='paused')this.tick(Infinity);}
+  step(){if(this.status==='idle'||this.status==='stopped')this.run();this.pause();
+    if(this.status==='paused'){
+      if(this.tick(this.clock.now))return;
+      const due=this.scheduler.nextTime();
+      if(Number.isFinite(due))this.tick(due);
+    }}
 }
 export const createRuntime=(project,options)=>new Runtime(project,options);
 
