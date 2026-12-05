@@ -187,7 +187,7 @@ export function renderVariables(container,api) {
     const row=node('section','ed-variable');
     row.dataset.variableId=v.id;
     if(changed.has(v.id))row.classList.add('is-changed');
-    const title=node('div','ed-variable-title',node('strong','',v.name),node('span','ed-type',v.type));
+    const title=node('div','ed-variable-title',node('strong','',v.name),node('span','ed-type',v.type),node('small','ed-recent-change','Recently changed'));
     const current=node('output','ed-variable-value',display(live&&Object.hasOwn(live,v.id)?live[v.id]:v.initial));
     current.dataset.variableValue=v.id;current.setAttribute('aria-label',v.name+' current value');
     row.append(title,current,node('small','ed-note','Starting value · '+display(v.initial)));

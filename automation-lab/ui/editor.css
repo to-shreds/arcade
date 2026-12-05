@@ -128,3 +128,7 @@
 
 .ed-deferred-expression { min-width:0; border-inline-start:2px solid #8298d7; padding-inline-start:.3rem; }
 .ed-deferred-expression summary { min-height:44px; box-sizing:border-box; padding:.55rem .16rem; cursor:pointer; overflow-wrap:anywhere; }
+
+.ed-recent-change { display:none; }
+.ed-variable.is-changed .ed-recent-change { display:inline; color:#ffe49b; }
+.ed-block.is-current > .ed-block-bar .ed-sequence-number::before { content:"▶ "; }
