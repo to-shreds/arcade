@@ -179,6 +179,51 @@ try {
   await b.waitForFunction(id=>window.__room.chat.find(m=>m.id===id)?.text==='Edited message',newId);
   assert.equal(await b.locator('[data-message-key="'+newId+'"] .messageText').textContent(),'Edited message');
   report.checks.push('Real expanded chat emoji, typing, style, reaction, reply and edit across two clients');
+
+  await a.locator('#gameBotBtn').click();
+  await a.locator('[data-game="madlibs"]').click();
+  await a.locator('#botLevel').selectOption('grade2');
+  await a.locator('#botMode').selectOption('turns');
+  await a.locator('summary').filter({hasText:'Grown-up content settings'}).click();
+  await a.locator('summary').filter({hasText:'Generate bonus content with OpenRouter Free'}).click();
+  let aiCalls=0;
+  await a.route('https://jon-apps-ai.vercel.app/api/game-bot',async route=>{const req=route.request();if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, content-type'}});return}aiCalls++;assert.deepEqual(req.postDataJSON(),{type:'madlibs',level:'grade2',topic:'mixed',consent:true});assert.equal(req.headers().authorization,'Bearer '+ 'x'.repeat(32));await route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({provider:'OpenRouter Free',reviewRequired:true,pack:{type:'madlibs',level:'grade2',stories:[{title:'Bonus story',slots:['animal','food','adjective','object'],template:'A {0} ate {1} in a {2} {3}.'}]}})})});
+  await a.locator('#botGenerateFree').click();assert.equal(aiCalls,0);
+  await a.locator('#botAiToken').fill('x'.repeat(32));await a.locator('#botAiConsent').check();await a.locator('#botGenerateFree').click();await a.waitForFunction(()=>document.querySelector('#botAiStatus')?.textContent.includes('Pack generated'));
+  assert.equal(aiCalls,1);assert.equal(await a.locator('#botAiToken').inputValue(),'');
+  assert.equal(await a.evaluate(()=>localStorage.getItem('arcade-chat-reviewed-game-pack-v1')),null);
+  await a.locator('#extraContent label').filter({hasText:'I am an adult and have checked all content and answers.'}).locator('input').check();
+  await a.locator('#extraContent button').filter({hasText:'Save reviewed pack'}).click();
+  assert.ok(await a.evaluate(()=>JSON.parse(localStorage.getItem('arcade-chat-reviewed-game-pack-v1'))['madlibs:grade2']));
+  report.checks.push('Adult token, consent, exact nonpersonal free-only request, explicit review and cached pack');
+  await a.locator('#extraContent button').filter({hasText:/^Start game$/}).click();
+  await a.waitForFunction(()=>window.__room?.gameBot?.type==='madlibs');
+  await b.waitForFunction(()=>window.__room?.gameBot?.type==='madlibs');
+  await b.locator('#gameBotBtn').click();
+  await b.waitForFunction(()=>document.querySelector('#extraContent').textContent.includes('Waiting for Alice'));
+  // Game start and answer use the same 150 ms per-member action rate limit.
+  await wait(220);
+  await a.locator('#botCustomAnswer').fill('banana robot');
+  await a.locator('#extraContent button').filter({hasText:/^Use$/}).click();
+  await b.waitForFunction(()=>window.__room?.gameBot?.number===2&&window.__room?.gameBot?.canAnswer);
+  for(let n=0;n<10;n++){
+    if(await a.evaluate(()=>window.__room.gameBot.phase==='finished'))break;
+    const active=await a.evaluate(()=>window.__room.gameBot.canAnswer)?a:b;
+    const step=await a.evaluate(()=>window.__room.gameBot.step);
+    await active.locator('#botAnswers button').first().click();
+    await a.waitForFunction(s=>window.__room.gameBot.step>s,step);
+    await b.waitForFunction(s=>window.__room.gameBot.step>s,step);
+    await wait(200);
+  }
+  await a.waitForFunction(()=>window.__room.gameBot.phase==='finished');
+  assert.match(await a.locator('#extraContent .botQuestion').textContent(),/banana robot/);
+  assert.equal(await b.evaluate(()=>window.__room.gameBot.summary),await a.evaluate(()=>window.__room.gameBot.summary));
+  await a.locator('#extraClose').click();await b.locator('#extraClose').click();
+  await a.locator('#messageInput').fill('Game Bot is fun!');
+  await a.locator('#sendBtn').click();
+  await b.waitForFunction(()=>window.__room.chat.at(-1)?.text==='Game Bot is fun!');
+  report.checks.push('Game Bot synchronized alternating Mad Libs, hidden story, custom word, finished result, normal chat resumes');
+
   assert.deepEqual(report.errors, []); report.passed = true;
   console.log(JSON.stringify(report,null,2));
 } finally {

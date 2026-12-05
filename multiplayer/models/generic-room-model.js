@@ -1,4 +1,5 @@
 import { randomToken, tokenHash } from "./room-model.js";
+import { applyGameBot, publicGameBot, publicGameBotSettings } from "./chat-game-bot.js";
 
 import { createGuessWhoState, applyGuessWhoAction, publicGuessWhoState } from "./guess-who-authority.js";
 import { createTanksState, applyTanksAction, publicTanksState } from "./tanks-authority.js";
@@ -353,7 +354,7 @@ export class GenericRoomModel {
       hostPlayerId: room.hostPlayerId,
       minPlayers: room.minPlayers,
       maxPlayers: room.maxPlayers,
-      ...(room.chatFeatures === 2 ? { chatFeatures: 2, roomName: room.roomName, locked: !!room.locked, pinnedMessageId: room.pinnedMessageId || null } : {}),
+      ...(room.chatFeatures === 2 ? { chatFeatures: 2, gameBotProtocol: 1, gameBot: publicGameBot(room, viewerPlayerId), gameBotSettings: publicGameBotSettings(room), roomName: room.roomName, locked: !!room.locked, pinnedMessageId: room.pinnedMessageId || null } : {}),
       playerId: viewer?.playerId || null,
       seat: viewer?.seat ?? null,
       members,
@@ -437,7 +438,9 @@ export class GenericRoomModel {
       if (hostOnly.includes(type) && room.hostPlayerId !== member.playerId) throw httpError(403,"Only the room host can do that");
       const stamp = Date.now();
       if (type !== "chat-read" && stamp - Number(member.lastChatActionAt || 0) < 150) throw httpError(429,"Please wait a moment");
-      if (type === "chat-style") {
+      if (type.startsWith("chat-bot-")) {
+        applyGameBot(room, member, action, connectedPlayerIds);
+      } else if (type === "chat-style") {
         member.style = chatStyle(action.style);
       } else if (type === "chat-read") {
         const target = chatItem(room, action.messageId);
