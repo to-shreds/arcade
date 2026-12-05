@@ -69,7 +69,7 @@ try{
  assert.ok((await page.locator("#shellGameFrame").getAttribute("src")).includes("tic-tac-toe"));
  page.once("dialog",dialog=>dialog.accept());await page.locator("#arcadeChatBanner .arcade-chat-banner-action").click();
  await page.waitForFunction(code=>document.querySelector("#shellGameFrame")?.src.includes("resumeChat="+code),one.guest.code);
- const chat=page.frameLocator("#shellGameFrame");await chat.locator("#roomCode").waitFor({state:"visible"});assert.equal(await chat.locator("#roomCode").textContent(),one.guest.code);
+ const chat=page.frameLocator("#shellGameFrame");await chat.locator("#roomView").waitFor({state:"visible"});assert.equal(await chat.locator("#roomCode").textContent(),one.guest.code);
  await page.waitForFunction(code=>JSON.parse(localStorage.getItem("arcadeChat_unread_v1")||"{}")[code]?.unread===0,one.guest.code);
  assert.equal((await request(one.path+"/state",undefined,one.host.token)).room.members.length,2);
  await chat.locator("#homeBtn").click();await page.waitForFunction(()=>!document.querySelector("#shellGameFrame"));
