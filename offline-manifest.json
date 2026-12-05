@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-chat-in-app-alerts.3",
+  "version": "2.15.0-chat-in-app-alerts.4",
   "generatedAt": "2026-12-05T23:47:00.000Z",
   "fileCount": 603,
-  "totalBytes": 37101808,
+  "totalBytes": 37101861,
   "files": [
     {
       "path": "adventure/game.json",
@@ -727,8 +727,8 @@
     },
     {
       "path": "multiplayer/chat-alerts.mjs",
-      "bytes": 17724,
-      "sha256": "707b1a811112717b91cc5f5bb360928dfa56a9a590c9422f7b6f6b11915822ff"
+      "bytes": 17777,
+      "sha256": "4f1621a373410320196051ef159768729df81effc139a6ade0590e816c2d5fb3"
     },
     {
       "path": "multiplayer/models/chat-game-bot.js",

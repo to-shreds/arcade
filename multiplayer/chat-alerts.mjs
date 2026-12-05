@@ -106,7 +106,7 @@ export class ArcadeChatAlerts{
   }
   start(){
     if(this.started)return;this.started=true;
-    this.observer=new MutationObserver(()=>this.renderBadge());if(this.shell.grid)this.observer.observe(this.shell.grid,{childList:true});
+    if(typeof window.MutationObserver==="function"&&this.shell.grid){this.observer=new window.MutationObserver(()=>this.renderBadge());this.observer.observe(this.shell.grid,{childList:true})}
     const wake=()=>this.contextChanged();
     for(const type of ["arcade:game-opened","arcade:game-closed","online","offline","pageshow"])window.addEventListener(type,wake);
     window.addEventListener("storage",event=>{

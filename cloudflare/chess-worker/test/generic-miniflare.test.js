@@ -386,13 +386,13 @@ test("authenticated chat summary counts retained unread messages without joining
  const summary=async user=>(await(await request(root+"/chat-summary",undefined,user.token)).json());
  const denied=await request(root+"/chat-summary",undefined,"invalid-token");assert.equal(denied.status,401);
  const initial=await summary(guest);assert.deepEqual(initial,{ok:true,code:host.code,playerId:guest.playerId,title:"Arcade Chat",unread:0,latestIncoming:0,readThrough:0,revision:guest.room.revision});
- const sent=await(await request(root+"/actions",{type:"chat",text:"private message"},host.token)).json();
+ const sent=await(await request(root+"/actions",{type:"chat",text:"private message"},host.token)).json();assert.equal(sent.ok,true,JSON.stringify(sent));
  const after=await summary(guest);assert.equal(after.unread,1);assert.equal(after.latestIncoming,1);assert.equal(JSON.stringify(after).includes("private message"),false);
  assert.equal((await summary(host)).unread,0);
  const read=await request(root+"/actions",{type:"chat-read",messageId:sent.room.chat.at(-1).id},guest.token);assert.equal(read.status,200);
  assert.equal((await summary(guest)).unread,0);assert.equal((await summary(guest)).latestIncoming,1);
- await new Promise(resolve=>setTimeout(resolve,180));
- const second=await(await request(root+"/actions",{type:"chat",text:"another secret"},host.token)).json();assert.equal((await summary(guest)).unread,1);
+ await new Promise(resolve=>setTimeout(resolve,400));
+ const second=await(await request(root+"/actions",{type:"chat",text:"another secret"},host.token)).json();assert.equal(second.ok,true,JSON.stringify(second));assert.equal((await summary(guest)).unread,1);
  await new Promise(resolve=>setTimeout(resolve,180));
  const deleted=await request(root+"/actions",{type:"chat-delete",messageId:second.room.chat.at(-1).id},host.token);assert.equal(deleted.status,200);
  assert.equal((await summary(guest)).unread,0);
