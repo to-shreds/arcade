@@ -54,7 +54,7 @@ function testContext(submission){
     const probe={runtime,press(role,value){runtime.interact(getObject(role).id,value);return settle();},tap(){runtime.interact(null);return settle();},
       wait:settle,answer(value){ensure(runtime.prompts.length,'The workflow did not ask for an answer.');runtime.answer(runtime.prompts[0].id,value);return settle();},
       read:(role,property)=>runtime.property(getObject(role).id,property),variable:role=>runtime.variable(getVariable(role).id),
-      events:(kind,role)=>records.filter(e=>e.kind===kind&&(role===undefined||e.target===(objects.get(role)??variables.get(role))?.id)),
+      events:(kind,role)=>records.filter(e=>(kind===undefined||e.kind===kind)&&(role===undefined||e.target===(objects.get(role)??variables.get(role))?.id)),
       outputs:role=>probe.events('display',role).map(e=>e.value)};
     runtime.run();settle();return probe;
   }

@@ -34,6 +34,7 @@ function checkPoints(delays) {
       t.equal(scene.read('board', 'value'), n, 'Scoreboard after ' + n + ' presses');
       if (n === delays.length) break;
       scene.wait(delays[n]);
+      visible(t, scene, 'board', 'Scoreboard');
       t.equal(scene.read('board', 'value'), n, 'Score while waiting for the next press');
       scene.press('goal');
     }

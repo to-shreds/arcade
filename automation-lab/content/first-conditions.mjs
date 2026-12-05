@@ -47,6 +47,7 @@ function checkFloor(actions) {
     for (const [i, key] of actions.entries()) {
       scene.press(key);
       expected = Math.max(0, expected + (key === 'plus' ? 1 : -1));
+      visible(t, scene, 'screen', 'Number');
       t.equal(scene.variable('count'), expected, 'Count after press ' + (i + 1));
       t.equal(scene.read('screen', 'value'), expected, 'Number after press ' + (i + 1));
     }
@@ -76,6 +77,7 @@ export const conditionChallenges = [
       t.equal(scene.read('lamp', 'on'), false, 'Lamp before any presses');
       for (const [index, delay] of delays.entries()) {
         scene.wait(delay);
+        if (index >= 5) visible(t, scene, 'lamp', 'Lamp');
         t.equal(scene.read('lamp', 'on'), index >= 5, 'Lamp before press ' + (index + 1));
         scene.press('press');
         visible(t, scene, 'lamp', 'Lamp');

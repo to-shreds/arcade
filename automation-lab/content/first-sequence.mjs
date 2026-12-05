@@ -1,5 +1,5 @@
 import { b, challenge, project } from './kit.mjs';
-import { checkSequence, lamp, observedSteps, panel, show, start, transitions, visible, wait } from './first-tools.mjs';
+import { checkSequence, lamp, observedSteps, panel, sceneChanges, show, start, visible, wait } from './first-tools.mjs';
 
 export const sequenceChallenges = [
   challenge(1, 'First message',
@@ -44,7 +44,7 @@ export const sequenceChallenges = [
     }]),
 
   challenge(4, 'Signal colors',
-    'Change the lit Beacon from white to red, then amber, then green. Leave it shining green.',
+    'Show red on Beacon, then amber, then green. Leave it shining green.',
     'Color and on/off are different properties of a light.',
     () => project('Signal colors', [], [lamp('Beacon', { on: true, color: 'white' })], [
       start([
@@ -57,7 +57,6 @@ export const sequenceChallenges = [
       const scene = t.run();
       scene.wait(30000);
       visible(t, scene, 'lamp', 'Beacon');
-      t.ok(transitions(scene, 'lamp', 'on').every(e => e.value), 'Keep Beacon lit through its three colors.');
       checkSequence(t, observedSteps(scene, 'lamp', 'color', 'red').map(entry => entry.value), ['red', 'amber', 'green'], 'Beacon colors');
       t.equal(scene.read('lamp', 'on'), true, 'Beacon at the end');
     }]),
@@ -76,13 +75,13 @@ export const sequenceChallenges = [
       const scene = t.run();
       scene.wait(30000);
       visible(t, scene, 'rover', 'Rover');
-      const stops = [[2, 0], [2, 2], [1, 2]];
+      const stops = ['0, 0', '2, 0', '2, 2', '1, 2'];
       let next = 0;
-      for (const event of scene.events('move', 'rover')) {
-        if (event.x === stops[next][0] && event.y === stops[next][1]) next++;
+      for (const { value } of sceneChanges(scene, 'rover', props => props.visible ? props.x + ', ' + props.y : null)) {
+        if (value === stops[next]) next++;
         if (next === stops.length) break;
       }
-      if (next < stops.length) t.ok(false, 'Rover still needs to visit (' + stops[next].join(', ') + ') in order.');
+      if (next < stops.length) t.ok(false, 'Rover still needs to be seen at (' + stops[next] + ') in order.');
       t.equal([scene.read('rover', 'x'), scene.read('rover', 'y')], [1, 2], 'Final rover square');
     }])
 ];

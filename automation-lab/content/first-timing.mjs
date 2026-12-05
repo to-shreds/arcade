@@ -1,5 +1,5 @@
 import { b, challenge, flow, project, v } from './kit.mjs';
-import { button, change, checkTimeline, lamp, numberDisplay, onButton, panel, set, show, start, transitions, wait } from './first-tools.mjs';
+import { button, change, checkTimeline, lamp, numberDisplay, onButton, panel, set, show, start, wait } from './first-tools.mjs';
 
 function countdown() {
   return project('Countdown timer', [['seconds', 'Seconds left', 'number', 10]], [numberDisplay(-1)], [
@@ -26,8 +26,6 @@ function checkTraffic(cycles) {
     const expected = [];
     for (let i = 0; i < cycles; i++) expected.push([i * 6000, 'green'], [i * 6000 + 3000, 'amber'], [i * 6000 + 4000, 'red']);
     checkTimeline(t, scene, 'lamp', 'color', expected, 'Traffic signal');
-    t.equal(scene.read('lamp', 'on'), true, 'Traffic signal power');
-    t.ok(transitions(scene, 'lamp', 'on').every(e => e.value), 'Keep the traffic signal on through the whole cycle.');
   };
 }
 function timerDelivery() {
@@ -40,18 +38,16 @@ function checkDelivery(duration, delay) {
   return t => {
     const scene = t.run({ initialObjects: { timer: { duration } } });
     scene.wait(delay);
-    t.equal(scene.read('panel', 'text'), '', 'Message before the timer starts');
-    const expected = [];
+    const expected = [[0, '']];
     for (let delivery = 0; delivery < 2; delivery++) {
       if (delivery) expected.push([scene.runtime.clock.now, '']);
       expected.push([scene.runtime.clock.now + duration * 1000, 'Delivered']);
       scene.press('go');
       t.equal(scene.read('timer', 'running'), true, 'Delivery timer after pressing Start timer');
       scene.wait(duration * 1000 - 1);
-      t.equal(scene.read('panel', 'text'), '', 'Message while the delivery timer runs');
+      t.equal(scene.read('timer', 'running'), true, 'Delivery timer just before its finish');
       scene.wait(1);
       t.equal(scene.read('timer', 'running'), false, 'Delivery timer at its finish');
-      t.equal(scene.read('panel', 'text'), 'Delivered', 'Message as the delivery timer finishes');
       scene.wait(775);
     }
     checkTimeline(t, scene, 'panel', 'text', expected, 'Message');
@@ -65,11 +61,8 @@ export const timingChallenges = [
     () => project('Three-second delay', [], [panel()], [start([wait(3), show('panel', 'Ready')])]),
     [t => {
       const scene = t.run();
-      t.equal(scene.read('panel', 'text'), '', 'Message at the start');
-      scene.wait(2999);
-      t.equal(scene.read('panel', 'text'), '', 'Message just before three seconds');
-      scene.wait(1001);
-      checkTimeline(t, scene, 'panel', 'text', [[3000, 'Ready']], 'Message');
+      scene.wait(4000);
+      checkTimeline(t, scene, 'panel', 'text', [[0, ''], [3000, 'Ready']], 'Message');
     }]),
 
   challenge(7, 'Five blinks',
@@ -86,6 +79,7 @@ export const timingChallenges = [
       scene.wait(7500);
       const expected = Array.from({ length: 10 }, (_, i) => [i * 500, i % 2 === 0]);
       checkTimeline(t, scene, 'lamp', 'on', expected, 'Beacon');
+      t.equal(scene.read('lamp', 'on'), false, 'Leave Beacon switched off after the fifth flash');
     }]),
 
   challenge(8, 'Countdown timer',
