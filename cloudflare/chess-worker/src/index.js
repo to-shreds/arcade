@@ -2,6 +2,7 @@ import { handleRetroRequest } from "./retro-rooms.js";
 export { RetroRoom } from "./retro-rooms.js";
 import { RoomModel } from "../../../multiplayer/models/room-model.js";
 import { GenericRoomModel } from "../../../multiplayer/models/generic-room-model.js";
+import { ChatPush, PUSH_KEY_OBJECT } from "./chat-push.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 6;
@@ -110,6 +111,12 @@ export default {
     try {
       const retroResponse = await handleRetroRequest(request, env, cors);
       if (retroResponse) return retroResponse;
+      if (url.pathname === "/api/arcade/push-key" && request.method === "GET") {
+        const response = await arcadeRoomStub(env, PUSH_KEY_OBJECT).fetch("https://room.internal/push-keypair");
+        if (!response.ok) return json({ok:false,error:"Notification service unavailable"},503,cors);
+        const {publicKey}=await response.json();
+        return json({ok:true,publicKey},200,cors);
+      }
       if (url.pathname === "/api/arcade/rooms" && request.method === "POST") {
         const body = await readJson(request);
         if (!body || typeof body !== "object" || Array.isArray(body)) return json({ ok: false, error: "Request body must be an object" }, 400, cors);
@@ -132,7 +139,7 @@ export default {
         }
         return json({ ok: false, error: "Could not allocate a room code" }, 503, cors);
       }
-      const arcadeMatch = /^\/api\/arcade\/rooms\/([^/]+)(?:\/(join|state|actions|ws))?$/.exec(url.pathname);
+      const arcadeMatch = /^\/api\/arcade\/rooms\/([^/]+)(?:\/(join|state|actions|ws|push))?$/.exec(url.pathname);
       if (arcadeMatch) {
         const code = normalizeCode(arcadeMatch[1]);
         if (!code) return json({ ok: false, error: "Invalid room code" }, 400, cors);
@@ -151,6 +158,11 @@ export default {
         if (operation === "state" && request.method === "GET") {
           const response = await stub.fetch("https://room.internal/state", { headers: { authorization: `Bearer ${bearer(request) || ""}` } });
           return proxiedJson(response, cors);
+        }
+        if (operation === "push" && request.method === "POST") {
+          const body = await readJson(request,8192);
+          const response = await stub.fetch("https://room.internal/push",{method:"POST",headers:{authorization:"Bearer "+(bearer(request)||""),"content-type":"application/json"},body:JSON.stringify(body)});
+          return proxiedJson(response,cors);
         }
         if (operation === "actions" && request.method === "POST") {
           const body = await readJson(request);
@@ -328,10 +340,17 @@ export class ChessRoom {
 }
 
 export class ArcadeRoom {
-  constructor(state) {
+  constructor(state,env) {
     this.state = state;
     this.model = new GenericRoomModel(state.storage);
+    this.push = new ChatPush(state,env,this.model);
   }
+
+  async afterChatAction(action,room){
+    if(room?.chatFeatures!==2)return;
+    try{if(action.type==="chat")await this.push.onChat(room);else if(action.type==="leave"||action.type==="chat-kick")await this.push.revoke(room)}catch{console.warn("Arcade chat notification queue unavailable")}
+  }
+  async alarm(){await this.push.alarm()}
 
   connections() {
     const playerIds = new Set();
@@ -367,6 +386,9 @@ export class ArcadeRoom {
   async fetch(request) {
     const url = new URL(request.url);
     try {
+      // Internal only; the public Worker returns just the public VAPID key.
+      if (url.pathname === "/push-keypair" && request.method === "GET") return json(await this.push.keyPair());
+      if (url.pathname === "/push" && request.method === "POST") return json({ok:true,...await this.push.manage(bearer(request),await request.json())});
       if (url.pathname === "/create" && request.method === "POST") {
         const result = await this.model.create(await request.json());
         return json({ ok: true, ...result });
@@ -384,6 +406,7 @@ export class ArcadeRoom {
         const room = await this.model.act(bearer(request), action, this.connections());
         if (action.type === "leave") this.closePlayerSockets(room.playerId);
         if (action.type === "chat-kick") this.closePlayerSockets(action.playerId);
+        await this.afterChatAction(action,room);
         await this.broadcast();
         return json({ ok: true, room });
       }
@@ -434,6 +457,7 @@ export class ArcadeRoom {
       const room = await this.model.actAsPlayer(attachment.playerId, action, this.connections());
       if (action.type === "leave") this.closePlayerSockets(attachment.playerId);
       if (action.type === "chat-kick") this.closePlayerSockets(action.playerId);
+      await this.afterChatAction(action,room);
       await this.broadcast();
       if (action.type !== "leave") {
         try { socket.send(JSON.stringify({ type: "ack", version: room.version })); } catch {}
