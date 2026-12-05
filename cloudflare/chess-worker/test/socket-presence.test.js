@@ -54,3 +54,12 @@ for (const [Room, identity, otherIdentity, connected] of [
     assert.equal(failed.messages.length, 0);
   });
 }
+
+test("expanded Chat never broadcasts to revoked or unknown membership", async () => {
+  const valid = socket({playerId:"p_host"}), removed = socket({playerId:"p_guest"}), unknown = socket({playerId:"p_unknown"});
+  const room = new ArcadeRoom({storage:{},getWebSockets:()=>[valid,removed,unknown]});
+  room.model={async load(){return {chatFeatures:2,members:[{playerId:"p_host"},{playerId:"p_guest",leftAt:"now"}]}},public(){return {chat:"private"}}};
+  await room.broadcast();
+  assert.equal(valid.messages.length,1);assert.equal(removed.messages.length,0);assert.equal(unknown.messages.length,0);
+  assert.equal(removed.closes[0].code,1008);assert.equal(unknown.closes[0].code,1008);
+});

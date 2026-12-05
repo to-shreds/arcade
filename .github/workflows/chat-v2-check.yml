@@ -1,0 +1,26 @@
+name: Arcade Chat v2 focused checks
+on:
+  pull_request:
+    paths:
+      - 'chat-room/**'
+      - 'multiplayer/models/generic-room-model.js'
+      - 'cloudflare/chess-worker/**'
+      - '.github/workflows/chat-v2-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+        working-directory: cloudflare/chess-worker
+      - run: node --test cloudflare/chess-worker/test/chat-v2.test.js cloudflare/chess-worker/test/socket-presence.test.js cloudflare/chess-worker/test/chat-frontend.test.js cloudflare/chess-worker/test/chat-images.test.js cloudflare/chess-worker/test/generic-room-model.test.js multiplayer/nearby-room-service.test.js
+      - run: node tools/test-offline-runtime.mjs
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: node tools/test-chat-browser.mjs

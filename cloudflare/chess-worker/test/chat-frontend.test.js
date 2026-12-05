@@ -152,7 +152,7 @@ test("chat creation, safe message rendering, presence, and nickname changes work
     document.querySelector("#startName").value = "River";
     document.querySelector("#createBtn").click();
     await new Promise((resolve) => dom.window.setTimeout(resolve, 30));
-    assert.deepEqual(JSON.parse(calls[0].options.body), { game: "chat", username: "River", maxPlayers: 32 });
+    assert.deepEqual(JSON.parse(calls[0].options.body), { game: "chat", username: "River", maxPlayers: 32, chatProtocol: 2 });
     assert.equal(document.querySelector("#roomCode").textContent, "ABC234");
     assert.match(document.querySelector("#members").textContent, /River \(you\)/);
     assert.equal(document.querySelector(".presence").classList.contains("on"), true);
@@ -496,4 +496,22 @@ test("a delayed initial chat scroll cannot override a reader's newer scroll posi
     assert.equal(list.scrollTop, 100, "a reader moved before the delayed frame, so it must not scroll to the bottom");
     assert.equal(errors.length, 0, errors.map(error => error.message).join("\n"));
   } finally { dom.window.close(); }
+});
+
+test("emoji picker inserts multiple searchable emojis without OS keyboard",async()=>{
+  const expanded=room({chatFeatures:2,maxPlayers:null,roomName:"Family"});
+  const {dom,errors}=await loadChat(async()=>response({ok:true,code:"ABC234",token,room:expanded}));
+  try{const d=dom.window.document;d.querySelector("#startName").value="River";d.querySelector("#createBtn").click();await new Promise(r=>dom.window.setTimeout(r,30));d.querySelector("#emojiBtn").click();const search=d.querySelector("#emojiSearch");search.value="dinosaur";search.dispatchEvent(new dom.window.Event("input",{bubbles:true}));assert.equal(d.querySelector("#emojiGrid button").textContent,"🦖");d.querySelector("#emojiGrid button").click();d.querySelector("#emojiGrid button").click();assert.equal(d.querySelector("#messageInput").value,"🦖🦖");d.querySelector("#favoriteEmojiBtn").click();assert.deepEqual(JSON.parse(dom.window.localStorage.getItem("arcadeChat_favoriteEmoji")),["🦖"]);d.querySelector("#extraClose").click();assert.equal(d.querySelector("#extraOverlay").classList.contains("hidden"),true);assert.equal(errors.length,0,errors.map(e=>e.message).join("\n"))}finally{dom.window.close()}
+});
+test("typing indicators never become messages",async()=>{
+  const expanded=room({chatFeatures:2,maxPlayers:null,members:[...room().members,{playerId:"p_guest",username:"Sky",seat:1,connected:true}]});
+  const {dom,errors,sockets}=await loadChat(async()=>response({ok:true,code:"ABC234",token,room:expanded}));
+  try{const d=dom.window.document;d.querySelector("#startName").value="River";d.querySelector("#createBtn").click();await new Promise(r=>dom.window.setTimeout(r,30));sockets[0].onmessage({data:JSON.stringify({type:"chat-typing",playerId:"p_guest",active:true})});assert.match(d.querySelector("#typingBanner").textContent,/Sky is typing/);sockets[0].onmessage({data:JSON.stringify({type:"chat-typing",playerId:"p_guest",active:false})});assert.equal(d.querySelector("#typingBanner").textContent,"");assert.equal(d.querySelectorAll(".message").length,0);assert.equal(errors.length,0,errors.map(e=>e.message).join("\n"))}finally{dom.window.close()}
+});
+
+test("notification resume opens only a locally saved Internet membership",async()=>{
+  const saved={code:"ABC234",token,transport:"cloudflare"};
+  const calls=[];
+  const {dom,errors}=await loadChat(async(url,options)=>{calls.push({url,options});return response({ok:true,code:"ABC234",token,room:room({chatFeatures:2,maxPlayers:null})})},saved,{url:"https://to-shreds.github.io/arcade/chat-room/index.html?resumeChat=ABC234"});
+  try{await new Promise(r=>dom.window.setTimeout(r,30));assert.equal(calls.length,1);assert.deepEqual(JSON.parse(calls[0].options.body),{reconnectToken:token});assert.equal(dom.window.document.querySelector("#roomView").classList.contains("hidden"),false);assert.equal(errors.length,0)}finally{dom.window.close()}
 });

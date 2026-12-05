@@ -1,3 +1,7 @@
+# Arcade Chat v2 candidate (2026-12-05)
+
+Owner approved the full five-phase expansion. PR 29 is a partial implementation, not a production release. Preserve Tank Tactics and existing Nearby/game rooms. See [scope and continuation](docs/arcade-chat-v2.md). Syntax and isolated model smoke checks passed, not full CI or real browser validation. Actual closed-app push, global integration and permanent identities/history remain incomplete. No paid service or APK update.
+
 # Tank Tactics solo and usability (2026-12-05)
 
 The `2.15.0-tank-tactics.1` snapshot implements the Tank Tactics stress
