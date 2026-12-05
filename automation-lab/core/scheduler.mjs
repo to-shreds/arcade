@@ -21,5 +21,17 @@ export class Scheduler {
 export class Trace {
   constructor(observer){this.observe=observer;this.clear();}
   clear(){this.entries=[];}
-  add(entry){if(this.entries.length>=limits.trace)this.entries.shift();this.entries.push(entry);this.observe?.(entry);}
+  add(entry){
+    // The debugger retains a short preview. Scenario observers receive the original typed event.
+    const shorten=text=>text.length>240?text.slice(0,239)+'…':text;
+    const saved={...entry,message:shorten(entry.message)};
+    if(typeof entry.value==='string')saved.value=shorten(entry.value);
+    if(Array.isArray(entry.value)){
+      saved.value=entry.value.slice(0,12).map(item=>typeof item==='string'?shorten(item):item);
+      saved.itemCount=entry.value.length;
+    }
+    if(this.entries.length>=limits.trace)this.entries.shift();
+    this.entries.push(saved);
+    this.observe?.(entry);
+  }
 }
