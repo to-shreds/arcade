@@ -6,7 +6,7 @@ This report covers the pre-release activity. The SHA-specific QA handoff and ver
 
 | Area | Evidence |
 | --- | --- |
-| Engine, registry, editor model and curriculum | 243 individual Node tests, including execution coverage for all 40 instruction types, 35 expression operators and every trigger. The tests run the shipped interpreter. |
+| Engine, registry, editor model and curriculum | 299 individual Node tests, including execution coverage for all 40 instruction types, 35 expression operators and every trigger. The tests run the shipped interpreter. |
 | Challenges | All 50 references pass. Each challenge also accepts a different working solution and rejects a broken solution. Tests regenerate internal identifiers, vary input and time, enumerate gate inputs, and use controlled random sources. |
 | Fix It and Examples | All 15 original faults fail their behavior check and each repaired project passes. All 12 example projects run and pass their scenario checks. |
 | Scheduler | Repeated Run/Stop, multiple timers, shared state, simultaneous events, call depth, queued triggers, waiting for input, cancellation, an immediate runaway and more than 13,000 paced self-events. |
@@ -15,7 +15,7 @@ This report covers the pre-release activity. The SHA-specific QA handoff and ver
 | Local storage | Real IndexedDB transactions, concurrent tabs, rollback, quota exhaustion, recovery export, deletion and restoration. Denied access and unavailable speech also have explicit test cases. |
 | Offline distribution | A prior Arcade snapshot opens offline. A candidate update with a damaged file is rejected and the old snapshot opens again. A successful retry installs the new snapshot, which launches from a new tab without network access, runs a project, saves, returns Home and resumes. |
 | Portable package | A repeated build produces identical ZIP bytes. The test verifies CRC and per-file runtime hashes, extracts the ZIP, then launches a workflow and returns Home through the extracted Arcade shell. |
-| Windows packaging | The Windows x64 build cross-publishes and policy tests check its embedded child snapshot, permitted runtime files and text-only project transfer. The WebView2 smoke project compiles on Linux. |
+| Windows packaging | The Windows x64 build cross-publishes and policy tests check its embedded child snapshot, permitted runtime files and text-only project transfer. The smoke project compiled on Linux and the Windows CI runner executed native WebView2 successfully. |
 | Existing activities | Catalog, navigation, Android wrapper, activity-save, and Robot Workshop and Train Trouble integration have separate regression exercises. The handoff records exact runs and identifies any baseline failures. |
 
 The activity uses browser interaction tests with deterministic virtual time for grading. Browser touch emulation establishes layout and event behavior. A child’s first independent session, a physical Android device, installed offline voices, and physical Windows input and WebView2 still require direct observation.
@@ -26,6 +26,8 @@ The activity uses browser interaction tests with deterministic virtual time for 
 - A self-triggering workflow may continue across real waits. Immediate work and queue growth still have bounds. Overflow cancels outstanding input and wakes.
 - A nested ordinary Repeat retains access to the enclosing For each item. Between checks both bounds for compatible types.
 - Variable and event references remain stable after renaming. Imported data, expressions and serialized UTF-8 sizes are checked before execution.
+- Behavior checks now use the visible message, lit color, countdown, or position at the requested time. A hidden intermediate value no longer supplies a missing step. A correctly staged value counts when it actually appears.
+- Switch repairs exercise changes after startup. Timer, score and event repairs exercise different runs, inputs and elapsed times. Equivalent visible label updates and repeated presentations are covered.
 - Restarting an exercise is undoable and preserves progress. Reopening a library example starts from its original definition. Its edited copies remain in Saved projects.
 - A conflicting tab can recover its own draft as a separate project. A project still in memory after a failed save can be exported when leaving the Lab.
 - Changed variables and the current instruction have textual or shape indicators. Editing controls and dialogs stay reachable in short landscape.
