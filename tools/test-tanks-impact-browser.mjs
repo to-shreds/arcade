@@ -67,6 +67,9 @@ try{
  await page.waitForFunction(()=>TanksGame.getState()?.shotsTotal===1&&TanksGame.getDebug().animating,null,{timeout:10000});
  const after=await page.evaluate(()=>TanksGame.getState());
  assert.ok(after.lastShot.scoreGain[0]>50);
+ assert.match(await page.locator('#headline').innerText(),new RegExp(before.tanks[0].name+' fires'));
+ assert.equal(await page.locator('#score0').evaluate(el=>el.classList.contains('current')),true);
+ assert.equal(await page.locator('#weaponName').innerText(),'Cannon-BONK');
  assert.ok(after.tanks[1].x>before.tanks[1].x);
  assert.equal(after.tanks[1].movesLeft,4);
  assert.equal(await page.locator('#anglePlus').isDisabled(),true,'Steppers locked during a shot');
@@ -135,19 +138,19 @@ try{
  await page.locator('#moveLeft').click();
  await page.waitForFunction(()=>TanksGame.getState()?.lastMove?.to===45);
  assert.equal(await page.evaluate(()=>TanksGame.getState().tanks[0].movesLeft),3);
- await page.waitForFunction(()=>!TanksGame.getDebug().animating);
- await page.locator('#moveLeft').click();
- await page.waitForFunction(()=>document.getElementById('message').textContent.includes('already at the edge'));
+ await page.waitForFunction(()=>!TanksGame.getDebug().busy&&!TanksGame.getDebug().animating);
+ assert.equal(await page.locator('#moveLeft').isDisabled(),true);
+ assert.match(await page.locator('#moveNote').textContent(),/go farther left/);
  assert.equal(await page.evaluate(()=>TanksGame.getState().tanks[0].movesLeft),3);
  checks.push('Out-of-bounds movement stops at the boundary; no extra charge when already there');
  // Draw each scoring hit independently and continue after its projectile disappears.
  await page.evaluate(async()=>{
    const {createGame}=await import('./engine.js');
    const state=createGame({seed:345,terrainType:'flat'});
-   state.tanks[1].x=210;state.tanks[1].y=400;
+   state.tanks[1].x=600;state.tanks[1].y=400;
    if(!state.tanks[0].inventory.includes('cannonball'))state.tanks[0].inventory[0]='cannonball';
    ArcadeSave.getAdapter().restore({schema:1,mode:'hotseat',difficulty:'normal',game:state,
-     aims:[{angle:0,power:25,weaponId:'cannonball'}]});
+     aims:[{angle:8,power:70,weaponId:'cannonball'}]});
  });
  await page.locator('#fire').click();
  await page.waitForFunction(()=>TanksGame.getDebug().damageNumbers.length>0,null,{timeout:10000});
@@ -170,6 +173,12 @@ try{
  await page.waitForTimeout(1900);
  assert.ok(await number.count(),'The slow number persists past the previous 2.1-second lifetime');
  await page.screenshot({path:path.join(out,'damage-floating-to-screen-top.png')});
+ await page.setViewportSize({width:320,height:568});
+ await page.waitForFunction(()=>{
+   const r=document.querySelector('#damageFloats .damage-number')?.getBoundingClientRect();
+   return !!r&&r.left>0&&r.right<innerWidth;
+ });
+ assert.ok((await number.boundingBox()).x<second.x-100,'A live number reanchors when the battlefield rotates');
  checks.push('Readable damage number rises toward the whole screen ceiling');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(180);
