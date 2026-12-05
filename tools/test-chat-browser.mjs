@@ -139,6 +139,46 @@ try {
     await page.screenshot({path:out+'/'+name+'.png'});
   }
   report.checks.push('Desktop, mobile, 320 px narrow mobile and landscape controls fit, with rendered images');
+  // Expanded chat controls use the same real Worker and independent clients.
+  await a.setViewportSize({width:1100,height:750}); await b.setViewportSize({width:390,height:844});
+  await a.waitForFunction(() => window.__room?.chatFeatures===2);
+  assert.equal(await a.evaluate(()=>window.__room.maxPlayers),null);
+  await a.locator('#emojiBtn').click(); await a.locator('#emojiSearch').fill('dinosaur');
+  await a.locator('#emojiGrid button').click(); await a.locator('#emojiGrid button').click();
+  assert.equal(await a.locator('#messageInput').inputValue(),'🦖🦖');
+  await a.locator('#favoriteEmojiBtn').click();
+  await a.locator('#extraClose').click();
+  await a.locator('#messageInput').fill('Typing test 🦖');
+  await b.waitForFunction(() => document.querySelector('#typingBanner').textContent.includes('Alice'));
+  const count=await a.evaluate(()=>window.__room.chat.length);
+  await a.locator('#styleBtn').click();
+  await a.locator('#extraContent select').nth(0).selectOption('green');
+  await a.locator('#extraContent select').nth(1).selectOption('mono');
+  await a.locator('#extraContent select').nth(2).selectOption('large');
+  await a.locator('#extraContent button').filter({hasText:/^Save$/}).click();
+  await a.waitForFunction(()=>document.querySelector('#extraOverlay').classList.contains('hidden'));
+  await a.locator('#sendBtn').click();
+  await b.waitForFunction(n=>window.__room?.chat.length===n+1,count);
+  await b.waitForFunction(()=>!document.querySelector('#typingBanner').textContent);
+  assert.equal(await b.locator('.message .bubble[data-color=green][data-font=mono][data-size=large]').count(),1);
+  const newId=await a.evaluate(()=>window.__room.chat.at(-1).id);
+  await b.locator('[data-message-key="'+newId+'"] .messageMenu').click();
+  await b.locator('#extraContent button').filter({hasText:/^👍$/}).click();
+  await a.waitForFunction(id=>window.__room.chat.find(m=>m.id===id)?.reactions?.length===1,newId);
+  await wait(200);
+  await b.locator('[data-message-key="'+newId+'"] .messageMenu').click();
+  await b.locator('#extraContent button').filter({hasText:'Reply'}).click();
+  await b.locator('#messageInput').fill('Reply test');await b.locator('#sendBtn').click();
+  await a.waitForFunction(id=>window.__room.chat.at(-1)?.replyTo===id,newId);
+  assert.match(await a.locator('.messageReply').last().textContent(),/Typing test/);
+  await wait(200);
+  await a.locator('[data-message-key="'+newId+'"] .messageMenu').click();
+  await a.locator('#extraContent button').filter({hasText:/^Edit$/}).click();
+  await a.locator('#extraContent textarea').fill('Edited message');
+  await a.locator('#extraContent button').filter({hasText:'Save changes'}).click();
+  await b.waitForFunction(id=>window.__room.chat.find(m=>m.id===id)?.text==='Edited message',newId);
+  assert.equal(await b.locator('[data-message-key="'+newId+'"] .messageText').textContent(),'Edited message');
+  report.checks.push('Real expanded chat emoji, typing, style, reaction, reply and edit across two clients');
   assert.deepEqual(report.errors, []); report.passed = true;
   console.log(JSON.stringify(report,null,2));
 } finally {

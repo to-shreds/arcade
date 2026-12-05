@@ -358,7 +358,7 @@ export class ArcadeRoom {
     for (const socket of this.state.getWebSockets()) {
       if (socket.readyState !== WebSocket.OPEN) continue;
       const attachment = socket.deserializeAttachment() || {};
-      if (!room.members.some(member => member.playerId === attachment.playerId && !member.leftAt)) { try { socket.close(1008, "Membership ended"); } catch {} continue; }
+      if (room.chatFeatures === 2 && !room.members.some(member => member.playerId === attachment.playerId && !member.leftAt)) { try { socket.close(1008, "Membership ended"); } catch {} continue; }
       try { socket.send(JSON.stringify({ type: "state", room: this.model.public(room, attachment.playerId || null, presence) })); }
       catch { try { socket.close(1011, "Delivery failed"); } catch {} }
     }

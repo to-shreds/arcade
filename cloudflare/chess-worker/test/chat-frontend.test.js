@@ -508,3 +508,10 @@ test("typing indicators never become messages",async()=>{
   const {dom,errors,sockets}=await loadChat(async()=>response({ok:true,code:"ABC234",token,room:expanded}));
   try{const d=dom.window.document;d.querySelector("#startName").value="River";d.querySelector("#createBtn").click();await new Promise(r=>dom.window.setTimeout(r,30));sockets[0].onmessage({data:JSON.stringify({type:"chat-typing",playerId:"p_guest",active:true})});assert.match(d.querySelector("#typingBanner").textContent,/Sky is typing/);sockets[0].onmessage({data:JSON.stringify({type:"chat-typing",playerId:"p_guest",active:false})});assert.equal(d.querySelector("#typingBanner").textContent,"");assert.equal(d.querySelectorAll(".message").length,0);assert.equal(errors.length,0,errors.map(e=>e.message).join("\n"))}finally{dom.window.close()}
 });
+
+test("notification resume opens only a locally saved Internet membership",async()=>{
+  const saved={code:"ABC234",token,transport:"cloudflare"};
+  const calls=[];
+  const {dom,errors}=await loadChat(async(url,options)=>{calls.push({url,options});return response({ok:true,code:"ABC234",token,room:room({chatFeatures:2,maxPlayers:null})})},saved,{url:"https://to-shreds.github.io/arcade/chat-room/index.html?resumeChat=ABC234"});
+  try{await new Promise(r=>dom.window.setTimeout(r,30));assert.equal(calls.length,1);assert.deepEqual(JSON.parse(calls[0].options.body),{reconnectToken:token});assert.equal(dom.window.document.querySelector("#roomView").classList.contains("hidden"),false);assert.equal(errors.length,0)}finally{dom.window.close()}
+});

@@ -1,4 +1,4 @@
-const WORKER_VERSION = '2026-12-05-tanks-chat-v2';
+const WORKER_VERSION = '2026-12-05-tanks-chat-v2.3';
 const SNAPSHOT_PREFIX = 'family-arcade-snapshot-';
 const META_CACHE = 'family-arcade-snapshot-meta';
 const ACTIVE_KEY = new URL('__arcade_active_snapshot__', self.registration.scope).href;
@@ -680,7 +680,7 @@ self.addEventListener('notificationclick', event => {
   if (typeof code !== 'string' || !/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return;
   event.notification.close();
   event.waitUntil((async () => {
-    const target = new URL('chat-room/index.html?room=' + code, self.registration.scope).href;
+    const target = new URL('chat-room/index.html?resumeChat=' + code, self.registration.scope).href;
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     const chat = windows.find(client => client.url === target);
     if (chat) return chat.focus();
