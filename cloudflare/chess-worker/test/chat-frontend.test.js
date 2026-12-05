@@ -316,8 +316,11 @@ test("desktop notifications are gesture-opt-in, background-only, plain text, and
     document.hasFocus = () => !hidden;
     assert.equal(permissionRequests, 0, "loading Chat must not request notification permission");
     document.querySelector("#notifyBtn").click();
+    assert.equal(permissionRequests, 0, "opening notification settings must not request permission");
+    [...document.querySelectorAll("#extraContent button")].find(button=>button.textContent==="Enable alerts while Chat is open").click();
     await new Promise((resolve) => dom.window.setTimeout(resolve, 10));
-    assert.equal(permissionRequests, 1, "permission is requested only by the notification button gesture");
+    assert.equal(permissionRequests, 1, "permission is requested only by the explicit enable gesture");
+    document.querySelector("#extraClose").click();
     assert.equal(document.querySelector("#notifyBtn").getAttribute("aria-pressed"), "true");
     assert.equal(dom.window.localStorage.getItem("arcadeChat_notifications_v1"), "1");
 
@@ -356,7 +359,7 @@ test("desktop notifications are gesture-opt-in, background-only, plain text, and
 
   const enabledLoad = await loadChat(fetchImpl, null, { install: installNotifications, storage: { arcadeChat_notifications_v1: "1" } });
   try {
-    assert.equal(enabledLoad.dom.window.document.querySelector("#notifyText").textContent, "Notify on", "notification preference is restored when permission remains granted");
+    assert.equal(enabledLoad.dom.window.document.querySelector("#notifyText").textContent, "While open", "notification preference is restored when permission remains granted");
     assert.equal(enabledLoad.dom.window.document.querySelector("#notifyBtn").getAttribute("aria-pressed"), "true");
     assert.equal(permissionRequests, 1, "restoring the preference never requests permission during load");
     assert.equal(enabledLoad.errors.length, 0, enabledLoad.errors.map((error) => error.message).join("\n"));
@@ -443,7 +446,7 @@ test("incoming image-only messages render safely, notify once, and support the a
     assert.equal(document.querySelectorAll(".chatImage").length, 1);
     assert.equal(document.querySelector(".chatImage").getAttribute("src"), image.dataUrl);
     assert.equal(notifications.length, 1);
-    assert.equal(notifications[0].options.body, "Shared an image");
+    assert.equal(notifications[0].options.body, "You have a new chat message.");
     const button = document.querySelector(".chatImageButton"); button.click();
     assert.equal(document.querySelector("#imageViewer").classList.contains("hidden"), false);
     assert.equal(document.querySelector(".app").inert, true);
