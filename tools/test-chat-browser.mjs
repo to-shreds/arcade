@@ -179,6 +179,37 @@ try {
   await b.waitForFunction(id=>window.__room.chat.find(m=>m.id===id)?.text==='Edited message',newId);
   assert.equal(await b.locator('[data-message-key="'+newId+'"] .messageText').textContent(),'Edited message');
   report.checks.push('Real expanded chat emoji, typing, style, reaction, reply and edit across two clients');
+
+  await a.locator('#gameBotBtn').click();
+  await a.locator('[data-game="madlibs"]').click();
+  await a.locator('#botLevel').selectOption('grade2');
+  await a.locator('#botMode').selectOption('turns');
+  await a.locator('#extraContent button').filter({hasText:/^Start game$/}).click();
+  await a.waitForFunction(()=>window.__room?.gameBot?.type==='madlibs');
+  await b.waitForFunction(()=>window.__room?.gameBot?.type==='madlibs');
+  await b.locator('#gameBotBtn').click();
+  await b.waitForFunction(()=>document.querySelector('#extraContent').textContent.includes('Waiting for Alice'));
+  await a.locator('#botCustomAnswer').fill('banana robot');
+  await a.locator('#extraContent button').filter({hasText:/^Use$/}).click();
+  await b.waitForFunction(()=>window.__room?.gameBot?.number===2&&window.__room?.gameBot?.canAnswer);
+  for(let n=0;n<10;n++){
+    if(await a.evaluate(()=>window.__room.gameBot.phase==='finished'))break;
+    const active=await a.evaluate(()=>window.__room.gameBot.canAnswer)?a:b;
+    const step=await a.evaluate(()=>window.__room.gameBot.step);
+    await active.locator('#botAnswers button').first().click();
+    await a.waitForFunction(s=>window.__room.gameBot.step>s,step);
+    await b.waitForFunction(s=>window.__room.gameBot.step>s,step);
+    await wait(200);
+  }
+  await a.waitForFunction(()=>window.__room.gameBot.phase==='finished');
+  assert.match(await a.locator('#extraContent .botQuestion').textContent(),/banana robot/);
+  assert.equal(await b.evaluate(()=>window.__room.gameBot.summary),await a.evaluate(()=>window.__room.gameBot.summary));
+  await a.locator('#extraClose').click();await b.locator('#extraClose').click();
+  await a.locator('#messageInput').fill('Game Bot is fun!');
+  await a.locator('#sendBtn').click();
+  await b.waitForFunction(()=>window.__room.chat.at(-1)?.text==='Game Bot is fun!');
+  report.checks.push('Game Bot synchronized alternating Mad Libs, hidden story, custom word, finished result, normal chat resumes');
+
   assert.deepEqual(report.errors, []); report.passed = true;
   console.log(JSON.stringify(report,null,2));
 } finally {
