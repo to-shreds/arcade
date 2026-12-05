@@ -195,6 +195,7 @@ async function verifyScopedNearbyNetworkGuard() {
   let networkFetchAborted = false;
   let delayAbortedFetchSettlement = false;
   let settleAbortedFetch = null;
+  let snapshotFetch = null;
   let cacheNames = [];
   const deletedCaches = [];
   const cacheContents = new Map();
@@ -203,6 +204,18 @@ async function verifyScopedNearbyNetworkGuard() {
   let cleanupFailure = false;
   let failActiveMarkerPut = 0;
   let activeMarkerPutCount = 0;
+  const heldLocks = new Set();
+  const locks = {
+    async request(name, options, callback) {
+      if (typeof options === 'function') { callback = options; options = {}; }
+      if (heldLocks.has(name)) {
+        assert(options.ifAvailable, 'snapshot writers must have unique cache names');
+        return callback(null);
+      }
+      heldLocks.add(name);
+      try { return await callback({ name }); } finally { heldLocks.delete(name); }
+    }
+  };
   const context = {
     AbortController,
     Date,
@@ -221,6 +234,7 @@ async function verifyScopedNearbyNetworkGuard() {
     crypto: globalThis.crypto,
     fetch: async (request, options = {}) => {
       networkFetches += 1;
+      if (snapshotFetch) return snapshotFetch(request, options);
       if (holdNetworkFetch) {
         if (releaseNetworkStart) releaseNetworkStart();
         return new Promise((resolve, reject) => {
@@ -240,6 +254,10 @@ async function verifyScopedNearbyNetworkGuard() {
     caches: {
       async has(name) { return cacheNames.includes(name); },
       async keys() { return cacheNames.slice(); },
+      async match(request, { cacheName }) {
+        if (!cacheNames.includes(cacheName)) return null;
+        return cacheContents.get(cacheName)?.get(cacheKey(request))?.clone() ?? null;
+      },
       async delete(name) {
         deletedCaches.push(name);
         if (cleanupFailure && name.endsWith('-obsolete')) throw new Error('injected cleanup failure');
@@ -248,6 +266,7 @@ async function verifyScopedNearbyNetworkGuard() {
         return true;
       },
       async open(name) {
+        if (!cacheNames.includes(name)) cacheNames.push(name);
         if (!cacheContents.has(name)) cacheContents.set(name, new Map());
         const contents = cacheContents.get(name);
         return {
@@ -270,6 +289,7 @@ async function verifyScopedNearbyNetworkGuard() {
       }
     },
     self: {
+      navigator: { locks },
       location: { origin: 'https://to-shreds.github.io' },
       registration: { scope: 'https://to-shreds.github.io/arcade/' },
       clients: {
@@ -281,7 +301,8 @@ async function verifyScopedNearbyNetworkGuard() {
     }
   };
   const workerSource = await readFile(path.join(root, 'sw.js'), 'utf8');
-  vm.runInNewContext(`${workerSource}\nself.__arcadeSwTest={normalizedCacheUrl,cleanupSnapshots,commitSnapshot,discardFailedSnapshot,validateSnapshot,activeMarker,verifiedActiveMarker,clientNetworkMode,currentRefresh(){return refreshTask;},resetModes(){clientNetworkModes.clear();networkModesLoaded=false;networkModesLoadTask=null;}};`, context, { filename: 'sw.js' });
+  const modelSource = `${workerSource}\nself.__arcadeSwTest={normalizedCacheUrl,cleanupSnapshots,commitSnapshot,discardFailedSnapshot,validateSnapshot,activeMarker,previousMarker,verifiedActiveMarker,refreshSnapshot,clientNetworkMode,currentRefresh(){return refreshTask;},resetModes(){clientNetworkModes.clear();networkModesLoaded=false;networkModesLoadTask=null;}};`;
+  vm.runInNewContext(modelSource, context, { filename: 'sw.js' });
   assert.equal(typeof listeners.message, 'function', 'service worker message listener registered');
   assert.equal(typeof listeners.fetch, 'function', 'service worker fetch listener registered');
   assert.equal(
@@ -291,17 +312,38 @@ async function verifyScopedNearbyNetworkGuard() {
   );
 
   cacheNames = ['family-arcade-snapshot-current', 'family-arcade-snapshot-previous', 'family-arcade-snapshot-obsolete', 'unrelated-cache'];
+  const scope = context.self.registration.scope;
+  const metadata = await context.caches.open('family-arcade-snapshot-meta');
+  const modesUrl = new URL('__arcade_client_network_modes__', scope).href;
+  const recordedModes = { version: 1, modes: { 'prior-tab': 'offline' } };
+  await metadata.put(modesUrl, Response.json(recordedModes));
+  const retirementUrl = new URL('__arcade_retired_snapshot__', scope).href;
+  const obsolete = 'family-arcade-snapshot-obsolete';
+  await (await context.caches.open(obsolete)).put(retirementUrl, new Response('retired'));
+  const foreignScope = 'https://to-shreds.github.io/other-arcade/';
+  const foreign = await context.caches.open('family-arcade-snapshot-foreign');
+  await foreign.put(new URL('__arcade_retired_snapshot__', foreignScope).href, new Response('retired'));
+  const staged = await context.caches.open('family-arcade-snapshot-legacy-downloading');
+  await staged.put(new URL('index.html', scope).href, new Response('older worker still writing'));
+  const validating = await context.caches.open('family-arcade-snapshot-legacy-validating');
+  await validating.put(new URL('offline-manifest.json', scope).href, new Response('{}'));
   await context.self.__arcadeSwTest.cleanupSnapshots(
     { cache: 'family-arcade-snapshot-current' },
     { cache: 'family-arcade-snapshot-previous' }
   );
   assert.deepEqual(deletedCaches, ['family-arcade-snapshot-obsolete'], 'only obsolete Arcade snapshots are removed');
+  assert.deepEqual(await (await metadata.match(modesUrl)).json(), recordedModes, 'cleanup keeps existing client network policy');
+  assert(cacheNames.includes('family-arcade-snapshot-meta'), 'the origin-wide metadata cache survives cleanup');
+  await metadata.delete(modesUrl);
 
   const oldMarker = { cache: 'family-arcade-snapshot-previous', version: 'old', manifestSha256: 'a'.repeat(64) };
   const newMarker = { cache: 'family-arcade-snapshot-current', version: 'new', manifestSha256: 'b'.repeat(64) };
   cleanupFailure = true;
   cacheNames = ['family-arcade-snapshot-current', 'family-arcade-snapshot-previous', 'family-arcade-snapshot-obsolete'];
+  await (await context.caches.open(obsolete)).put(new URL('offline-manifest.json', scope).href, new Response('{}'));
+  await metadata.put(new URL('__arcade_previous_snapshot__', scope).href, Response.json({ ...oldMarker, cache: obsolete }));
   await context.self.__arcadeSwTest.commitSnapshot(newMarker, oldMarker);
+  assert.equal(deletedCaches.filter(name => name === obsolete).length, 2, 'post-commit retirement attempted the injected failing deletion');
   assert.equal((await context.self.__arcadeSwTest.activeMarker()).cache, newMarker.cache, 'cleanup failure keeps the new active marker');
   assert.equal((await context.self.__arcadeSwTest.verifiedActiveMarker()).cache, newMarker.cache, 'cleanup failure keeps the new snapshot ready');
   cleanupFailure = false;
@@ -574,6 +616,102 @@ async function verifyScopedNearbyNetworkGuard() {
   }
   await context.self.__arcadeSwTest.currentRefresh()?.catch(() => null);
   assert.equal(networkFetches, 2, 'deferred update resumes after an aborted refresh settles even when Nearby already left');
+
+  // Exercise separate worker globals against the same origin-wide CacheStorage
+  // and lock manager. Hold a real production download while its successor
+  // activates, then rotate three tiny hash-verified releases.
+  cacheNames = [];
+  cacheContents.clear();
+  liveClients = [];
+  function newWorker() {
+    const events = {};
+    const global = { ...context, self: { ...context.self, addEventListener(type, listener) { events[type] = listener; } } };
+    vm.runInNewContext(modelSource, global, { filename: 'sw.js' });
+    return {
+      api: global.self.__arcadeSwTest,
+      async activate() {
+        let task;
+        events.activate({ waitUntil(promise) { task = promise; } });
+        await task;
+      }
+    };
+  }
+  let version = 'first';
+  let corrupt = false;
+  let signalDownload;
+  let continueDownload;
+  const downloadStarted = new Promise(resolve => { signalDownload = resolve; });
+  const downloadGate = new Promise(resolve => { continueDownload = resolve; });
+  snapshotFetch = async request => {
+    const file = new URL(request.url || request).pathname.split('/').pop();
+    const bodies = { 'index.html': 'Page ' + version, 'sw.js': 'self.version=' + JSON.stringify(version), 'catalog.json': '{}' };
+    if (file === 'offline-manifest.json') {
+      const files = Object.entries(bodies).map(([path, content]) => ({
+        path, bytes: Buffer.byteLength(content), sha256: createHash('sha256').update(content).digest('hex')
+      }));
+      return Response.json({ schema: 1, version, fileCount: files.length, totalBytes: files.reduce((sum, item) => sum + item.bytes, 0), files });
+    }
+    if (version === 'first' && file === 'index.html') { signalDownload(); await downloadGate; }
+    return new Response(corrupt && file === 'index.html' ? 'damaged' : bodies[file]);
+  };
+  const builder = newWorker();
+  const updating = builder.api.refreshSnapshot('test-builder');
+  await downloadStarted;
+  const [writingName] = heldLocks;
+  assert(writingName && await context.caches.has(writingName), 'the builder holds its lock before writing the first file');
+  assert(!writingName.startsWith('family-arcade-snapshot-'), 'new data survives an unmodified legacy worker’s prefix sweep');
+  const successor = newWorker();
+  await successor.activate();
+  assert(await context.caches.has(writingName), 'a second generation preserves the cache of a live builder');
+  assert.equal(await successor.api.activeMarker(), null, 'a partially written snapshot cannot become active');
+  continueDownload();
+  const first = await updating;
+  assert.equal(first.cache, writingName);
+  assert.equal(heldLocks.size, 0, 'the completed build releases its lock');
+  const orphan = first.cache + '-interrupted';
+  await (await context.caches.open(orphan)).put(new URL('index.html', scope).href, new Response('partly written'));
+  const otherName = first.cache.replace(encodeURIComponent(scope), encodeURIComponent(scope + '-locked-branch/'));
+  await context.caches.open(otherName);
+  await successor.activate();
+  assert(!await context.caches.has(orphan), 'an abandoned modern stage is collected after the writer dies');
+  assert(await context.caches.has(otherName), 'a different worker scope on the same origin is untouched');
+
+  corrupt = true;
+  version = 'damaged';
+  for (let i = 0; i < 3; i++) await assert.rejects(successor.api.refreshSnapshot('test-builder'), /integrity check failed/);
+  assert.equal(cacheNames.length, 3, 'repeated failed builds retain only the previous data, metadata and foreign cache');
+  corrupt = false;
+  version = 'second';
+  const second = await successor.api.refreshSnapshot('test-builder');
+  version = 'third';
+  const third = await successor.api.refreshSnapshot('test-builder');
+  assert(!await context.caches.has(first.cache), 'a successful third promotion collects the oldest generation');
+  assert.equal((await successor.api.activeMarker()).cache, third.cache);
+  assert.equal((await successor.api.previousMarker()).cache, second.cache);
+  assert.equal(heldLocks.size, 0, 'promotion and failed downloads release every lock');
+
+  // Simulate a predecessor that erased the shared metadata. Recovery may use
+  // complete snapshots whose active and fallback names it no longer knows.
+  await context.caches.delete('family-arcade-snapshot-meta');
+  const cold = newWorker();
+  await cold.activate();
+  assert.equal((await cold.api.verifiedActiveMarker()).cache, third.cache, 'cold activation recovers the last complete release');
+  assert.equal((await cold.api.previousMarker()).cache, second.cache, 'cold activation restores the fallback marker');
+  assert.equal(await cold.api.discardFailedSnapshot(third.cache, new Error('builder canceled')), false,
+    'a delayed cancellation cannot delete a cache already recovered by another worker');
+
+  const legacyName = 'family-arcade-snapshot-third-1700000000000-release';
+  const legacyCache = await context.caches.open(legacyName);
+  for (const [url, response] of cacheContents.get(third.cache)) await legacyCache.put(url, response);
+  await context.caches.delete(third.cache);
+  await context.caches.delete(second.cache);
+  await context.caches.delete('family-arcade-snapshot-meta');
+  const migrated = newWorker();
+  await migrated.activate();
+  assert.equal((await migrated.api.activeMarker()).cache, legacyName, 'an update adopts a verified legacy snapshot after legacy marker loss');
+  const damagedMeta = await context.caches.open('family-arcade-snapshot-meta');
+  await damagedMeta.put(activeMarkerUrl, Response.json({ ...third, cache: 'family-arcade-snapshot-meta' }));
+  assert.equal(await migrated.api.activeMarker(), null, 'the metadata cache never qualifies as a data snapshot');
 }
 
 const committed = JSON.parse(await readFile(manifestPath, 'utf8'));

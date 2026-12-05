@@ -1,3 +1,13 @@
+# Automation Lab release candidate
+
+Automation Lab is an offline learning activity with a vertical workflow editor, a programmable playground, 15 Learn demonstrations, 50 challenges, 15 debugging exercises and 12 examples. Open Automation Lab from Arcade Home and choose Free Build to start an empty workflow. In a challenge, Check project runs fresh simulations against the project's observable behavior.
+
+Run `npm run test:automation-lab`, `npm run test:automation-lab:browser` and `npm run test:automation-lab:package`. Regenerate the full offline manifest whenever a runtime asset changes. Windows child mode offers manual text transfer. Ordinary browser file import and export use the same versioned JSON. The Android wrapper uses the normal hosted snapshot update.
+
+The offline upgrade test installs the actual preceding Arcade worker, rejects an update with a damaged file, replaces the worker, verifies both snapshot versions and opens a new offline tab after shutting down the origin. The worker preserves per-scope snapshot records and protects in-progress downloads during cleanup. Keep the real previous-release fixture when maintaining this test.
+
+The [assignment](docs/automation-lab/specification.md), [technical guide](docs/automation-lab/development.md) and [verification report](docs/automation-lab/verification.md) describe the candidate. The independent QA handoff in [ProjectStatus](https://github.com/to-shreds/ProjectStatus/tree/main/projects/arcade/artifacts) identifies the exact reviewed source and archive. Keep candidate verification, independent review, physical device checks and authorized production publication distinct.
+
 # Arcade Chat Game Bot (2026-12-05)
 
 PR 30 merged at `3b1fd2daf6108caf0081d1178a20f4a1a408ed14`, exactly matching tested candidate `2c1f6ccd3b2166e160741418cd4de0acc924c280` (tree `5790ab1e5a107bce07ceb11e773cf260f6262ea3`). Snapshot `2.15.0-chat-game-bot.3` adds one runtime module (602 files). [Pages](https://github.com/to-shreds/arcade/actions/runs/47572482682) and [Cloudflare Worker](https://github.com/to-shreds/arcade/actions/runs/47572482906) deployments succeeded. [Focused CI](https://github.com/to-shreds/arcade/actions/runs/47572294561) passed 61 focused tests, 265 full Worker tests, offline manifest checks and native Chromium two-client chat/Mad Libs/AI review-cache regression. Fixed the three older Miniflare fixture module lists and paced the browser test within the existing 150 ms action rate limit. The separate Retro workflow's runner stopped after its Node suites passed; full broad browser/stress completion was not confirmed.

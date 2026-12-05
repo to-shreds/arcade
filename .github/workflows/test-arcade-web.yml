@@ -78,6 +78,21 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
+      - name: Check out the Arcade snapshot preceding Automation Lab
+        uses: actions/checkout@v6
+        with:
+          ref: 01418562d962c42778c6230668ee3047fc527d37
+          path: .automation-lab-prior
+          persist-credentials: false
+
+      - name: Exercise Automation Lab models, curriculum, editing and offline use
+        env:
+          AUTOMATION_LAB_PREVIOUS_ROOT: .automation-lab-prior
+        run: |
+          npm run test:automation-lab
+          npm run test:automation-lab:browser
+          npm run test:automation-lab:package
+
       - name: Verify the reference activities and Mouse Lab
         run: |
           node tools/test-legacy-android-upgrade.mjs

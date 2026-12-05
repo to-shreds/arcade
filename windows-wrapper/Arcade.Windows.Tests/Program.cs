@@ -73,6 +73,17 @@ foreach (var item in snapshot.Policy.Activities)
     Check(icon.Length > 0, "packaged icon " + item.Id);
 }
 
+var labOnly = new HashSet<string>(StringComparer.Ordinal) { "automation-lab" };
+Check(snapshot.NavigationPath(baseUrl + "/automation-lab/index.html", labOnly) == "automation-lab/index.html",
+    "approved Automation Lab entry");
+foreach (string asset in new[] { "automation-lab/ui/projects.mjs", "automation-lab/storage.mjs", "automation-lab/core/model.mjs" })
+{
+    Check(snapshot.ResourcePath($"{baseUrl}/{asset}", labOnly) == asset, "packaged local Lab module " + asset);
+    Check(snapshot.ResourcePath($"{baseUrl}/{asset}", denyAll) is null, "unapproved Lab module denied " + asset);
+}
+Check(snapshot.ResourcePath(baseUrl + "/automation-lab/ui/file-transfer.mjs", labOnly) is null,
+    "browser file-transfer adapter is absent from packaged assets");
+
 if (snapshot.Policy.Activities.Any(item => item.Id == "encyclopedia"))
 {
     var referenceOnly = new HashSet<string>(StringComparer.Ordinal) { "encyclopedia" };
