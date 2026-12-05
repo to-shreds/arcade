@@ -132,3 +132,24 @@
 .ed-recent-change { display:none; }
 .ed-variable.is-changed .ed-recent-change { display:inline; color:#ffe49b; }
 .ed-block.is-current > .ed-block-bar .ed-sequence-number::before { content:"▶ "; }
+
+/* Root insertion controls remain in view during long portrait workflows.
+   Nested insertion points stay in their actual branch, not in a floating overlay. */
+.ed-block {scroll-margin-block:5px;}
+.ed-shortcut {font:600 .83rem/1.4 ui-monospace,monospace;color:var(--accent);overflow-wrap:anywhere;}
+.ed-quick-hint {font-size:.8rem;color:var(--muted);line-height:1.35;}
+.ed-quick-error {color:#ffb1a8;font-size:.83rem;}
+.ed-quick-error:empty {display:none;}
+@media(max-width:700px){
+  .ed-toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px;}
+  .ed-toolbar button {padding-inline:6px;font-size:.8rem;}
+  .ed-toolbar select {width:100%;}
+  .ed-workflow {gap:.5rem;}
+  .ed-group {gap:.35rem;}
+  .ed-block .ed-block-edit {padding-block:.45rem;}
+}
+@media(max-width:700px) and (min-height:500px){
+  .ed-root-tail {position:sticky;bottom:0;z-index:3;background:var(--bg);padding:6px 0 max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line);}
+  .ed-root-tail button {flex:1 1 auto;}
+  html {scroll-padding-bottom:64px;}
+}

@@ -202,3 +202,46 @@
 .studio-project-heading .studio-rename { padding:4px; background:transparent; font-size:1.1rem; }
 
 .studio-object-state { color:var(--muted,#bed0da); font-size:.7rem; font-weight:550; line-height:1.2; }
+
+/* Compact, anchored command area. No floating speed menu and no nested page scroller. */
+.studio-commandbar {
+  position:sticky; top:0; z-index:5; min-width:0;
+  display:grid; gap:4px; padding:4px 0 6px;
+  background:var(--bg,#101a28);
+  box-shadow:0 6px 8px -6px #000a;
+}
+.studio-commandbar .studio-runbar {position:static;box-shadow:none;border-radius:9px;}
+.studio-commandbar .studio-tabs {width:100%;max-width:620px;}
+.studio-inline-speed {display:flex;gap:5px;align-items:center;font-size:.83rem;color:var(--muted);min-width:0;}
+.studio-inline-speed select {min-width:0;padding:5px 7px;min-height:44px;}
+.studio-last-step {text-align:start!important;min-width:0;max-width:100%;overflow:hidden!important;text-overflow:ellipsis;white-space:nowrap!important;min-height:44px;color:#f3d888!important;font-size:.83rem!important;}
+.studio-project-heading {min-width:0;}
+.studio-project-heading h1 {min-width:0;}
+@media(max-width:700px){
+  .automation-studio {gap:7px;}
+  .studio-intro {display:grid;gap:4px;}
+  .studio-project-heading {display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;width:100%;}
+  .studio-project-heading h1 {font-size:1.15rem;line-height:1.25;}
+  .studio-project-heading button {padding-inline:8px;font-size:.82rem;}
+  .studio-project-actions {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:100%;}
+  .studio-project-actions button {padding:5px 3px;font-size:.82rem;}
+  .studio-commandbar .studio-tabs button {min-width:0;font-size:clamp(.73rem,2.9vw,.9rem);padding-inline:1px;}
+  .studio-commandbar .studio-tabs button:nth-child(2) {letter-spacing:-.025em;}
+  .studio-commandbar .studio-runbar {gap:4px;padding:4px;}
+  .studio-runbar>button {min-width:0;}
+}
+@media(max-width:480px){
+  .studio-commandbar .studio-runbar {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));}
+  .studio-commandbar .studio-runbar>button {width:100%;padding:5px 2px;font-size:.85rem;}
+  .studio-run-state {grid-column:span 2;margin:0;padding:0 4px;min-height:32px;}
+  .studio-inline-speed {grid-column:span 2;justify-content:flex-end;}
+  .studio-inline-speed select {max-width:100%;}
+}
+@media(max-height:430px) and (min-width:481px){
+  .studio-commandbar .studio-runbar {gap:4px;}
+  .studio-commandbar .studio-tabs {max-width:100%;}
+  .studio-commandbar .studio-last-step {min-height:32px;padding-block:3px;}
+}
+@media(max-height:260px){
+  .studio-commandbar {position:static;}
+}

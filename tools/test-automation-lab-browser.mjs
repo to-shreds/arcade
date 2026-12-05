@@ -70,6 +70,66 @@ async function sweep(page,width,height,hasTouch) {
   await fits(page,'Debugger');
 }
 
+async function mobileWorkbench(page) {
+  const tab=name=>page.getByRole('tab',{name,exact:true});
+  await button(page,'Free Build').tap();
+  await tab('Variables').tap();
+  await button(page,'Add variable').tap();
+  const create=page.getByRole('dialog');
+  await create.getByLabel('Variable name',{exact:true}).fill('Count');
+  await create.getByLabel('Starting value',{exact:true}).fill('7');
+  await button(create,'Create variable').tap();
+  await page.getByText('%Count',{exact:true}).waitFor();
+  await tab('Workflow').tap();
+  const display=button(page,'Add Display');
+  for(let i=0;i<18;i++)await display.tap();
+  assert.equal(await page.locator('[data-block-type="display"]').count(),18);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  // Real touch scrolling, not programmatic scrolling through an overflow:hidden root.
+  const cdp=await page.context().newCDPSession(page);
+  try{
+    const x=190,start=page.viewportSize().height-120,end=260;
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y:start}]});
+    for(let i=1;i<=8;i++){
+      await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:start+(end-start)*i/8}]});
+      await page.waitForTimeout(25);
+    }
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await page.waitForFunction(()=>window.scrollY>80);
+  }finally{await cdp.detach();}
+  await reachable(button(page,'Run'),'Run after touch scroll');
+  await reachable(display,'Add Display after 18 blocks');
+  await reachable(button(page,'Add block'),'Add block after 18 blocks');
+  const speed=page.getByLabel('Execution speed');
+  await reachable(speed,'Visible speed control');
+  await speed.selectOption('fast');
+  const last=page.locator('[data-edit-block]').last();
+  await last.click();
+  const form=page.getByRole('dialog'),value=form.getByLabel('Value',{exact:true});
+  await value.fill('%Missing');
+  assert.equal(await value.evaluate(n=>n.validity.valid),false);
+  await value.fill('Score: %Count');
+  assert.equal(await value.evaluate(n=>n.validity.valid),true);
+  await button(form,'Save block').tap();
+  await last.click();
+  assert.match(await page.getByRole('dialog').getByLabel('Value',{exact:true}).inputValue(),/Score: %\{?Count/);
+  await button(page.getByRole('dialog'),'Save block').tap();
+  await button(page,'Run').tap();
+  await page.locator('[data-object-value]').filter({hasText:'Score: 7'}).waitFor();
+  await page.getByRole('button',{name:'Show last executed block'}).filter({hasText:/Score:/}).waitFor();
+  await reachable(button(page,'Stop'),'Stop during long workflow');
+  await button(page,'Stop').tap();
+  await tab('Workflow').tap();
+  await page.setViewportSize({width:568,height:320});
+  await fits(page,'long workflow landscape');
+  await reachable(button(page,'Add block'),'Add block landscape');
+  await reachable(page.getByLabel('Execution speed'),'Speed landscape');
+  await page.setViewportSize({width:320,height:568});
+  await fits(page,'long workflow narrow portrait');
+  await reachable(button(page,'Add block'),'Add block narrow portrait');
+  await capture(page,'mobile-workbench-long');
+}
+
 async function runCase(name,initialViewport,test,options={}) {
   if(selected.length && !selected.includes(name) && !(name.startsWith('viewport-') && selected.includes('viewports')))return;
   const context=await browser.newContext({
@@ -104,6 +164,7 @@ try {
   fixture=await startStaticFixture();
   const sizes=[[320,568],[390,844],[568,320],[832,384],[768,1024],[1024,768],[1280,800]];
   for(const [width,height] of sizes)await runCase('viewport-'+width+'x'+height,{width,height},page=>sweep(page,width,height,width<1024));
+  await runCase('mobile-workbench',{width:390,height:750},mobileWorkbench);
   await runCase('first-project',{width:390,height:844},page=>projectJourney(page,capture));
   await runCase('build-programs',{width:1280,height:800},page=>buildPrograms(page,capture));
   await runCase('debug-and-examples',{width:768,height:1024},page=>debugAndExamples(page,capture));

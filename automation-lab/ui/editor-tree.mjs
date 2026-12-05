@@ -1,6 +1,7 @@
 import { blocks } from '../core/registry.mjs';
 import { expressions } from '../core/expressions.mjs';
 import { ensure } from '../core/values.mjs';
+import { quickNotation, quickExpressionText } from './quick-value.mjs';
 
 export const rootGroup = workflowId => ({ workflowId, ownerId: null, slot: 'blocks' });
 
@@ -98,9 +99,10 @@ export function formatExpression(value, project, depth = 0) {
   if (typeof value === 'string') return '“' + compact(value) + '”';
   if (Array.isArray(value)) return '[' + value.slice(0, 4).map(x => formatExpression(x, project)).join(', ') + (value.length > 4 ? ', …' : '') + ']';
   if (value === null || typeof value !== 'object') return String(value);
-  if (value.var) return project.variables.find(v => v.id === value.var)?.name || 'Missing variable';
+  if (value.var) {const variable=project.variables.find(v=>v.id===value.var);return variable?quickNotation(variable.name):'Missing variable';}
   if (value.object) return (project.objects.find(o => o.id === value.object)?.name || 'Missing object') + ' · ' + value.property;
   if (value.special) return specialNames[value.special];
+  if(value.op==='join'){const template=quickExpressionText(value,project.variables);if(template!==null)return '“'+compact(template)+'”';}
   if (depth >= 4) return expressions[value.op]?.label + ' (…)';
   const args = value.args.map(v => formatExpression(v, project, depth + 1));
   if (infix[value.op]) return '(' + args.join(' ' + infix[value.op] + ' ') + ')';

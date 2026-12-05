@@ -1,0 +1,64 @@
+name: Automation Lab mobile review
+on:
+  push:
+    branches: [review/automation-lab-mobile-ux]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  focused:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:automation-lab
+      - run: npx playwright install --with-deps chromium
+      - name: Mobile touch scrolling, shorthand, and all viewports
+        env:
+          AUTOMATION_LAB_BROWSER_CASE: mobile-workbench,viewports
+        run: node tools/test-automation-lab-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-review-evidence
+          path: test-results/automation-lab/
+          if-no-files-found: ignore
+  full-lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - uses: actions/checkout@v6
+        with:
+          ref: 01418562d962c42778c6230668ee3047fc527d37
+          path: .automation-lab-prior
+          persist-credentials: false
+      - run: npm run test:automation-lab
+      - env:
+          AUTOMATION_LAB_PREVIOUS_ROOT: .automation-lab-prior
+        run: npm run test:automation-lab:browser
+      - run: npm run test:automation-lab:package
+      - run: node tools/test-offline-runtime.mjs
+      - name: Generate candidate ZIP
+        run: python3 tools/package-web-release.py --output /tmp/Family-Arcade-Automation-Lab-Mobile-Review.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Family-Arcade-Automation-Lab-Mobile-Review
+          path: /tmp/Family-Arcade-Automation-Lab-Mobile-Review.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mobile-full-review-evidence
+          path: test-results/automation-lab/
+          if-no-files-found: ignore

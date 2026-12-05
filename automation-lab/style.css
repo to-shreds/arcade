@@ -5,3 +5,16 @@
 @media(max-width:500px){.home-sections{grid-template-columns:1fr}.home-hero img{display:none}.home-grid,.library-screen{gap:14px}.section-card{padding:10px 14px}.project-row small{flex-basis:100%;order:1}.gate-card{grid-template-columns:1fr}}
 @media(max-height:400px){.workbench-open #lab-header{padding-block:2px}.workbench-open .lab-brand img{width:24px;height:24px}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{scroll-behavior:auto!important;animation-duration:0s!important;transition-duration:0s!important}}
+
+/* This activity is a document workbench, not a fixed-size game canvas.
+   arcade-ui.css deliberately locks scrolling for other Arcade activities. */
+html { height:auto; min-height:100%; overflow:auto; overscroll-behavior-y:auto; scroll-padding-top:var(--lab-command-height, 0px); }
+body { height:auto; min-height:100dvh; overflow:visible; overscroll-behavior-y:auto; }
+#lab { min-width:0; max-width:100%; }
+.lab-dialog { overscroll-behavior:contain; scroll-padding-block:12px; }
+@media(max-width:550px){
+  .workbench-open #lab-header { padding-block:4px; }
+  .workbench-open .lab-brand { gap:6px; font-size:.9rem; }
+  .workbench-open .lab-brand img { width:26px;height:26px; }
+  .workbench-open #lab-header button { padding-inline:8px;font-size:.85rem; }
+}

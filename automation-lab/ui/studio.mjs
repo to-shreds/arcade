@@ -3,6 +3,7 @@ import { display, randomSource } from '../core/values.mjs';
 import { validName } from '../core/model.mjs';
 import { button, dialog, el } from './dom.mjs';
 import { renderWorkflow, renderVariables } from './editor.mjs';
+import { describeBlock, findBlock } from './editor-tree.mjs';
 import { createPlayground } from './playground.mjs';
 import { createDebugger } from './debugger.mjs';
 import { EditHistory, RuntimeDriver, speeds } from './session.mjs';
@@ -20,7 +21,7 @@ export function openStudio(container,options) {
   const owner='studio-'+(++nextStudioId),prefs=options.prefs??{}, activity=options.activity;
   const ui={recentBlocks:Array.isArray(prefs.recentBlocks)?[...prefs.recentBlocks]:[]};
   let flowId=history.project.workflows[0].id,tab='workflow',runtime,driver,board,debuggerView;
-  let disposed=false,wasArmed=false,checkSerial=0,revision=0,activePrompt='',highlight=null,lastDebugPaint=0,lastFollowed=null,recentSignature=JSON.stringify(ui.recentBlocks);
+  let disposed=false,wasArmed=false,checkSerial=0,revision=0,activePrompt='',highlight=null,lastDebugPaint=0,lastFollowed=null,lastStepKey=null,recentSignature=JSON.stringify(ui.recentBlocks);
   let currentSpeed=speeds.some(s=>s.id===prefs.speed)?prefs.speed:'normal';
   const root=el('section',{class:'automation-studio','aria-label':'Automation Lab workbench'});
   const title=el('h1',{},history.project.name);
@@ -41,13 +42,14 @@ export function openStudio(container,options) {
       runtime.record('audioFeedback',message,null,runtime.location??{});
   });
   const back=action('Saved projects',()=>{driver.stop();audio.stop();options.onBack?.();});
+  text(back,'Projects');
   const renameButton=action('Rename project',()=>rename(),{class:'studio-rename',title:'Rename project'});
   text(renameButton,'✎');
   const meta=el('div',{class:'studio-intro'},el('div',{class:'studio-project-heading'},back,title,renameButton));
   const undo=action('Undo',()=>restore('undo')),redo=action('Redo',()=>restore('redo'));
   const save=action('Save',async()=>{try{await options.onSave?.();}catch(err){notify(note(err));}});
   const extra=el('div',{class:'studio-project-actions'},undo,redo,save);
-  if(options.onExport)extra.append(action('Export project',()=>options.onExport()));
+  if(options.onExport){const exportButton=action('Export project',()=>options.onExport());text(exportButton,'Export');extra.append(exportButton);}
   const copyButton=options.onCopy?action('Copy to Free Build',()=>options.onCopy(structuredClone(history.project))):null;
   if(copyButton&&!activity)extra.append(copyButton);
   meta.append(extra);
@@ -102,11 +104,11 @@ export function openStudio(container,options) {
   const step=action('Step',()=>{if(runtime.status==='error')driver.reset();if(runtime.status==='running')audio.stop();audio.prepare();driver.step();});
   const stop=action('Stop',()=>{driver.stop();audio.stop();},{class:'studio-stop','data-stop':true});
   const reset=action('Reset',()=>{driver.reset();audio.stop();audioCaption.hidden=true;});
-  const speed=el('select',{'aria-label':'Execution speed'},...speeds.map(s=>el('option',{value:s.id},s.name)));speed.value=currentSpeed;
+  const speed=el('select',{'aria-label':'Execution speed'},...speeds.map(s=>el('option',{value:s.id,title:s.name},({slow:'Slow',normal:'Normal',fast:'Fast 4×'})[s.id])));speed.value=currentSpeed;
   speed.addEventListener('change',()=>{currentSpeed=speed.value;driver.setSpeed(currentSpeed);options.onPrefs?.({speed:currentSpeed});});
-  const more=el('details',{class:'studio-run-more'},el('summary',{},'Run options'),
-    el('div',{class:'studio-run-options'},el('label',{class:'studio-speed-field'},el('span',{},'Execution speed'),speed)));
-  controls.append(run,pause,resume,step,stop,reset,stateLabel,more);
+  const speedField=el('label',{class:'studio-inline-speed'},el('span',{},'Speed'),speed);
+  const lastStep=action('Show last executed block',()=>{if(runtime?.location)jump(runtime.location);},{class:'studio-last-step',hidden:true});
+  controls.append(run,pause,resume,step,stop,reset,stateLabel,speedField);
 
   const tabs=el('div',{class:'studio-tabs',role:'tablist','aria-label':'Workbench views'});
   const deck=el('div',{class:'studio-deck'}),panels={},tabButtons={};
@@ -124,9 +126,17 @@ export function openStudio(container,options) {
   }
   const promptArea=el('section',{class:'studio-prompt','data-prompt':true,hidden:true});
   const problem=el('section',{class:'studio-problem',role:'alert',hidden:true});
-  root.append(meta,brief,controls,tabs,feedback,problem,promptArea,audioCaption,deck);
+  const commandBar=el('div',{class:'studio-commandbar'},controls,lastStep,tabs);
+  root.append(meta,brief,commandBar,feedback,problem,promptArea,audioCaption,deck);
   container.replaceChildren(root);
   const wide=matchMedia('(min-width: 1000px)');
+  function measureCommands(){
+    const height=getComputedStyle(commandBar).position==='sticky'?Math.ceil(commandBar.getBoundingClientRect().height):0;
+    document.documentElement.style.setProperty('--lab-command-height',(height+8)+'px');
+  }
+  const commandObserver=typeof ResizeObserver==='function'?new ResizeObserver(measureCommands):null;
+  commandObserver?.observe(commandBar);
+  measureCommands();
   function api(){
     return {project:history.project,workflowId:flowId,selectWorkflow(id){flowId=id;refreshEditor();},edit,
       ui,running:runtime?.armed??false,location:runtime?.location??null,runtime,refresh:refreshEditor,notify};
@@ -140,7 +150,7 @@ export function openStudio(container,options) {
     driver?.dispose();audio.stop();audioFeedback.clear();audioCaption.hidden=true;
     runtime=createRuntime(history.project,{random:randomSource(crypto.getRandomValues(new Uint32Array(1))[0]),
       observe(e){if(e.kind==='audio')audio.play(e.action,e.value);}});
-    driver=new RuntimeDriver(runtime,update,{speed:currentSpeed});activePrompt='';wasArmed=false;highlight=null;
+    driver=new RuntimeDriver(runtime,update,{speed:currentSpeed});activePrompt='';wasArmed=false;highlight=null;lastFollowed=null;lastStepKey=null;lastStep.hidden=true;
   }
   function start(){
     if(!wide.matches && tab==='workflow')selectTab('playground');
@@ -148,7 +158,7 @@ export function openStudio(container,options) {
     driver.run();
     if(!wide.matches){
       if(runtime.prompts.length)revealOnPhone(promptArea);
-      else if(deck.getBoundingClientRect().top>innerHeight-140)revealOnPhone(tabs,true);
+      else if(deck.getBoundingClientRect().top>innerHeight-140)revealOnPhone(panels[tab],true);
     }
   }
   function refreshEditor(){
@@ -187,11 +197,11 @@ export function openStudio(container,options) {
       panels[id].hidden=!(selected||paired);tabButtons[id].setAttribute('aria-selected',String(selected));tabButtons[id].tabIndex=selected?0:-1;
     }
   }
-  function selectTab(id){tab=id;visibility();update(true);}
+  function selectTab(id,reveal=true){const changed=tab!==id;tab=id;visibility();update(true);if(changed&&reveal&&!wide.matches)revealOnPhone(runtime.prompts.length?promptArea:panels[id],true);}
   function jump(entry){
     if(!entry.blockId)return;
     flowId=entry.workflowId??flowId;ui.revealBlock=entry.blockId;
-    selectTab('workflow');refreshEditor();
+    selectTab('workflow',false);refreshEditor();
     const node=panels.workflow.querySelector('[data-edit-block="'+CSS.escape(entry.blockId)+'"]')??
       panels.workflow.querySelector('[data-block-id="'+CSS.escape(entry.blockId)+'"]');
     if(node){node.scrollIntoView({block:'nearest',behavior:'instant'});node.focus?.({preventScroll:true});}
@@ -205,20 +215,24 @@ export function openStudio(container,options) {
   }
   function revealOnPhone(node,force=false){
     if(wide.matches)return;
-    const rect=node.getBoundingClientRect(),toolbar=controls.getBoundingClientRect().height;
+    const rect=node.getBoundingClientRect(),toolbar=getComputedStyle(commandBar).position==='sticky'?commandBar.getBoundingClientRect().bottom:0;
     if(force||rect.top<toolbar||rect.bottom>innerHeight){
-      node.style.scrollMarginTop=(toolbar+8)+'px';
-      node.scrollIntoView({block:'start',behavior:'instant'});
+      measureCommands();node.scrollIntoView({block:'start',behavior:'instant'});
     }
   }
   function followStep(){
     const location=runtime.location;
     if(!runtime.armed||!location||panels.workflow.hidden||(runtime.status!=='paused'&&currentSpeed!=='slow'))return;
-    if(lastFollowed===location)return;
-    lastFollowed=location;
-    if(flowId===location.workflowId && panels.workflow.querySelector('[data-block-id="'+CSS.escape(location.blockId)+'"]'))return;
-    flowId=location.workflowId;ui.revealBlock=location.blockId;
-    renderWorkflow(panels.workflow,api());highlight=null;
+    const key=location.workflowId+'/'+location.blockId;
+    if(lastFollowed===key)return;
+    lastFollowed=key;
+    const selector='[data-block-id="'+CSS.escape(location.blockId)+'"]';
+    if(flowId!==location.workflowId||!panels.workflow.querySelector(selector)){
+      flowId=location.workflowId;ui.revealBlock=location.blockId;
+      renderWorkflow(panels.workflow,api());highlight=null;
+    }
+    const block=panels.workflow.querySelector(selector);
+    if(block&&!wide.matches)revealOnPhone(block);
   }
   function showPrompt(){
     const p=runtime.prompts[0];
@@ -258,6 +272,17 @@ export function openStudio(container,options) {
     renameButton.disabled=armed;
     const note=runtime.error?'Error':paused?'Paused':running?(runtime.prompts.length?'Waiting for input':runtime.active.size||runtime.scheduler.events.length?'Running':history.project.workflows.some(w=>!['start','manual'].includes(w.trigger.type)&&runtime.enabled.get(w.id))?'Listening for events':'Finished'):runtime.status==='stopped'?'Stopped':'Ready';
     text(stateLabel,note);stateLabel.dataset.state=runtime.status;
+    const loc=runtime.location,stepKey=loc?loc.workflowId+'/'+loc.blockId:null;
+    if(stepKey!==lastStepKey){
+      lastStepKey=stepKey;lastStep.hidden=!loc;
+      if(loc){
+        try{
+          const flow=history.project.workflows.find(w=>w.id===loc.workflowId);
+          const caption='Last: '+(flow?.name||'Workflow')+' · '+describeBlock(findBlock(history.project,loc.blockId).block,history.project);
+          text(lastStep,caption);lastStep.title=caption;
+        }catch{text(lastStep,'Last executed block');}
+      }
+    }
     if(armed!==wasArmed){
       wasArmed=armed;refreshEditor();
       if(!armed)audio.stop();
@@ -291,7 +316,7 @@ export function openStudio(container,options) {
   function onVisibility(){if(document.hidden && runtime.status==='running'){audio.stop();driver.pause();}}
   function onHide(){if(!disposed){driver.stop();audio.dispose();}}
   function onPause(){if(!disposed&&runtime.status==='running'){driver.pause();audio.stop();}}
-  function onResize(){visibility();update(true);}
+  function onResize(){visibility();measureCommands();update(true);}
   replaceRuntime();visibility();refreshEditor();
   board=createPlayground(panels.playground,api,(id,value)=>driver.input(()=>runtime.interact(id,value)));
   debuggerView=createDebugger(panels.debugger,jump,()=>{runtime.clearHistory();update(true);});
@@ -307,7 +332,7 @@ export function openStudio(container,options) {
       document.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVisibility);
       window.removeEventListener('pagehide',onHide);window.removeEventListener('arcadepause',onPause);
       document.removeEventListener('arcadepause',onPause);wide.removeEventListener('change',onResize);
-      root.remove();
+      commandObserver?.disconnect();document.documentElement.style.removeProperty('--lab-command-height');root.remove();
     }
   };
 }

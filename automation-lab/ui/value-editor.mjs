@@ -4,6 +4,7 @@ import { expressions } from '../core/expressions.mjs';
 import { objectLabels, objectTypes, properties } from '../core/playground.mjs';
 import { makeObject, makeVariable, makeWorkflow, validName } from '../core/model.mjs';
 import { formatExpression, specialNames } from './editor-tree.mjs';
+import { quickNotation, parseQuickValue, quickExpressionText } from './quick-value.mjs';
 
 export function node(tag, className = '', ...children) {
   const element = document.createElement(tag);
@@ -126,7 +127,7 @@ export function variableForm(project, existing, typeChoices, done, dependencies 
       variable.type = type; variable.initial = initialValue(type); paintInitial();
     });
     if (existing && dependencies.length) select.disabled = true;
-    host.append(nameInput('Variable name', variable.name, name => variable.name = name), field('Variable type', select));
+    host.append(nameInput('Variable name', variable.name, name => variable.name = name), node('p','ed-note','Use this name with % in a block, for example %Count or %{My score}.'), field('Variable type', select));
     if (select.disabled) host.append(node('p', 'ed-note', 'Used in ' + dependencies[0] + '. Change its uses before changing the type.'));
     host.append(initial); paintInitial();
   }, close => { variable.name = validName(variable.name.trim()); done(variable); close(); });
@@ -222,9 +223,12 @@ export function expressionField(project, value, expected, label, update, context
   }
   const box = node('fieldset', 'ed-expression');
   let current = copy(value);
+  let quickMode=current?.op==='join'&&quickExpressionText(current,project.variables)!==null;
   function write(next) { current = next; update(copy(next)); }
   const accepts = type => expected === 'any' || type === expected || type === 'any';
   function selectSource(key) {
+    if(key==='quick'){quickMode=true;paint();box.querySelector('.ed-quick-input')?.focus();return;}
+    quickMode=false;
     if (key.startsWith('literal/')) write(initialValue(key.slice(8)));
     else if (key === 'variable') write({var:project.variables.find(v=>accepts(v.type))?.id || ''});
     else if (key === 'object') {
@@ -239,10 +243,10 @@ export function expressionField(project, value, expected, label, update, context
     paint(); box.querySelector('select')?.focus({preventScroll:true});
   }
   function paint() {
-    const key = source(current);
+    const key = quickMode?'quick':source(current);
     const options = [];
-    for (const k of kinds) if (accepts(k) || key === 'literal/'+k) options.push(['literal/'+k,typeName[k]]);
-    options.push(['variable','Variable'],['object','Object property']);
+    for (const k of kinds) if (accepts(k) || key === 'literal/'+k) options.push(['literal/'+k,k==='text'?'Text / %variable':k==='number'?'Number / %variable':typeName[k]]);
+    options.push(['quick','Type %variable'],['variable','Choose variable'],['object','Object property']);
     for (const [special,title] of Object.entries(specialNames)) {
       if (context[special] === false && key !== 'special/'+special) continue;
       if (accepts(['iteration','clock'].includes(special) ? 'number' : 'any') || key === 'special/'+special) options.push(['special/'+special,title]);
@@ -258,10 +262,39 @@ export function expressionField(project, value, expected, label, update, context
     }
     selector.value = key;
     box.replaceChildren(node('legend','',label),selector);
-    if (key.startsWith('literal/')) {
+    if(key==='quick'||key==='literal/text'||key==='literal/number'){
+      const mode=key==='literal/number'||expected==='number'?'number':
+        key==='quick'&&['boolean','list'].includes(expected)?'reference':'text';
+      const input=document.createElement(mode==='text'?'textarea':'input');
+      input.className='ed-quick-input';
+      if(mode==='text'){input.rows=2;input.maxLength=limits.text;}
+      else{input.type='text';input.maxLength=limits.text;input.autocapitalize='off';}
+      input.spellcheck=false;
+      let initial=typeof current==='number'&&mode==='number'?String(current):quickExpressionText(current,project.variables);
+      if(mode==='reference'&&!(current?.var))initial=null;
+      input.value=initial??'';
+      const hint=node('p','ed-quick-hint');
+      const compatible=project.variables.filter(v=>expected==='any'||expected==='text'||expected===v.type);
+      const sample=compatible[0]?quickNotation(compatible[0].name):'%Count';
+      hint.textContent=mode==='text'?'Type '+sample+' to use a variable in text. Use %{My score} for spaces; %% for a percent sign.':
+        'Enter '+(mode==='number'?'a number or ':'')+sample+'. Use %{My score} for names with spaces.';
+      const error=node('p','ed-quick-error');error.setAttribute('aria-live','polite');
+      const wrapper=field(label,input);wrapper.querySelector('label').classList.add('ed-vhidden');
+      hint.id=identifier('hint');error.id=identifier('error');input.setAttribute('aria-describedby',hint.id+' '+error.id);
+      function validate(writeValue=true){
+        try{
+          const parsed=parseQuickValue(input.value,project.variables,expected,mode);
+          input.setCustomValidity('');error.textContent='';
+          if(writeValue)write(parsed);
+        }catch(problem){input.setCustomValidity(problem.message);error.textContent=problem.message;}
+      }
+      input.addEventListener('input',()=>validate());
+      // An existing literal is not reinterpreted merely because its editor was opened.
+      if(initial===null)validate(false);
+      box.append(wrapper,hint,error);
+    } else if (key.startsWith('literal/')) {
       const type = key.slice(8);
       const control = startingValue(type, current, label, write);
-      // The legend identifies the literal; keep its associated input label for keyboard and voice users.
       if(type!=='list')control.querySelector('label').classList.add('ed-vhidden');
       box.append(control);
     } else if (key === 'variable') {

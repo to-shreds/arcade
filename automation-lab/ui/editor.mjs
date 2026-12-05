@@ -4,6 +4,7 @@ import { copy, display, kinds } from '../core/values.mjs';
 import { dialog } from './dom.mjs';
 import { forgetDraft, localDrafts } from './block-draft.mjs';
 import { action, choice, node, variableForm } from './value-editor.mjs';
+import { quickNotation } from './quick-value.mjs';
 import { childGroups, describeBlock, findBlock, formatExpression, insertBlock, moveBlock, referencesTo, rootGroup } from './editor-tree.mjs';
 import { blockDialog, commitEdit, focusBlock, library, moveDialog, quickDisplay, triggerDescription, workflowDialog, workflowOptions } from './block-dialogs.mjs';
 
@@ -120,7 +121,7 @@ function renderGroup(api,list,group,depth,expanded,groupLabel) {
     section.append(item);
   }
   if(!api.running){
-    const tail=node('div','ed-tail');
+    const tail=node('div',depth===0?'ed-tail ed-root-tail':'ed-tail');
     if(depth===0) {
       const quick=action('Add Display',()=>{try{quickDisplay(api,group);}catch(error){api.notify(error.message);}},'ed-quick');
       quick.dataset.addDisplay='';tail.append(quick);
@@ -150,7 +151,9 @@ export function renderWorkflow(container,api) {
   const selector=choice(project.workflows.map(w=>[w.id,w.name]),flow.id,'Workflow',id=>api.selectWorkflow(id));
   const header=node('div','ed-toolbar',selector);
   if(!api.running){
-    header.append(action('New workflow',()=>workflowDialog(api,null)),action('Workflow options',()=>workflowOptions(api,flow)));
+    const create=action('+ Workflow',()=>workflowDialog(api,null));create.setAttribute('aria-label','New workflow');
+    const manage=action('Options',()=>workflowOptions(api,flow));manage.setAttribute('aria-label','Workflow options');
+    header.append(create,manage);
   }
   const triggerLine=node('div','ed-trigger');
   const prefix=flow.trigger.type==='interval'||flow.trigger.type==='manual'?'':'When ';
@@ -182,7 +185,7 @@ export function renderVariables(container,api) {
   if(!api.running)panel.append(action('Add variable',()=>{
     variableForm(project,null,kinds,variable=>commitEdit(api,p=>p.variables.push(copy(variable))));
   },'ed-primary'));
-  if(!project.variables.length)panel.append(node('p','ed-note','A variable stores a value that your workflows can read and change.'));
+  panel.append(node('p','ed-note','Variables store values. Type %Name in a block value to use a variable, or %{My score} for a name with spaces. You can still choose a variable from the list.'));
   for(const v of project.variables) {
     const row=node('section','ed-variable');
     row.dataset.variableId=v.id;
@@ -190,7 +193,7 @@ export function renderVariables(container,api) {
     const title=node('div','ed-variable-title',node('strong','',v.name),node('span','ed-type',v.type),node('small','ed-recent-change','Recently changed'));
     const current=node('output','ed-variable-value',display(live&&Object.hasOwn(live,v.id)?live[v.id]:v.initial));
     current.dataset.variableValue=v.id;current.setAttribute('aria-label',v.name+' current value');
-    row.append(title,current,node('small','ed-note','Starting value · '+display(v.initial)));
+    row.append(title,node('small','ed-shortcut',quickNotation(v.name)),current,node('small','ed-note','Starting value · '+display(v.initial)));
     if(!api.running){
       const actions=node('div','ed-row');
       const edit=action('Edit variable',()=>{

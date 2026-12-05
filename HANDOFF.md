@@ -1,3 +1,9 @@
+# Automation Lab mobile review (unreleased)
+
+Review branch `review/automation-lab-mobile-ux` begins at the saved-project candidate `9f5e74d08f3649738d0a51d3b2bd76c4491950ba` (draft PR 31), not the older e7eb87a candidate. Owner reports on Android Chrome: the workflow list and insertion controls are clipped, and Run options opens partly outside the viewport. Source confirms a shared html/body scroll lock and a right-aligned absolutely positioned speed popup. Treat these as release blockers.
+
+The review changes the Lab-only document scroll, compact project and workflow headers, sticky Run/Step/Stop/Reset and tab controls, visible inline speed selector, portrait root insertion bar, current/last block readout and navigation, and typed %variable shortcuts compiled to existing expression ASTs. No schema or runtime change. New tests cover live interpolation, types, duplicate/missing names, literal percent and escaping, plus an 18-block touch-scroll/rotation/browser journey. Do not treat these changes as verified on physical devices until tested. Run `npm run test:automation-lab`, `npm run test:automation-lab:browser`, and `npm run test:automation-lab:package`. The review-only CI workflow builds a downloadable runtime ZIP if its checks succeed; do not merge that workflow into production. Keep the draft and main unchanged pending Jon's release authorization. Reconcile the subsequent main notification and tokenless AI releases before any eventual production merge. Retain the existing saved project behavior and prior offline fixture.
+
 # Automation Lab release candidate
 
 Automation Lab is an offline learning activity with a vertical workflow editor, a programmable playground, 15 Learn demonstrations, 50 challenges, 15 debugging exercises and 12 examples. Open Automation Lab from Arcade Home and choose Free Build to start an empty workflow. In a challenge, Check project runs fresh simulations against the project's observable behavior.

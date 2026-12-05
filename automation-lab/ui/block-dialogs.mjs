@@ -7,7 +7,10 @@ import { action, choice, expressionField, field, formDialog, nameInput, node, re
 import { describeBlock, findBlock, findGroup, formatExpression, insertBlock, moveBlock, projectGroups, referencesTo } from './editor-tree.mjs';
 
 export function focusBlock(id) {
-  queueMicrotask(() => document.querySelector('[data-edit-block="' + id + '"]')?.focus({preventScroll:true}));
+  queueMicrotask(() => {
+    const block=document.querySelector('[data-edit-block="' + id + '"]');
+    if(block){block.scrollIntoView({block:'nearest',behavior:'instant'});block.focus({preventScroll:true});}
+  });
 }
 export function commitEdit(api, mutate) {
   if (api.running) throw new Error('Stop the project before editing blocks.');
