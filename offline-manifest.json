@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab.5-mobile-review",
-  "generatedAt": "2026-12-05T23:43:00.000Z",
+  "version": "2.15.0-automation-lab.6-mobile-review",
+  "generatedAt": "2026-12-05T23:54:00.000Z",
   "fileCount": 657,
-  "totalBytes": 37401320,
+  "totalBytes": 37401851,
   "files": [
     {
       "path": "adventure/game.json",
@@ -322,8 +322,8 @@
     },
     {
       "path": "automation-lab/ui/quick-value.mjs",
-      "bytes": 3543,
-      "sha256": "f38777af1ff61986927c87e4b6f0043ebc0e5fe385f53456b728b1bab1b3d213"
+      "bytes": 3666,
+      "sha256": "82bfb11ce14394cdd767903aa6cb2186384c25edb4acf21d7e83202d5f8ceb09"
     },
     {
       "path": "automation-lab/ui/session.mjs",
@@ -342,8 +342,8 @@
     },
     {
       "path": "automation-lab/ui/value-editor.mjs",
-      "bytes": 17444,
-      "sha256": "ed57812e76e0539416041615bd5c8d395d2ca82b23dd40a7a9f3bf9107c00c8c"
+      "bytes": 17852,
+      "sha256": "057e5b8cbdec70df9e5e4170c13f790f999428ec79770492463659ec9edab9bf"
     },
     {
       "path": "balloons/game.json",

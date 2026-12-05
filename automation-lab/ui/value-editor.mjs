@@ -223,12 +223,14 @@ export function expressionField(project, value, expected, label, update, context
   }
   const box = node('fieldset', 'ed-expression');
   let current = copy(value);
-  let quickMode=current?.op==='join'&&quickExpressionText(current,project.variables)!==null;
+  let quickMode=Boolean((current?.var||current?.op==='join')&&quickExpressionText(current,project.variables)!==null);
   function write(next) { current = next; update(copy(next)); }
   const accepts = type => expected === 'any' || type === expected || type === 'any';
   function selectSource(key) {
     if(key==='quick'){quickMode=true;paint();box.querySelector('.ed-quick-input')?.focus();return;}
     quickMode=false;
+    // Switching from the shorthand view back to the matching visual source is not a value change.
+    if(key===source(current)){paint();box.querySelector('select')?.focus({preventScroll:true});return;}
     if (key.startsWith('literal/')) write(initialValue(key.slice(8)));
     else if (key === 'variable') write({var:project.variables.find(v=>accepts(v.type))?.id || ''});
     else if (key === 'object') {
@@ -263,7 +265,7 @@ export function expressionField(project, value, expected, label, update, context
     selector.value = key;
     box.replaceChildren(node('legend','',label),selector);
     if(key==='quick'||key==='literal/text'||key==='literal/number'){
-      const mode=key==='literal/number'||expected==='number'?'number':
+      const mode=key==='literal/number'||expected==='number'||(key==='quick'&&expected==='any'&&typeof current==='number')?'number':
         key==='quick'&&['boolean','list'].includes(expected)?'reference':'text';
       const input=document.createElement(mode==='text'?'textarea':'input');
       input.className='ed-quick-input';
@@ -290,7 +292,7 @@ export function expressionField(project, value, expected, label, update, context
       }
       input.addEventListener('input',()=>validate());
       // An existing literal is not reinterpreted merely because its editor was opened.
-      if(initial===null)validate(false);
+      if(initial===null){const message='Type a value or %variable, or choose a different source.';input.setCustomValidity(message);error.textContent=message;}
       box.append(wrapper,hint,error);
     } else if (key.startsWith('literal/')) {
       const type = key.slice(8);

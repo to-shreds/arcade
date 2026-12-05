@@ -128,6 +128,22 @@ async function mobileWorkbench(page) {
   await fits(page,'long workflow narrow portrait');
   await reachable(button(page,'Add block'),'Add block narrow portrait');
   await capture(page,'mobile-workbench-long');
+  // A number field accepts a variable directly, and reopens in the typed view.
+  await button(page,'Add block').click();
+  const picker=page.getByRole('dialog');
+  await picker.getByRole('searchbox',{name:'Search blocks'}).fill('Wait');
+  await picker.locator('[data-library-block="wait"]').first().click();
+  let waitForm=page.getByRole('dialog');
+  await waitForm.getByLabel('Seconds',{exact:true}).fill('%Count');
+  await button(waitForm,'Save block').click();
+  const waitBlock=page.locator('[data-block-type="wait"] [data-edit-block]');
+  await waitBlock.click();
+  waitForm=page.getByRole('dialog');
+  assert.equal(await waitForm.getByLabel('Seconds',{exact:true}).inputValue(),'%Count');
+  await waitForm.getByLabel('Seconds source',{exact:true}).selectOption('variable');
+  assert.equal(await waitForm.getByLabel('Seconds variable',{exact:true}).locator('option:checked').innerText(),'Count');
+  await button(waitForm,'Save block').click();
+  await waitBlock.getByText(/Wait %Count seconds/).waitFor();
 }
 
 async function runCase(name,initialViewport,test,options={}) {

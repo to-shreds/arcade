@@ -36,6 +36,10 @@ test('literal percent signs and escaped names round trip',()=>{
   const expression={op:'join',args:['%Count: ',{var:'count'}]};
   assert.deepEqual(parseQuickValue(quickExpressionText(expression,variables),variables),expression);
   assert.equal(evaluate(parseQuickValue('%{Count}points',variables),env),'7points');
+  const adjacent={op:'join',args:['100%',{var:'count'}]};
+  assert.equal(evaluate(parseQuickValue(quickExpressionText(adjacent,variables),variables),env),'100%7');
+  const split={op:'join',args:['%', 'Count']};
+  assert.equal(evaluate(parseQuickValue(quickExpressionText(split,variables),variables),env),'%Count');
 });
 test('invalid shorthand is rejected instead of silently selecting another value',()=>{
   assert.throws(()=>parseQuickValue('%Missing',variables),/No variable/);

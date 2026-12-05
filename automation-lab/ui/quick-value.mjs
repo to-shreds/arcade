@@ -62,7 +62,8 @@ export function parseQuickValue(source,variables,expected='any',literal='text') 
 
 export function quickExpressionText(value,variables) {
   function format(v,template=false){
-    if(typeof v==='string')return literalNotation(v);
+    // In a template, escape every percent: a trailing literal % can meet a following token.
+    if(typeof v==='string')return template?v.replace(/%/g,'%%'):literalNotation(v);
     if(!v||typeof v!=='object'||Array.isArray(v))return null;
     if(v.var){
       const variable=variables.find(item=>item.id===v.var);
