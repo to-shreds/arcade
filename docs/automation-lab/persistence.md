@@ -26,7 +26,7 @@ size limits. A successful import creates a fresh project ID. IDs within the
 project stay together, preserving block, workflow and playground references.
 
 The locked Windows package includes the text transfer dialog and validator.
-Its native file picker, download and clipboard API restrictions remain active.
+The native WebView blocks file pickers, downloads and clipboard API access.
 Use the ordinary keyboard or touch text controls to copy and paste project
 JSON. Android's Arcade WebView supports file selection for imports and
 selectable text for exports.
@@ -35,5 +35,7 @@ Run `node tools/test-automation-lab-storage-browser.mjs` with the repository's
 Playwright installation. The suite uses real Chromium IndexedDB, two tabs,
 an aborted transaction, an enforced origin quota, malformed saved records,
 denied-storage fault injection, file downloads and imports, and the locked
-text interface. The Windows policy and WebView2 suites exercise the packaged
+text interface. Normal editor journeys also cover restoring storage while moving
+a draft to Trash and exporting a temporary draft from the Lab home screen.
+The Windows policy and WebView2 suites exercise the packaged
 asset boundaries and text transfer in the Windows build.

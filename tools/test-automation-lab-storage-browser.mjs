@@ -171,7 +171,7 @@ try {
         req.onsuccess = () => {
           const db = req.result, tx = db.transaction(['definitions','library'], 'readwrite');
           tx.objectStore('definitions').put({ version: 12 }, 'p-broken');
-          tx.objectStore('library').put({ broken: true }, 'p-lost');
+          tx.objectStore('library').put(null, 'p-lost');
           tx.oncomplete = () => { db.close(); resolve(); };
           tx.onabort = () => reject(tx.error);
         };
@@ -179,9 +179,12 @@ try {
       });
       let code;
       try { await lab.store.get('p-broken'); } catch (error) { code = error.code; }
-      return { code, other: (await lab.store.get('p-two')).name, row: (await lab.store.list()).find(x => x.id === 'p-lost')?.name };
+      let replacement;
+      try { await lab.store.put(lab.newProject('Replacement', 'p-lost'), 0); }
+      catch (error) { replacement = error.code; }
+      return { code, replacement, other: (await lab.store.get('p-two')).name, row: (await lab.store.list()).find(x => x.id === 'p-lost')?.name };
     });
-    assert.deepEqual(result, { code: 'corrupt', other: 'Quiz', row: 'Unreadable project' });
+    assert.deepEqual(result, { code: 'corrupt', replacement: 'corrupt', other: 'Quiz', row: 'Unreadable project' });
   });
 
   await check('manual JSON export and file export match; import makes an independent copy', async () => {
@@ -291,6 +294,70 @@ try {
       assert.deepEqual(result, ['version', 2]);
     } finally { await other.close(); }
   });
+  await check('an unsaved draft can move to Trash and restore after device storage becomes available', async () => {
+    const recoveryContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    try {
+      await recoveryContext.addInitScript(() => {
+        const database = window.indexedDB;
+        window.storageUnavailable = true;
+        Object.defineProperty(window, 'indexedDB', { get() {
+          if (window.storageUnavailable) throw new DOMException('Storage temporarily denied', 'SecurityError');
+          return database;
+        } });
+      });
+      const page = await recoveryContext.newPage();
+      page.on('pageerror', error => pageErrors.push(error.message));
+      await page.goto(fixture.base + '/automation-lab/');
+      await page.getByRole('button', { name: 'Free Build', exact: true }).click();
+      await page.getByRole('button', { name: 'Add Display', exact: true }).click();
+      await page.getByRole('button', { name: 'Back to Lab' }).click();
+      await page.getByText('In this window', { exact: true }).waitFor();
+      await page.evaluate(() => { window.storageUnavailable = false; });
+      await page.getByRole('button', { name: 'Options for My project' }).click();
+      await page.getByRole('button', { name: 'Move to Deleted projects' }).click();
+      await page.getByText(/Moved to Deleted projects/).waitFor();
+      await page.getByRole('button', { name: 'Deleted projects', exact: true }).click();
+      const trash = page.getByRole('dialog', { name: 'Deleted projects' });
+      await trash.getByText('My project', { exact: true }).waitFor();
+      await trash.getByRole('button', { name: 'Restore', exact: true }).click();
+      await page.getByRole('button', { name: 'Open My project' }).click();
+      await page.getByRole('heading', { name: 'My project', exact: true }).waitFor();
+      await page.locator('[data-block-type="display"]').waitFor();
+      assert.equal(await page.locator('[data-block-type="display"]').count(), 1);
+    } finally { await recoveryContext.close(); }
+  });
+
+  await check('storage-denied editor retains work on Back to Lab and offers export before leaving Arcade', async () => {
+    const deniedContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    try {
+      await deniedContext.addInitScript(() => {
+        Object.defineProperty(window, 'indexedDB', { get() { throw new DOMException('Storage denied', 'SecurityError'); } });
+        for (const method of ['getItem','setItem','removeItem']) {
+          Storage.prototype[method] = function() { throw new DOMException('Storage denied', 'SecurityError'); };
+        }
+      });
+      const page = await deniedContext.newPage();
+      page.on('pageerror', error => pageErrors.push(error.message));
+      await page.goto(fixture.base + '/automation-lab/');
+      await page.getByRole('button', { name: 'Free Build', exact: true }).click();
+      await page.getByRole('button', { name: 'Add Display', exact: true }).click();
+      await page.getByRole('button', { name: 'Back to Lab' }).click();
+      await page.getByText('In this window', { exact: true }).waitFor();
+      await page.getByRole('button', { name: 'Back to Arcade' }).click();
+      const leave = page.getByRole('dialog', { name: 'Leave Automation Lab?' });
+      await leave.getByRole('button', { name: 'Export My project' }).click();
+      const exporting = page.getByRole('dialog', { name: 'Export project' });
+      const draft = JSON.parse(await exporting.getByLabel('Project JSON', { exact: true }).inputValue());
+      assert.equal(draft.workflows[0].blocks[0].type, 'display');
+      await exporting.getByRole('button', { name: 'Close Export project' }).click();
+      await leave.getByRole('button', { name: 'Keep editing' }).click();
+      await page.getByRole('button', { name: 'Open My project' }).click();
+      await page.getByRole('button', { name: 'Save', exact: true }).click();
+      await page.getByRole('dialog', { name: 'Keep your edits' }).waitFor();
+      assert.doesNotMatch(await page.locator('#lab-notice').textContent(), /saved on this device/i);
+    } finally { await deniedContext.close(); }
+  });
+
   assert.deepEqual(pageErrors, []);
   await context.close();
   console.log(results.length + ' production persistence and project transfer browser scenarios passed.');

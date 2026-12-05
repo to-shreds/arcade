@@ -44,6 +44,11 @@ function checkedHeader(row, id) {
       !['active', 'trash', 'purged'].includes(row.state) || !plain(row.meta)) {
     throw badRecord('Its library entry is damaged.');
   }
+  if (row.state !== 'purged' && (!row.name.trim() || row.name.length > 100)) {
+    throw badRecord('Its project name is damaged.');
+  }
+  try { settingsRecord(row.meta); }
+  catch { throw badRecord('Its exercise information is damaged.'); }
   return row;
 }
 
@@ -164,7 +169,7 @@ export class ProjectStore {
   async get(id) {
     return this.#transaction(projectStores, 'readonly', ({ store, read, finish }) => {
       read(store('library').get(id), row => {
-        if (!row) { finish(null); return; }
+        if (row === undefined) { finish(null); return; }
         checkedHeader(row, id);
         if (row.state === 'purged') { finish(null); return; }
         read(store('definitions').get(id), project => {
@@ -186,7 +191,7 @@ export class ProjectStore {
     return this.#transaction(projectStores, 'readwrite', ({ store, read, finish }) => {
       const library = store('library');
       read(library.get(definition.id), current => {
-        if (current) checkedHeader(current, definition.id);
+        if (current !== undefined) checkedHeader(current, definition.id);
         if ((current?.revision ?? 0) !== expectedRevision || (current && current.state !== 'active')) throw conflict();
         const row = { id: definition.id, name: definition.name, updatedAt: Date.now(),
           revision: expectedRevision + 1, state: 'active', meta: metadata };
@@ -202,7 +207,7 @@ export class ProjectStore {
     return this.#transaction(projectStores, 'readwrite', ({ store, read, finish }) => {
       const library = store('library');
       read(library.get(id), row => {
-        if (!row || checkedHeader(row, id).revision !== revision || row.state !== from) throw conflict();
+        if (row === undefined || checkedHeader(row, id).revision !== revision || row.state !== from) throw conflict();
         row.state = to;
         row.updatedAt = Date.now();
         row.revision++;
