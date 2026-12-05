@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-usability.1",
-  "generatedAt": "2026-12-05T18:08:03.841Z",
+  "version": "2.15.0-usability.2",
+  "generatedAt": "2026-12-05T18:19:12.595Z",
   "fileCount": 598,
-  "totalBytes": 36945817,
+  "totalBytes": 36947028,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2567,8 +2567,8 @@
     },
     {
       "path": "solitaire/index.html",
-      "bytes": 31542,
-      "sha256": "8939b7fe0e371dd430450bd2aaa678e0be7463069b990f1bdb87e9321009b574"
+      "bytes": 32753,
+      "sha256": "a8928b3c231b29380f79ec004c0741b4fb81f0fb1755ec7544d5d55f3fc43258"
     },
     {
       "path": "sorry/game.json",
@@ -2608,7 +2608,7 @@
     {
       "path": "sw.js",
       "bytes": 29036,
-      "sha256": "418f084746904cb51ffd52cbb8ad8b4bd76fad35b56e785a104f6e05a76d3b98"
+      "sha256": "da220f0f2999e1329c709975a78a7e3da1051a67da585077a6bd402f5b85058b"
     },
     {
       "path": "tanks/battle-view.css",

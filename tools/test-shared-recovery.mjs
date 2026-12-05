@@ -67,13 +67,29 @@ try{
   });
 
   await run('Spectator menus stay local and retain multiplayer access',async()=>{
-    for(const game of ['typing','solitaire']){
+    for(const [game,guestHasDeal] of [['typing',false],['solitaire',false],['solitaire',true]]){
       const host=await page(game),guest=await page(game);
-      if(game==='solitaire')await host.locator('#startBtn').click();
+      if(guestHasDeal){
+        await guest.locator('[data-variant="pyramid"]').click();
+        await guest.locator('#startBtn').click();
+        await guest.locator('[data-action="draw-pyramid"]').click();
+      }else if(game==='solitaire'){
+        await guest.locator('[data-variant="spider"]').click();
+        await guest.locator('#suitCount').selectOption('2');
+      }
       if(game==='typing'){await guest.locator('#editor').focus();await guest.keyboard.type('PRIVATE LOCAL TEXT');}
       const backup=await guest.evaluate(()=>ArcadeSave.getAdapter().capture());
-      const comparable=snapshot=>{if(game!=='solitaire')return snapshot;const {elapsed,startedAt,...gameState}=snapshot;return gameState;};
+      const comparable=snapshot=>{
+        if(game!=='solitaire'||!snapshot)return snapshot;
+        const {elapsed,startedAt,history,...gameState}=snapshot;
+        return {...gameState,history:history.map(({elapsed,startedAt,...move})=>move)};
+      };
       await connect(host,guest);
+      if(game==='solitaire'){
+        assert.equal(await guest.evaluate(()=>ArcadeSave.getAdapter().capture()),undefined,'An undealt room never displays the guest’s private deal');
+        await host.locator('#startBtn').click();
+        await until(guest,()=>ArcadeSave.getAdapter().capture()?.variant==='klondike');
+      }
       const before=await guest.evaluate(()=>ArcadeSave.getAdapter().capture());
       const menuHidden=game==='solitaire'?await guest.locator('#gameMenu').evaluate(el=>el.hidden):null;
       await guest.locator('[data-shared-menu-toggle]:visible').first().click();
@@ -90,6 +106,12 @@ try{
       await guest.locator('#shared-leave').click();
       await until(guest,()=>!ArcadeSharedActivity.getState().active);
       assert.deepEqual(comparable(await guest.evaluate(()=>ArcadeSave.getAdapter().capture())),comparable(backup),'Leaving restores private local state');
+      if(game==='solitaire'&&!guestHasDeal){
+        assert.equal(await guest.locator('#gameMenu').isVisible(),true,'Leaving returns a fresh guest to the picker');
+        assert.equal(await guest.locator('#resumeBtn').isVisible(),false,'No placeholder deal can be resumed');
+        assert.equal(await guest.locator('[data-variant="spider"]').evaluate(el=>el.classList.contains('selected')),true,'The private variant selection is restored');
+        assert.equal(await guest.locator('#suitCount').inputValue(),'2','The private suit setting is restored');
+      }
       await host.close();await guest.close();
     }
   });

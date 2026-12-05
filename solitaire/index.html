@@ -316,13 +316,75 @@
   $("#winMenu").onclick=()=>{$("#winOverlay").hidden=true;openMenu()};$("#winNew").onclick=()=>{$("#winOverlay").hidden=true;start(state.variant,freshSeed(),state.options)};
   setInterval(()=>{if(state&&!state.won)$("#clock").textContent=timeText(elapsed())},1000);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});window.addEventListener("pagehide",save);
-  try{
-    const saved=readJSON(SAVE_KEY,null);
-    if(saved&&E.validateState(saved)){state=saved;const resumedAt=Date.now();(state.history||[]).forEach(h=>{h.elapsed=state.elapsed||0;h.startedAt=resumedAt});state.startedAt=resumedAt;selected=null;render();menu.hidden=true}else updateMenu();
-  }catch(_){updateMenu()}
-  if(window.ArcadeSave&&ArcadeSave.register){
-    ArcadeSave.register({id:"solitaire",title:"Solitaire Parlor",version:2,capture:()=>{if(!state)return;const c=E.clone(state);c.elapsed=elapsed();c.startedAt=Date.now();return c},restore:data=>{if(!E.validateState(data))return false;state=data;const resumedAt=Date.now();(state.history||[]).forEach(h=>{h.elapsed=state.elapsed||0;h.startedAt=resumedAt});state.startedAt=resumedAt;selected=null;menu.hidden=true;render();return true},meaningful:()=>!!state&&state.moves>0,summary:()=>state?`${names[state.variant]||"Solitaire"} · ${state.moves||0} moves`:"",startFresh:()=>start("klondike",freshSeed(),{drawCount:1})});
+  function captureDeal(){
+    if(!state)return;
+    const deal=E.clone(state);
+    deal.elapsed=elapsed();
+    deal.startedAt=Date.now();
+    return deal;
   }
+  function restoreDeal(deal){
+    if(!E.validateState(deal))return false;
+    state=deal;
+    const resumedAt=Date.now();
+    (state.history||[]).forEach(entry=>{entry.elapsed=state.elapsed||0;entry.startedAt=resumedAt});
+    state.startedAt=resumedAt;
+    selected=null;
+    menu.hidden=true;
+    render();
+    return true;
+  }
+  function startFresh(){start("klondike",freshSeed(),{drawCount:1})}
+  function captureLocal(){
+    return captureDeal() ?? {picker:{
+      variant:menuVariant,seed:$("#dealSeed").value,draw:$("#drawCount").value,suits:$("#suitCount").value
+    }};
+  }
+  function restorePicker(picker){
+    state=null;
+    selected=null;
+    clearTimeout(hintTimer);
+    clearTimeout(messageTimer);
+    message.classList.remove("show");
+    message.textContent="";
+    board.className="";
+    board.replaceChildren();
+    $("#winOverlay").hidden=true;
+    $("#confetti").replaceChildren();
+    $("#dealSeed").value=picker.seed;
+    $("#drawCount").value=picker.draw;
+    $("#suitCount").value=picker.suits;
+    menuVariant=picker.variant;
+    updateMenu();
+    menu.hidden=false;
+    return true;
+  }
+  function restoreShared(snapshot){
+    if(snapshot?.emptyDeal)return restorePicker({variant:"klondike",seed:"",draw:"1",suits:"1"});
+    return restoreDeal(snapshot);
+  }
+  try{
+    if(!restoreDeal(readJSON(SAVE_KEY,null)))updateMenu();
+  }catch(_){
+    state=null;
+    board.replaceChildren();
+    menu.hidden=false;
+    updateMenu();
+  }
+  if(window.ArcadeSave&&ArcadeSave.register){
+    ArcadeSave.register({
+      id:"solitaire",title:"Solitaire Parlor",version:2,capture:captureDeal,restore:restoreDeal,
+      meaningful:()=>!!state&&state.moves>0,
+      summary:()=>state?`${names[state.variant]||"Solitaire"} · ${state.moves||0} moves`:"",
+      startFresh
+    });
+  }
+  window.ArcadeSharedActivity?.registerAdapter({
+    capture:()=>captureDeal() ?? {emptyDeal:true},
+    restore:restoreShared,captureLocal,
+    restoreLocal:saved=>saved?.picker ? restorePicker(saved.picker) : restoreDeal(saved),
+    startFresh
+  });
   window.__SolitaireApp={getState:()=>state,start,choose,render};
 })();
 </script>

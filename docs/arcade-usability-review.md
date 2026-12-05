@@ -24,7 +24,7 @@ The review focuses on getting started, seeing and reaching controls, making the 
 | Time | Added independent hour and minute adjustments and made answer feedback visible. |
 | Dots | Put board size beside the play options and explain how to connect adjacent dots. Missing saves get visible feedback. |
 | Hangman | Improved keyboard play and the handoff for entering a private custom word. |
-| Solitaire Parlor | Setup has its own Home button, and Resume appears when a save exists. An invalid Pyramid pair preserves selection, and tapping the selected card deselects it. |
+| Solitaire Parlor | Setup has its own Home button. Leaving a shared game restores the chooser if no local hand was dealt. An invalid Pyramid pair preserves selection, and tapping the selected card deselects it. |
 | Guess Who | Room setup says when it is creating or joining a room. Hidden game controls stay out of the keyboard tab order during setup. |
 | Tank Tactics | Angle and power can be typed without replacing a partially entered value. Values are brought into range when the field is left. |
 | Upwords | The board has one Tab stop with arrow navigation between squares. Rack focus stays where expected. |
