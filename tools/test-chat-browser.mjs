@@ -224,6 +224,43 @@ try {
   await b.waitForFunction(()=>window.__room.chat.at(-1)?.text==='Game Bot is fun!');
   report.checks.push('Game Bot synchronized alternating Mad Libs, hidden story, custom word, finished result, normal chat resumes');
 
+
+  // Real browser UI and Worker registration, with a synthetic browser endpoint.
+  // No calls are made to an external push provider. Test the service worker's
+  // notification API separately with a synthetic message in the browser.
+  await contexts[1].grantPermissions(['notifications']);
+  await b.evaluate(()=>{
+    const fixture={endpoint:"https://fcm.googleapis.com/fcm/send/browser-fixture-only",keys:{p256dh:"BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",auth:"BTBZMqHH6r4Tts7J_aSIgg"}};
+    let active=null;
+    Object.defineProperty(PushManager.prototype,'getSubscription',{configurable:true,value:async()=>active});
+    Object.defineProperty(PushManager.prototype,'subscribe',{configurable:true,value:async(options)=>{if(!options.userVisibleOnly||options.applicationServerKey.length!==65)throw Error('Invalid push options');active={endpoint:fixture.endpoint,toJSON:()=>fixture,unsubscribe:async()=>{active=null;return true}};return active}});
+  });
+  await b.locator('#notifyBtn').click();
+  await b.waitForFunction(()=>!document.querySelector('#pushEnable')?.disabled);
+  assert.equal(await b.locator('#pushPreview').isChecked(),false);
+  await b.locator('#pushEnable').click();
+  await b.waitForFunction(()=>document.querySelector('#pushStatus')?.textContent.includes('Background notifications enabled.'));
+  assert.equal(await b.locator('#notifyText').textContent(),'Push on');
+  const worker=contexts[1].serviceWorkers()[0];
+  assert.ok(worker,'An active service worker handles push notifications');
+  const delivery=await worker.evaluate(async(code)=>{
+    const payload={kind:'arcade-chat-push-v1',code,id:'browser-test-message',title:'Arcade Chat',body:'You have a new chat message.'};
+    await handleChatPush({data:{json:()=>payload}});
+    await handleChatPush({data:{json:()=>payload}});
+    const alerts=await self.registration.getNotifications({tag:'arcade-chat-'+code});
+    const result=alerts.map(n=>({title:n.title,body:n.body,data:n.data}));alerts.forEach(n=>n.close());return result;
+  },code);
+  assert.equal(delivery.length,1);assert.equal(delivery[0].body,'You have a new chat message.');assert.equal(delivery[0].data.arcadeChatRoom,code);
+  await b.locator('#pushQuiet').check();
+  await b.locator('#pushQuietStart').fill('21:00');await b.locator('#pushQuietEnd').fill('07:00');
+  await b.locator('#pushEnable').click();
+  await b.waitForFunction(()=>document.querySelector('#pushStatus')?.textContent.includes('Background notifications enabled.'));
+  await b.locator('#pushDisable').click();
+  await b.waitForFunction(()=>document.querySelector('#pushStatus')?.textContent.includes('Background notifications are off'));
+  assert.notEqual(await b.locator('#notifyText').textContent(),'Push on');
+  await b.locator('#extraClose').click();
+  report.checks.push('Real browser notification settings and authenticated Worker subscription, private defaults, quiet hours, synthetic service-worker display/deduplication and removal');
+
   assert.deepEqual(report.errors, []); report.passed = true;
   console.log(JSON.stringify(report,null,2));
 } finally {
