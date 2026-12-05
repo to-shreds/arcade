@@ -168,9 +168,18 @@ test('Between checks both numeric bounds even when the first comparison is false
   const {project, block, flow} = bench();
   const bad = block('display',{target:'objScreen',value:op('between',0,1,'two')});
   project.workflows = [flow('main',{type:'start'},[bad])];
+  assert.throws(() => new Runtime(project), error => error.blockId === bad.id && /needs number/.test(error.message));
+
+  const received = block('display',{target:'objScreen',value:op('between',0,1,{special:'event'})});
+  project.workflows = [flow('listener',{type:'custom',name:'range'},[received])];
   const runtime = new Runtime(project).run().advance();
+  runtime.emit('custom','range',2);
+  runtime.advance();
+  assert.equal(runtime.property('objScreen','text'),'false');
+  runtime.emit('custom','range','two');
+  runtime.advance();
   assert.equal(runtime.status,'error');
-  assert.equal(runtime.error.blockId,bad.id);
+  assert.equal(runtime.error.blockId,received.id);
   assert.match(runtime.error.message,/number/);
 });
 
