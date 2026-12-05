@@ -4,6 +4,8 @@ Automation Lab is an offline learning activity with a vertical workflow editor, 
 
 Run `npm run test:automation-lab`, `npm run test:automation-lab:browser` and `npm run test:automation-lab:package`. Regenerate the full offline manifest whenever a runtime asset changes. Windows child mode offers manual text transfer. Ordinary browser file import and export use the same versioned JSON. The Android wrapper uses the normal hosted snapshot update.
 
+The offline upgrade test installs the actual preceding Arcade worker, rejects an update with a damaged file, replaces the worker, verifies both snapshot versions and opens a new offline tab after shutting down the origin. The worker preserves per-scope snapshot records and protects in-progress downloads during cleanup. Keep the real previous-release fixture when maintaining this test.
+
 The [assignment](docs/automation-lab/specification.md), [technical guide](docs/automation-lab/development.md) and [verification report](docs/automation-lab/verification.md) describe the candidate. The independent QA handoff in [ProjectStatus](https://github.com/to-shreds/ProjectStatus/tree/main/projects/arcade/artifacts) identifies the exact reviewed source and archive. Keep candidate verification, independent review, physical device checks and authorized production publication distinct.
 
 # Arcade Chat Game Bot (2026-12-05)

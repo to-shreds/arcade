@@ -37,5 +37,7 @@ The browser harness accepts the repository's usual `ARCADE_CHROMIUM` executable 
 
 Changes to deployable content require regeneration with `node tools/generate-offline-manifest.mjs --version <new-snapshot-id>`. Package with `python3 tools/package-web-release.py --output <zip>`. The Settings download continues to use GitHub's main-branch source ZIP. The runtime ZIP is independently reproducible from the committed manifest.
 
+The service worker recognizes older complete snapshots and keeps active and previous version records in its metadata cache. New staging cache names include the installation scope. On browsers with Web Locks, an active writer holds a per-cache lock and an interrupted writer releases it. Older browsers can leave an unmarked stage behind after abrupt process termination. Ordinary failed refreshes discard their own stage. The retained active and previous snapshots remain available for recovery.
+
 For Windows, run the standard child snapshot preparation, policy and WebView2 smoke suites. For Android, exercise the hosted update in the existing wrapper. Physical sound, keyboard, rotation, system picker and reopening behavior need device testing. A first-time child usability session is a separate acceptance check.
 
