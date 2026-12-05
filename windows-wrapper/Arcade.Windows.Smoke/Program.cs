@@ -163,6 +163,46 @@ internal static class Program
             }
             Check(found, "curated reference index loaded locally for " + id);
         }
+        allowed.Add("automation-lab");
+        await NavigateAsync($"{origin}/automation-lab/index.html");
+        await core.ExecuteScriptAsync("""
+            (async () => {
+              const { newProject } = await import('/automation-lab/core/model.mjs');
+              const { showExport, showImport } = await import('/automation-lab/ui/projects.mjs');
+              const { ProjectStore } = await import('/automation-lab/storage.mjs');
+              const project = newProject('Windows text transfer');
+              const exporting = showExport(project);
+              const json = exporting.querySelector('textarea').value;
+              if (exporting.querySelector('a[download]') || exporting.textContent.includes('Download JSON')) {
+                throw Error('File export control in the Windows dialog');
+              }
+              exporting.close();
+              const store = new ProjectStore();
+              let finish;
+              const received = new Promise(resolve => { finish = resolve; });
+              const importing = showImport(finish);
+              if (importing.querySelector('input')) throw Error('File input in the Windows dialog');
+              importing.querySelector('textarea').value = json;
+              [...importing.querySelectorAll('button')].find(b => b.textContent === 'Import copy').click();
+              const copy = await received;
+              if (copy.id === project.id) throw Error('Project was not copied');
+              await store.put(copy, 0);
+              const reopened = await store.get(copy.id);
+              if (reopened.project.name !== project.name) throw Error('Saved copy did not reopen');
+              const response = await fetch('/automation-lab/ui/file-transfer.mjs');
+              if (response.status !== 403) throw Error('Unexpected file adapter response');
+              return 'passed';
+            })().then(result => document.documentElement.dataset.labSmoke = result,
+                error => document.documentElement.dataset.labSmoke = error.message);
+            """);
+        string? labResult = null;
+        for (var attempt = 0; attempt < 80 && labResult is null; attempt++)
+        {
+            using var state = JsonDocument.Parse(await core.ExecuteScriptAsync("document.documentElement.dataset.labSmoke"));
+            if (state.RootElement.ValueKind == JsonValueKind.String) labResult = state.RootElement.GetString();
+            if (labResult is null) await Task.Delay(100);
+        }
+        Check(labResult == "passed", "Automation Lab text transfer, local project reopening and file adapter exclusion: " + labResult);
         Console.WriteLine($"{passed} real WebView2 assertions passed.");
     }
 }
