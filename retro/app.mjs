@@ -162,7 +162,9 @@ function renderLibrary(){
  for(const row of page.rows)fragment.append(libraryRowButton(row,downloaded,favorites));
  grid.replaceChildren(fragment);grid.scrollTop=0;
  $('emptyLibrary').hidden=page.total>0;grid.hidden=page.total===0;
- $('emptyLibrary').querySelector('h2').textContent=(allGames().length||r2Files.length)?'No games match this view':'Ready for your games';
+ const filtered=Boolean(consoleFilter||$('search').value.trim()||$('viewFilter').value!=='all');
+ $('emptyLibrary').querySelector('h2').textContent=filtered?'No games match this view':'Ready for your games';
+ $('emptyLibrarySetup').hidden=filtered;$('clearLibraryFilters').hidden=!filtered;
  const count=page.total+' '+(page.total===1?'game':'games');
  $('gameCount').textContent=count;
  $('visibleCount').textContent=count+(consoleFilter?' · '+(getSystem(consoleFilter)?.label||''):'');
@@ -590,6 +592,10 @@ async function cacheSelected(){
 
 on('home','click',goHome);on('menuHome','click',goHome);on('backLibrary','click',stopGame);on('settings','click',()=>openMenu('options'));on('playMenu','click',()=>openMenu('game'));on('controllerManager','click',()=>openMenu('controllers'));on('closeMenu','click',closeMenu);on('about','click',()=>openMenu('options'));
 for(const button of document.querySelectorAll('[data-tab]'))button.addEventListener('click',()=>showTab(button.dataset.tab));for(const button of document.querySelectorAll('[data-close]'))button.addEventListener('click',closeTopOverlay);
+on('clearLibraryFilters','click',()=>{
+ consoleFilter='';$('search').value='';$('viewFilter').value='all';libraryPage=0;
+ renderSystems();renderLibrary();$('search').focus();
+});
 on('refresh','click',()=>{libraryPage=0;return refreshLibrary();},'libraryStatus');on('search','input',()=>{libraryPage=0;renderLibrary();});on('viewFilter','change',()=>{libraryPage=0;renderLibrary();});on('previousGames','click',()=>{libraryPage--;renderLibrary();});on('nextGames','click',()=>{libraryPage++;renderLibrary();});on('recommendGames','click',openRecommendations,'libraryStatus');on('recommendConsole','change',updateRecommendationCatalog,'recommendStatus');on('recommendForm','submit',requestRecommendations,'recommendStatus');$('recommendConsent').addEventListener('change',()=>{if(!$('recommendConsent').checked&&recommendAbort)clearRecommendationRequest();});for(const id of ['recommendPrompt','recommendToken'])$(id).addEventListener('input',()=>{clearRecommendationRequest();});on('loadLocal','click',()=>$('romPicker').click());on('romPicker','change',async()=>{const file=$('romPicker').files[0];$('romPicker').value='';await chooseLocal(file);});on('localSystem','change',()=>{$('localSystemNote').textContent=getSystem($('localSystem').value)?.note||'';});on('confirmLocal','click',confirmLocal);
 on('startGame','click',startGame);on('coreSelect','change',()=>{if(selected&&!activeGame)selected.core=$('coreSelect').value;renderSelected();});on('favoriteGame','click',()=>{if(!selected)return;library.toggleFavorite(selected.id);renderSelected();renderLibrary();});on('cacheGame','click',cacheSelected);on('removeGame','click',async()=>{if(!selected)return;await library.removeCached(selected.id);cachedGames=await library.listCached();status('Downloaded ROM removed. Saved progress is kept.');renderLibrary();renderSelected();});
 on('loadBios','click',()=>$('biosPicker').click());on('biosPicker','change',async()=>{const file=$('biosPicker').files[0];$('biosPicker').value='';if(!file||!selected)return;if(file.size>64*1024*1024)throw Error('Choose a BIOS file or BIOS archive smaller than 64 MB.');biosBySystem.set(selected.system,file);await library.putSetting(`bios:${selected.system}`,file);renderSelected();status('BIOS saved for this console. It will be used on the next launch.');});

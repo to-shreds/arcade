@@ -20,7 +20,11 @@ export function definitionEntry(entry, open, { showHeading = true } = {}) {
   if (showHeading) frame.append(el('h1', '', headword));
   if (pronunciation) frame.append(el('p', 'definition-phonetic', pronunciation));
   const { speak, stop, feedback } = listen(headword, { label: 'Hear word' });
-  frame.append(el('div', 'reference-actions', speak, stop, saveButton('words', headword, headword, ['Save word', 'Remove saved word'])), feedback);
+  const definition = listen(`${headword}. ${senses.map(sense => `${sense.partOfSpeech}. ${sense.definition}`).join(' ')}`, {
+    label: 'Read definition', stopLabel: 'Stop definition',
+  });
+  frame.append(el('div', 'reference-actions', speak, stop, definition.speak, definition.stop,
+    saveButton('words', headword, headword, ['Save word', 'Remove saved word'])), feedback, definition.feedback);
   const list = el('ol', 'definition-senses');
   for (const sense of senses) {
     list.append(el('li', '', el('p', 'reference-label', sense.partOfSpeech), el('p', '', sense.definition),

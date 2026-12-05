@@ -17,6 +17,7 @@ const $ = (selector, root = document) => root.querySelector(selector);
 // A one-time migration for the already installed Android wrappers. No download,
 // network request, or external navigation is initiated inside the old WebView.
 const LEGACY_ANDROID_APK = "https://raw.githubusercontent.com/to-shreds/arcade/main/releases/Arcade-v2.5.0.apk";
+const ARCADE_FILES_ZIP = "https://codeload.github.com/to-shreds/arcade/zip/refs/heads/main";
 export function needsLegacyAndroidUpgrade(userAgent, bridge){
   if(typeof bridge?.openManager !== "function" || !/\bAndroid\b/i.test(userAgent || "")) return false;
   const version = /\bArcadePlatform\/(\d{1,5})\.(\d{1,5})\.(\d{1,5})(?=\s|$|[;)])/.exec(userAgent || "");
@@ -25,7 +26,7 @@ export function needsLegacyAndroidUpgrade(userAgent, bridge){
   return major < 2 || (major === 2 && minor < 5);
 }
 
-async function copyLegacyAndroidLink(input, status){
+async function copyDownloadLink(input, status){
   // Older WebViews often lack navigator.clipboard; select synchronously in the
   // tap gesture first. If both copy paths fail, leave the real URL selected.
   input.focus();
@@ -151,7 +152,7 @@ export class ArcadeShellController {
     badge.className = "shell-badge";
     badge.type = "button";
     badge.setAttribute("aria-label", "Open Nearby Arcade");
-    badge.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="wide">Nearby</span><span id="nearbyBadgeCount"></span>';
+    badge.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="badge-icon" aria-hidden="true">📡</span><span class="wide">Nearby</span><span id="nearbyBadgeCount"></span>';
     $(".head-actions")?.prepend(badge);
 
     const offline = document.createElement("button");
@@ -159,7 +160,7 @@ export class ArcadeShellController {
     offline.className = "shell-badge";
     offline.type = "button";
     offline.setAttribute("aria-label", "Offline availability");
-    offline.innerHTML = '<span class="dot" aria-hidden="true"></span><span id="offlineBadgeText" class="wide">Offline</span>';
+    offline.innerHTML = '<span class="dot" aria-hidden="true"></span><span class="badge-icon" aria-hidden="true">⇩</span><span id="offlineBadgeText" class="wide">Offline</span>';
     $(".head-actions")?.prepend(offline);
 
     const callout = document.createElement("aside");
@@ -189,7 +190,7 @@ export class ArcadeShellController {
     gameLayer.className = "shell-game-layer";
     gameLayer.hidden = true;
     gameLayer.setAttribute("aria-label", "Arcade game");
-    gameLayer.innerHTML = '<div class="shell-game-loading" id="shellGameLoading">Opening game…</div>';
+    gameLayer.innerHTML = '<div class="shell-game-loading" id="shellGameLoading"><div><p id="shellGameLoadingStatus" role="status">Opening game…</p><button id="shellGameLoadingHome" type="button">🏠 Home</button></div></div>';
     document.body.append(gameLayer);
 
     const drawer = document.createElement("div");
@@ -211,6 +212,16 @@ export class ArcadeShellController {
     settings.className = "shell-overlay";
     settings.hidden = true;
     settings.innerHTML = '<section class="nearby-panel compact" role="dialog" aria-modal="true" aria-labelledby="arcadeSettingsTitle"><button class="shell-close" id="arcadeSettingsClose" type="button" aria-label="Close Arcade settings">✕</button><h2 id="arcadeSettingsTitle">Arcade Settings</h2><p class="arcade-settings-copy">Multiplayer games ding when your turn begins. Desktop notifications can also let you know when Arcade is in the background.</p><div class="arcade-settings-list"><div class="arcade-setting"><div><strong>Turn sound</strong><small id="turnSoundHelp">Plays on phones, tablets, the APK, and computers.</small></div><button id="turnSoundSetting" type="button" aria-describedby="turnSoundHelp"></button></div><div class="arcade-setting"><div><strong id="turnNotificationLabel">Desktop notifications</strong><small id="turnNotificationHelp">Shows a notification only while Arcade is hidden or unfocused.</small></div><button id="turnNotificationSetting" type="button" aria-describedby="turnNotificationHelp"></button></div></div><div id="arcadeContentStorage"></div><div class="arcade-settings-actions"><button id="arcadeManageLibrary" type="button" hidden>Manage Games</button><button id="arcadeSettingsDone" class="shell-primary" type="button">Done</button></div></section>';
+    const download = document.createElement("div");
+    download.className = "arcade-setting arcade-files";
+    if(window.ArcadeNative?.openManager){
+      download.innerHTML = '<div><strong>Download Arcade files</strong><small>Copy the link and open it in your browser to save the ZIP.</small></div><button id="arcadeFilesCopy" type="button">Copy ZIP link</button><input id="arcadeFilesUrl" type="text" readonly spellcheck="false" aria-label="Arcade files ZIP link"><small id="arcadeFilesStatus" role="status"></small>';
+      download.querySelector("input").value = ARCADE_FILES_ZIP;
+    }else{
+      download.innerHTML = '<div><strong>Download Arcade files</strong><small>Save a ZIP of the web arcade files to this device.</small></div><a id="arcadeFilesDownload" aria-label="Download Arcade files as a ZIP" download="arcade-main.zip">Download ZIP</a>';
+      download.querySelector("a").href = ARCADE_FILES_ZIP;
+    }
+    settings.querySelector(".arcade-settings-list").prepend(download);
     if(this.legacyAndroidUpgrade){
       const upgrade = document.createElement("section");
       upgrade.id = "legacyAndroidUpgradeDetails";
@@ -234,12 +245,15 @@ export class ArcadeShellController {
     $("#nearbyCalloutBtn")?.addEventListener("click", () => this.openDrawer());
     $("#nearbyCallout")?.addEventListener("click", event => { if(!event.target.closest("button")) this.openDrawer(); });
     $("#offlineBadge")?.addEventListener("click", () => this._prepareOffline());
+    $("#shellGameLoadingHome")?.addEventListener("click", () => this.goHome());
     $("#nearbyClose")?.addEventListener("click", () => this.closeDrawer());
     $("#nearbyDrawer")?.addEventListener("click", event => { if(event.target.id === "nearbyDrawer") this.closeDrawer(); });
     $("#pairClose")?.addEventListener("click", () => this.closePairing());
     $("#legacyAndroidUpgrade")?.addEventListener("click", () => this.openSettings());
-    $("#legacyAndroidUpgradeCopy")?.addEventListener("click", () => copyLegacyAndroidLink($("#legacyAndroidUpgradeUrl"), $("#legacyAndroidUpgradeStatus")));
+    $("#legacyAndroidUpgradeCopy")?.addEventListener("click", () => copyDownloadLink($("#legacyAndroidUpgradeUrl"), $("#legacyAndroidUpgradeStatus")));
     $("#legacyAndroidUpgradeUrl")?.addEventListener("click", event => event.currentTarget.select());
+    $("#arcadeFilesCopy")?.addEventListener("click", () => copyDownloadLink($("#arcadeFilesUrl"), $("#arcadeFilesStatus")));
+    $("#arcadeFilesUrl")?.addEventListener("click", event => event.currentTarget.select());
     $("#arcadeSettingsClose")?.addEventListener("click", () => this.closeSettings());
     $("#arcadeSettingsDone")?.addEventListener("click", () => this.closeSettings());
     $("#arcadeSettingsOverlay")?.addEventListener("click", event => { if(event.target.id === "arcadeSettingsOverlay") this.closeSettings(); });
@@ -573,6 +587,7 @@ export class ArcadeShellController {
     const layer = $("#shellGameLayer");
     const loading = $("#shellGameLoading");
     layer.querySelector("#shellGameFrame")?.remove();
+    $("#shellGameLoadingStatus").textContent = `Opening ${item.title || "game"}…`;
     loading.hidden = false;
     const frame = document.createElement("iframe");
     frame.id = "shellGameFrame";
@@ -590,10 +605,16 @@ export class ArcadeShellController {
     frame.addEventListener("load", () => {
       try{
         const loaded = new URL(frame.contentWindow.location.href);
+        const responseStatus = frame.contentWindow.performance.getEntriesByType("navigation")[0]?.responseStatus;
         const root = new URL(".", location.href);
         const rootIndex = new URL("index.html", root);
         if(loaded.origin === location.origin && (loaded.pathname === root.pathname || loaded.pathname === rootIndex.pathname)){
           this.closeGame({ history: true });
+          return;
+        }
+        if(responseStatus >= 400){
+          $("#shellGameLoadingStatus").textContent = `${item.title || "The game"} could not open. Go home and try again.`;
+          $("#shellGameLoadingHome").focus();
           return;
         }
       }catch(_error){}

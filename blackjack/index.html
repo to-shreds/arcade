@@ -949,7 +949,8 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
 
     <div id="setup-screen" class="modal-screen">
       <h1 style="color:#ffd700; font-size: 3rem; margin:0;">BLACKJACK</h1>
-      <p style="color:#aaa; margin:0;">Select Players</p>
+      <p style="color:#eee; margin:0; max-width:26ch; text-align:center">Get closer to 21 than the dealer without going over.</p>
+      <p style="color:#aaa; margin:0;">Select players</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
         <button class="btn-large" onclick="BJGame.init(1)">1 Player</button>
         <button class="btn-large" onclick="BJGame.init(2)">2 Players</button>
@@ -1000,9 +1001,9 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
 
       <div id="ctrl-action" class="control-group">
         <div class="control-heading">Choose your move</div>
-        <button class="btn-action hit" id="btn-hit" onclick="BJGame.hit()">Hit</button>
-        <button class="btn-action stand" id="btn-stand" onclick="BJGame.stand()">Stand</button>
-        <button class="btn-action double" id="btn-double" onclick="BJGame.double()">Dbl</button>
+        <button class="btn-action hit" id="btn-hit" title="Take another card" onclick="BJGame.hit()">Hit</button>
+        <button class="btn-action stand" id="btn-stand" title="Keep your cards" onclick="BJGame.stand()">Stand</button>
+        <button class="btn-action double" id="btn-double" title="Double your bet and take one card" onclick="BJGame.double()">Double</button>
         <button class="btn-action split" id="btn-split" onclick="BJGame.split()">Split</button>
       </div>
 

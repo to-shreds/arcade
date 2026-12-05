@@ -1020,6 +1020,7 @@
         .controls-wrapper { grid-template-rows: auto minmax(0, 1fr) auto; }
         .bottom-toolbar { min-height: 63px; }
     }
+    #bottomToolbar[hidden] { display: none; }
 </style></head>
 <body>
 <div class="app-shell">
@@ -1894,6 +1895,8 @@
             remove.disabled = !canRemoveCurrentThing();
             remove.textContent = cat && cat.id === 'stickers' ? 'Remove Sticker' : 'Remove';
         }
+        document.getElementById('bottomToolbar').hidden =
+            !canMove && document.getElementById('sizeButton').disabled && remove.disabled;
     }
 
     function updateSelectionVisuals() {

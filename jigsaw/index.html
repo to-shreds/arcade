@@ -510,6 +510,24 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
 <style id="arcade-setup-scroll">#startOverlay .panel{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
+<style>
+#wrap{width:100%;height:100%;grid-template-rows:minmax(0,1fr) auto auto;gap:8px}
+#trayInner{min-height:94px}
+.tray-slot{width:72px;height:72px}
+.tray-controls{display:flex;gap:5px}
+.tray-controls button{min-width:34px;min-height:34px;padding:3px 7px;color:#17213b;background:#fff;border:1px solid #a2adc6;border-radius:9px}
+.tray-controls button:disabled{opacity:.42}
+#target{box-sizing:border-box;pointer-events:none}
+@media(max-width:400px){#stage{padding-top:72px}}
+@media(orientation:landscape) and (max-height:520px){
+  #wrap{grid-template-columns:minmax(0,1fr) 164px;grid-template-rows:minmax(0,1fr) auto}
+  #tray{grid-column:2;grid-row:1}
+  #trayHead{flex-wrap:wrap;justify-content:center;padding:5px;gap:4px}
+  #trayInner{flex:1;min-height:0;flex-wrap:wrap;align-content:start;justify-content:center;gap:5px;padding:5px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:none;touch-action:pan-y}
+  .tray-slot{width:68px;height:68px}
+  #hint{grid-column:1/-1}
+}
+</style>
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -536,7 +554,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       <div id="tray" aria-label="Piece drawer">
         <div id="trayHead">
           <div id="trayTitle">PIECE DRAWER</div>
-          <div id="trayTip">Tap/drag a piece up</div>
+          <div class="tray-controls">
+            <button type="button" id="trayPrevious" aria-label="Previous puzzle pieces">◀</button>
+            <button type="button" id="trayNext" aria-label="More puzzle pieces">▶</button>
+          </div>
         </div>
         <div id="trayInner"></div>
       </div>
@@ -552,7 +573,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
       <div class="row">
         <div class="opt">
-          <label>Difficulty (1-5)</label>
+          <label for="diffSel">Difficulty (1-5)</label>
           <select id="diffSel">
             <option value="1" selected>1 (2 × 2)</option>
             <option value="2">2 (3 × 3)</option>
@@ -563,7 +584,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
           <div class="small-note">More pieces = harder.</div>
         </div>
         <div class="opt">
-          <label>Emoji</label>
+          <label for="emojiSel">Emoji</label>
           <select id="emojiSel"></select>
           <div class="small-note">Each puzzle is a single emoji.</div>
         </div>
@@ -586,7 +607,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       <button class="btn-large" id="startBtn">START</button>
       <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">LOAD SAVED GAME</button>
       <button class="btn-large" id="startBackBtn" style="margin-top:8px;">BACK TO ARCADE</button>
-      <div class="small-note">Grab a piece and keep dragging - it should follow your finger.</div>
+
     </div>
   </div>
 
@@ -686,8 +707,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   fitConfettiCanvas();
 
   function layoutSizes(){
-    const rect = board.getBoundingClientRect();
-    const size = Math.min(rect.width, rect.height) * 0.78;
+    const rect = boardInner.getBoundingClientRect();
+    const size = Math.min(rect.width, rect.height) * 0.80;
     const left = (rect.width - size)/2;
     const top = (rect.height - size)/2;
     target.style.width = size + "px";
@@ -971,7 +992,7 @@ function sliceIntoPiecesJigsaw(srcCanvas, n, targetSize){
     el.className = "piece";
     el.style.width = piece.w + "px";
     el.style.height = piece.h + "px";
-    const trayScale = Math.min(0.46, 78 / Math.max(piece.w, piece.h));
+    const trayScale = Math.min(0.46, 56 / Math.max(piece.w, piece.h));
     el.style.setProperty("--trayScale", String(trayScale));
     el.dataset.index = String(i);
 
@@ -983,7 +1004,7 @@ function sliceIntoPiecesJigsaw(srcCanvas, n, targetSize){
     el.appendChild(piece.canvas);
 
     el.addEventListener("pointerdown", (e) => {
-      if(!state || piece.locked) return;
+      if(!state || piece.locked || piece.drag || e.button !== 0) return;
       e.preventDefault();
       try{ el.setPointerCapture(e.pointerId); }catch(_e){}
       bringToFront(el);
@@ -999,6 +1020,8 @@ function sliceIntoPiecesJigsaw(srcCanvas, n, targetSize){
         parentTop: parentRect.top,
         startX: e.clientX,
         startY: e.clientY,
+        x: piece.x,
+        y: piece.y,
         moved: false,
         startedInTray: !!piece.inTray
       };
@@ -1014,6 +1037,7 @@ function sliceIntoPiecesJigsaw(srcCanvas, n, targetSize){
         piece.drag.moved = true;
         if(piece.inTray){
           liftToBoard(piece, el);
+          try { el.setPointerCapture(e.pointerId); } catch(_e) {}
           const parentRect = boardInner.getBoundingClientRect();
           piece.drag.parentLeft = parentRect.left;
           piece.drag.parentTop = parentRect.top;
@@ -1040,6 +1064,17 @@ function sliceIntoPiecesJigsaw(srcCanvas, n, targetSize){
       const drag = piece.drag;
       piece.drag = null;
 
+      if(e.type === "pointercancel"){
+        if(drag.startedInTray) sendToTray(piece, el);
+        else {
+          piece.x = drag.x; piece.y = drag.y;
+          el.style.left = piece.x + "px";
+          el.style.top = piece.y + "px";
+          updateGlow(piece, el);
+        }
+        return;
+      }
+
       if(!drag.moved){
         if(state.mode === "regular"){
           const next = ((parseInt(el.dataset.rot, 10) || 0) + 90) % 360;
@@ -1054,17 +1089,13 @@ function sliceIntoPiecesJigsaw(srcCanvas, n, targetSize){
         return;
       }
 
-      const wasLocked = piece.locked;
-      trySnap(piece, el);
-      updateGlow(piece, el);
-
-      
-      if(state && !piece.locked && !wasLocked){
-        const trayRect = trayInner.getBoundingClientRect();
-        if(e.clientY >= trayRect.top - 8){
-          sendToTray(piece, el);
-          setStatus(`Pieces left: ${countRemaining()}`);
-        }
+      const boardRect = boardInner.getBoundingClientRect();
+      if(e.clientX < boardRect.left || e.clientX > boardRect.right || e.clientY < boardRect.top || e.clientY > boardRect.bottom){
+        sendToTray(piece, el);
+        setStatus(`Pieces left: ${countRemaining()}`);
+      }else{
+        trySnap(piece, el);
+        updateGlow(piece, el);
       }
       try { if(window.ArcadeSave) ArcadeSave.touch(250); } catch(_e) {}
     };
@@ -1468,7 +1499,6 @@ function trySnap(piece, el){
     showOverlay(menuOverlay, false);
     menuOverlay.classList.remove('completion');
     setMode(state.mode);
-    $("trayTip").textContent = state.mode === "regular" ? "Tap to rotate • drag to place" : "Drag a piece up";
     $("hint").textContent = state.mode === "regular" ? "Tap a piece to rotate it. Drag it into place when it is upright." : "Drag a piece into the dashed box. Easy pieces snap from farther away.";
     setStatus(`Pieces left: ${countRemaining()}`);
     return true;
@@ -1580,7 +1610,6 @@ function trySnap(piece, el){
     state.z = Math.max(state.z, ...state.pieces.map(piece => parseInt(piece.el && piece.el.style.zIndex, 10) || 0));
 
     scatterPieces();
-    $("trayTip").textContent = mode === "regular" ? "Tap to rotate • drag to place" : "Drag a piece up";
     $("hint").textContent = mode === "regular" ? "Tap a piece to rotate it. Drag it into place when it is upright." : "Drag a piece into the dashed box. Easy pieces snap from farther away.";
   }
 
@@ -1638,10 +1667,54 @@ function trySnap(piece, el){
 
   backBtn.addEventListener("click", leaveArcade);
 
+  function trayScrollY(){ return matchMedia("(orientation:landscape) and (max-height:520px)").matches; }
+  function updateTrayControls(){
+    const vertical = trayScrollY();
+    const position = vertical ? trayInner.scrollTop : trayInner.scrollLeft;
+    const visible = vertical ? trayInner.clientHeight : trayInner.clientWidth;
+    const total = vertical ? trayInner.scrollHeight : trayInner.scrollWidth;
+    const previous = $("trayPrevious"), next = $("trayNext");
+    previous.disabled = position < 1;
+    next.disabled = position + visible >= total - 1;
+    previous.textContent = vertical ? "▲" : "◀";
+    next.textContent = vertical ? "▼" : "▶";
+  }
+  function scrollTray(direction){
+    const vertical = trayScrollY();
+    const distance = Math.max(77, (vertical ? trayInner.clientHeight : trayInner.clientWidth) - 77) * direction;
+    trayInner.scrollBy(vertical ? {top:distance} : {left:distance});
+  }
+  $("trayPrevious").onclick = () => scrollTray(-1);
+  $("trayNext").onclick = () => scrollTray(1);
+  trayInner.addEventListener("scroll", updateTrayControls);
+  new MutationObserver(updateTrayControls).observe(trayInner, {childList:true});
+  new ResizeObserver(updateTrayControls).observe(trayInner);
+
   window.addEventListener("resize", () => {
     fitConfettiCanvas();
     if(!state) return;
-    applyTargetFromState();
+    const layout = layoutSizes();
+    const scale = layout.targetSize / state.targetSize;
+    if(!Number.isFinite(scale) || scale <= 0){ applyTargetFromState(); return; }
+    for(const piece of state.pieces){
+      if(piece.drag?.startedInTray) sendToTray(piece, piece.el);
+      piece.drag = null;
+      piece.w *= scale; piece.h *= scale; piece.tab *= scale;
+      piece.homeX = layout.targetX + (piece.homeX - state.targetX) * scale;
+      piece.homeY = layout.targetY + (piece.homeY - state.targetY) * scale;
+      piece.x = layout.targetX + (piece.x - state.targetX) * scale;
+      piece.y = layout.targetY + (piece.y - state.targetY) * scale;
+      piece.el.style.width = piece.w + "px";
+      piece.el.style.height = piece.h + "px";
+      piece.el.style.setProperty("--trayScale", Math.min(0.46, 56 / Math.max(piece.w, piece.h)));
+      if(!piece.inTray){
+        piece.el.style.left = (piece.locked ? piece.homeX : piece.x) + "px";
+        piece.el.style.top = (piece.locked ? piece.homeY : piece.y) + "px";
+      }
+    }
+    state.targetSize = layout.targetSize;
+    state.targetX = layout.targetX;
+    state.targetY = layout.targetY;
   });
 
   setStatus("Ready");

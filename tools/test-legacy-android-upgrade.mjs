@@ -26,6 +26,7 @@ const server = createServer(async (request,response)=>{
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const base = 'http://127.0.0.1:'+server.address().port;
 const url = 'https://raw.githubusercontent.com/to-shreds/arcade/main/releases/Arcade-v2.5.0.apk';
+const filesZip = 'https://codeload.github.com/to-shreds/arcade/zip/refs/heads/main';
 const cases = [
   {version:'2.3.0',bridge:true,visible:true,viewport:{width:320,height:568},copy:'legacy'},
   {version:'2.4.0',bridge:true,visible:true,viewport:{width:844,height:390},copy:'clipboard'},
@@ -75,12 +76,22 @@ try{
         assert.equal(await page.evaluate(()=>window.__copied),url);
         await page.waitForFunction(()=>document.querySelector('#legacyAndroidUpgradeStatus').textContent.includes('Link copied'));
       }
+      assert.equal(await page.locator('#arcadeFilesUrl').inputValue(),filesZip);
+      await page.locator('#arcadeFilesCopy').click();
+      if(c.copy==='failure'){
+        await page.waitForFunction(()=>document.querySelector('#arcadeFilesStatus').textContent.includes('Long-press'));
+        assert.equal(await page.locator('#arcadeFilesUrl').evaluate(e=>e.selectionEnd-e.selectionStart),filesZip.length);
+      }else{
+        await page.waitForFunction(value=>window.__copied===value,filesZip);
+      }
       await page.locator('#arcadeSettingsClose').click();
       await page.waitForFunction(()=>document.activeElement.id==='legacyAndroidUpgrade');
       assert.equal(await banner.isVisible(),true);
     }else{
       await page.locator('#manage').click();
       assert.equal(await page.locator('#legacyAndroidUpgradeDetails').count(),0);
+      if(c.bridge)assert.equal(await page.locator('#arcadeFilesUrl').inputValue(),filesZip);
+      else assert.equal(await page.locator('#arcadeFilesDownload').getAttribute('href'),filesZip);
       await page.locator('#arcadeSettingsClose').click();
     }
     assert.equal(requests.some(x=>x.startsWith('https://raw.githubusercontent.com/to-shreds/arcade/main/releases/')),false,'no automatic APK request');

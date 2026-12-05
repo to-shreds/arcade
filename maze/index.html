@@ -1381,7 +1381,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
 <style id="arcade-landscape-playable">
-#g-maze .mz-top{padding-right:60px!important}
+#g-maze .mz-top{flex:0 0 auto;padding-left:82px!important;padding-right:58px!important}
+#g-maze .mz-pad .mz-pad-btn:not(.blank){font-size:22px!important;touch-action:none}
+#mz-resume[hidden]{display:none!important}
 @media (orientation:landscape) and (max-height:500px){
 #g-maze .mz-top{flex:0 0 auto!important;min-height:44px!important}
 #g-maze .mz-wrap{min-height:0!important;display:grid!important;grid-template-columns:minmax(0,1fr) 180px;grid-template-rows:minmax(0,1fr) auto;gap:8px!important;padding:6px!important;align-items:center;justify-items:center}
@@ -1463,27 +1465,28 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         </div>
         <div class="mz-wrap">
             <div class="mz-canvas-wrap" id="mz-cwrap">
-                <canvas id="mz-canvas"></canvas>
+                <canvas id="mz-canvas" aria-label="Maze. Move the green dot to the gold star."></canvas>
             </div>
-            <div class="mz-pad" aria-label="Maze Controls">
-                <div class="mz-pad-btn blank">.</div>
-                <div class="mz-pad-btn" onpointerdown="MazeGame.holdStart('U', event)" onpointerup="MazeGame.holdEnd()" onpointercancel="MazeGame.holdEnd()" onpointerleave="MazeGame.holdEnd()">▲</div>
-                <div class="mz-pad-btn blank">.</div>
-                <div class="mz-pad-btn" onpointerdown="MazeGame.holdStart('L', event)" onpointerup="MazeGame.holdEnd()" onpointercancel="MazeGame.holdEnd()" onpointerleave="MazeGame.holdEnd()">◀</div>
-                <div class="mz-pad-btn" onpointerdown="MazeGame.holdStart('D', event)" onpointerup="MazeGame.holdEnd()" onpointercancel="MazeGame.holdEnd()" onpointerleave="MazeGame.holdEnd()">▼</div>
-                <div class="mz-pad-btn" onpointerdown="MazeGame.holdStart('R', event)" onpointerup="MazeGame.holdEnd()" onpointercancel="MazeGame.holdEnd()" onpointerleave="MazeGame.holdEnd()">▶</div>
+            <div class="mz-pad" role="group" aria-label="Maze controls">
+                <div class="mz-pad-btn blank" aria-hidden="true"></div>
+                <button type="button" class="mz-pad-btn" aria-label="Move up" onpointerdown="MazeGame.holdStart('U', event)" onlostpointercapture="MazeGame.holdEnd()" onpointerup="MazeGame.holdEnd()" onpointercancel="MazeGame.holdEnd()" onclick="if(event.detail===0) MazeGame.move('U')">↑</button>
+                <div class="mz-pad-btn blank" aria-hidden="true"></div>
+                <button type="button" class="mz-pad-btn" aria-label="Move left" onpointerdown="MazeGame.holdStart('L', event)" onlostpointercapture="MazeGame.holdEnd()" onpointerup="MazeGame.holdEnd()" onpointercancel="MazeGame.holdEnd()" onclick="if(event.detail===0) MazeGame.move('L')">←</button>
+                <button type="button" class="mz-pad-btn" aria-label="Move down" onpointerdown="MazeGame.holdStart('D', event)" onlostpointercapture="MazeGame.holdEnd()" onpointerup="MazeGame.holdEnd()" onpointercancel="MazeGame.holdEnd()" onclick="if(event.detail===0) MazeGame.move('D')">↓</button>
+                <button type="button" class="mz-pad-btn" aria-label="Move right" onpointerdown="MazeGame.holdStart('R', event)" onlostpointercapture="MazeGame.holdEnd()" onpointerup="MazeGame.holdEnd()" onpointercancel="MazeGame.holdEnd()" onclick="if(event.detail===0) MazeGame.move('R')">→</button>
             </div>
-            <div class="mz-hint">Swipe on the maze. Go from the green square to the gold star!</div>
+            <div class="mz-hint">Use the arrows or swipe. Move the green dot to the gold star.</div>
         </div>
 
         <div id="mz-menu" class="overlay">
             <h1 class="splash-title">RANDOM MAZE</h1>
             <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
+                <button class="btn-large-opt" id="mz-resume" onclick="MazeGame.resume()" hidden>Resume Maze</button>
                 <button class="btn-large-opt" onclick="MazeGame.start(12,12)">Easy (12×12)</button>
                 <button class="btn-large-opt" onclick="MazeGame.start(18,18)">Normal (18×18)</button>
                 <button class="btn-large-opt" onclick="MazeGame.start(26,26)">Hard (26×26)</button>
                 <button class="btn-large-opt" style="background:#555" onclick="MazeGame.loadGame()">Load Saved Maze</button>
-                <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
+                <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
             </div>
         </div>
 
@@ -1900,9 +1903,19 @@ let grid = [];
         let downPos = null;
 
         function openMenu(){
+            holdEnd();
+            downPos = null;
+            document.getElementById('mz-resume').hidden = !playing;
             menu.style.display = 'flex';
             winOv.style.display = 'none';
             stopTimer();
+        }
+
+        function resume(){
+            if(!playing) return;
+            menu.style.display = 'none';
+            startTimerFrom(heldElapsed);
+            resize();
         }
 
         function start(r,c, braidPct){
@@ -1918,6 +1931,8 @@ menu.style.display = 'none';
         }
 
 function quit(){
+            holdEnd();
+            downPos = null;
             stopTimer();
             menu.style.display = 'flex';
             winOv.style.display = 'none';
@@ -1941,6 +1956,8 @@ function quit(){
             steps = 0;
             stepsEl.textContent = '0';
             winOv.style.display = 'none';
+            holdEnd();
+            downPos = null;
             generate();
             px = 0; py = 0;
             gx = cols-1; gy = rows-1;
@@ -2118,7 +2135,7 @@ function quit(){
 
         function move(dir){
             if(currentGameId !== 'maze') return;
-            if(!playing) return;
+            if(!playing || menu.style.display !== 'none') return;
 
             if(!canMove(dir)){
                 if(navigator.vibrate) navigator.vibrate(18);
@@ -2154,7 +2171,7 @@ winOv.style.display = 'flex';
             if(holdInterval){ clearInterval(holdInterval); holdInterval = null; }
         }
         function holdStart(dir, ev){
-            if(currentGameId !== 'maze') return;
+            if(currentGameId !== 'maze' || !playing || (ev && ev.button !== 0)) return;
             if(ev){
                 ev.preventDefault();
                 ev.stopPropagation();
@@ -2262,6 +2279,7 @@ winOv.style.display = 'flex';
             stepsEl.textContent = '0';
             timeEl.textContent = '0.0';
             winOv.style.display = 'none';
+            document.getElementById('mz-resume').hidden = true;
             menu.style.display = 'flex';
             ctx.clearRect(0,0,canvas.width,canvas.height);
         }
@@ -2272,12 +2290,13 @@ winOv.style.display = 'flex';
         }
 
         canvas.addEventListener('pointerdown', (e) => {
-            if(currentGameId !== 'maze') return;
-            downPos = {x:e.clientX, y:e.clientY};
+            if(currentGameId !== 'maze' || !playing || !e.isPrimary || e.button !== 0) return;
+            downPos = {id:e.pointerId, x:e.clientX, y:e.clientY};
+            canvas.setPointerCapture(e.pointerId);
         });
         canvas.addEventListener('pointerup', (e) => {
             if(currentGameId !== 'maze') return;
-            if(!downPos) return;
+            if(downPos?.id !== e.pointerId) return;
             const dx = e.clientX - downPos.x;
             const dy = e.clientY - downPos.y;
             downPos = null;
@@ -2286,11 +2305,23 @@ winOv.style.display = 'flex';
             else move(dy>0 ? 'D' : 'U');
         });
 
+        canvas.addEventListener('pointercancel', (event) => {
+            if(downPos?.id === event.pointerId) downPos = null;
+        });
+        window.addEventListener('blur', holdEnd);
+        document.addEventListener('keydown', event => {
+            const direction = {ArrowUp:'U',ArrowDown:'D',ArrowLeft:'L',ArrowRight:'R'}[event.key];
+            if(!direction || !playing || menu.style.display !== 'none' || currentGameId !== 'maze' || event.altKey || event.ctrlKey || event.metaKey) return;
+            if(event.target.closest('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]') || document.getElementById('global-settings-modal').style.display === 'flex') return;
+            event.preventDefault();
+            move(direction);
+        });
+
 window.addEventListener('resize', () => {
         try{ if(window.MazeGame && typeof MazeGame.resize === 'function') MazeGame.resize(); }catch(e){}
     });
         return {
-            openMenu, start, newMaze, next, move, holdStart, holdEnd, saveGame, loadGame, resize, quit,
+            openMenu, resume, start, newMaze, next, move, holdStart, holdEnd, saveGame, loadGame, resize, quit,
             autosave: {
                 id: 'maze', title: 'Random Maze', version: 1,
                 capture: captureState, restore: restoreState, meaningful, summary: saveSummary, startFresh

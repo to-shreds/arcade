@@ -69,7 +69,7 @@
       <div class="turnPill" id="turnPill"><span class="tok">🎲</span><div class="turnWords"><strong>Monopoly</strong><span>Set up a game</span></div></div>
       <button class="iconBtn" id="undoBtn" aria-label="Undo last action" title="Undo last action" disabled>↶</button>
       <button class="topAction hidden" id="onlineStatusBtn" aria-label="Multiplayer room details">● Room</button>
-      <button class="topAction" id="boardBtn">Board</button>
+      <button class="topAction" id="boardBtn" aria-pressed="false">Full board</button>
       <button class="iconBtn" id="menuBtn" aria-label="Menu">☰</button>
     </header>
     <div id="playerStrip"></div>
@@ -84,7 +84,7 @@
 
   <div class="overlay" id="setupOverlay">
     <div class="panel wide">
-      <div class="panelHead"><div><h1>MONOPOLY</h1><div class="lead">Pick your players, grab a ridiculous token, and own the town.</div></div><button class="closeBtn" id="setupHome" aria-label="Back">⌂</button></div>
+      <div class="panelHead"><div><h1>MONOPOLY</h1><div class="lead">Pick your players, grab a ridiculous token, and own the town.</div></div><button class="closeBtn" id="setupHome" aria-label="Back to Arcade">⌂</button></div>
       <div class="playModeCards" id="playModeChoice"><button class="playModeCard selected" data-play-mode="local"><strong>📱 Local game</strong><span>Pass one device around the table.</span></button><button class="playModeCard" data-play-mode="online"><strong>🌐 Multiplayer</strong><span>Each player joins from their own device.</span></button></div>
       <div id="localSetup">
         <div class="setupSection"><div class="sectionTitle">Players</div><div class="segment" id="playerCount"></div></div>
@@ -236,7 +236,7 @@
 
     function setupUI(){
       $("#playerCount").innerHTML=[2,3,4,5,6].map(n=>`<button data-count="${n}" class="${setup.count===n?"selected":""}">${n}</button>`).join("");
-      $("#setupPlayers").innerHTML=Array.from({length:setup.count},(_,i)=>`<div class="setupPlayer" style="--pc:${PLAYER_COLORS[i]}"><button class="setupToken" data-token-player="${i}">${setup.tokens[i]}</button><input maxlength="24" data-name-player="${i}" value="${esc(setup.names[i])}" aria-label="Player ${i+1} name"></div>`).join("");
+      $("#setupPlayers").innerHTML=Array.from({length:setup.count},(_,i)=>`<div class="setupPlayer" style="--pc:${PLAYER_COLORS[i]}"><button class="setupToken" data-token-player="${i}" aria-label="Change Player ${i+1} token">${setup.tokens[i]}</button><input maxlength="24" data-name-player="${i}" value="${esc(setup.names[i])}" aria-label="Player ${i+1} name" autocomplete="off" enterkeyhint="done"></div>`).join("");
       $("#loadGameBtn").disabled=!hasSave();
       syncOnlineResumeButton();
     }
@@ -349,6 +349,7 @@
     }
     function actionButton(label,act,cls="",disabled=false,extra=""){return `<button class="${cls}" data-act="${act}" ${disabled?"disabled":""} ${extra}>${label}</button>`;}
     function renderHeader(){
+      $("#boardBtn").setAttribute("aria-pressed",String(fullBoard));
       const pill=$("#turnPill"),game=$("#game");if(!state){pill.style.setProperty("--active",varColor("#28d9ff"));game.style.setProperty("--active","#28d9ff");pill.innerHTML='<span class="tok">🎲</span><div class="turnWords"><strong>Monopoly</strong><span>Set up a game</span></div>';return;}const p=current(),active=p?.color||"#28d9ff";pill.style.setProperty("--active",active);game.style.setProperty("--active",active);pill.innerHTML=`<span class="tok">${p?.token||"🎲"}</span><div class="turnWords"><strong>${esc(p?.name||"Game over")}</strong><span>${p?.bankrupt?"Bankrupt":`${cash(p?.cash||0)} · ${phaseShort()}`}</span></div>`;$("#boardBtn").textContent=boardIsOverview()?"Focus":"Board";$("#soundBtn").textContent=`Effects: ${state.sound?"On":"Off"}`;
     }
     function varColor(v){return v;}
@@ -621,7 +622,11 @@
     $("#createOnlineBtn").addEventListener("click",createOnlineRoom);$("#joinOnlineBtn").addEventListener("click",()=>joinOnlineRoom());$("#resumeOnlineBtn").addEventListener("click",()=>{const saved=storedOnlineSession();if(saved)joinOnlineRoom(saved);});$("#onlineCode").addEventListener("input",e=>{const code=cleanRoomCode(e.target.value);if(e.target.value!==code)e.target.value=code;});$("#onlineCode").addEventListener("keydown",e=>{if(e.key==="Enter")joinOnlineRoom();});
     $("#lobbyCode").addEventListener("click",copyRoomCode);$("#lobbyCode").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();copyRoomCode();}});$("#startOnlineBtn").addEventListener("click",startOnlineGame);$("#leaveOnlineBtn").addEventListener("click",leaveOnlineRoom);$("#lobbyClose").addEventListener("click",()=>{if(onlineRoom?.status==="lobby"){if(confirm("Leave this online room?"))leaveOnlineRoom();}else show("#onlineLobby",false);});
     $("#startBtn").addEventListener("click",()=>{if(acquireInputLock())startGame();});$("#loadGameBtn").addEventListener("click",()=>loadGame());$("#setupHome").addEventListener("click",goHome);
-    $("#homeBtn").addEventListener("click",goHome);$("#undoBtn").addEventListener("click",undoAction);$("#onlineStatusBtn").addEventListener("click",openOnlineRoomDetails);$("#boardBtn").addEventListener("click",()=>toggleBoard());$("#menuBtn").addEventListener("click",()=>show("#menuOverlay",true));
+    $("#homeBtn").addEventListener("click",goHome);$("#undoBtn").addEventListener("click",undoAction);$("#onlineStatusBtn").addEventListener("click",openOnlineRoomDetails);$("#boardBtn").addEventListener("click",()=>toggleBoard());$("#board").addEventListener("focusin",event=>{
+      const square=event.target.closest("[data-space]");if(!square?.matches(":focus-visible")||boardIsOverview()||$("#boardBtn").disabled)return;
+      const tile=square.getBoundingClientRect(),view=$("#boardViewport").getBoundingClientRect();
+      if(tile.left<view.left||tile.right>view.right||tile.top<view.top||tile.bottom>view.bottom)toggleBoard(true);
+    });$("#menuBtn").addEventListener("click",()=>show("#menuOverlay",true));
     $("#saveBtn").addEventListener("click",()=>saveGame());$("#loadBtn").addEventListener("click",()=>{if(loadGame())show("#menuOverlay",false);});
     $("#menuUndoBtn").addEventListener("click",undoAction);$("#menuBoard").addEventListener("click",()=>{show("#menuOverlay",false);toggleBoard(true);});$("#menuManage").addEventListener("click",()=>{show("#menuOverlay",false);openManage();});$("#menuTrade").addEventListener("click",()=>{show("#menuOverlay",false);openTrade();});$("#menuLog").addEventListener("click",()=>{show("#menuOverlay",false);openLog();});$("#rulesBtn").addEventListener("click",()=>{show("#menuOverlay",false);openRules();});
     $("#soundBtn").addEventListener("click",()=>{if(!state)return;state.sound=!state.sound;if(onlineSession){renderAll();toast(`Sound ${state.sound?"on":"off"} on this device.`);}else commit(null,true);});$("#newGameBtn").addEventListener("click",()=>{if(onlineSession){if(confirm("Leave this online game and set up another?"))leaveOnlineRoom();}else showSetup(true);});$("#menuHome").addEventListener("click",goHome);

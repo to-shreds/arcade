@@ -375,12 +375,12 @@ h1{
 </svg>
 </div>
     <div class="instruction-grid">
-      <div class="instruction"><strong>SPRAY EVERYTHING</strong>Aim at flames, moving smoke, and giant roof fires.</div>
+      <div class="instruction"><strong>HOLD TO SPRAY</strong>Press and hold on a flame. Drag to follow moving smoke.</div>
       <div class="instruction"><strong>GRAB POWER DROPS</strong>Hit the glowing drop for two enormous super hoses.</div>
     </div>
     <div class="player-keys"><span class="player-key"><span class="player-dot blue"></span>Left player</span><span class="player-key"><span class="player-dot pink"></span>Right player</span></div>
-    <div class="no-lose">Every mission has three stages. Nothing gets worse while you play, and everyone ends up safe.</div>
-    <button id="startBtn" class="big-btn" type="button">START TOGETHER</button>
+    <div class="no-lose">Play alone or share the screen. Two hoses put out big fires faster.</div>
+    <button id="startBtn" class="big-btn" type="button">START RESCUE</button>
   </section>
 </div>
 
@@ -966,7 +966,7 @@ const Game=(()=>{
           t.teamGlow=.25;
           if(teamBannerCooldown<=0){teamBannerCooldown=1;E.showBanner(t.type==='final'?'DOUBLE-HOSE POWER!':'TEAM SPRAY!','pink');E.AudioFX.play('team');}
         }else if((t.mega||t.type==='final')&&teamBannerCooldown<=0){
-          teamBannerCooldown=1.15;E.showBanner('BIG ONE: SPRAY TOGETHER!','pink');
+          teamBannerCooldown=1.15;E.showBanner('BIG FIRE: KEEP HOLDING!','pink');
         }
         if(Math.random()<dt*(superTimer>0?30:18))addSteam(p.x+E.rand(-10,10),p.y+E.rand(-5,8),1);
         if(phase==='final')E.setHud('RESCUE '+round,'TEAM '+Math.round((1-E.clamp(t.health/t.maxHealth,0,1))*100)+'%',hudProgress(1-E.clamp(t.health/t.maxHealth,0,1)));

@@ -388,8 +388,20 @@ function updateMoveDistance() {
   updatePrecisionButtons();
 }
 
-function aimInput(kind,source) {
-  const game=currentGame();if(!canAct())return;const min=kind==='angle'?0:1,max=kind==='angle'?180:100;const n=Number($(source).value);if(!Number.isFinite(n))return;const value=Math.max(min,Math.min(max,Math.round(n)));aims[game.turn][kind]=value;$(kind).value=$(kind+'Number').value=value;canvasDirty=true;save?.touch();updatePrecisionButtons();
+function aimInput(kind, source, commit = true) {
+  if(!canAct())return;
+  const aim = aims[currentGame().turn];
+  const slider = $(kind), number = $(kind+'Number');
+  const raw = $(source).value;
+  const low = Number(slider.min), high = Number(slider.max);
+  const n = raw === '' ? aim[kind] : Number(raw);
+  if(!Number.isFinite(n) || (!commit && (raw === '' || n < low || n > high)))return;
+  const value = Math.max(low, Math.min(high, Math.round(n)));
+  aim[kind] = value;
+  slider.value = value;
+  if(commit)number.value = value;
+  canvasDirty = true;
+  save?.touch();updatePrecisionButtons();
 }
 async function fire() {if(!canAct())return;const game=currentGame(),a=aims[game.turn],intent={type:'fire',weaponId:a.weaponId,angle:a.angle,power:a.power};if(session)await action('fire',{weaponId:intent.weaponId,angle:intent.angle,power:intent.power});else await localAction(intent);}
 async function move(sign) {if(!canAct())return;const distance=Number($('moveDistance').value)*TANK_WIDTH*sign;if(session)await action('move',{distance});else await localAction({type:'move',distance});}
@@ -406,7 +418,12 @@ $('create').onclick=()=>enter('create');$('join').onclick=()=>enter('join');$('r
 $('configureRoom').onclick=()=>action('configure',{color:$('lobbyColor').value,...(room?.hostPlayerId===session?.playerId?{terrainType:$('lobbyTerrain').value}:{})});$('startRoom').onclick=async()=>{if(await action('configure',{color:$('lobbyColor').value,terrainType:$('lobbyTerrain').value}))await action('start');};
 $('weapon').onclick=()=>weaponPicker();$('fire').onclick=fire;$('moveLeft').onclick=()=>move(-1);$('moveRight').onclick=()=>move(1);$('moveDistance').oninput=updateMoveDistance;
 for(const id of ['angle','power','moveDistance'])for(const [suffix,step] of [['Minus',-1],['Plus',1]])$((id==='moveDistance'?'move':id)+suffix).onclick=()=>stepSlider(id,step);
-for(const kind of ['angle','power']){for(const id of [kind,kind+'Number'])$(id).oninput=()=>aimInput(kind,id);}
+for(const kind of ['angle','power']){
+  const numberId = kind+'Number';
+  $(kind).oninput = () => aimInput(kind,kind);
+  $(numberId).oninput = () => aimInput(kind,numberId,false);
+  $(numberId).onblur = () => aimInput(kind,numberId);
+}
 $('newGame').onclick=confirmNew;$('settings').onclick=settings;$('setupHelp').onclick=rules;$('modalClose').onclick=closeModal;$('modal').addEventListener('close',()=>{modalKind='';});
 $('playAgain').onclick=()=>{if(session)action('rematch');else showSetup();};$('leave').onclick=()=>modal('Leave this room?',[node('p','Leaving ends the current battle for both players and removes your saved seat. Returning to Arcade with Home keeps your room available instead.')],[{label:'Stay',run:closeModal},{label:'Leave room',style:'danger',run:async()=>{await leaveRoom();closeModal();}}],'leave');
 $('roomCode').onclick=async()=>{try{await navigator.clipboard.writeText(session.code);message('Room code copied. Share it with the other player.');}catch{modal('Share this room',[node('p',`Room code: ${session.code}`)]);}};$('invite').onclick=()=>{if(session){mp?.invite('tanks',session.code,'Tank Tactics');message('Invitation sent to Nearby Arcade.');}};

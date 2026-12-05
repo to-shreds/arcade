@@ -1209,7 +1209,7 @@
         "online",
         "nearby"
       ],
-      "orientation": "landscape",
+      "orientation": "any",
       "folder": "music-maker",
       "launchPath": "music-maker/index.html",
       "onlineMode": "shared",

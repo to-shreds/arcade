@@ -808,6 +808,7 @@ body.reduce-motion.unicorn-mega #g-balloons, body.reduce-motion.unicorn-mega #g-
             text-shadow: 0 0 12px rgba(0,0,0,0.6);
             transition: transform 0.08s, filter 0.1s, box-shadow 0.1s;
         }
+        #g-simon .si-pad:focus-visible { outline:3px solid white; outline-offset:-5px; }
         #g-simon .si-pad:active { transform: scale(0.98); }
         #g-simon .si-pad.on { filter: brightness(1.55) saturate(1.2); box-shadow: 0 0 20px rgba(255,255,255,0.15); }
         #g-simon .si-green { background: linear-gradient(145deg, #1f8a3a, #0e3f1a); }
@@ -1462,12 +1463,12 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
         <div class="si-wrap">
             <div class="si-board" id="si-board">
-                <div class="si-pad si-green" id="si-0" onpointerdown="SimonGame.press(0)">GREEN</div>
-                <div class="si-pad si-red" id="si-1" onpointerdown="SimonGame.press(1)">RED</div>
-                <div class="si-pad si-blue" id="si-2" onpointerdown="SimonGame.press(2)">BLUE</div>
-                <div class="si-pad si-yellow" id="si-3" onpointerdown="SimonGame.press(3)">YELLOW</div>
+                <button class="si-pad si-green" id="si-0" type="button" onpointerdown="SimonGame.press(0)" onclick="if(event.detail===0)SimonGame.press(0)">GREEN</button>
+                <button class="si-pad si-red" id="si-1" type="button" onpointerdown="SimonGame.press(1)" onclick="if(event.detail===0)SimonGame.press(1)">RED</button>
+                <button class="si-pad si-blue" id="si-2" type="button" onpointerdown="SimonGame.press(2)" onclick="if(event.detail===0)SimonGame.press(2)">BLUE</button>
+                <button class="si-pad si-yellow" id="si-3" type="button" onpointerdown="SimonGame.press(3)" onclick="if(event.detail===0)SimonGame.press(3)">YELLOW</button>
             </div>
-            <div class="si-hint" id="si-hint">Watch the pattern… then tap it back! Miss and you’ll get a buzzer (strict mode resets).</div>
+            <div class="si-hint" id="si-hint" aria-live="polite">Watch the pattern… then tap it back! Miss and you’ll get a buzzer (strict mode resets).</div>
         </div>
 
         <div id="si-menu" class="overlay">
@@ -2011,8 +2012,7 @@ const FeedbackSys = (function(){
             if(currentGameId !== 'simon') return;
             if(window.ArcadeSharedActivity && ArcadeSharedActivity.isSpectator()) return;
             if(menu.style.display === 'flex') return;
-            if(!started) return;
-            if(playing) return;
+            if(!started || phase !== 'input') return;
 
             initAudio();
             light(i, true);
@@ -2042,6 +2042,7 @@ const FeedbackSys = (function(){
                 schedule(() => nextRound(), 700);
             } else {
                 phase = 'input';
+                hintEl.textContent = `Your turn! ${idx} of ${seq.length}`;
             }
             if(window.ArcadeSave) ArcadeSave.touch(0);
         }

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Arcade</title>
+    <title>Arcade - Dots</title>
     <style>
         
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: #111; color: white; touch-action: none; }
@@ -1770,7 +1770,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                         <div class="dots-menu-head">
                             <h1 class="splash-title">DOTS</h1>
                             <button class="dots-menu-home" type="button" onclick="goToMenu()">Back to Arcade</button>
-                            <div class="menu-sub">Pick a mode, choose colors, then pick a grid.</div>
+                            <div class="menu-sub">Choose how to play, then tap a board size to start.</div>
                         </div>
 
                         <div class="dots-settings-grid">
@@ -1798,6 +1798,18 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                                     <button id="dotsOnlineLeave" class="grid-btn" type="button" hidden>Leave Room</button>
                                 </div>
                                 <div id="dotsOnlineState" class="dots-online-state">Create a room or enter a code to join.</div>
+                            </div>
+
+                            <div class="dots-section-card dots-grid-card">
+                                <div class="dots-sec-title">START A GAME</div>
+                                <div class="grid-options">
+                                    <button class="grid-btn" onclick="DotsGame.startGame(5,5)">5 x 5 (Quick)</button>
+                                    <button class="grid-btn" onclick="DotsGame.startGame(8,8)">8 x 8 (Standard)</button>
+                                    <button class="grid-btn" onclick="DotsGame.startGame(10,10)">10 x 10 (Large)</button>
+                                    <button class="grid-btn" onclick="DotsGame.startGame(13,8)">8 x 13 (Full Screen)</button>
+                                    <button class="grid-btn" onclick="DotsGame.loadGame()">Load Saved Game</button>
+                                </div>
+                                <div id="dotsSetupSaveStatus" class="dots-online-state" role="status" hidden></div>
                             </div>
 
                             <div id="dotsPlayerCountWrap" class="dots-players dots-section-card">
@@ -1921,16 +1933,6 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                                 <div class="dots-color-hint">Tap a swatch to pick a color.</div>
                             </div>
 
-                            <div class="dots-section-card dots-grid-card">
-                                <div class="dots-sec-title">GRID</div>
-                                <div class="grid-options">
-                                    <button class="grid-btn" onclick="DotsGame.startGame(5,5)">5 x 5 (Quick)</button>
-                                    <button class="grid-btn" onclick="DotsGame.startGame(8,8)">8 x 8 (Standard)</button>
-                                    <button class="grid-btn" onclick="DotsGame.startGame(10,10)">10 x 10 (Large)</button>
-                                    <button class="grid-btn" onclick="DotsGame.startGame(13,8)">8 x 13 (Full Screen)</button>
-                                    <button class="grid-btn" onclick="DotsGame.loadGame()">Load Saved Game</button>
-                                </div>
-                            </div>
                         </div>
                     </div>
 
@@ -3472,14 +3474,21 @@ const FeedbackSys = (function(){
             catch(e){status('Save failed. Browser storage is not available.');return false;}
         }
         function loadGame(){
-            if(mode === 'online'){ status('Leave the online room before loading a local game.'); return false; }
+            const setupSaveStatus = document.getElementById('dotsSetupSaveStatus');
+            function loadStatus(message){
+                status(message);
+                setupSaveStatus.textContent = message;
+                setupSaveStatus.hidden = false;
+            }
+            setupSaveStatus.hidden = true;
+            if(mode === 'online'){ loadStatus('Leave the online room before loading a local game.'); return false; }
             if(window.ArcadeSave&&ArcadeSave.hasSave()){ArcadeSave.load();return true;}
             try{
                 const raw=localStorage.getItem(SAVE_KEY);
-                if(!raw){status('No saved dots game found.');return false;}
+                if(!raw){loadStatus('No saved game yet.');return false;}
                 if(!applySavedGame(JSON.parse(raw),true))throw new Error('bad save');
                 return true;
-            }catch(e){status('Load failed. The saved dots game could not be read.');return false;}
+            }catch(e){loadStatus('The saved game could not be opened.');return false;}
         }
 
         function updateUI(){
@@ -3858,9 +3867,9 @@ const FeedbackSys = (function(){
             const pos = getEventPos(ev);
             const hit = pickDot(pos.x, pos.y);
             if(!hit){ if(sel){ sel = null; status('Cancelled'); } return; }
-            if(sel && isNeighbor(sel, hit)){ if(!makeMove(sel, hit)) status('Taken'); sel = null; isDrag = false; return; }
+            if(sel && isNeighbor(sel, hit)){ if(!makeMove(sel, hit)) status('Line already drawn'); sel = null; isDrag = false; return; }
             if(sel && sel.r === hit.r && sel.c === hit.c){ sel = null; status('Cleared'); return; }
-            sel = hit; status('Drag or Tap Neighbor');
+            sel = hit; status('Tap a dot next to it');
         }
         function onMove(ev){
             if(!pauseMenu.hidden)return;
@@ -3870,7 +3879,7 @@ const FeedbackSys = (function(){
             ev.preventDefault();
             const pos = getEventPos(ev);
             const hit = pickDot(pos.x, pos.y);
-            if(hit && isNeighbor(sel, hit)){ if(!makeMove(sel, hit)) status('Taken'); sel = null; isDrag = false; }
+            if(hit && isNeighbor(sel, hit)){ if(!makeMove(sel, hit)) status('Line already drawn'); sel = null; isDrag = false; }
         }
         function onUp(){ isDrag = false; }
 

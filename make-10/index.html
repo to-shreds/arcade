@@ -869,7 +869,7 @@ body.make10-game .card{min-height:44px!important}
   <div class="topbar">
     <div class="titleblock">
       <div class="title">Make 10</div>
-      <div class="subtitle">Use 6 cards. Any total that is a multiple of 10 counts: 10, 20, 30, and so on. Cards run from 1 to 12.</div>
+      <div class="subtitle">Pick any cards that add up to 10, 20, 30, or another multiple of 10.</div>
     </div>
     <div class="turnpill" id="turnPill">Turn: Solo</div>
   </div>
@@ -884,7 +884,7 @@ body.make10-game .card{min-height:44px!important}
     </div>
     <div class="status">
       <div>
-        <div class="message" id="message">Choose cards that make 10, 20, 30, or another multiple of 10.</div>
+        <div class="message" id="message" role="status">Choose cards that make 10, 20, 30, or another multiple of 10.</div>
         <div class="small" id="subMessage">Look for cards that add up to a multiple of 10.</div>
       </div>
       <div class="turnpanel">
@@ -935,13 +935,14 @@ body.make10-game .card{min-height:44px!important}
       </div>
       <p>The game ends once this many cards have been collected in total.</p>
       <div class="rangewrap">
-        <input type="range" id="goalSlider" min="10" max="40" step="1" value="40">
+        <input type="range" aria-label="Game length in collected cards" id="goalSlider" min="10" max="40" step="1" value="40">
       </div>
     </div>
     <div class="optionrow">
       <button class="good" id="startBtn">Start Game</button>
       <button class="secondary" id="loadStartBtn">Load Saved Game</button>
     </div>
+    <div class="small" id="startStatus" role="status"></div>
   </div>
 </div>
 
@@ -1010,6 +1011,7 @@ body.make10-game .card{min-height:44px!important}
     saveBtn: document.getElementById('saveBtn'),
     loadBtn: document.getElementById('loadBtn'),
     loadStartBtn: document.getElementById('loadStartBtn'),
+    startStatus: document.getElementById('startStatus'),
     collectBtn: document.getElementById('collectBtn'),
     endOverlay: document.getElementById('endOverlay'),
     endTitle: document.getElementById('endTitle'),
@@ -1275,12 +1277,22 @@ body.make10-game .card{min-height:44px!important}
     state.table.forEach((card) => {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `card${state.selected.includes(card.id) ? ' selected' : ''}`;
+      btn.className = 'card';
+      btn.setAttribute('aria-label', String(card.value));
       btn.dataset.id = card.id;
       btn.innerHTML = `<div class="corner">${card.value}</div><div class="centerValue">${card.value}</div><div class="corner bottom">${card.value}</div>`;
       btn.addEventListener('click', () => toggleCard(card.id));
       els.table.appendChild(btn);
     });
+    syncCardSelection();
+  }
+
+  function syncCardSelection() {
+    for (const card of els.table.children) {
+      const selected = state.selected.includes(card.dataset.id);
+      card.classList.toggle('selected', selected);
+      card.setAttribute('aria-pressed', String(selected));
+    }
   }
 
   function renderMeta() {
@@ -1317,13 +1329,13 @@ body.make10-game .card{min-height:44px!important}
     const idx = state.selected.indexOf(cardId);
     if (idx >= 0) state.selected.splice(idx, 1);
     else state.selected.push(cardId);
-    renderTable();
+    syncCardSelection();
     renderMeta();
   }
 
   function clearSelection() {
     state.selected = [];
-    renderTable();
+    syncCardSelection();
     renderMeta();
   }
 
@@ -1484,7 +1496,6 @@ body.make10-game .card{min-height:44px!important}
   }
 
   function loadGame() {
-    undoStack = [];
     if (window.ArcadeSave && ArcadeSave.hasSave()) return ArcadeSave.load();
     try {
       const raw = localStorage.getItem(SAVE_KEY);
@@ -1493,6 +1504,8 @@ body.make10-game .card{min-height:44px!important}
         return false;
       }
       restoreState(JSON.parse(raw));
+      undoStack = [];
+      renderMeta();
       if (window.ArcadeSave) ArcadeSave.touch(0);
       return true;
     } catch (err) {
@@ -1523,7 +1536,9 @@ body.make10-game .card{min-height:44px!important}
     els.startOverlay.classList.remove('hidden');
     buildPlayerButtons();
     buildNameInputs();
-    setMessage('Choose cards that make a multiple of 10.', 'Game ends after the selected number of collected cards.');
+    els.startStatus.textContent = '';
+    els.message.textContent = 'Choose cards that make a multiple of 10.';
+    els.subMessage.textContent = 'Game ends after the selected number of collected cards.';
   }
 
   function saveSummary() {
@@ -1535,6 +1550,7 @@ body.make10-game .card{min-height:44px!important}
   function setMessage(main, sub) {
     els.message.textContent = main;
     els.subMessage.textContent = sub;
+    els.startStatus.textContent = els.startOverlay.classList.contains('hidden') ? '' : `${main} ${sub}`;
   }
 
   function escapeHtml(text) {

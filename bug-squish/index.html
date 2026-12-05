@@ -389,11 +389,11 @@ h1{
   <g fill="#ffd700"><path d="M117 42l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/><path d="M402 35l6 12 14 2-10 9 2 14-12-7-12 7 2-14-10-9 14-2z"/></g>
 </svg>
 </div>
-    <div class="instruction-grid" id="modeInstructions"><div class="instruction"><strong>TAP OR SWIPE</strong>Both players can squish different bugs at the same time.</div><div class="instruction"><strong>COUNT THE DOTS</strong>Each dot takes one tap. Giant centipedes need a whole bunch.</div></div>
+    <div class="instruction-grid" id="modeInstructions"><div class="instruction"><strong>TAP OR SWIPE</strong>Squish bugs on your own or share the screen.</div><div class="instruction"><strong>COUNT THE DOTS</strong>Each dot takes one tap. Giant centipedes need a whole bunch.</div></div>
     <div id="heistPlayers" class="mode-choices" role="group" aria-label="Player bugs" hidden><button id="oneBug" class="ui-btn" type="button" aria-pressed="true">1 bug</button><button id="twoBugs" class="ui-btn" type="button" aria-pressed="false">2 bugs together</button></div>
     <div class="player-keys" id="modeKeys"><span class="player-key"><span class="player-dot blue"></span>Left player</span><span class="player-key"><span class="player-dot pink"></span>Right player</span></div>
     <div class="no-lose" id="modeNote">Squish them before they gobble the snacks. Food refills every picnic, and nobody loses.</div>
-    <button id="startBtn" class="big-btn" type="button">START TOGETHER</button>
+    <button id="startBtn" class="big-btn" type="button">START SQUISHING</button>
   </section>
 </div>
 
@@ -858,10 +858,10 @@ const Game=(()=>{
     byId('heistPlayers').hidden=!heist;byId('heistControls').hidden=!heist||!gameStarted;
     byId('oneBug').setAttribute('aria-pressed',String(heistPlayers===1));byId('twoBugs').setAttribute('aria-pressed',String(heistPlayers===2));
     byId('modeTagline').textContent=heist?'Picnic Heist: grab the crumbs. Dodge the swatter.':'Keep hungry bugs away from the picnic.';
-    byId('modeInstructions').innerHTML=heist?'<div class="instruction"><strong>GRAB &amp; STASH</strong>Carry up to 3 crumbs, then bring them to the leafy HOME burrow.</div><div class="instruction"><strong>STAY SNEAKY</strong>Red circles warn of a swat. Hide under leaves or dash away. Gold crumbs give a bubble shield.</div>':'<div class="instruction"><strong>TAP OR SWIPE</strong>Both players can squish different bugs at the same time.</div><div class="instruction"><strong>COUNT THE DOTS</strong>Each dot takes one tap. Giant centipedes need a whole bunch.</div>';
+    byId('modeInstructions').innerHTML=heist?'<div class="instruction"><strong>GRAB &amp; STASH</strong>Carry up to 3 crumbs, then bring them to the leafy HOME burrow.</div><div class="instruction"><strong>STAY SNEAKY</strong>Red circles warn of a swat. Hide under leaves or dash away. Gold crumbs give a bubble shield.</div>':'<div class="instruction"><strong>TAP OR SWIPE</strong>Squish bugs on your own or share the screen.</div><div class="instruction"><strong>COUNT THE DOTS</strong>Each dot takes one tap. Giant centipedes need a whole bunch.</div>';
     byId('modeKeys').textContent=heist?(heistPlayers===2?'Drag each bug · P1: WASD + Space · P2: arrows + Shift':'Drag to steer · Arrows or WASD · Space to dash'):'Left player: blue · Right player: pink';
     byId('modeNote').textContent=heist?'Fill the burrow to reach the next picnic. Getting caught drops your bag.':'Squish them before they gobble the snacks. Food refills every picnic, and nobody loses.';
-    ui.startBtn.textContent=heist?'START THE HEIST':'START TOGETHER';
+    ui.startBtn.textContent=heist?'START THE HEIST':'START SQUISHING';
     if(heist)HeistGame.syncUI();
   }
   function choose(mode){active().pause();playMode=mode;modeUI();active().reset({preview:true});}

@@ -585,6 +585,15 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
 <style id="arcade-setup-scroll">#startOverlay .panel{max-height:calc(100% - 12px)!important;overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
+<style>
+  .ms-input{display:flex;justify-content:center;gap:6px;padding:5px 8px 0}
+  .ms-input[hidden]{display:none}
+  .ms-input button{min-height:40px;padding:6px 14px;border:1px solid #777;border-radius:10px;background:#333;color:#fff;font-weight:800}
+  .ms-input button[aria-pressed="true"]{background:#ffe488;color:#211c0e;border-color:#ffe488}
+  .cell{padding:0;font-size:clamp(9px,calc(var(--cell) * .52),26px)}
+  .cell.flagged::after{font-size:clamp(10px,calc(var(--cell) * .62),28px)}
+  .cell:focus-visible{outline:2px solid #ffe488;outline-offset:-2px;z-index:1}
+</style>
 </head>
 <body>
   <button class="ui-btn back-btn" id="menuBtn">← MENU</button>
@@ -596,10 +605,14 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   <div id="app">
     <div class="topbar">
       <div class="counter" id="mineCounter">010</div>
-      <div class="face" id="faceBtn" title="New game">🙂</div>
+      <button class="face" id="faceBtn" type="button" aria-label="Choose a board" title="Choose a board">🙂</button>
       <div class="timer" id="timeCounter">000</div>
     </div>
 
+    <div class="ms-input" id="inputMode" role="group" aria-label="Choose what tapping a square does" hidden>
+      <button type="button" id="revealMode" aria-pressed="true">⬜ Reveal</button>
+      <button type="button" id="flagMode" aria-pressed="false">🚩 Flag</button>
+    </div>
     <div class="board-wrap">
       <div class="grid" id="grid"></div>
 
@@ -608,7 +621,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         <div class="panel">
           <h1>MINESWEEPER</h1>
           <div class="sub">
-            Click or tap to reveal. <b>Right-click or hold</b> to flag.<br/>
+            Tap a square to reveal it. Choose 🚩 Flag to mark a mine.<br/>
             Pick a board:
           </div>
 
@@ -635,7 +648,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
           <div class="sub" id="howText" style="display:none; margin-top:12px;">
             Reveal all safe squares to win. If you reveal a mine - boom.
-            The mine counter shows <b>mines minus flags</b>. On a win, any remaining mines auto-flag.
+            A number tells you how many mines touch that square. Mark a mine with 🚩 Flag, right-click, or a long press.
           </div>
         </div>
       </div>
@@ -813,6 +826,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     const mineCounterEl = document.getElementById('mineCounter');
     const timeCounterEl = document.getElementById('timeCounter');
     const faceBtn = document.getElementById('faceBtn');
+    const boardWrap = gridEl.parentElement;
+    const inputMode = document.getElementById('inputMode');
+    const flagMode = document.getElementById('flagMode');
+    const revealMode = document.getElementById('revealMode');
 
     const startOverlay = document.getElementById('startOverlay');
     const howBtn = document.getElementById('howBtn');
@@ -842,6 +859,16 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     let outcomeTimer = null;
     let gameGeneration = 0;
     let restoredOnce = false;
+    let flagging = false;
+
+    function setInputMode(flag) {
+      flagging = flag;
+      flagMode.setAttribute('aria-pressed', String(flag));
+      revealMode.setAttribute('aria-pressed', String(!flag));
+    }
+
+    flagMode.addEventListener('click', () => setInputMode(true));
+    revealMode.addEventListener('click', () => setInputMode(false));
 
     function cancelOutcome(){
       gameGeneration++;
@@ -898,6 +925,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
     function showOverlay(show, allowResume=false){
       startOverlay.classList.toggle('show', !!show);
+      inputMode.hidden = show;
+      gridEl.inert = show;
+      applyBoardSize();
       resumeBtn.style.display = (show && allowResume) ? 'inline-flex' : 'none';
     }
 
@@ -929,16 +959,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       rows = d.rows; cols = d.cols; mines = d.mines;
 
       
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const usableW = vw - 24;
-      const usableH = vh - 64 - 24 - 8; 
-      const pxW = Math.floor((usableW - 10) / cols);
-      const pxH = Math.floor((usableH - 10) / rows);
-      cellPx = Math.max(18, Math.min(34, Math.min(pxW, pxH)));
-      gridEl.style.setProperty('--cell', cellPx + 'px');
-      gridEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell))`;
-      gridEl.style.gridTemplateRows = `repeat(${rows}, var(--cell))`;
+      applyBoardSize();
+      setInputMode(false);
 
       gameOver = false;
       won = false;
@@ -963,10 +985,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       for(let r=0;r<rows;r++){
         const row = [];
         for(let c=0;c<cols;c++){
-          const el = document.createElement('div');
+          const el = document.createElement('button');
+          el.type = 'button';
           el.className = 'cell';
-          el.setAttribute('role','button');
-          el.setAttribute('aria-label','cell');
           gridEl.appendChild(el);
 
           const cell = {
@@ -1233,6 +1254,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
       
       el.textContent = '';
+      const label = cell.revealed
+        ? (cell.mine ? 'mine' : cell.adj + ' adjacent mines')
+        : (cell.flagged ? 'flagged' : 'covered');
+      el.setAttribute('aria-label', `Row ${cell.r+1}, column ${cell.c+1}: ${label}`);
 
       if(cell.revealed){
         if(cell.mine){
@@ -1252,13 +1277,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     }
 
     function applyBoardSize(){
-      const vw = window.innerWidth;
-      const vh = window.innerHeight;
-      const usableW = vw - 24;
-      const usableH = vh - 64 - 24 - 8;
-      const pxW = Math.floor((usableW - 10) / cols);
-      const pxH = Math.floor((usableH - 10) / rows);
-      cellPx = Math.max(18, Math.min(34, Math.min(pxW, pxH)));
+      const pxW = Math.floor((boardWrap.clientWidth - 24 - 8 - (cols-1)) / cols);
+      const pxH = Math.floor((boardWrap.clientHeight - 24 - 8 - (rows-1)) / rows);
+      cellPx = Math.max(8, Math.min(34, pxW, pxH));
       gridEl.style.setProperty('--cell', cellPx + 'px');
       gridEl.style.gridTemplateColumns = `repeat(${cols}, var(--cell))`;
       gridEl.style.gridTemplateRows = `repeat(${rows}, var(--cell))`;
@@ -1302,6 +1323,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       won = !!saved.won;
       started = !!saved.started;
       minesPlaced = !!saved.minesPlaced;
+      setInputMode(false);
       stopTimer();
       applyBoardSize();
       buildEmptyGrid();
@@ -1366,6 +1388,16 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       const CANCEL_DIST2 = 14*14;
       const LONG_MS = 460;
 
+      function activate(flag){
+        if(flag) toggleFlag(cell.r, cell.c);
+        else if(cell.revealed) chordReveal(cell.r, cell.c);
+        else reveal(cell.r, cell.c);
+      }
+
+      cell.el.addEventListener('click', e => {
+        if (e.detail === 0) activate(flagging);
+      });
+
       function clearPress(){
         clearTimeout(press?.timer);
         press = null;
@@ -1381,7 +1413,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         try{ cell.el.setPointerCapture(e.pointerId); }catch(_){}
 
         press = { id:e.pointerId, button:e.button, x:e.clientX, y:e.clientY, rightClick, didFlag:false };
-        if(!rightClick){
+        if(!rightClick && !flagging){
           press.timer = setTimeout(()=>{
             press.didFlag = true;
             toggleFlag(cell.r, cell.c);
@@ -1402,9 +1434,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         const {button, rightClick, didFlag} = press;
         clearPress();
         if(gameOver || button !== e.button || didFlag) return;
-        if(rightClick) toggleFlag(cell.r, cell.c);
-        else if(cell.revealed) chordReveal(cell.r, cell.c);
-        else reveal(cell.r, cell.c);
+        activate(rightClick || flagging);
       });
 
       for(const type of ['pointercancel', 'lostpointercapture']){

@@ -130,9 +130,28 @@ try{
   await native.close();
   const silent=await open('unavailable');
   await silent.locator("[onclick=\"Game.start('kids')\"]").click();
-  assert.match(await silent.locator('#kid-audio-status').textContent(),/device voice/,'Unavailable speech gives useful feedback');
+  const recording=silent.locator('#kid-recorded-audio');
+  await silent.waitForFunction(()=>document.getElementById('kid-recorded-audio').currentTime>0.1);
+  const prerecorded=await silent.evaluate(()=>({
+    questions:Object.keys(ArcadeTriviaNarration.question),
+    answers:Object.keys(ArcadeTriviaNarration.answer),
+    expected:KID_DATA.map(row=>row[0])
+  }));
+  assert.deepEqual(prerecorded.questions,prerecorded.expected,'Every question has a local recording');
+  assert.deepEqual(prerecorded.answers,prerecorded.expected,'Every answer has a local recording');
+  const questionSrc=await recording.getAttribute('src');
+  const current=await silent.evaluate(()=>TriviaAutosave.capture().currentQuestion);
+  await silent.getByRole('button',{name:current.correct,exact:true}).click();
+  await silent.waitForFunction(()=>document.getElementById('kid-recorded-audio').currentTime>0.1);
+  assert.notEqual(await recording.getAttribute('src'),questionSrc,'Answer plays its separate recording when a device voice is unavailable');
+  await silent.locator('.back-btn').click();
+  assert(await recording.evaluate(audio=>audio.paused),'Opening the menu pauses local narration');
+  await silent.locator('#shared-menu-resume').click();
   await silent.locator('#kid-listen').click();
-  assert.equal(await silent.locator('#ans-grid button').count(),4,'A missing voice does not break the game');
+  await silent.waitForFunction(()=>document.getElementById('kid-recorded-audio').currentTime>0.1);
+  await silent.evaluate(()=>Settings.toggle('sound'));
+  assert(await recording.evaluate(audio=>audio.paused),'Mute pauses local narration');
+  assert.equal(await silent.locator('#ans-grid button').count(),4,'Local narration leaves pictured play intact');
   await silent.close();
   assert.deepEqual(errors,[],'No Trivia page errors');
   console.log('Young Kid Trivia passed: four responsive layouts, all 36 pictured questions, scoring, manual pacing, replay, browser/native speech, saves, shared restoration and normal Trivia regression.');

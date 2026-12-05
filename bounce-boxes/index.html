@@ -61,8 +61,7 @@
   .brand{display:flex; flex-direction:column; gap:2px; min-width: 200px; flex:1 1 200px;}
   .brand .title{font-weight:900; letter-spacing:.4px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .brand .sub{color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-  .hint{color:var(--muted); font-size:12px; line-height:1.25; margin-top:6px; display:none;}
-  @media (min-width: 740px){ .hint{display:block;} }
+
 
   .controls{
     display:flex;
@@ -496,6 +495,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
+<style>
+  .topbar .brand .title{padding-left:94px;min-height:30px;display:flex;align-items:center}
+  .topbar .brand .sub{white-space:normal}
+</style>
 </head>
 <body>
 <a class="arcade-home-link" href="../index.html">← ARCADE</a>
@@ -503,8 +506,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   <div class="topbar">
     <div class="brand">
       <div class="title">Bounce Boxes</div>
-      <div class="sub" id="subtitle">Drag to preview; release to build a wall.</div>
-      <div class="hint">Drag to choose direction, release to build. Tap Menu for settings.</div>
+      <div class="sub" id="subtitle">Drag in the box. Lift to build a wall.</div>
     </div>
     <div class="controls">
       <div class="hudrow" aria-label="stats">
@@ -838,7 +840,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     subtitle.textContent =
       (m==="chill") ? "Chill mode: gentler goals, slower action." :
       (m==="chaos") ? "Chaos mode: faster balls, higher goals." :
-      "Drag to preview; release to build a wall.";
+      "Drag in the box. Lift to build a wall.";
   }
   modeChill.addEventListener("click", ()=>{ settings.mode="chill"; store.set("bb_mode", settings.mode); applyMode(); newGame(); });
   modeClassic.addEventListener("click", ()=>{ settings.mode="classic"; store.set("bb_mode", settings.mode); applyMode(); newGame(); });
@@ -994,7 +996,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       if(grow.orient==='v'){grow.a=mapY(grow.a);grow.b=mapY(grow.b);}
       else{grow.a=mapX(grow.a);grow.b=mapX(grow.b);}
     }
-    ghost=null;pointerDown=false;downSnap=null;decided=false;decidedOrient=null;
+    ghost=null;wallPointer=null;downSnap=null;decided=false;decidedOrient=null;
   }
 
   function placeBalls(n) {
@@ -1490,7 +1492,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   }
 
   
-  let pointerDown=false;
+  let wallPointer=null;
   let downX=0, downY=0;
   let downSnap=null;
   let decided=false;
@@ -1548,27 +1550,28 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   canvas.addEventListener("pointerdown", (e) => {
     unlockIfNeeded();
     if (paused || overlay.style.display==="grid") return;
-    if (grow) return;
+    if (grow || wallPointer !== null || e.button !== 0) return;
 
-    pointerDown=true;
     decided=false;
     decidedOrient=null;
     ghost=null;
 
     const {x,y}=eventPos(e);
     downX=x; downY=y;
-    if (!inArena(x,y)) { pointerDown=false; return; }
+    if (!inArena(x,y)) return;
 
     const {c,r}=cellAtPixel(x,y);
-    if (!cell.inBounds(c,r) || cell.get(c,r)!==EMPTY) { pointerDown=false; return; }
+    if (!cell.inBounds(c,r) || cell.get(c,r)!==EMPTY) return;
 
+    wallPointer=e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
     const sx=arena.x + (c+0.5)*cell.size;
     const sy=arena.y + (r+0.5)*cell.size;
     downSnap={sx,sy,c,r};
   }, { passive:true });
 
   canvas.addEventListener("pointermove", (e) => {
-    if (!pointerDown || paused || overlay.style.display==="grid") return;
+    if (wallPointer!==e.pointerId || paused || overlay.style.display==="grid") return;
     const {x,y}=eventPos(e);
     const dx=x-downX, dy=y-downY;
     const dist=Math.hypot(dx,dy);
@@ -1582,16 +1585,22 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     }
   }, { passive:true });
 
-  function endDrag(){
-    if (!pointerDown) return;
-    pointerDown=false;
+  function endDrag(e){
+    if (wallPointer!==e.pointerId) return;
+    wallPointer=null;
     if (paused || overlay.style.display==="grid") { ghost=null; return; }
     if (!decided || !ghost || !ghost.valid) { ghost=null; return; }
     startGrowFromGhost(ghost);
     ghost=null;
   }
   canvas.addEventListener("pointerup", endDrag, { passive:true });
-  canvas.addEventListener("pointercancel", () => { pointerDown=false; ghost=null; }, { passive:true });
+  function cancelDrag(e){
+    if(wallPointer!==e.pointerId) return;
+    wallPointer=null;
+    ghost=null;
+  }
+  canvas.addEventListener("pointercancel", cancelDrag, { passive:true });
+  canvas.addEventListener("lostpointercapture", cancelDrag, { passive:true });
   canvas.addEventListener("contextmenu", (e) => e.preventDefault());
 
   
@@ -1805,7 +1814,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     const cols=Math.max(10,Math.floor(Number(state.grid.cols)||0));
     const rows=Math.max(8,Math.floor(Number(state.grid.rows)||0));
     if(cols*rows!==state.grid.data.length||cols*rows>250000)throw new Error('Invalid Bounce Boxes grid');
-    paused=true;pointerDown=false;downSnap=null;decided=false;decidedOrient=null;ghost=null;
+    paused=true;wallPointer=null;downSnap=null;decided=false;decidedOrient=null;ghost=null;
     settings.mode=['chill','classic','chaos'].includes(state.mode)?state.mode:'classic';
     store.set('bb_mode',settings.mode);applyMode();
     cell.cols=cols;cell.rows=rows;cell.size=Math.max(3,Math.min(10,Number(state.grid.size)||7));

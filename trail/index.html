@@ -1481,7 +1481,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <div class="trail-top">
                 <div class="trail-title">Trail Painter</div>
                 <div class="trail-top-actions">
-                    <button class="ui-btn trail-action trail-menu-btn" id="trail-menu-btn" title="Controls" aria-label="Toggle controls">☰</button>
+                    <button class="ui-btn trail-action trail-menu-btn" id="trail-menu-btn" aria-expanded="false">☰ Tools</button>
                     <button class="ui-btn trail-action trail-quick-next" id="trail-quick-next" style="display:none" title="Next action">Next</button>
                     <button class="ui-btn trail-action trail-quick-erase" id="trail-quick-erase" style="display:none" title="Erase / Clear">Erase</button>
                 </div>
@@ -1489,12 +1489,12 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <div class="trail-sub">Draw a rainbow ribbon. Lift to watch it snake away.</div>
             <div class="trail-row">
                 <button class="ui-btn trail-mode trail-active" data-trail-mode="lift">Lift</button>
-                <button class="ui-btn trail-mode" data-trail-mode="lcd">LCD</button>
+                <button class="ui-btn trail-mode" data-trail-mode="lcd">Draw</button>
                 <button class="ui-btn trail-mode" data-trail-mode="stencil">Stencils</button>
                 <button class="ui-btn trail-mode" data-trail-mode="mirror">Mirror ↔</button>
                 <button class="ui-btn trail-mode" data-trail-mode="vmirror">Mirror ↕</button>
-                <button class="ui-btn trail-mode" data-trail-mode="quad">Quad</button>
-                <button class="ui-btn trail-mode" data-trail-mode="custom">DIY</button>
+                <button class="ui-btn trail-mode" data-trail-mode="quad">4-Way Mirror</button>
+                <button class="ui-btn trail-mode" data-trail-mode="custom">Custom Mirror</button>
                 <button class="ui-btn trail-mode" data-trail-mode="pop">Pop!</button>
             </div>
             <div class="trail-row trail-row-secondary">
@@ -1510,9 +1510,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             </div>
         </div>
         <canvas id="trail-canvas"></canvas>
-        <div class="trail-confirm" id="trail-confirm" aria-hidden="true">
+        <div class="trail-confirm" id="trail-confirm" role="dialog" aria-modal="true" aria-labelledby="trail-confirm-title" aria-describedby="trail-confirm-text" aria-hidden="true">
             <div class="trail-confirm-card">
-                <div class="trail-confirm-title">Clear drawing?</div>
+                <div class="trail-confirm-title" id="trail-confirm-title">Clear drawing?</div>
                 <div class="trail-confirm-text" id="trail-confirm-text">This will erase everything on the screen.</div>
                 <div class="trail-confirm-actions">
                     <button class="ui-btn trail-confirm-no" id="trail-confirm-no">Cancel</button>
@@ -1910,6 +1910,7 @@ let showGuides=true;
 let modeBtns=null,eraseBtn=null,nextBtn=null,widthBtn=null,subEl=null,quickEraseBtn=null,quickNextBtn=null;
 let hudEl=null,liftToggleBtn=null,undoBtn=null,snapBtn=null,guidesBtn=null,bgBtn=null;
 let confirmEl=null,confirmTextEl=null,confirmYesBtn=null,confirmNoBtn=null;
+let confirmAction=null,confirmOrigin=null;
 let widthMode=0;
 let bgMode="dark";
 let particles=[];
@@ -1987,13 +1988,16 @@ function updateSubtext(){
   if(mode!=="lift"&&isLiftActive()) text+=" Lift is on too, so the trail slithers away when you let go.";
   subEl.textContent=text;
 }
-function showClearConfirm(verb){
-  const label=verb.charAt(0).toUpperCase()+verb.slice(1);
-  if(confirmTextEl) confirmTextEl.textContent=`This will ${verb} everything on the screen.`;
-  if(confirmYesBtn) confirmYesBtn.textContent=label;
+function confirmDrawingChange(title,message,label,action){
   if(confirmEl){
+    confirmAction=action;
+    confirmOrigin=document.activeElement;
+    document.getElementById("trail-confirm-title").textContent=title;
+    confirmTextEl.textContent=message;
+    confirmYesBtn.textContent=label;
     confirmEl.classList.add("show");
     confirmEl.setAttribute("aria-hidden","false");
+    confirmNoBtn.focus({preventScroll:true});
   }
 }
 function hideClearConfirm(){
@@ -2001,11 +2005,18 @@ function hideClearConfirm(){
     confirmEl.classList.remove("show");
     confirmEl.setAttribute("aria-hidden","true");
   }
+  confirmAction=null;
+  confirmOrigin?.focus({preventScroll:true});
+  confirmOrigin=null;
 }
 function requestClearAll(){
   if(!hasArt()) return;
-  const verb=(mode==="stencil"||mode==="pop")?"clear":"erase";
-  showClearConfirm(verb);
+  const label=(mode==="stencil"||mode==="pop")?"Clear":"Erase";
+  confirmDrawingChange("Clear drawing?","This will erase everything on the screen.",label,doClearAll);
+}
+function requestNewDrawing(label,action){
+  if(hasArt())confirmDrawingChange(label+"?","This will erase your current drawing.",label,action);
+  else action();
 }
 function undoLast(){
   activePointers.clear();
@@ -2055,7 +2066,11 @@ function handleNextAction(){
 }
 function setMode(m,skipClear){
   mode=m;
-  for(const b of modeBtns){b.classList.toggle("trail-active",b.dataset.trailMode===m);}
+  for(const b of modeBtns){
+    const selected=b.dataset.trailMode===m;
+    b.classList.toggle("trail-active",selected);
+    b.setAttribute("aria-pressed",String(selected));
+  }
   if(mode==="lift"){
     eraseBtn.style.display="none";
     nextBtn.style.display="none";
@@ -2126,13 +2141,23 @@ function initDom(){
   confirmYesBtn=document.getElementById("trail-confirm-yes");
   confirmNoBtn=document.getElementById("trail-confirm-no");
   if(menuBtnEl && hudEl){
-    menuBtnEl.addEventListener("click",(e)=>{ e.preventDefault(); e.stopPropagation(); hudEl.classList.toggle("trail-collapsed"); });
+    menuBtnEl.addEventListener("click",(e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      menuBtnEl.setAttribute("aria-expanded",String(!hudEl.classList.toggle("trail-collapsed")));
+    });
   }
-  for(const b of modeBtns){b.addEventListener("click",()=>setMode(b.dataset.trailMode));}
+  for(const b of modeBtns){
+    b.addEventListener("click",()=>{
+      const next=b.dataset.trailMode;
+      if(next!==mode)requestNewDrawing("Switch tools",()=>setMode(next));
+    });
+  }
   eraseBtn.addEventListener("click",requestClearAll);
   if(quickEraseBtn) quickEraseBtn.addEventListener("click",requestClearAll);
-  nextBtn.addEventListener("click",handleNextAction);
-  if(quickNextBtn) quickNextBtn.addEventListener("click",handleNextAction);
+  const nextDrawing=()=>requestNewDrawing(mode==="custom"?"New mirror line":"Next stencil",handleNextAction);
+  nextBtn.addEventListener("click",nextDrawing);
+  if(quickNextBtn) quickNextBtn.addEventListener("click",nextDrawing);
   if(widthBtn) widthBtn.addEventListener("click",()=>{ widthMode=(widthMode+1)%4; syncWidthBtn(); draw(); });
   if(liftToggleBtn) liftToggleBtn.addEventListener("click",()=>{ liftPlus=!liftPlus; syncLiftToggle(); updateSubtext(); draw(); });
   if(undoBtn) undoBtn.addEventListener("click",undoLast);
@@ -2140,8 +2165,19 @@ function initDom(){
   if(guidesBtn) guidesBtn.addEventListener("click",()=>{ showGuides=!showGuides; syncGuidesBtn(); draw(); });
   if(bgBtn) bgBtn.addEventListener("click",()=>{ bgMode=(bgMode==="white")?"dark":"white"; syncBgBtn(); draw(); });
   if(confirmNoBtn) confirmNoBtn.addEventListener("click",hideClearConfirm);
-  if(confirmYesBtn) confirmYesBtn.addEventListener("click",()=>{ hideClearConfirm(); doClearAll(); });
+  if(confirmYesBtn) confirmYesBtn.addEventListener("click",()=>{
+    const action=confirmAction;
+    hideClearConfirm();
+    action?.();
+  });
   if(confirmEl) confirmEl.addEventListener("pointerdown",(e)=>{ if(e.target===confirmEl){ e.preventDefault(); hideClearConfirm(); } });
+  if(confirmEl) confirmEl.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){e.preventDefault();hideClearConfirm();}
+    if(e.key==="Tab"){
+      e.preventDefault();
+      (document.activeElement===confirmNoBtn?confirmYesBtn:confirmNoBtn).focus();
+    }
+  });
   syncBgBtn();
   setMode(mode,true);
 }

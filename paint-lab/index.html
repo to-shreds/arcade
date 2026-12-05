@@ -317,6 +317,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
+<style>
+  .actionRow button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .actionRow button:disabled{opacity:.45}
+</style>
 </head>
 <body>
 <a class="arcade-home-link" href="../index.html">← ARCADE</a>
@@ -332,11 +336,11 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   <div class="bottomStack">
     <div class="toolbar">
       <div class="control">
-        <label>Brush size <span id="sizeValue">18</span></label>
+        <label for="sizeSlider">Brush size <span id="sizeValue">18</span></label>
         <input id="sizeSlider" type="range" min="6" max="44" step="1" value="18">
       </div>
       <div class="control">
-        <label>Wetness <span id="wetValue">62%</span></label>
+        <label for="wetSlider">Wetness <span id="wetValue">62%</span></label>
         <input id="wetSlider" type="range" min="10" max="100" step="1" value="62">
         <div class="subValue">Current brush: <span id="currentWetValue">62%</span></div>
       </div>
@@ -344,6 +348,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         <button id="rinseBtn" class="actionBtn secondary" type="button">Rinse Brush</button>
         <button id="saveBtn" class="actionBtn secondary" type="button">Save</button>
         <button id="loadBtn" class="actionBtn secondary" type="button">Load</button>
+        <button id="undoBtn" class="actionBtn secondary" type="button" disabled>↶ Undo</button>
         <button id="clearBtn" class="actionBtn" type="button">Fresh Paper</button>
       </div>
     </div>
@@ -364,6 +369,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   const wetValue = document.getElementById('wetValue');
   const currentWetValue = document.getElementById('currentWetValue');
   const clearBtn = document.getElementById('clearBtn');
+  const undoBtn = document.getElementById('undoBtn');
   const rinseBtn = document.getElementById('rinseBtn');
   const saveBtn = document.getElementById('saveBtn');
   const loadBtn = document.getElementById('loadBtn');
@@ -394,6 +400,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   let drawing = false;
   let lastPoint = null;
   let pointerId = null;
+  let undoState = null;
   const deltaLayers = pigments.map(() => new Float32Array(simW * simH));
   const deltaWet = new Float32Array(simW * simH);
   const SAVE_KEY = 'arcade_paintlab_save_v1';
@@ -589,8 +596,30 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     }
   }
 
+  function rememberPaper() {
+    undoState = { layers: paintLayers.map(layer => layer.slice()), wet: wet.slice(),
+      carried: carried.slice(), brushWetness: currentBrushWetness };
+    undoBtn.disabled = false;
+  }
+
+  function forgetUndo() {
+    undoState = null;
+    undoBtn.disabled = true;
+  }
+
+  function undoPaper() {
+    if (!undoState || drawing) return;
+    ({ layers: paintLayers, wet, carried, brushWetness: currentBrushWetness } = undoState);
+    forgetUndo();
+    recomputeTotals();
+    updateWetnessUI();
+    draw();
+    window.ArcadeSave?.touch(0);
+  }
+
   function beginPaint(e) {
-    if (pointerId !== null) return;
+    if (pointerId !== null || e.button !== 0) return;
+    rememberPaper();
     pointerId = e.pointerId;
     drawing = true;
     carried.fill(0);
@@ -762,6 +791,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     wet = new Float32Array(Array.isArray(saved.wet) ? saved.wet : simW * simH);
     paintLayers = pigments.map((_, i) => new Float32Array(Array.isArray(saved.paintLayers[i]) ? saved.paintLayers[i] : simW * simH));
     totalPaint = new Float32Array(simW * simH);
+    forgetUndo();
     recomputeTotals();
     sizeSlider.value = String(Math.round(brushSize));
     wetSlider.value = String(Math.round(targetWetness * 100));
@@ -804,7 +834,13 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     updateWetnessUI();
   });
 
-  clearBtn.addEventListener('click', clearPaper);
+  clearBtn.addEventListener('click', () => {
+    if (drawing || !totalPaint.some(value => value > 0.0001)) return;
+    rememberPaper();
+    clearPaper();
+    window.ArcadeSave?.touch(0);
+  });
+  undoBtn.addEventListener('click', undoPaper);
   rinseBtn.addEventListener('click', rinseBrush);
   saveBtn.addEventListener('click', savePainting);
   loadBtn.addEventListener('click', loadPainting);
@@ -838,13 +874,13 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       wet=compact?base64ToFloatArray(saved.wet,expected):new Float32Array(saved.wet);
       paintLayers=compact?saved.paintLayers.map(layer=>base64ToFloatArray(layer,expected)):pigments.map((_,i)=>new Float32Array(saved.paintLayers[i]));
       totalPaint=new Float32Array(expected);recomputeTotals();
-      drawing=false;pointerId=null;lastPoint=null;
+      drawing=false;pointerId=null;lastPoint=null;forgetUndo();
       sizeSlider.value=String(Math.round(brushSize));wetSlider.value=String(Math.round(targetWetness*100));sizeValue.textContent=String(Math.round(brushSize));
       setSelected(selected);updateWetnessUI();draw();
     },
     meaningful: function(){ return totalPaint.some(value=>value>0.0001); },
     summary: function(){ return 'Painting in progress'; },
-    startFresh: clearPaper
+    startFresh: () => { forgetUndo(); clearPaper(); }
   };
 })();
 </script>

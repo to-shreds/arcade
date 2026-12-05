@@ -96,7 +96,7 @@
     .variant-card .emoji{display:block;font-size:28px;margin-bottom:7px}.variant-card b{display:block;font-size:14px}.variant-card small{display:block;color:var(--muted);font-size:10px;line-height:1.3;margin-top:4px;font-weight:750}
     .options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
     .field{padding:10px;border-radius:14px;background:#ffffff0a;border:1px solid #ffffff15}.field label{display:block;font-size:10px;color:var(--muted);font-weight:950;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}.field select,.field input{width:100%;height:39px;border-radius:10px;border:1px solid #ffffff20;background:#061722;color:#fff;padding:0 9px;font-weight:850}
-    .modal-actions{display:flex;justify-content:flex-end;gap:8px}.big{min-height:48px;padding:0 18px;border-radius:14px}
+    .modal-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.big{min-height:48px;padding:0 18px;border-radius:14px}
     .rules{margin-top:13px;padding:12px 14px;border-radius:15px;background:#0003;color:#c9deeb;font-size:12px;line-height:1.4}.rules b{color:#fff}
     .win-card{text-align:center;width:min(440px,94vw)}.win-icon{font-size:60px;filter:drop-shadow(0 10px 20px #0008)}.win-card h2{margin:4px 0}.win-stats{display:flex;justify-content:center;gap:10px;margin:15px 0}.win-stats span{padding:9px 14px;border-radius:12px;background:#ffffff0c;font-weight:900}.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden}.confetti i{position:absolute;top:-20px;width:10px;height:18px;background:var(--c);animation:fall var(--d) linear forwards;transform:rotate(var(--r))}@keyframes fall{to{top:110vh;transform:rotate(800deg)}}
     @media(max-width:640px){
@@ -116,7 +116,7 @@
     <div class="brand"><div class="brand-mark" aria-hidden="true">♠</div><div><h1>Solitaire Parlor</h1><p>Four solitaire games</p></div></div>
     <div class="stats"><div class="stat"><b id="moveCount">0</b><span>Moves</span></div><div class="stat"><b id="scoreCount">0</b><span>Score</span></div><div class="stat"><b id="clock">0:00</b><span>Time</span></div></div>
     <button class="icon-btn" id="menuBtn" aria-label="Choose a solitaire game">☰</button>
-    <button class="icon-btn" id="homeBtn" aria-label="Return to Arcade">⌂</button>
+    <button class="icon-btn" id="homeBtn" aria-label="Return to Arcade">🏠</button>
   </header>
   <nav class="toolbar" aria-label="Game controls">
     <div class="game-label"><b id="variantName">Klondike</b><span id="dealLabel">Draw 1</span></div>
@@ -130,7 +130,7 @@
 
 <div class="overlay" id="gameMenu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <section class="modal">
-    <div class="modal-head"><div><h2 id="menuTitle">Pick your game</h2><p>Pick a game. Your progress saves automatically.</p></div><button class="icon-btn" id="closeMenu" aria-label="Close">✕</button></div>
+    <div class="modal-head"><div><h2 id="menuTitle">Pick your game</h2><p>Pick a game. Your progress saves automatically.</p></div><button class="icon-btn" id="closeMenu" aria-label="Close" hidden>✕</button></div>
     <div class="variants" id="variantCards">
       <button class="variant-card selected" data-variant="klondike"><span class="emoji">♠️</span><b>Klondike</b><small>The traditional red-on-black classic.</small></button>
       <button class="variant-card" data-variant="spider"><span class="emoji">🕸️</span><b>Spider</b><small>Build same-suit runs from king to ace.</small></button>
@@ -143,7 +143,7 @@
       <div class="field seed-field"><label for="dealSeed">Deal number or phrase</label><input id="dealSeed" maxlength="32" autocomplete="off" spellcheck="false"></div>
       <div class="field"><label>Your record</label><div id="record" style="font-weight:900;padding-top:8px">No wins yet</div></div>
     </div>
-    <div class="modal-actions"><button class="action big" id="resumeBtn">Resume</button><button class="action primary big" id="startBtn">Deal cards</button></div>
+    <div class="modal-actions"><button class="action big" id="menuHome">🏠 Arcade Home</button><button class="action big" id="resumeBtn">Resume</button><button class="action primary big" id="startBtn">Deal cards</button></div>
     <div class="rules" id="rulesText"></div>
   </section>
 </div>
@@ -252,8 +252,13 @@
     if(state.variant==="pyramid"){
       const card=loc.kind==="pyramid"?state.pyramid[loc.index]:state.waste[state.waste.length-1];
       if(!card)return;
+      if(isSelected(loc)){selected=null;render();return}
       if(card.rank===13){afterMove(E.removePyramidPair(state,loc,null));return}
-      if(selected){const first=selected;selected=null;afterMove(E.removePyramidPair(state,first,loc),"Those cards do not total 13.");return}
+      if(selected){
+        if(E.removePyramidPair(state,selected,loc)){afterMove(true);return}
+        toast("Those cards do not total 13. Choose another card.");
+        return;
+      }
       selected=loc;render();toast("Now choose a card that makes 13.");return;
     }
     if(selected){
@@ -289,6 +294,7 @@
     $("#klondikeOption").hidden=menuVariant!=="klondike";$("#spiderOption").hidden=menuVariant!=="spider";$("#rulesText").innerHTML=ruleCopy[menuVariant];
     const rec=stats[menuVariant]||{};$("#record").textContent=rec.wins?`${rec.wins} win${rec.wins===1?"":"s"} · best ${timeText(rec.best)}`:"No wins yet";
     $("#resumeBtn").hidden=!state;
+    $("#closeMenu").hidden=!state;
   }
   $("#variantCards").addEventListener("click",e=>{const b=e.target.closest("[data-variant]");if(b){menuVariant=b.dataset.variant;updateMenu()}});
   $("#startBtn").onclick=()=>start(menuVariant,$("#dealSeed").value.trim()||freshSeed(),optionsFor(menuVariant));
@@ -301,7 +307,7 @@
     document.querySelectorAll("[data-loc],[data-target]").forEach(el=>{const raw=el.dataset.loc||el.dataset.target;if(raw&&keys.includes(locKey(JSON.parse(raw))))el.classList.add("hinted")});
     hintTimer=setTimeout(()=>document.querySelectorAll(".hinted").forEach(el=>el.classList.remove("hinted")),1800);
   };
-  $("#homeBtn").onclick=()=>{save();ArcadeSave.goHome()};
+  $("#homeBtn").onclick=$("#menuHome").onclick=()=>{save();ArcadeSave.goHome()};
   function win(){
     const secs=elapsed(),v=state.variant,rec=stats[v]||{wins:0,best:Infinity};rec.wins++;rec.best=Math.min(rec.best||Infinity,secs);stats[v]=rec;writeJSON(STATS_KEY,stats);
     $("#winMoves").textContent=`${state.moves} moves`;$("#winTime").textContent=timeText(secs);$("#winText").textContent=`You conquered deal ${state.seed}.`;$("#winOverlay").hidden=false;
@@ -312,10 +318,10 @@
   document.addEventListener("visibilitychange",()=>{if(document.hidden)save()});window.addEventListener("pagehide",save);
   try{
     const saved=readJSON(SAVE_KEY,null);
-    if(saved&&E.validateState(saved)){state=saved;const resumedAt=Date.now();(state.history||[]).forEach(h=>{h.elapsed=state.elapsed||0;h.startedAt=resumedAt});state.startedAt=resumedAt;selected=null;render();menu.hidden=true}else{state=E.createGame("klondike",freshSeed(),{drawCount:1});render();updateMenu()}
-  }catch(_){state=E.createGame("klondike",freshSeed(),{drawCount:1});render();updateMenu()}
+    if(saved&&E.validateState(saved)){state=saved;const resumedAt=Date.now();(state.history||[]).forEach(h=>{h.elapsed=state.elapsed||0;h.startedAt=resumedAt});state.startedAt=resumedAt;selected=null;render();menu.hidden=true}else updateMenu();
+  }catch(_){updateMenu()}
   if(window.ArcadeSave&&ArcadeSave.register){
-    ArcadeSave.register({id:"solitaire",title:"Solitaire Parlor",version:2,capture:()=>{const c=E.clone(state);c.elapsed=elapsed();c.startedAt=Date.now();return c},restore:data=>{if(!E.validateState(data))return false;state=data;const resumedAt=Date.now();(state.history||[]).forEach(h=>{h.elapsed=state.elapsed||0;h.startedAt=resumedAt});state.startedAt=resumedAt;selected=null;menu.hidden=true;render();return true},meaningful:()=>!!state&&state.moves>0,summary:()=>`${names[state.variant]||"Solitaire"} · ${state.moves||0} moves`,startFresh:()=>start("klondike",freshSeed(),{drawCount:1})});
+    ArcadeSave.register({id:"solitaire",title:"Solitaire Parlor",version:2,capture:()=>{if(!state)return;const c=E.clone(state);c.elapsed=elapsed();c.startedAt=Date.now();return c},restore:data=>{if(!E.validateState(data))return false;state=data;const resumedAt=Date.now();(state.history||[]).forEach(h=>{h.elapsed=state.elapsed||0;h.startedAt=resumedAt});state.startedAt=resumedAt;selected=null;menu.hidden=true;render();return true},meaningful:()=>!!state&&state.moves>0,summary:()=>state?`${names[state.variant]||"Solitaire"} · ${state.moves||0} moves`:"",startFresh:()=>start("klondike",freshSeed(),{drawCount:1})});
   }
   window.__SolitaireApp={getState:()=>state,start,choose,render};
 })();

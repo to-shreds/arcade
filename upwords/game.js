@@ -15,6 +15,7 @@ let localGame = null, playMode = 'cpu', difficulty = 'normal';
 let placements = [], selected = null, rackOrder = [], handoffPending = false, localDraftBackup = null;
 let session = null, room = null, busy = false, joining = false, suspended = false, generation = 0;
 let socket = null, reconnectTimer = null, pollTimer = null, retries = 0, refreshing = false;
+let tabCell = { row: 4, col: 4 };
 let cpuWorker = null, cpuTimer = null, cpuThinking = false, cpuEpoch = 0, modalKind = '', renderedBoardKey = '';
 const preferences = { sound: read('arcade.upwords.sound.v1') !== false };
 let soundContext = null, tileDrag = null;
@@ -323,7 +324,14 @@ function renderBoard(game) {
     if (pending) cell.dataset.rackIndex = pending.rackIndex;
     cell.classList.toggle('center', [4, 5].includes(row) && [4, 5].includes(col)); cell.classList.toggle('occupied', !!tile); cell.classList.toggle('placed', !!pending);
     cell.classList.toggle('last-play', !pending && !!game?.lastMove?.placements?.some(item => item.row === row && item.col === col));
-    cell.disabled = !active; cell.setAttribute('aria-label', `${String.fromCharCode(65 + col)}${row + 1}, ${tile ? `${tile === 'QU' ? 'Qu' : tile}, height ${height}${pending ? ', unplayed tile' : ''}` : 'empty'}${[4, 5].includes(row) && [4, 5].includes(col) ? ', center square' : ''}`);
+    cell.disabled = !active;
+    cell.tabIndex = active && tabCell.row === row && tabCell.col === col ? 0 : -1;
+    cell.onfocus = () => {
+      const previous = $('board').querySelector('[tabindex="0"]');
+      if (previous && previous !== cell) previous.tabIndex = -1;
+      tabCell = { row, col }; cell.tabIndex = 0;
+    };
+    cell.setAttribute('aria-label', `${String.fromCharCode(65 + col)}${row + 1}, ${tile ? `${tile === 'QU' ? 'Qu' : tile}, height ${height}${pending ? ', unplayed tile' : ''}` : 'empty'}${[4, 5].includes(row) && [4, 5].includes(col) ? ', center square' : ''}`);
     if (tile) { cell.append(node('span', tile === 'QU' ? 'Qu' : tile, `tile-letter${tile === 'QU' ? ' qu' : ''}`)); cell.append(node('span', String(height), 'height')); }
     cell.onclick = () => placeAt(row, col);
     cell.onkeydown = event => {

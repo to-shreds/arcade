@@ -7,7 +7,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Arcade</title>
+    <title>Arcade - Balloons</title>
     <style>
         
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: #111; color: white; touch-action: none; }
@@ -1460,7 +1460,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         </div>
         <div id="b-start-screen" class="b-start-overlay">
             <h1 class="splash-title" id="b-start-title">UNICORN PARTY!</h1>
-            <p id="b-start-copy" style="color:#eee; font-size:1.2rem;">Pop unicorns and trigger rainbow chaos!</p>
+            <p id="b-start-copy" style="color:#eee; font-size:1.2rem;">Tap 10 floating unicorns to start a rainbow!</p>
 
             <div class="b-mode-grid" id="b-mode-grid">
                 <button class="b-mode-btn active" type="button" data-mode="unicorn">🦄 Unicorns 24/7<small>The classic Unicorn Party.</small></button>
@@ -1471,7 +1471,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                 <div style="font-weight:900; letter-spacing:0.8px; color:#ffd700; text-shadow:0 0 12px rgba(255,215,0,0.18);">SPEED</div>
                 <div style="display:flex; align-items:center; gap:12px; width:100%;">
                     <div style="font-weight:900; min-width:42px; text-align:right;">SLOW</div>
-                    <input id="b-speed" type="range" min="1" max="7" step="1" value="1" style="flex:1; accent-color:#E040FB;" />
+                    <input id="b-speed" type="range" aria-label="Balloon speed" min="1" max="7" step="1" value="1" style="flex:1; accent-color:#E040FB;" />
                     <div style="font-weight:900; min-width:42px;">FAST</div>
                 </div>
                 <div id="b-speed-label" style="font-weight:900; color:#fff; opacity:0.9;">Normal</div>
@@ -1887,11 +1887,15 @@ const FeedbackSys = (function(){
 
         function setMode(mode){
             gameMode = mode === 'emoji' ? 'emoji' : 'unicorn';
-            modeButtons.forEach(btn=>btn.classList.toggle('active',btn.dataset.mode===gameMode));
+            modeButtons.forEach(btn=>{
+                const selected=btn.dataset.mode===gameMode;
+                btn.classList.toggle('active',selected);
+                btn.setAttribute('aria-pressed',String(selected));
+            });
             if(modeIcon) modeIcon.textContent = gameMode === 'emoji' ? '🤪' : '🦄';
             if(goalText) goalText.textContent = gameMode === 'emoji' ? 'Pop 10 weird emojis!' : 'Pop 10 unicorns!';
             if(startTitle) startTitle.textContent = gameMode === 'emoji' ? 'ALL EMOJIS!' : 'UNICORN PARTY!';
-            if(startCopy) startCopy.textContent = gameMode === 'emoji' ? 'Pop the weirdest emoji balloons you can find!' : 'Pop unicorns and trigger rainbow chaos!';
+            if(startCopy) startCopy.textContent = gameMode === 'emoji' ? 'Tap 10 floating emojis to start a rainbow!' : 'Tap 10 floating unicorns to start a rainbow!';
         }
 
         function speedName(lv){
@@ -2113,18 +2117,18 @@ else {
             try{ if(window.ArcadeHaptics) ArcadeHaptics.pop(b.type, isRainbow); }catch(e){}
             balloons.splice(i,1);
         }
-        function input(e) {
-            if(!active) return;
-            e.preventDefault();
-            let pts = e.changedTouches ? Array.from(e.changedTouches).map(t=>({x:t.clientX,y:t.clientY})) : [{x:e.clientX,y:e.clientY}];
-            pts.forEach(p => {
-                for(let i=balloons.length-1;i>=0;i--){
-                    let b=balloons[i], dx=p.x-b.x, dy=p.y-b.y, dist=Math.sqrt(dx*dx+dy*dy);
-                    if(dist < b.r+30) pop(b,i);
-                }
-            });
+        function input(event) {
+            if(!active || event.button !== 0) return;
+            const rect = canvas.getBoundingClientRect();
+            if(!rect.width || !rect.height) return;
+            const x = (event.clientX - rect.left) * width / rect.width;
+            const y = (event.clientY - rect.top) * height / rect.height;
+            for(let i=balloons.length-1;i>=0;i--){
+                const balloon=balloons[i];
+                if(Math.hypot(x-balloon.x,y-balloon.y)<balloon.r+30) pop(balloon,i);
+            }
         }
-        
+
 function startRainbow(durationSec=10){
     isRainbow=true;
     document.body.classList.add('rainbow-active');
@@ -2310,8 +2314,7 @@ function checkMilestones(){
         } else {
             loadSpeedPref();
         }
-canvas.addEventListener('pointerdown', input);
-        canvas.addEventListener('touchstart', input, {passive:false});
+        canvas.addEventListener('pointerdown', input);
         window.addEventListener('resize', resize);
         
         modeButtons.forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.mode)));

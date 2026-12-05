@@ -31,7 +31,11 @@
     @media(max-width:650px){.brand p{display:none}.level-box{display:none}.round-stats .round-stat:nth-child(2){display:none}.candidate-grid{grid-template-columns:1fr 1fr}.modes{grid-template-columns:1fr 1fr}.mode{min-height:105px}.setup{grid-template-columns:1fr}.regex-choices{grid-template-columns:1fr}.cheat{grid-template-columns:repeat(2,1fr)}.statusbar{gap:6px}.stage{padding-top:11px}.challenge-top{margin-bottom:9px}}
     @media(max-height:500px) and (orientation:landscape){header{min-height:45px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}.logo{width:33px;height:33px}.brand p{display:none}.statusbar{padding-top:4px;padding-bottom:4px}.stage{padding-top:7px}.challenge-top{margin-bottom:7px}.skill-icon{width:38px;height:38px;font-size:19px}.pattern-shell{padding-top:10px;padding-bottom:10px;margin-bottom:8px}.choice{min-height:54px}.mode{min-height:86px;padding:8px}.mode i{width:31px;height:31px;font-size:17px;margin-bottom:4px}.modal-head{margin-bottom:8px}.setup{margin-top:8px}.cheat{display:none}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}}
-  </style>
+  @media (max-width:420px){
+  #startOverlay .mode{min-height:0;padding:10px;gap:4px}
+  #startOverlay .mode i{font-size:20px;margin-bottom:1px}
+}
+</style>
 </head>
 <body>
 <main class="app">
@@ -92,7 +96,7 @@
     let body=`<div class="challenge-top"><div class="skill-icon">${modes[c.mode].icon}</div><div><h2>${c.title}</h2><p>${c.skill} · ${c.prompt}</p></div><span class="difficulty">${levels[c.level-1]}</span></div>`;
     if(c.mode==="hunt")body+=renderHunt(c);else if(c.mode==="forge")body+=renderForge(c);else if(c.mode==="repair")body+=renderRepair(c);else body+=renderRunner(c);
     body+=`<div class="hint-box ${session.hintOpen?"show":""}" id="hintBox">💡 ${c.hint}</div><div class="feedback ${answered?"show":""}" id="feedback">${answered?feedbackHTML(c):""}</div>`;
-    challengeEl.innerHTML=body;wireChallenge();if(c.mode==="runner"&&!answered)startRunnerClock(c.limit);
+    challengeEl.innerHTML=body;updateSelection();wireChallenge();if(c.mode==="runner"&&!answered)startRunnerClock(c.limit);
   }
   function renderHunt(c){return `${patternBox(c.pattern,c.flags)}<p class="instruction">Tap every match, then check your answer.</p><div class="candidate-grid">${c.candidates.map((x,i)=>`<button class="choice ${selection.includes(i)?"selected":""} ${answerClass(i,x.matches)}" data-pick="${i}" ${answered?"disabled":""}><span class="sample">${escapeHtml(x.text)}</span><span class="check">${selection.includes(i)?"✓":""}</span></button>`).join("")}</div>${actions(true)}`}
   function renderForge(c){return `<div class="samples">${c.samples.map(x=>`<div class="sample-row"><code>${escapeHtml(x.text)}</code><span class="${x.matches?"yes":"no"}">${x.matches?"should match":"should skip"}</span></div>`).join("")}</div><p class="instruction">Which regex produces exactly those results?</p><div class="regex-choices">${c.choices.map((p,i)=>`<button class="choice regex-choice ${selection[0]===i?"selected":""} ${answerClass(i,i===c.answer)}" data-one="${i}" ${answered?"disabled":""}><span class="choice-letter">${String.fromCharCode(65+i)}</span><code>/${escapeHtml(p)}/${c.flags||""}</code></button>`).join("")}</div>${actions(true)}`}
@@ -101,9 +105,25 @@
   function actions(showCheck,allowHint=true){return `<div class="actions">${answered||!allowHint?"":`<button class="subtle" id="hintAction">💡 Hint <span style="color:#8b89b8">−25</span></button>`}${showCheck&&!answered?`<button class="primary" id="checkAction" ${selection.length?"":"disabled"}>Check answer</button>`:""}</div>`}
   function answerClass(index,isCorrect){if(!answered)return"";const picked=selection.includes(index);return isCorrect?"correct":picked?"wrong":""}
   function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+  function updateSelection(){
+    challengeEl.querySelectorAll("[data-pick],[data-one]").forEach(button=>{
+      const picked=selection.includes(Number(button.dataset.pick??button.dataset.one));
+      button.classList.toggle("selected",picked);
+      button.setAttribute("aria-pressed",String(picked));
+    });
+    const check=$("#checkAction");
+    if(check)check.disabled=!selection.length;
+  }
   function wireChallenge(){
-    challengeEl.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{const i=Number(b.dataset.pick),at=selection.indexOf(i);at>=0?selection.splice(at,1):selection.push(i);session.selection=selection;save();render()});
-    challengeEl.querySelectorAll("[data-one]").forEach(b=>b.onclick=()=>{selection=[Number(b.dataset.one)];session.selection=selection;save();render()});
+    challengeEl.querySelectorAll("[data-pick],[data-one]").forEach(button=>button.onclick=()=>{
+      const i=Number(button.dataset.pick??button.dataset.one);
+      if(button.hasAttribute("data-one"))selection=[i];
+      else if(selection.includes(i))selection=selection.filter(pick=>pick!==i);
+      else selection=[...selection,i];
+      session.selection=selection;
+      save();
+      updateSelection();
+    });
     const check=$("#checkAction");if(check)check.onclick=()=>submit(session.mode==="hunt"?selection:selection[0]);
     challengeEl.querySelectorAll("[data-runner]").forEach(b=>b.onclick=()=>submit(b.dataset.runner==="true"));
     const hint=$("#hintAction");if(hint)hint.onclick=()=>{if(!session.hintOpen){session.score=Math.max(0,session.score-25);session.hintOpen=true;save();render()}};
@@ -121,9 +141,9 @@
   function nextRound(){session.hintOpen=false;if(session.round>=session.length){finishSession();return}session.round++;makeNext();save();render();requestAnimationFrame(()=>$(".stage").scrollTo({top:0,behavior:"auto"}))}
   function finishSession(){profile.sessions++;profile.modeWins[session.mode]=(profile.modeWins[session.mode]||0)+1;save();const pct=session.correct/session.length;$("#summaryMedal").textContent=pct>=.9?"🏆":pct>=.7?"🏅":pct>=.5?"🔬":"🧪";$("#summaryCopy").textContent=pct>=.9?"You got almost every puzzle right!":pct>=.7?"You got most of the puzzles right.":"Try another round, or use hints to practice.";$("#sumScore").textContent=session.score;$("#sumCorrect").textContent=`${session.correct}/${session.length}`;$("#sumXp").textContent=`+${session.xpEarned}`;$("#summaryOverlay").hidden=false}
   function openStart(){chosenMode=session?session.mode:chosenMode;chosenLevel=session?session.level:chosenLevel;updateStart();$("#startOverlay").hidden=false}
-  function updateStart(){document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("selected",b.dataset.mode===chosenMode));document.querySelectorAll(".diff").forEach(b=>b.classList.toggle("selected",Number(b.dataset.level)===chosenLevel));$("#resumeBtn").hidden=!session}
+  function updateStart(){document.querySelectorAll(".mode").forEach(b=>b.classList.toggle("selected",b.dataset.mode===chosenMode));document.querySelectorAll(".diff").forEach(b=>b.classList.toggle("selected",Number(b.dataset.level)===chosenLevel));$("#resumeBtn").hidden=!session;$("#closeStart").setAttribute("aria-label",session?"Close":"Back to Arcade")}
   $("#modeChoices").onclick=e=>{const b=e.target.closest("[data-mode]");if(b){chosenMode=b.dataset.mode;updateStart()}};$("#difficultyChoices").onclick=e=>{const b=e.target.closest("[data-level]");if(b){chosenLevel=Number(b.dataset.level);updateStart()}};
-  $("#startBtn").onclick=()=>begin(chosenMode,chosenLevel,$("#sessionLength").value);$("#resumeBtn").onclick=()=>{$("#startOverlay").hidden=true;render()};$("#closeStart").onclick=()=>{if(session)$("#startOverlay").hidden=true};$("#menuBtn").onclick=openStart;$("#homeBtn").onclick=()=>{save();ArcadeSave.goHome()};
+  $("#startBtn").onclick=()=>begin(chosenMode,chosenLevel,$("#sessionLength").value);$("#resumeBtn").onclick=()=>{$("#startOverlay").hidden=true;render()};$("#closeStart").onclick=()=>{if(session)$("#startOverlay").hidden=true;else ArcadeSave.goHome()};$("#menuBtn").onclick=openStart;$("#homeBtn").onclick=()=>{save();ArcadeSave.goHome()};
   function openStats(){const accuracy=profile.total?Math.round(profile.correct/profile.total*100):0;const top=Object.entries(profile.skills).sort((a,b)=>b[1]-a[1]).slice(0,1)[0];$("#statsList").innerHTML=`<div><b>${profile.xp}</b><span>Total XP</span></div><div><b>${accuracy}%</b><span>Accuracy</span></div><div><b>${profile.bestStreak}</b><span>Best streak</span></div><div><b>${profile.sessions}</b><span>Sessions</span></div><div><b>${profile.total}</b><span>Puzzles tried</span></div><div><b>${top?escapeHtml(top[0]):"Exploring"}</b><span>Strongest skill</span></div>`;$("#statsOverlay").hidden=false}
   $("#statsBtn").onclick=openStats;$("#closeStats").onclick=$("#statsDone").onclick=()=>$("#statsOverlay").hidden=true;$("#summaryMenu").onclick=()=>{$("#summaryOverlay").hidden=true;openStart()};$("#summaryAgain").onclick=()=>{$("#summaryOverlay").hidden=true;begin(session.mode,session.level,session.length)};
   document.addEventListener("visibilitychange",()=>{if(document.hidden){clearInterval(runnerTimer);save()}else if(session&&!session.answered)render()});window.addEventListener("pagehide",save);

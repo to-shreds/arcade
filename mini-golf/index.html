@@ -1482,8 +1482,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                 <div id="mg-menu" class="overlay" style="text-align:center;">
                     <h1 class="splash-title" style="margin:0;">MINI GOLF</h1>
                     <div style="color:#aaa; max-width:520px; padding:0 18px;">
-                        Use the aim stick (or tap the course) to aim. Set power, then press SHOOT.
-                        Bounce shots off walls and bumpers - slow rolls into the cup are your friend.
+                        Tap where you want to aim, move the power slider, then press SHOOT.
                     </div>
                     <div id="mg-best-line" style="color:#aaa; max-width:520px; padding:0 18px; margin-top:10px; text-align:center;">
                         Best (18 holes): <span id="mg-best-total" style="color:#ffd700; font-family:monospace;">-</span>
@@ -1536,7 +1535,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                     <div class="mg-stick" id="mg-stick"><div class="mg-stick-knob" id="mg-stick-knob"></div></div>
                     <div class="mg-power-col">
                         <div class="mg-bar"><div id="mg-power" class="mg-fill"></div></div>
-                        <input id="mg-power-slider" type="range" min="0" max="100" value="35" />
+                        <input id="mg-power-slider" aria-label="Shot power" type="range" min="0" max="100" value="35" />
                     </div>
                     <button class="mg-btn mg-shoot" id="mg-shoot-btn" onclick="MiniGolf.shoot()">SHOOT</button>
                     <button class="mg-btn" onclick="MiniGolf.restartHole()">Restart</button>
@@ -2561,8 +2560,8 @@ const FeedbackSys = (function(){
             }
 
             const speed = 150 + 1710 * pwr;
-            ball.vx = (aim.dx || 1) * speed;
-            ball.vy = (aim.dy || 0) * speed;
+            ball.vx = aim.dx * speed;
+            ball.vy = aim.dy * speed;
 
             addStroke(1);
         }
@@ -3427,8 +3426,8 @@ const cup = cur.cup;
 
             
             if(!isBallMoving() && sink.mode === 'none' && menuOv.style.display === 'none' && holeOv.style.display === 'none' && roundOv.style.display === 'none'){
-                const nx = (aim.dx || 1);
-                const ny = (aim.dy || 0);
+                const nx = aim.dx;
+                const ny = aim.dy;
                 const pwr = clamp(aim.power || 0, 0, 1);
 
                 const L = 115 + 135*pwr;

@@ -132,7 +132,11 @@ function renderTitles() {
     button.setAttribute('aria-pressed', String(title?.id === item.id));
     const text = document.createElement('span'), name = document.createElement('b'), year = document.createElement('small');
     name.textContent = item.name; year.textContent = String(item.year); text.append(name, year); button.append(text);
-    button.addEventListener('click', () => chooseTitle(item)); fragment.append(button);
+    button.addEventListener('click', () => {
+      chooseTitle(item);
+      if ($('list-back').getClientRects().length) $('selected-title').focus({ preventScroll: true });
+    });
+    fragment.append(button);
   }
   $('titles').replaceChildren(fragment);
   $('shows-tab').classList.toggle('gold', kind === 'series'); $('movies-tab').classList.toggle('gold', kind === 'movie');
@@ -169,7 +173,11 @@ async function chooseTitle(item, preferred) {
   const action = detailsActions.begin();
   title = item; meta = null; preparation = null;
   $('tv-layout').classList.add('selected'); $('selected-title').textContent = item.name; $('selected-year').textContent = String(item.year);
-  clearEpisodeFields(); renderTitles(); updatePlay();
+  $('retry-details').hidden = true;
+  for (const choice of $('titles').querySelectorAll('[data-title]')) {
+    choice.setAttribute('aria-pressed', String(choice.dataset.title === item.id));
+  }
+  clearEpisodeFields(); updatePlay();
   if (!allowed) { status('detail-status', nearby ? 'Disconnect Nearby to watch TV.' : 'Open TV in the online Arcade to watch.'); return; }
   if (!connected) { status('detail-status', 'Connect your TorBox account to watch this title.'); $('play').disabled = false; return; }
   status('detail-status', item.type === 'series' ? 'Loading seasons and episodes…' : 'Loading this movie…');
@@ -181,6 +189,7 @@ async function chooseTitle(item, preferred) {
   } catch (error) {
     if (!action.current()) return;
     status('detail-status', error.message, true); handleExpired(error);
+    $('retry-details').hidden = !connected;
   }
 }
 function setConnected(value) { connected = value; if (!value) { cancelPrefetch(); rejectedCopies.clear(); } note(); }
@@ -234,7 +243,7 @@ async function restoreConnection() {
 async function disconnect() {
   const action = connectActions.begin(); detailsActions.cancel();
   closePlayer(); connectionPending = false; setConnected(false); $('api-key').value = ''; $('login').disabled = false;
-  meta = null; clearEpisodeFields(); updatePlay();
+  meta = null; clearEpisodeFields(); $('retry-details').hidden = true; updatePlay();
   if (title) { status('detail-status', 'Connect your TorBox account to watch this title.'); $('play').disabled = !allowed; }
   try {
     await Promise.all([client.signOut({ revoke: allowed }), forgetApiKey()]);
@@ -361,7 +370,15 @@ async function continueEpisode(userGesture) {
 
 $('shows-tab').addEventListener('click', () => { kind = 'series'; renderTitles(); });
 $('movies-tab').addEventListener('click', () => { kind = 'movie'; renderTitles(); });
-$('list-back').addEventListener('click', () => { cancelPrefetch(); $('tv-layout').classList.remove('selected'); });
+$('list-back').addEventListener('click', () => {
+  cancelPrefetch(); $('tv-layout').classList.remove('selected');
+  ($('titles').querySelector('[aria-pressed="true"]') || $(kind === 'series' ? 'shows-tab' : 'movies-tab')).focus();
+});
+$('retry-details').addEventListener('click', () => {
+  if (!title) return;
+  $('selected-title').focus({ preventScroll: true });
+  chooseTitle(title);
+});
 $('season').addEventListener('change', () => episodesForSeason());
 $('episode').addEventListener('change', () => { updatePlay(); schedulePrefetch(); });
 $('quality-settings').addEventListener('click', showQuality);
