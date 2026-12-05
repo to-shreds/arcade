@@ -148,7 +148,6 @@ export class ChatPush {
    }catch{return {job,code:503}}
   }));
   await this.change(record=>{
-   cleanState(record,room,this.now());
    for(const {job,code} of results){
     const sub=record.subscriptions.find(s=>s.id===job.subId&&s.generation===job.generation);
     const current=record.jobs.find(j=>j.subId===job.subId&&j.id===job.id&&j.generation===job.generation);

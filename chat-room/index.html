@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#11182f">
   <title>Arcade Chat</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="apple-touch-icon" href="../pwa-icon-192.png">
   <style>
     :root{color-scheme:dark;--ink:#f7fbff;--muted:#a9b6d3;--panel:rgba(17,24,47,.9);--line:rgba(159,177,221,.2);--cyan:#5de7ff;--violet:#9d7cff;--gold:#ffd86b;--danger:#ff7896;--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
     *{box-sizing:border-box}html,body{height:100%;margin:0}body{overflow:hidden;background:radial-gradient(circle at 18% 8%,#28316a 0,transparent 34%),radial-gradient(circle at 88% 85%,#123d57 0,transparent 31%),linear-gradient(145deg,#11152c,#090c19 72%);color:var(--ink);font-family:Inter,ui-rounded,"Segoe UI",system-ui,sans-serif}
@@ -57,6 +59,7 @@
     .botLog{font-size:12px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}.botActions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.botActions button{padding:6px 12px;min-height:42px}.botAsk{display:grid;gap:5px;margin:10px 0}.botAsk button{text-align:left;padding:8px;min-height:40px}
     .botParent textarea{width:100%;min-height:120px;max-height:35dvh;border:1px solid var(--line);border-radius:12px;background:#11182f;color:var(--ink);padding:10px;font:13px monospace}.botParent label{display:grid;gap:5px}.botParent input[type=password]{width:100%;min-height:44px;padding:8px;border-radius:10px;border:1px solid var(--line);background:#11182f;color:var(--ink)}
     @media(max-height:440px){#gameBotBar{padding:3px 8px}#gameBotBar button{min-height:34px}.botQuestion{font-size:18px;padding:8px}.botGameGrid button{min-height:42px}}
+    .pushSettings{display:grid;gap:10px}.pushSettings p{margin:0;line-height:1.45}.pushSettings .smallBtn,.pushSettings .primaryBtn{padding:9px 12px;min-height:44px}.pushSettings label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;line-height:1.45}.pushSettings input[type=checkbox]{width:20px;height:20px;flex:none}.pushSettings input[type=time]{min-height:42px;padding:6px 10px;background:#171f3b;color:var(--ink);border:1px solid var(--line);border-radius:10px}.pushSettings .pushNote{font-size:12px;color:var(--muted)}.pushSettings .pushStatus{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(93,231,255,.06);overflow-wrap:anywhere}.pushSettings button:disabled{opacity:.5;cursor:default}
   </style>
 </head>
 <body>
@@ -65,7 +68,7 @@
     <header>
       <button id="homeBtn" class="home" aria-label="Back to Arcade">🏠</button>
       <div class="brand"><span class="logo">💬</span><div class="brandText"><h1>Arcade Chat</h1><p id="headerSubtitle">Create or join a room</p></div></div>
-      <div class="headerRight"><div id="connectionPill" class="pill"><span class="dot"></span><span id="connectionText">Not connected</span></div><button id="soundBtn" class="iconBtn preferenceBtn" type="button" aria-pressed="true" aria-label="Mute message sounds"><span id="soundIcon">🔊</span><span id="soundText">Sound on</span></button><button id="notifyBtn" class="iconBtn preferenceBtn" type="button" aria-pressed="false" aria-label="Enable desktop notifications"><span id="notifyIcon">🔕</span><span id="notifyText">Notify off</span></button><button id="membersBtn" class="iconBtn" aria-label="Show room members">👥</button></div>
+      <div class="headerRight"><div id="connectionPill" class="pill"><span class="dot"></span><span id="connectionText">Not connected</span></div><button id="soundBtn" class="iconBtn preferenceBtn" type="button" aria-pressed="true" aria-label="Mute message sounds"><span id="soundIcon">🔊</span><span id="soundText">Sound on</span></button><button id="notifyBtn" class="iconBtn preferenceBtn" type="button" aria-pressed="false" aria-label="Message notification settings"><span id="notifyIcon">🔕</span><span id="notifyText">Notify off</span></button><button id="membersBtn" class="iconBtn" aria-label="Show room members">👥</button></div>
     </header>
     <main id="roomView" class="hidden">
       <aside id="sidebar" class="panel sidebar">
@@ -121,19 +124,139 @@
     function roomKey(s){return s.transport+":"+s.code}
     function savedRooms(){try{const value=JSON.parse(localStorage.getItem(ROOMS_KEY)||"[]");return Array.isArray(value)?value.filter(s=>s&&cleanRoomTransport(s.transport)&&/^[A-HJ-NP-Z2-9]{6}$/.test(s.code)&&typeof s.token==="string"&&s.token.length>20):[]}catch(_){return []}}
     function rememberRooms(list){try{localStorage.setItem(ROOMS_KEY,JSON.stringify(list))}catch(_){}}
-    function forgetRoom(s){if(s)rememberRooms(savedRooms().filter(v=>roomKey(v)!==roomKey(s)))}
+    function forgetRoom(s){if(s){rememberRooms(savedRooms().filter(v=>roomKey(v)!==roomKey(s)));if(s.transport==="cloudflare")setLocalPush(s.code,{enabled:false})}}
     function saveSession(){try{if(session){localStorage.setItem(SESSION_KEY,JSON.stringify(session));rememberRooms([session,...savedRooms().filter(v=>roomKey(v)!==roomKey(session))])}else localStorage.removeItem(SESSION_KEY)}catch(_){}}
     function renderSavedRooms(){const wrap=$("#savedRooms");wrap.textContent="";const last=savedSession();for(const entry of savedRooms()){if(last&&roomKey(entry)===roomKey(last))continue;const button=makeButton((entry.title||"Room")+" · "+entry.code+(entry.transport==="nearby"?" · Nearby":""),()=>resumeRoom(entry));wrap.append(button)}}
     function saveName(name){try{localStorage.setItem(NAME_KEY,name)}catch(_){}}
     function readName(){try{return cleanName(localStorage.getItem(NAME_KEY)||"")}catch(_){return ""}}
     function readPreference(key,fallback){try{const value=localStorage.getItem(key);return value===null?fallback:value==="1"}catch(_){return fallback}}
     function savePreference(key,value){try{localStorage.setItem(key,value?"1":"0")}catch(_){}}
+    // Background Web Push is per room and per browser installation. A browser
+    // subscription may be shared across multiple rooms; disabling one never
+    // unsubscribes the others. Only an authenticated room member can register.
+    const PUSH_PREF_KEY="arcadeChat_push_rooms_v1",PUSH_CACHE="family-arcade-chat-push-v1";
+    const PUSH_CODE=/^[A-HJ-NP-Z2-9]{6}$/;
+    let pushPrefs={};try{const value=JSON.parse(localStorage.getItem(PUSH_PREF_KEY)||"{}");if(value&&typeof value==="object"&&!Array.isArray(value))pushPrefs=value}catch(_){}
+    let pushReadyPromise=null,pushRoomKey="",pushStatusBusy=false;
+    function pushSupport(){return !!(window.isSecureContext&&navigator.serviceWorker&&typeof window.PushManager==="function"&&notificationAvailable()&&window.location.protocol!=="file:"&&!nearbyActive()&&!window.ArcadeNative?.hasOfflineArchive?.())}
+    function roomPushEnabled(code){return !!(PUSH_CODE.test(code||"")&&pushPrefs[code]?.enabled===true&&notificationAvailable()&&Notification.permission==="granted")}
+    function setLocalPush(code,value){
+      if(!PUSH_CODE.test(code||""))return;
+      if(value.enabled)pushPrefs[code]={enabled:true,settings:value.settings||{preview:false,quiet:null}};else pushPrefs[code]={enabled:false};
+      try{localStorage.setItem(PUSH_PREF_KEY,JSON.stringify(pushPrefs))}catch(_){}
+      if(window.caches)caches.open(PUSH_CACHE).then(cache=>cache.put(new URL("../__arcade_chat_push__/"+code,location.href),new Response(JSON.stringify({enabled:!!value.enabled}),{headers:{"content-type":"application/json"}}))).catch(()=>{});
+      syncPreferenceButtons()
+    }
     function notificationAvailable(){return typeof window.Notification==="function"}
     function syncPreferenceButtons(){
       const soundBtn=$("#soundBtn"),notifyBtn=$("#notifyBtn");
       soundBtn.setAttribute("aria-pressed",String(soundEnabled));$("#soundIcon").textContent=soundEnabled?"🔊":"🔇";$("#soundText").textContent=soundEnabled?"Sound on":"Muted";soundBtn.setAttribute("aria-label",soundEnabled?"Mute message sounds":"Turn on message sounds");
-      const available=notificationAvailable(),granted=available&&Notification.permission==="granted";if(!granted&&notificationsEnabled){notificationsEnabled=false;savePreference(NOTIFY_KEY,false)}
-      notifyBtn.disabled=!available;notifyBtn.setAttribute("aria-pressed",String(notificationsEnabled&&granted));$("#notifyIcon").textContent=notificationsEnabled&&granted?"🔔":"🔕";$("#notifyText").textContent=!available?"Unavailable":notificationsEnabled&&granted?"Notify on":"Notify off";notifyBtn.setAttribute("aria-label",!available?"Desktop notifications unavailable":notificationsEnabled&&granted?"Disable desktop notifications":"Enable desktop notifications");
+      const granted=notificationAvailable()&&Notification.permission==="granted",on=roomPushEnabled(session?.code),foreground=notificationsEnabled&&granted;
+      notifyBtn.disabled=false;notifyBtn.setAttribute("aria-pressed",String(on||foreground));$("#notifyIcon").textContent=on||foreground?"🔔":"🔕";$("#notifyText").textContent=on?"Push on":foreground?"While open":"Notify off";notifyBtn.setAttribute("aria-label",on?"Background notifications enabled; settings":"Message notification settings");
+    }
+    function pushHelp(){
+      const ios=/iPad|iPhone|iPod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+      if(ios&&!window.matchMedia("(display-mode: standalone)").matches&&!navigator.standalone)return "On iPhone or iPad, open Arcade in Safari, use Share → Add to Home Screen, then open the installed Arcade and join your room. iOS/iPadOS 16.4 or later is required.";
+      if(window.ArcadeNative||location.hostname==="arcade.local"||window.chrome?.webview)return "The native Arcade wrapper does not support closed-app Web Push. With a grown-up's approval, open the hosted Arcade in Chrome or Edge on this device, install it as a web app if desired, and join the same chat room there using its room code. The browser can receive OS notifications when Chat is closed.";
+      return "Background notifications require a supported browser or installed Arcade web app, Internet access, and OS notification permission. On Windows/macOS/Linux, use Chrome, Edge, Firefox or supported Safari. On Android use Chrome or another Web Push browser. On iPhone/iPad use the Home Screen Arcade web app."
+    }
+    function pushRoom(){return room?.chatFeatures===2&&session?.transport==="cloudflare"&&!nearbyActive()?{code:session.code,token:session.token}:null}
+    function samePushRoom(sent){return !!sent&&session?.code===sent.code&&session?.token===sent.token&&session.transport==="cloudflare"}
+    async function pushRequest(sent,body){
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+      try{const response=await fetch(API+"/api/arcade/rooms/"+encodeURIComponent(sent.code)+"/push",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+sent.token},body:JSON.stringify(body),credentials:"omit",cache:"no-store",redirect:"error",signal:controller.signal});let result;try{result=await response.json()}catch{throw Error("Notification service returned an unreadable response.")}
+        if(!response.ok||!result.ok){const err=Error(result.error||"Notification service unavailable.");err.status=response.status;throw err}return result
+      }finally{clearTimeout(timer)}
+    }
+    function pushWorkerReady(worker){return new Promise(resolve=>{if(!worker){resolve(false);return}const channel=new MessageChannel(),timeout=setTimeout(()=>{channel.port1.close();resolve(false)},600);channel.port1.onmessage=e=>{clearTimeout(timeout);channel.port1.close();resolve(e.data?.type==="ARCADE_CHAT_PUSH_READY"&&e.data?.version===1)};try{worker.postMessage({type:"ARCADE_CHAT_PUSH_CAPABILITY"},[channel.port2])}catch{clearTimeout(timeout);channel.port1.close();resolve(false)}})}
+    async function preparePush(){
+      if(!pushSupport())throw Error(pushHelp());
+      if(!pushReadyPromise)pushReadyPromise=(async()=>{
+        const registration=await navigator.serviceWorker.register("../sw.js",{scope:"../"});
+        // The old offline worker has no push listener. Do not register a push
+        // subscription until its active replacement acknowledges capability.
+        registration.update().catch(()=>{});
+        let ready=false;for(let attempt=0;attempt<12;attempt++){if(await pushWorkerReady(registration.active)){ready=true;break}await new Promise(resolve=>setTimeout(resolve,250))}
+        if(!ready)throw Error("Arcade is updating. Refresh online and try notifications again.");
+        const response=await fetch(API+"/api/arcade/push-key",{method:"GET",credentials:"omit",cache:"no-store",redirect:"error",signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(9000):undefined});
+        const result=await response.json();if(!response.ok||!result.ok||!result.publicKey)throw Error("Notification server unavailable.");
+        const s=result.publicKey.replace(/-/g,"+").replace(/_/g,"/"),key=Uint8Array.from(atob(s+"=".repeat((4-s.length%4)%4)),c=>c.charCodeAt(0));if(key.length!==65||key[0]!==4)throw Error("Invalid notification server key.");
+        return {registration,key}
+      })().catch(error=>{pushReadyPromise=null;throw error});
+      return pushReadyPromise
+    }
+    async function existingPush(prepared){return prepared.registration.pushManager.getSubscription()}
+    async function reconcilePush(sent){
+      if(!sent||pushStatusBusy||!pushPrefs[sent.code]?.enabled||!pushSupport())return;
+      pushStatusBusy=true;try{if(Notification.permission!=="granted"){setLocalPush(sent.code,{enabled:false});return}
+        const ready=await preparePush(),sub=await existingPush(ready);if(!sub){setLocalPush(sent.code,{enabled:false});return}
+        const info=await pushRequest(sent,{op:"status",endpoint:sub.endpoint});setLocalPush(sent.code,info)
+      }catch(error){if([401,403,404,410].includes(error.status))setLocalPush(sent.code,{enabled:false})}finally{pushStatusBusy=false}
+    }
+    function noticeRoomChanged(){
+      const sent=pushRoom(),key=sent?sent.code+":"+sent.token:"";
+      if(key===pushRoomKey)return;pushRoomKey=key;syncPreferenceButtons();if(sent)reconcilePush(sent);
+    }
+    function parseClock(value){if(!/^\d{2}:\d{2}$/.test(value||""))return NaN;const [h,m]=value.split(":").map(Number);return h<24&&m<60?h*60+m:NaN}
+    function clockValue(minutes){return String(Math.floor(minutes/60)).padStart(2,"0")+":"+String(minutes%60).padStart(2,"0")}
+    async function toggleForeground(status){
+      if(!notificationAvailable()){status.textContent=pushHelp();return}
+      if(notificationsEnabled&&Notification.permission==="granted"){notificationsEnabled=false;savePreference(NOTIFY_KEY,false);syncPreferenceButtons();status.textContent="While-open notifications disabled.";return}
+      let permission=Notification.permission;if(permission==="default"){try{permission=await Notification.requestPermission()}catch(_){permission="denied"}}
+      notificationsEnabled=permission==="granted";savePreference(NOTIFY_KEY,notificationsEnabled);syncPreferenceButtons();status.textContent=notificationsEnabled?"Notifications while Chat is open are enabled.":"Permission was not granted. Check your browser and OS settings.";
+    }
+    function openNotificationSettings(){
+      const panel=openExtra("Message notifications");panel.className="pushSettings";
+      const sent=pushRoom(),support=!!sent&&pushSupport(),local=sent&&pushPrefs[sent.code],initial=local?.settings||{preview:false,quiet:null};
+      function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n}
+      panel.append(node("p","Get alerts when somebody sends a message, including when Arcade Chat is closed. Notifications are enabled separately on each device and in each Internet room."));
+      const status=node("div",support?"Checking this device…":"Background push is not available here.");status.id="pushStatus";status.className="pushStatus";status.setAttribute("role","status");panel.append(status);
+      const preview=node("input");preview.type="checkbox";preview.checked=initial.preview===true;preview.id="pushPreview";const previewLabel=node("label","Show sender and message on the lock screen");previewLabel.prepend(preview);panel.append(previewLabel);
+      const quiet=node("input");quiet.type="checkbox";quiet.checked=!!initial.quiet;quiet.id="pushQuiet";const quietLabel=node("label","Quiet hours (skip notifications during this time)");quietLabel.prepend(quiet);panel.append(quietLabel);
+      const hours=node("div"),start=node("input"),end=node("input");start.type=end.type="time";start.value=clockValue(initial.quiet?.start??1260);end.value=clockValue(initial.quiet?.end??420);start.id="pushQuietStart";end.id="pushQuietEnd";const sl=node("label","From ");sl.append(start);const el=node("label","Until ");el.append(end);hours.append(sl,el);hours.hidden=!quiet.checked;quiet.addEventListener("change",()=>hours.hidden=!quiet.checked);panel.append(hours);
+      const privacy=node("p","Previews are off by default. Quiet hours use this device's time zone when saved. OS sound, vibration, Focus and Do Not Disturb settings still apply.");privacy.className="pushNote";panel.append(privacy);
+      const buttons=row(),enable=makeButton("Enable background notifications",()=>enableOrSave(),"primaryBtn"),disable=makeButton("Turn off for this room",()=>removePush()),test=makeButton("Send test notification",()=>testPush());enable.id="pushEnable";disable.id="pushDisable";test.id="pushTest";buttons.append(enable,disable,test);panel.append(buttons);
+      let prepared=null,browserSub=null,info={enabled:!!local?.enabled},working=false;
+      function show(message){if(panel.isConnected&&status.isConnected)status.textContent=message}
+      function controls(){enable.disabled=!prepared||working;enable.textContent=info.enabled?"Save notification settings":"Enable background notifications";disable.disabled=!info.enabled||working||!browserSub;test.disabled=!info.enabled||working||!browserSub;preview.disabled=quiet.disabled=!support||working;start.disabled=end.disabled=!support||working}
+      function settings(){const a=parseClock(start.value),b=parseClock(end.value);if(quiet.checked&&(!Number.isInteger(a)||!Number.isInteger(b)||a===b))throw Error("Choose two different quiet-hour times.");return {preview:preview.checked,quiet:quiet.checked?{start:a,end:b,zone:Intl.DateTimeFormat().resolvedOptions().timeZone}:null}}
+      function ensureRoom(){if(!samePushRoom(sent)||!status.isConnected)throw Error("Open the room again to change notifications.")}
+      async function load(){
+        controls();if(!support){show(pushHelp());return}
+        try{prepared=await preparePush();ensureRoom();browserSub=await existingPush(prepared);
+          if(browserSub&&Notification.permission==="granted"){info=await pushRequest(sent,{op:"status",endpoint:browserSub.endpoint});ensureRoom();setLocalPush(sent.code,info);if(info.enabled){preview.checked=info.settings.preview===true;quiet.checked=!!info.settings.quiet;hours.hidden=!quiet.checked;if(info.settings.quiet){start.value=clockValue(info.settings.quiet.start);end.value=clockValue(info.settings.quiet.end)}}}
+          else{info={enabled:false};setLocalPush(sent.code,info)}
+          show(info.enabled?"Background notifications enabled on this device.":Notification.permission==="denied"?"Notifications are blocked in browser/OS settings. Allow them, then return here.":"Ready to enable background notifications.");
+        }catch(e){show(e.message||"Could not prepare background notifications.")}finally{controls()}
+      }
+      async function enableOrSave(){
+        if(working||!prepared)return;working=true;controls();
+        try{ensureRoom();const prefs=settings();let permission=Notification.permission;
+          // Direct user gesture, before asynchronous provider requests.
+          if(permission==="default")permission=await Notification.requestPermission();
+          if(permission!=="granted")throw Error("Notification permission was not granted. Check browser and OS settings.");
+          if(!browserSub)browserSub=await prepared.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:prepared.key});
+          ensureRoom();const result=await pushRequest(sent,{op:"subscribe",subscription:browserSub.toJSON(),settings:prefs});setLocalPush(sent.code,result);info=result;show("Background notifications enabled. Send a test, then close Chat and ask someone to message you.");
+        }catch(e){show(e.message||"Could not enable background notifications.")}finally{working=false;controls()}
+      }
+      async function removePush(){
+        if(working||!browserSub)return;working=true;controls();
+        try{ensureRoom();const result=await pushRequest(sent,{op:"remove",endpoint:browserSub.endpoint});setLocalPush(sent.code,result);info=result;
+          const shown=await prepared.registration.getNotifications({tag:"arcade-chat-"+sent.code});shown.forEach(n=>n.close());
+          // Preserve a shared subscription if other rooms may still use it.
+          if(!Object.values(pushPrefs).some(v=>v.enabled)){await browserSub.unsubscribe().catch(()=>{});browserSub=null}
+          show("Background notifications are off for this room. Other enabled rooms are unchanged.");
+        }catch(e){show(e.message||"Could not turn off background notifications.")}finally{working=false;controls()}
+      }
+      async function testPush(){
+        if(working||!browserSub)return;working=true;controls();
+        try{ensureRoom();await pushRequest(sent,{op:"test",endpoint:browserSub.endpoint});show("Test queued. Check your device's notification center. Delivery depends on browser and OS settings; a queued test is not confirmation of receipt.");}
+        catch(e){show(e.message||"Could not queue test.")}finally{working=false;controls()}
+      }
+      const help=node("details"),summary=node("summary","Device setup and supported operating systems"),instructions=node("p",pushHelp());help.append(summary,instructions);panel.append(help);
+      const pageOnly=makeButton(notificationsEnabled?"Turn off while-open alerts":"Enable alerts while Chat is open",async()=>{await toggleForeground(status);pageOnly.textContent=notificationsEnabled?"Turn off while-open alerts":"Enable alerts while Chat is open"});panel.append(pageOnly);
+      if(!support){help.open=true;previewLabel.hidden=quietLabel.hidden=hours.hidden=privacy.hidden=buttons.hidden=true}
+      load()
     }
     function ensureAudio(){
       if(!soundEnabled)return null;const AudioContext=window.AudioContext||window.webkitAudioContext;if(!AudioContext)return null;
@@ -147,22 +270,17 @@
     function messageKey(item,index){const id=String(item&&item.id||"").slice(0,160);return id||[item&&item.playerId,item&&item.createdAt,item&&item.text,index].map(value=>String(value||"")).join("\u001f")}
     function resetMessageTracking(){messageRoomCode="";seenMessageIds.clear();lastMessageCount=0;if(messageScrollFrame)cancelAnimationFrame(messageScrollFrame);messageScrollFrame=0}
     function notifyForMessage(item,key,roomCode){
-      if(!notificationsEnabled||!notificationAvailable()||Notification.permission!=="granted")return;
+      if(roomPushEnabled(roomCode)||!notificationsEnabled||!notificationAvailable()||Notification.permission!=="granted")return;
       const background=document.visibilityState==="hidden"||(typeof document.hasFocus==="function"&&!document.hasFocus());if(!background)return;
-      const username=cleanName(item&&item.username).replace(/[\u202a-\u202e\u2066-\u2069<>]/gi,"")||"Arcade player",body=plainNotificationText(item&&item.text)||(safeChatImage(item&&item.image)?"Shared an image":"");if(!body)return;
-      try{const notification=new Notification("Arcade Chat · "+username,{body,tag:"arcade-chat-"+roomCode+"-"+key,silent:true});notification.onclick=()=>{try{window.focus();notification.close()}catch(_){}}}catch(_){if(navigator.serviceWorker?.getRegistration)navigator.serviceWorker.getRegistration().then(registration=>registration?.showNotification("Arcade Chat · "+username,{body,tag:"arcade-chat-"+roomCode+"-"+key,silent:true,data:{arcadeChatRoom:roomCode}})).catch(()=>{})}
+      // Keep the legacy while-open fallback private as well; no previews without the per-room opt-in.
+      const title="Arcade Chat",body="You have a new chat message.";
+      try{const notification=new Notification(title,{body,tag:"arcade-chat-"+roomCode,silent:true});notification.onclick=()=>{try{window.focus();notification.close()}catch(_){}}}catch(_){if(navigator.serviceWorker?.getRegistration)navigator.serviceWorker.getRegistration().then(registration=>registration?.showNotification(title,{body,tag:"arcade-chat-"+roomCode,silent:true,data:{arcadeChatRoom:roomCode}})).catch(()=>{})}
     }
     function captureIncomingMessages(next){
       const code=String(next&&next.code||""),items=Array.isArray(next&&next.chat)?next.chat:[];
       if(messageRoomCode!==code){messageRoomCode=code;seenMessageIds.clear();items.forEach((item,index)=>seenMessageIds.add(messageKey(item,index)));return}
       const incoming=[];items.forEach((item,index)=>{const key=messageKey(item,index);if(seenMessageIds.has(key))return;seenMessageIds.add(key);if(item&&item.playerId!==next.playerId)incoming.push({item,key})});
       if(!incoming.length)return;playIncomingChime();for(const entry of incoming)notifyForMessage(entry.item,entry.key,code)
-    }
-    async function toggleNotifications(){
-      if(!notificationAvailable()){toast("Desktop notifications are unavailable in this browser.");return}
-      if(notificationsEnabled&&Notification.permission==="granted"){notificationsEnabled=false;savePreference(NOTIFY_KEY,false);syncPreferenceButtons();return}
-      let permission=Notification.permission;if(permission==="default"){try{permission=await Notification.requestPermission()}catch(_){permission="denied"}}
-      notificationsEnabled=permission==="granted";savePreference(NOTIFY_KEY,notificationsEnabled);syncPreferenceButtons();toast(notificationsEnabled?"Desktop notifications are on.":"Desktop notifications were not enabled.")
     }
     function setStatus(kind,text){const pill=$("#connectionPill");pill.className="pill "+(kind||"");$("#connectionText").textContent=text}
     function toast(text){const el=$("#toast");el.textContent=text;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1800)}
@@ -208,12 +326,12 @@
       else{list.setAttribute("aria-busy","true");list.setAttribute("aria-live","off");list.textContent="";items.forEach((item,index)=>list.append(messageArticle(item,nextKeys[index])));requestAnimationFrame(()=>{list.setAttribute("aria-live","polite");list.removeAttribute("aria-busy")})}
       const newOwnMessage=items.some((item,index)=>!previousKeys.includes(nextKeys[index])&&item.playerId===room.playerId);if(atBottom||newOwnMessage){const expectedScrollTop=list.scrollTop;messageScrollFrame=requestAnimationFrame(()=>{messageScrollFrame=0;if(Math.abs(list.scrollTop-expectedScrollTop)<2)list.scrollTop=list.scrollHeight})}lastMessageCount=items.length;applySearch();if(room?.chatFeatures===2)requestAnimationFrame(maybeRead)
     }
-    function applyRoom(next){if(!next||next.game!=="chat"||!session||next.code!==session.code)return;const incoming=Number(next.revision??next.version),current=Number(room&&(room.revision??room.version));if(room&&Number.isFinite(incoming)&&Number.isFinite(current)&&incoming<current)return;captureIncomingMessages(next);room=next;renderRoom();if(next.playerId){session={...(session||{}),code:next.code,...(next.roomName?{title:next.roomName}:{})};saveSession()}}
+    function applyRoom(next){if(!next||next.game!=="chat"||!session||next.code!==session.code)return;const incoming=Number(next.revision??next.version),current=Number(room&&(room.revision??room.version));if(room&&Number.isFinite(incoming)&&Number.isFinite(current)&&incoming<current)return;captureIncomingMessages(next);room=next;renderRoom();noticeRoomChanged();if(next.playerId){session={...(session||{}),code:next.code,...(next.roomName?{title:next.roomName}:{})};saveSession()}}
     function closeSocket(){stopTyping();clearTyping();manualClose=true;clearTimeout(reconnectTimer);clearInterval(pollTimer);reconnectTimer=0;pollTimer=0;if(socket){try{socket.close(1000,"Leaving room")}catch(_){}socket=null}}
     function scheduleReconnect(){if(manualClose||!session)return;setStatus("reconnecting","Reconnecting");clearTimeout(reconnectTimer);const wait=Math.min(10000,700*Math.pow(1.7,reconnectTry++));reconnectTimer=setTimeout(connectSocket,wait)}
     function connectSocket(){if(!session)return;manualClose=false;clearTimeout(reconnectTimer);reconnectTimer=0;if(socket){const previous=socket;socket=null;previous.onclose=null;try{previous.close()}catch(_){}}let ws;try{ws=new WebSocket(API.replace(/^http/,"ws")+"/api/arcade/rooms/"+encodeURIComponent(session.code)+"/ws?token="+encodeURIComponent(session.token))}catch(_){scheduleReconnect();return}socket=ws;const timeout=setTimeout(()=>{if(ws.readyState!==WebSocket.OPEN)try{ws.close()}catch(_){ }},7000);ws.onopen=()=>{if(socket!==ws)return;clearTimeout(timeout);reconnectTry=0;setStatus("connected","Connected");clearInterval(pollTimer);pollTimer=setInterval(refresh,15000)};ws.onmessage=event=>{if(socket!==ws)return;try{const msg=JSON.parse(event.data);if(msg.type==="state")applyRoom(msg.room);else if(msg.type==="chat-typing")receiveTyping(msg);else if(msg.type==="error")toast(msg.error||"That did not work") }catch(_){}};ws.onclose=()=>{clearTimeout(timeout);if(socket!==ws)return;socket=null;typingActive=false;clearTyping();scheduleReconnect()};ws.onerror=()=>{} }
     async function refresh(){if(!session)return;const sent=session;try{const body=await request("/api/arcade/rooms/"+sent.code+"/state");if(session?.token===sent.token&&session?.code===sent.code)applyRoom(body.room)}catch(error){if(session?.token===sent.token&&session?.code===sent.code&&[401,403,404,410].includes(error.status)){closeSocket();forgetRoom(session);session=null;room=null;saveSession();resetRoomTransport();showStart("That saved room is no longer available.")}}}
-    function showStart(message=""){closeSocket();room=null;$("#gameBotBar").hidden=true;resetMessageTracking();clearDraftImage();clearReply();closeExtra();$("#messageInput").value="";$("#chatSearch").value="";$("#chatSearch").hidden=true;closeImage();$("#roomView").classList.add("hidden");$("#startOverlay").classList.remove("hidden");$("#joinOverlay").classList.add("hidden");$("#startStatus").textContent=message;setStatus("","Not connected");const stored=savedSession(),resume=$("#resumeBtn");resume.hidden=!stored;resume.textContent=stored?"Resume room "+stored.code:"Resume last room";renderSavedRooms()}
+    function showStart(message=""){closeSocket();room=null;noticeRoomChanged();$("#gameBotBar").hidden=true;resetMessageTracking();clearDraftImage();clearReply();closeExtra();$("#messageInput").value="";$("#chatSearch").value="";$("#chatSearch").hidden=true;closeImage();$("#roomView").classList.add("hidden");$("#startOverlay").classList.remove("hidden");$("#joinOverlay").classList.add("hidden");$("#startStatus").textContent=message;setStatus("","Not connected");const stored=savedSession(),resume=$("#resumeBtn");resume.hidden=!stored;resume.textContent=stored?"Resume room "+stored.code:"Resume last room";renderSavedRooms()}
     async function createRoom(){const username=requestedName();if(!username){$("#startStatus").textContent="Choose a nickname first.";$("#startName").focus();return}if(busy)return;setBusy(true);$("#startStatus").textContent="Creating room…";saveName(username);try{resetMessageTracking();session=null;const body=await request("/api/arcade/rooms",{method:"POST",body:JSON.stringify({game:"chat",username,maxPlayers:32,...(!nearbyActive()?{chatProtocol:2}:{})})});session={code:body.code,token:body.token,transport:currentRoomTransport()};saveSession();applyRoom(body.room);if(window.ArcadeMultiplayer&&typeof ArcadeMultiplayer.invite==="function")ArcadeMultiplayer.invite("chat-room",body.code,"Arcade Chat");connectSocket();$("#messageInput").focus()}catch(error){resetRoomTransport();$("#startStatus").textContent=error.name==="AbortError"?"The room service took too long to answer.":error.message}finally{setBusy(false)}}
     function openJoin(code=""){
       $("#joinName").value=$("#startName").value;
@@ -412,12 +530,12 @@
     $("#gameBotBtn").addEventListener("click",openGameBot);
 
     $("#soundBtn").addEventListener("click",()=>{soundEnabled=!soundEnabled;savePreference(SOUND_KEY,soundEnabled);syncPreferenceButtons();if(soundEnabled)ensureAudio()});
-    $("#notifyBtn").addEventListener("click",()=>{toggleNotifications()});
+    $("#notifyBtn").addEventListener("click",openNotificationSettings);navigator.serviceWorker?.addEventListener("message",event=>{if(event.data?.type==="ARCADE_CHAT_PUSH_CHANGED"){pushReadyPromise=null;reconcilePush(pushRoom())}});
     $("#attachBtn").addEventListener("click",()=>$("#imageInput").click());$("#imageInput").addEventListener("change",event=>{prepareImage(event.target.files?.[0])});$("#removeImageBtn").addEventListener("click",clearDraftImage);$("#composer").addEventListener("paste",event=>{const file=Array.from(event.clipboardData?.items||[]).find(item=>item.kind==="file"&&item.type.startsWith("image/"))?.getAsFile();if(file&&!sendingMessage&&!preparingImage){event.preventDefault();prepareImage(file)}});$("#composer").addEventListener("dragover",event=>{if(Array.from(event.dataTransfer?.items||[]).some(item=>item.kind==="file"&&item.type.startsWith("image/")))event.preventDefault()});$("#composer").addEventListener("drop",event=>{const file=Array.from(event.dataTransfer?.files||[]).find(item=>item.type.startsWith("image/"));if(file){event.preventDefault();if(!sendingMessage&&!preparingImage)prepareImage(file)}});$("#imageCloseBtn").addEventListener("click",closeImage);$("#imageViewer").addEventListener("click",event=>{if(event.target===$("#imageViewer"))closeImage()});window.addEventListener("keydown",event=>{if(!$("#imageViewer").classList.contains("hidden")){if(event.key==="Escape"){event.preventDefault();closeImage()}else if(event.key==="Tab"){event.preventDefault();$("#imageCloseBtn").focus()}}});
     function syncViewport(){if(window.visualViewport&&window.visualViewport.scale===1)document.documentElement.style.setProperty("--viewport-height",window.visualViewport.height+"px")}if(window.visualViewport){window.visualViewport.addEventListener("resize",syncViewport);syncViewport()}
     window.addEventListener("pointerdown",()=>{ensureAudio()},{once:true,capture:true});
     window.addEventListener("keydown",()=>{ensureAudio()},{once:true,capture:true});
-    $("#startHomeBtn").addEventListener("click",()=>$("#homeBtn").click());$("#homeBtn").addEventListener("click",()=>{if(window.ArcadeMultiplayer&&typeof ArcadeMultiplayer.goHome==="function"){ArcadeMultiplayer.goHome();return}location.href="../index.html"});$("#createBtn").addEventListener("click",createRoom);$("#joinOpenBtn").addEventListener("click",()=>openJoin());$("#joinBackBtn").addEventListener("click",closeJoin);$("#joinCode").addEventListener("input",e=>{e.target.value=escCode(e.target.value)});$("#joinForm").addEventListener("submit",joinRoom);$("#resumeBtn").addEventListener("click",resumeRoom);$("#composer").addEventListener("submit",sendMessage);$("#copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(room.code);toast("Room code copied")}catch(_){toast("Room code: "+room.code)}});$("#renameBtn").addEventListener("click",()=>{if(nearbyActive())return;const mine=room.members.find(m=>m.playerId===room.playerId);$("#renameInput").value=mine?.username||readName();$("#renameStatus").textContent="";$("#renameOverlay").classList.remove("hidden");setTimeout(()=>$("#renameInput").select(),50)});$("#renameCancel").addEventListener("click",()=>$("#renameOverlay").classList.add("hidden"));$("#renameForm").addEventListener("submit",rename);$("#leaveBtn").addEventListener("click",leave);$("#membersBtn").addEventListener("click",()=>{if(innerWidth<=720)$("#sidebar").classList.toggle("mobileOpen")});$("#closeMembersBtn").addEventListener("click",()=>$("#sidebar").classList.remove("mobileOpen"));window.addEventListener("resize",()=>{if(innerWidth>720)$("#sidebar").classList.remove("mobileOpen")});window.addEventListener("keydown",event=>{if(event.key==="Escape")$("#sidebar").classList.remove("mobileOpen")});window.addEventListener("online",()=>{if(session&&!socket)connectSocket()});window.addEventListener("offline",()=>setStatus("reconnecting","Offline"));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session)refresh()});
+    $("#startHomeBtn").addEventListener("click",()=>$("#homeBtn").click());$("#homeBtn").addEventListener("click",()=>{if(window.ArcadeMultiplayer&&typeof ArcadeMultiplayer.goHome==="function"){ArcadeMultiplayer.goHome();return}location.href="../index.html"});$("#createBtn").addEventListener("click",createRoom);$("#joinOpenBtn").addEventListener("click",()=>openJoin());$("#joinBackBtn").addEventListener("click",closeJoin);$("#joinCode").addEventListener("input",e=>{e.target.value=escCode(e.target.value)});$("#joinForm").addEventListener("submit",joinRoom);$("#resumeBtn").addEventListener("click",resumeRoom);$("#composer").addEventListener("submit",sendMessage);$("#copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(room.code);toast("Room code copied")}catch(_){toast("Room code: "+room.code)}});$("#renameBtn").addEventListener("click",()=>{if(nearbyActive())return;const mine=room.members.find(m=>m.playerId===room.playerId);$("#renameInput").value=mine?.username||readName();$("#renameStatus").textContent="";$("#renameOverlay").classList.remove("hidden");setTimeout(()=>$("#renameInput").select(),50)});$("#renameCancel").addEventListener("click",()=>$("#renameOverlay").classList.add("hidden"));$("#renameForm").addEventListener("submit",rename);$("#leaveBtn").addEventListener("click",leave);$("#membersBtn").addEventListener("click",()=>{if(innerWidth<=720)$("#sidebar").classList.toggle("mobileOpen")});$("#closeMembersBtn").addEventListener("click",()=>$("#sidebar").classList.remove("mobileOpen"));window.addEventListener("resize",()=>{if(innerWidth>720)$("#sidebar").classList.remove("mobileOpen")});window.addEventListener("keydown",event=>{if(event.key==="Escape")$("#sidebar").classList.remove("mobileOpen")});window.addEventListener("online",()=>{if(session&&!socket)connectSocket()});window.addEventListener("offline",()=>setStatus("reconnecting","Offline"));document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&session){refresh();reconcilePush(pushRoom())}});
     const previousRoom=savedSession();if(previousRoom&&!savedRooms().some(v=>roomKey(v)===roomKey(previousRoom)))rememberRooms([previousRoom,...savedRooms()]);$("#startName").value=readName();showStart();syncMultiplayerTransport();const invited=invitedRoomCode();const resumeCode=escCode(new URLSearchParams(location.search).get("resumeChat"));const notified=resumeCode.length===6?savedRooms().find(v=>v.code===resumeCode&&v.transport==="cloudflare"):null;if(notified)resumeRoom(notified);else if(invited)openJoin(invited);else if(resumeCode)$("#startStatus").textContent="No saved membership for that notification on this device.";syncPreferenceButtons();
   })();
   </script>

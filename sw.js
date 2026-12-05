@@ -1,4 +1,4 @@
-const WORKER_VERSION = '2026-12-05-chat-game-bot-v2';
+const WORKER_VERSION = '2026-12-05-chat-web-push-v1';
 const SNAPSHOT_PREFIX = 'family-arcade-snapshot-';
 const META_CACHE = 'family-arcade-snapshot-meta';
 const ACTIVE_KEY = new URL('__arcade_active_snapshot__', self.registration.scope).href;
@@ -638,6 +638,7 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('message', event => {
   const data = event.data && typeof event.data === 'object' ? event.data : {};
+  if(data.type==='ARCADE_CHAT_PUSH_CAPABILITY'){if(event.ports?.[0])event.ports[0].postMessage({type:'ARCADE_CHAT_PUSH_READY',version:1});return;}
   if (data.type === 'ARCADE_OFFLINE_STATUS') {
     event.waitUntil(snapshotStatus().then(status => reply(event, status)));
     return;
@@ -674,7 +675,29 @@ self.addEventListener('fetch', event => {
   event.respondWith(handleFetch(event));
 });
 
-// Notifications produced by the live chat page (not a background push service).
+// Web Push is independent of the page/socket lifecycle. Only display bounded,
+ // recognizable Arcade payloads, and never navigate to a URL supplied by a sender.
+async function handleChatPush(event){
+  let data;try{data=event.data?.json()}catch{return}
+  if(!data||data.kind!=='arcade-chat-push-v1'||typeof data.code!=='string'||!/^[A-HJ-NP-Z2-9]{6}$/.test(data.code)||typeof data.id!=='string'||!/^[A-Za-z0-9_-]{1,128}$/.test(data.id))return;
+  try{const cache=await caches.open('family-arcade-chat-push-v1'),entry=await cache.match(new URL('__arcade_chat_push__/'+data.code,self.registration.scope).href);if(entry&&(await entry.json()).enabled===false)return}catch{}
+  const clean=(value,n)=>String(value||'').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,n);
+  const title=clean(data.title,80)||'Arcade Chat',body=clean(data.body,200)||'You have a new chat message.';
+  const tag='arcade-chat-'+data.code;
+  // A provider or Durable Object may retry. One visible notification per room
+  // coalesces bursts and prevents a retry from creating duplicate alerts.
+  const prior=await self.registration.getNotifications({tag}).catch(()=>[]);
+  if(prior.some(n=>n.data?.arcadeMessageId===data.id))return;
+  await self.registration.showNotification(title,{body,tag,renotify:true,icon:new URL('pwa-icon-192.png',self.registration.scope).href,badge:new URL('pwa-icon-192.png',self.registration.scope).href,data:{arcadeChatRoom:data.code,arcadeMessageId:data.id}});
+}
+self.addEventListener('push',event=>event.waitUntil(handleChatPush(event)));
+self.addEventListener('pushsubscriptionchange',event=>event.waitUntil((async()=>{
+  // Membership credentials are deliberately not stored in the worker. On a
+  // subscription change, the open app will reconcile and ask for re-enabling.
+  const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+  for(const client of windows)try{client.postMessage({type:'ARCADE_CHAT_PUSH_CHANGED'})}catch{}
+})()));
+// Notification clicks from either background push or the live page.
 self.addEventListener('notificationclick', event => {
   const code = event.notification.data?.arcadeChatRoom;
   if (typeof code !== 'string' || !/^[A-HJ-NP-Z2-9]{6}$/.test(code)) return;
