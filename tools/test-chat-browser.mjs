@@ -224,8 +224,61 @@ try {
   await b.waitForFunction(()=>window.__room.chat.at(-1)?.text==='Game Bot is fun!');
   report.checks.push('Game Bot synchronized alternating Mad Libs, hidden story, custom word, finished result, normal chat resumes');
 
+
+  // Real browser UI and Worker registration, with a synthetic browser endpoint.
+  // No calls are made to an external push provider. Test the service worker's
+  // notification API separately with a synthetic message in the browser.
+  // Headless shell reports denied even with Playwright permission grants.
+  // Stub only the OS/browser notification boundary; real UI, SW handler and
+  // authenticated Durable Object registration still execute end to end.
+  await b.evaluate(()=>{
+    let permission='default';
+    Object.defineProperty(Notification,'permission',{configurable:true,get:()=>permission});
+    Object.defineProperty(Notification,'requestPermission',{configurable:true,value:async()=>{permission='granted';return permission}});
+    const fixture={endpoint:"https://fcm.googleapis.com/fcm/send/browser-fixture-only",keys:{p256dh:"BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",auth:"BTBZMqHH6r4Tts7J_aSIgg"}};
+    let active=null;
+    Object.defineProperty(PushManager.prototype,'getSubscription',{configurable:true,value:async()=>active});
+    Object.defineProperty(PushManager.prototype,'subscribe',{configurable:true,value:async(options)=>{if(!options.userVisibleOnly||options.applicationServerKey.length!==65)throw Error('Invalid push options');active={endpoint:fixture.endpoint,toJSON:()=>fixture,unsubscribe:async()=>{active=null;return true}};return active}});
+  });
+  await b.locator('#notifyBtn').click();
+  await b.waitForFunction(()=>!document.querySelector('#pushEnable')?.disabled);
+  assert.equal(await b.locator('#pushPreview').isChecked(),false);
+  await b.locator('#pushEnable').click();
+  await b.waitForFunction(()=>!document.querySelector('#pushEnable')?.disabled);
+  assert.match(await b.locator('#pushStatus').textContent(),/Background notifications enabled\./,'Enable operation result');
+  assert.equal(await b.locator('#notifyText').textContent(),'Push on');
+  const worker=contexts[1].serviceWorkers()[0];
+  assert.ok(worker,'An active service worker handles push notifications');
+  const delivery=await worker.evaluate(async(code)=>{
+    const payload={kind:'arcade-chat-push-v1',code,id:'browser-test-message',title:'Arcade Chat',body:'You have a new chat message.'};
+    const alerts=[];const proto=Object.getPrototypeOf(self.registration);
+    const originalShow=proto.showNotification,originalGet=proto.getNotifications;
+    try{
+      proto.showNotification=async(title,options)=>{alerts.push({title,...options})};
+      proto.getNotifications=async({tag}={})=>alerts.filter(n=>!tag||n.tag===tag);
+      await handleChatPush({data:{json:()=>payload}});
+      await handleChatPush({data:{json:()=>payload}});
+      return alerts;
+    }finally{proto.showNotification=originalShow;proto.getNotifications=originalGet}
+  },code);
+  assert.equal(delivery.length,1);assert.equal(delivery[0].body,'You have a new chat message.');assert.equal(delivery[0].data.arcadeChatRoom,code);
+  await b.locator('#pushQuiet').check();
+  await b.locator('#pushQuietStart').fill('21:00');await b.locator('#pushQuietEnd').fill('07:00');
+  await b.locator('#pushEnable').click();
+  await b.waitForFunction(()=>document.querySelector('#pushStatus')?.textContent.includes('Background notifications enabled.'));
+  await b.locator('#pushDisable').click();
+  await b.waitForFunction(()=>!document.querySelector('#pushEnable')?.disabled);
+  assert.match(await b.locator('#pushStatus').textContent(),/Background notifications are off/);
+  assert.notEqual(await b.locator('#notifyText').textContent(),'Push on');
+  await b.locator('#extraClose').click();
+  report.checks.push('Real browser notification settings and authenticated Worker subscription, private defaults, quiet hours, service-worker display/deduplication at mocked OS boundary and removal');
+
   assert.deepEqual(report.errors, []); report.passed = true;
   console.log(JSON.stringify(report,null,2));
+} catch(error){
+  console.error('Chat browser checks completed:',JSON.stringify(report));
+  console.error('Fixture tail:',serverLog.slice(-4000));
+  throw error;
 } finally {
   await writeFile(out+'/report.json',JSON.stringify(report,null,2));
   await writeFile(out+'/server.log',serverLog);
