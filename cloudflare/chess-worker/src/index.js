@@ -139,7 +139,7 @@ export default {
         }
         return json({ ok: false, error: "Could not allocate a room code" }, 503, cors);
       }
-      const arcadeMatch = /^\/api\/arcade\/rooms\/([^/]+)(?:\/(join|state|actions|ws|push))?$/.exec(url.pathname);
+      const arcadeMatch = /^\/api\/arcade\/rooms\/([^/]+)(?:\/(join|state|actions|ws|push|chat-summary))?$/.exec(url.pathname);
       if (arcadeMatch) {
         const code = normalizeCode(arcadeMatch[1]);
         if (!code) return json({ ok: false, error: "Invalid room code" }, 400, cors);
@@ -158,6 +158,10 @@ export default {
         if (operation === "state" && request.method === "GET") {
           const response = await stub.fetch("https://room.internal/state", { headers: { authorization: `Bearer ${bearer(request) || ""}` } });
           return proxiedJson(response, cors);
+        }
+        if (operation === "chat-summary" && request.method === "GET") {
+          const response=await stub.fetch("https://room.internal/chat-summary",{headers:{authorization:"Bearer "+(bearer(request)||"")}});
+          return proxiedJson(response,cors);
         }
         if (operation === "push" && request.method === "POST") {
           const body = await readJson(request,8192);
@@ -389,6 +393,18 @@ export class ArcadeRoom {
       // Internal only; the public Worker returns just the public VAPID key.
       if (url.pathname === "/push-keypair" && request.method === "GET") return json(await this.push.keyPair());
       if (url.pathname === "/push" && request.method === "POST") return json({ok:true,...await this.push.manage(bearer(request),await request.json())});
+      // Read-only membership summary. No connection/presence change, message
+      // content, other members, subscription details or private game state.
+      if (url.pathname === "/chat-summary" && request.method === "GET") {
+        const {room,member}=await this.model.loadForToken(bearer(request));
+        if(!member)return json({ok:false,error:"Invalid room token"},401);
+        if(room.game!=="chat"||room.chatFeatures!==2)return json({ok:false,error:"Unread counts require Internet Chat v2"},409);
+        const readThrough=Number(member.readThrough||0);
+        const incoming=room.chat.filter(m=>m.playerId!==member.playerId&&!m.deletedAt&&Number.isSafeInteger(m.sequence)&&m.sequence>0);
+        const unread=incoming.filter(m=>m.sequence>readThrough).length;
+        const latestIncoming=incoming.reduce((seq,m)=>Math.max(seq,m.sequence),0);
+        return json({ok:true,code:room.code,playerId:member.playerId,title:room.roomName||"Arcade Chat",unread,latestIncoming,readThrough,revision:room.revision});
+      }
       if (url.pathname === "/create" && request.method === "POST") {
         const result = await this.model.create(await request.json());
         return json({ ok: true, ...result });

@@ -1,3 +1,4 @@
+import { ArcadeChatAlerts, savedCloudRooms } from "./multiplayer/chat-alerts.mjs";
 import { AVATARS, REACTIONS, byteLength, offlineRuntimeReady, safeGameInvitation, sillyName, surpriseGame, validateFrameMessage } from "./multiplayer/arcade-shell-core.mjs";
 import { createNearbyStorage } from "./multiplayer/nearby-storage.mjs";
 import { NearbyArcadeSession } from "./multiplayer/nearby-session.mjs";
@@ -89,6 +90,7 @@ export class ArcadeShellController {
     this.session.configureSignaling({ ...protocol, ...signaling, ...webrtc });
     this.session.setCheckpointProvider(() => this.roomService ? this.roomService.exportCheckpoint() : this.session.checkpoint?.roomService || null);
     this._buildUi();
+    this.chatAlerts = new ArcadeChatAlerts(this);
     this.app?.classList.add("arcade-shell-ready");
     this._wireUi();
     this._wireSession();
@@ -120,6 +122,7 @@ export class ArcadeShellController {
     this._renderSession(this.session.snapshot());
     const initialGame = new URL(location.href).searchParams.get("game");
     if(initialGame) this.openGame(initialGame, new URL(location.href).searchParams.get("room") || "", { history: false });
+    this.chatAlerts.start();
     this.app?.classList.add("arcade-shell-ready");
   }
 
@@ -310,6 +313,7 @@ export class ArcadeShellController {
       this._renderSession(state);
       this._sendTransportState();
       this._setNetworkMode(state.active ? "nearby" : "online");
+      this.chatAlerts.contextChanged();
       if(state.role === "host"){
         this._ensureRoomService(state);
         this._acquireWakeLock();
@@ -600,6 +604,11 @@ export class ArcadeShellController {
     const launchUrl = new URL(item.launchPath, location.href);
     const code = requestedCode;
     if(code.length >= 4) launchUrl.searchParams.set("room", code);
+    // A notification or history navigation may reopen an authenticated saved
+    // Internet room, without joining a duplicate nickname or putting a token in a URL.
+    if(item.folder==="chat-room"&&!this.session.snapshot().active){
+      try{if(savedCloudRooms(localStorage).some(room=>room.code===code))launchUrl.searchParams.set("resumeChat",code)}catch(_error){}
+    }
     if(this.session.snapshot().active) launchUrl.searchParams.set("_arcadeTransport", "nearby");
     frame.src = launchUrl.href;
     frame.addEventListener("load", () => {
@@ -871,6 +880,7 @@ export class ArcadeShellController {
       if(modalOpen) gameLayer.setAttribute("aria-hidden", "true");
       else gameLayer.removeAttribute("aria-hidden");
     }
+    this.chatAlerts?.refreshVisibility();
   }
 
   _trapModalFocus(event){

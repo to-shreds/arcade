@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-all-ai-tokenless.1",
-  "generatedAt": "2026-12-05T23:34:38.761Z",
-  "fileCount": 602,
-  "totalBytes": 37078353,
+  "version": "2.15.0-chat-in-app-alerts.4",
+  "generatedAt": "2026-12-05T23:47:00.000Z",
+  "fileCount": 603,
+  "totalBytes": 37101861,
   "files": [
     {
       "path": "adventure/game.json",
@@ -47,13 +47,13 @@
     },
     {
       "path": "arcade-shell.css",
-      "bytes": 13798,
-      "sha256": "0444cc348814c80d5806b4993ef73075f755a8a9f12d728f34eb487add985c99"
+      "bytes": 15687,
+      "sha256": "1fdfcc2d47c3a8e5a8f3d16235f5d4feaf1049fb6e99c1d24ca9704ccf136c2b"
     },
     {
       "path": "arcade-shell.js",
-      "bytes": 85333,
-      "sha256": "91a81587a7cabf65ed1845922d5031eb82265b8e6e1419c757042c257ff04869"
+      "bytes": 85951,
+      "sha256": "d26c28101a23a5a67f626dc76e79aca0dc5d8246fae06fbff27a1d6402191f69"
     },
     {
       "path": "arcade-speech.js",
@@ -192,8 +192,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 114954,
-      "sha256": "eede31d924dd642771e8d6870c0f2442aa09c16e394a65f76bd78d9704e0866e"
+      "bytes": 118183,
+      "sha256": "42c1d86a8cdde87e0489c884e444b4631db42d9a904033d09addba50cb525818"
     },
     {
       "path": "checkers/game.json",
@@ -724,6 +724,11 @@
       "path": "multiplayer/arcade-shell-core.mjs",
       "bytes": 15339,
       "sha256": "3e48cf39cfbe8bcb1980a8799e5d7cab8f1ef7f6fcacb4b1b9bfa7786c0f3e96"
+    },
+    {
+      "path": "multiplayer/chat-alerts.mjs",
+      "bytes": 17777,
+      "sha256": "4f1621a373410320196051ef159768729df81effc139a6ade0590e816c2d5fb3"
     },
     {
       "path": "multiplayer/models/chat-game-bot.js",
@@ -2612,8 +2617,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 31892,
-      "sha256": "87c4e22d8ea940495b7e380298fc7edb6ab0eeac12ca73943beda7556c704ceb"
+      "bytes": 31887,
+      "sha256": "40b34c0b73c5e89ce1273befa4e36d82988e4401756b622810a8f571a61049d9"
     },
     {
       "path": "tanks/battle-view.css",
