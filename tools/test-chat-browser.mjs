@@ -184,6 +184,18 @@ try {
   await a.locator('[data-game="madlibs"]').click();
   await a.locator('#botLevel').selectOption('grade2');
   await a.locator('#botMode').selectOption('turns');
+  await a.locator('summary').filter({hasText:'Grown-up content settings'}).click();
+  await a.locator('summary').filter({hasText:'Generate bonus content with OpenRouter Free'}).click();
+  let aiCalls=0;
+  await a.route('https://jon-apps-ai.vercel.app/api/game-bot',async route=>{const req=route.request();if(req.method()==='OPTIONS'){await route.fulfill({status:204,headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST, OPTIONS','access-control-allow-headers':'authorization, content-type'}});return}aiCalls++;assert.deepEqual(req.postDataJSON(),{type:'madlibs',level:'grade2',topic:'mixed',consent:true});assert.equal(req.headers().authorization,'Bearer '+ 'x'.repeat(32));await route.fulfill({status:200,headers:{'access-control-allow-origin':'*'},contentType:'application/json',body:JSON.stringify({provider:'OpenRouter Free',reviewRequired:true,pack:{type:'madlibs',level:'grade2',stories:[{title:'Bonus story',slots:['animal','food','adjective','object'],template:'A {0} ate {1} in a {2} {3}.'}]}})})});
+  await a.locator('#botGenerateFree').click();assert.equal(aiCalls,0);
+  await a.locator('#botAiToken').fill('x'.repeat(32));await a.locator('#botAiConsent').check();await a.locator('#botGenerateFree').click();await a.waitForFunction(()=>document.querySelector('#botAiStatus')?.textContent.includes('Pack generated'));
+  assert.equal(aiCalls,1);assert.equal(await a.locator('#botAiToken').inputValue(),'');
+  assert.equal(await a.evaluate(()=>localStorage.getItem('arcade-chat-reviewed-game-pack-v1')),null);
+  await a.locator('#extraContent label').filter({hasText:'I am an adult and have checked all content and answers.'}).locator('input').check();
+  await a.locator('#extraContent button').filter({hasText:'Save reviewed pack'}).click();
+  assert.ok(await a.evaluate(()=>JSON.parse(localStorage.getItem('arcade-chat-reviewed-game-pack-v1'))['madlibs:grade2']));
+  report.checks.push('Adult token, consent, exact nonpersonal free-only request, explicit review and cached pack');
   await a.locator('#extraContent button').filter({hasText:/^Start game$/}).click();
   await a.waitForFunction(()=>window.__room?.gameBot?.type==='madlibs');
   await b.waitForFunction(()=>window.__room?.gameBot?.type==='madlibs');

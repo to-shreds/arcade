@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-chat-game-bot.1",
-  "generatedAt": "2026-12-05T21:15:00.000Z",
+  "version": "2.15.0-chat-game-bot.2",
+  "generatedAt": "2026-12-05T21:31:00.000Z",
   "fileCount": 602,
-  "totalBytes": 37054106,
+  "totalBytes": 37057615,
   "files": [
     {
       "path": "adventure/game.json",
@@ -192,8 +192,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 93964,
-      "sha256": "2a89a41c7dd2fdf1d7271f2cae793da12b439934db15cb20547855a012285995"
+      "bytes": 97473,
+      "sha256": "9f923c32bbc6199e6539c6011f388fac140fc72c36b88915484b040532259b27"
     },
     {
       "path": "checkers/game.json",
@@ -2613,7 +2613,7 @@
     {
       "path": "sw.js",
       "bytes": 29725,
-      "sha256": "05bd2532fa83de57ec11d6f124c541cae946355003186232f6f985835b4a907f"
+      "sha256": "a9a991020877abfc924d16a38cb0b33671c88ae1c2f859df8435a8d744edb33a"
     },
     {
       "path": "tanks/battle-view.css",

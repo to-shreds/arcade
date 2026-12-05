@@ -296,9 +296,10 @@
     const BOT_GAMES=[["madlibs","📖 Mad Libs"],["words","🔤 Word Puzzles"],["math","🔢 Math Challenge"],["trivia","🧠 Trivia"],["guess","🔎 20 Questions"],["chain","🔗 Word Chain"]];
     const BOT_LEVELS=[["little","Ages 5–6"],["grade2","Ages 7–8"],["older","Ages 9–12"],["adult","Adult"]];
     const BOT_MODES=[["turns","Take turns"],["race","Race"],["team","Teamwork"],["everyone","Everyone answers"],["solo","Solo"]];
-    let botPanelOpen=false,botPanelSignature="",botPending=false,botChoice="madlibs",botLevel="grade2",botMode="turns",botCount="10",botUsePack=false,botLocalPack=null;
+    let botPanelOpen=false,botPanelSignature="",botPending=false,botChoice="madlibs",botLevel="grade2",botMode="turns",botCount="10",botUsePack=false,botLocalPack=null,botPacks={};
     const botPackKey="arcade-chat-reviewed-game-pack-v1";
-    try{const stored=JSON.parse(localStorage.getItem(botPackKey)||"null");if(stored&&typeof stored==="object")botLocalPack=stored}catch(_){}
+    try{const stored=JSON.parse(localStorage.getItem(botPackKey)||"null");if(stored&&typeof stored==="object"){if(stored.type&&stored.level)botPacks[stored.type+":"+stored.level]=stored;else botPacks=stored}}catch(_){}
+    function botPack(){return botPacks[botChoice+":"+botLevel]||null}
     function botEl(tag,txt,cls){const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el}
     function botName(id){return room?.members.find(m=>m.playerId===id)?.username||"Player"}
     function botLabel(type){return BOT_GAMES.find(g=>g[0]===type)?.[1]||"Game Bot"}
@@ -342,18 +343,35 @@
         if(!modes.some(([k])=>k===botMode))botMode="turns";
         botSelect(fields,"How to play",modes,botMode,v=>botMode=v,"botMode");
         if(!["madlibs","guess"].includes(botChoice))botSelect(fields,"Round length",[["5","5 questions / words"],["10","10 questions / words"],["15","15 questions / words"]],botCount,v=>botCount=v,"botCount");
-        if(botLocalPack?.type===botChoice&&botLocalPack.level===botLevel&&room.playerId===room.hostPlayerId){const label=botEl("label","Use reviewed bonus content");const c=botEl("input");c.type="checkbox";c.checked=botUsePack;c.addEventListener("change",()=>botUsePack=c.checked);label.prepend(c);fields.append(label)}
+        botLocalPack=botPack();if(botLocalPack?.type===botChoice&&botLocalPack.level===botLevel&&room.playerId===room.hostPlayerId){const label=botEl("label","Use reviewed bonus content");const c=botEl("input");c.type="checkbox";c.checked=botUsePack;c.addEventListener("change",()=>botUsePack=c.checked);label.prepend(c);fields.append(label)}
         fields.append(botButton("Start game",()=>botAct("chat-bot-start",{game:botChoice,level:botLevel,mode:botMode,count:Number(botCount),...(botUsePack&&botLocalPack?{pack:botLocalPack}:{})}),"primaryBtn"));
         const note=botEl("p","Built-in games are ready without AI. Players who are connected when a game starts join that round.");note.className="botProgress";fields.append(note);
         if(room.playerId===room.hostPlayerId){const details=botEl("details");const sum=botEl("summary","Grown-up content settings");details.append(sum);const parent=botEl("div",undefined,"botParent");details.append(parent);fields.append(details);
           const p=botEl("p","Use reviewed bonus packs of Mad Libs, word puzzles, or trivia. No chat messages are sent. Only adults should create or approve packs.");parent.append(p);
           const inp=botEl("textarea");inp.placeholder='Paste a reviewed JSON game pack';inp.setAttribute("aria-label","Reviewed content pack");if(botLocalPack)inp.value=JSON.stringify(botLocalPack,null,2);parent.append(inp);
-          const agree=botEl("input");agree.type="checkbox";const label=botEl("label","I am an adult and have checked all content and answers.");label.prepend(agree);parent.append(label);
+          const agree=botEl("input");agree.type="checkbox";const label=botEl("label","I am an adult and have checked all content and answers.");label.prepend(agree);parent.append(label);inp.addEventListener("input",()=>agree.checked=false);
           const status=botEl("div",undefined,"botProgress");status.setAttribute("role","status");
-          parent.append(botButton("Save reviewed pack",()=>{try{if(!agree.checked)throw Error("An adult must review and approve the pack.");if(inp.value.length>40000)throw Error("Pack is too large.");const pack=JSON.parse(inp.value);if(!["madlibs","words","trivia"].includes(pack?.type)||!BOT_LEVELS.some(([k])=>k===pack.level))throw Error("Choose a supported game type and level.");botLocalPack=pack;localStorage.setItem(botPackKey,JSON.stringify(pack));botUsePack=false;status.textContent="Reviewed pack saved. The server checks its structure when a round begins.";if(pack.type===botChoice&&pack.level===botLevel){botUsePack=true;renderChoices()}}catch(e){status.textContent=e.message}}));
-          parent.append(botButton("Remove bonus pack",()=>{botLocalPack=null;botUsePack=false;try{localStorage.removeItem(botPackKey)}catch(_){}inp.value="";status.textContent="Removed."}));
+          parent.append(botButton("Save reviewed pack",()=>{try{if(!agree.checked)throw Error("An adult must review and approve the pack.");if(inp.value.length>40000)throw Error("Pack is too large.");const pack=JSON.parse(inp.value);if(!["madlibs","words","trivia"].includes(pack?.type)||!BOT_LEVELS.some(([k])=>k===pack.level))throw Error("Choose a supported game type and level.");botPacks[pack.type+":"+pack.level]=pack;botLocalPack=botPack();localStorage.setItem(botPackKey,JSON.stringify(botPacks));botUsePack=false;status.textContent="Reviewed pack saved. The server checks its structure when a round begins.";if(pack.type===botChoice&&pack.level===botLevel){botUsePack=true;renderChoices()}}catch(e){status.textContent=e.message}}));
+          parent.append(botButton("Remove bonus pack",()=>{delete botPacks[botChoice+":"+botLevel];botLocalPack=null;botUsePack=false;try{localStorage.setItem(botPackKey,JSON.stringify(botPacks))}catch(_){}inp.value="";status.textContent="Removed."}));
           parent.append(status);
-          const link=botEl("a","Open adult-only free AI content generator");link.href="https://arcade-game-bot-ai.vercel.app/";link.target="_blank";link.rel="noopener noreferrer";link.className="botProgress";parent.append(link);
+          const ai=botEl("details");ai.append(botEl("summary","Generate bonus content with OpenRouter Free"));const gen=botEl("div",undefined,"botSetup");ai.append(gen);parent.insertBefore(ai,inp);
+          let genType=["madlibs","words","trivia"].includes(botChoice)?botChoice:"madlibs",genLevel=botLevel,genTopic="mixed";
+          botSelect(gen,"Content type",BOT_GAMES.filter(g=>["madlibs","words","trivia"].includes(g[0])),genType,v=>genType=v,"botGenType");
+          botSelect(gen,"Difficulty",BOT_LEVELS,genLevel,v=>genLevel=v,"botGenLevel");
+          botSelect(gen,"Topic",[["mixed","Surprise me"],["animals","Animals"],["space","Space"],["sports","Sports"],["school","School"],["nature","Nature"],["adventure","Adventure"]],genTopic,v=>genTopic=v,"botGenTopic");
+          const token=botEl("input");token.type="password";token.autocomplete="off";token.maxLength=260;token.placeholder="Personal AI access token";token.id="botAiToken";const tokenLabel=botEl("label","Adult access token (not saved)");tokenLabel.append(token);gen.append(tokenLabel);
+          const consent=botEl("input");consent.type="checkbox";consent.id="botAiConsent";const consentLabel=botEl("label","I am an adult and authorize this free content request.");consentLabel.prepend(consent);gen.append(consentLabel);
+          const genStatus=botEl("div",undefined,"botProgress");genStatus.setAttribute("role","status");genStatus.id="botAiStatus";let generating=false;
+          const generate=botButton("Generate free pack",async()=>{
+            if(generating)return;if(!consent.checked||token.value.trim().length<24){genStatus.textContent="Enter your personal AI access token and confirm adult authorization.";return}
+            if(nearbyActive()||navigator.onLine===false){genStatus.textContent="AI generation requires Internet access. Built-in games still work.";return}
+            const secret=token.value.trim(),sentRoom=session?.token;token.value="";consent.checked=false;generating=true;generate.disabled=true;genStatus.textContent="Generating a free pack…";
+            try{const response=await fetch("https://jon-apps-ai.vercel.app/api/game-bot",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+secret},body:JSON.stringify({type:genType,level:genLevel,topic:genTopic,consent:true}),credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:AbortSignal.timeout(45000)});
+              const data=await response.json();if(!response.ok)throw Error(typeof data.error==="string"?data.error:"Free generation unavailable.");if(data.provider!=="OpenRouter Free"||!data.pack||data.reviewRequired!==true)throw Error("Unexpected response. Nothing was saved.");
+              if(!gen.isConnected||session?.token!==sentRoom)return;
+              inp.value=JSON.stringify(data.pack,null,2);agree.checked=false;genStatus.textContent="Pack generated. Review the content and answers below, check the review box, then save it. Nothing has been shared yet.";inp.scrollIntoView({block:"nearest",behavior:"smooth"});
+            }catch(e){if(gen.isConnected&&session?.token===sentRoom)genStatus.textContent=e.message||"Free AI unavailable. Built-in games still work."}finally{generating=false;generate.disabled=false}
+          });generate.id="botGenerateFree";gen.append(generate,genStatus);
         }
       }
       renderChoices()
@@ -375,7 +393,7 @@
             const form=botEl("form",undefined,"botEntry"),input=botEl("input");input.id="botCustomAnswer";input.placeholder=b.type==="madlibs"?"Or type your own word":b.type==="guess"?"Guess the object":"Type your answer";input.setAttribute("aria-label",input.placeholder);input.autocomplete="off";input.maxLength=b.type==="madlibs"?45:100;if(b.type==="math")input.inputMode="numeric";const send=botEl("button","Use","primaryBtn");send.type="submit";send.disabled=botPending;form.append(input,send);form.addEventListener("submit",e=>{e.preventDefault();if(input.value.trim())botAct("chat-bot-answer",{answer:input.value.trim()},b)});panel.append(form)
           }
         }else panel.append(botEl("div",b.mode==="everyone"?"Waiting for "+(b.waiting??0)+" player(s)…":b.mode==="solo"?"Another player is playing solo.":!b.players?.includes(room.playerId)?"You can join the next game.":"Waiting for "+botName(b.turn)+"…","botFeedback"));
-        const tools=botEl("div",undefined,"botActions");tools.append(botButton("🔊 Read question",()=>readAloud({text:b.prompt||b.feedback||b.title})));if(b.canControl)tools.append(botButton(b.type==="guess"?"Reveal object":"Skip",()=>botAct("chat-bot-skip",{},b)));panel.append(tools)
+        const tools=botEl("div",undefined,"botActions");tools.append(botButton("🔊 Read question",()=>readAloud({text:(b.prompt||b.feedback||b.title)+(b.options?.length?". Choices: "+b.options.join(", "):"")})));if(b.canControl)tools.append(botButton(b.type==="guess"?"Reveal object":"Skip",()=>botAct("chat-bot-skip",{},b)));panel.append(tools)
       }
       if(b.log?.length){const log=botEl("div",undefined,"botLog");for(const line of b.log)log.append(botEl("div",line));panel.append(log)}
       if(b.type!=="madlibs"){const scores=botEl("div",undefined,"botScores");if(b.mode==="team")scores.append(botEl("span","Team score: "+Object.values(b.scores||{}).reduce((a,n)=>a+n,0)));else for(const [id,n] of Object.entries(b.scores||{}).sort((a,c)=>c[1]-a[1]))scores.append(botEl("span",botName(id)+": "+n));panel.append(scores)}
