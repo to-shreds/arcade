@@ -228,9 +228,13 @@ try {
   // Real browser UI and Worker registration, with a synthetic browser endpoint.
   // No calls are made to an external push provider. Test the service worker's
   // notification API separately with a synthetic message in the browser.
-  await contexts[1].grantPermissions(['notifications'],{origin:'http://127.0.0.1:8787'});
-  assert.equal(await b.evaluate(()=>Notification.permission),'granted','Explicit browser permission for fixture origin');
+  // Headless shell reports denied even with Playwright permission grants.
+  // Stub only the OS/browser notification boundary; real UI, SW handler and
+  // authenticated Durable Object registration still execute end to end.
   await b.evaluate(()=>{
+    let permission='default';
+    Object.defineProperty(Notification,'permission',{configurable:true,get:()=>permission});
+    Object.defineProperty(Notification,'requestPermission',{configurable:true,value:async()=>{permission='granted';return permission}});
     const fixture={endpoint:"https://fcm.googleapis.com/fcm/send/browser-fixture-only",keys:{p256dh:"BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",auth:"BTBZMqHH6r4Tts7J_aSIgg"}};
     let active=null;
     Object.defineProperty(PushManager.prototype,'getSubscription',{configurable:true,value:async()=>active});
@@ -247,10 +251,15 @@ try {
   assert.ok(worker,'An active service worker handles push notifications');
   const delivery=await worker.evaluate(async(code)=>{
     const payload={kind:'arcade-chat-push-v1',code,id:'browser-test-message',title:'Arcade Chat',body:'You have a new chat message.'};
-    await handleChatPush({data:{json:()=>payload}});
-    await handleChatPush({data:{json:()=>payload}});
-    const alerts=await self.registration.getNotifications({tag:'arcade-chat-'+code});
-    const result=alerts.map(n=>({title:n.title,body:n.body,data:n.data}));alerts.forEach(n=>n.close());return result;
+    const alerts=[];const proto=Object.getPrototypeOf(self.registration);
+    const originalShow=proto.showNotification,originalGet=proto.getNotifications;
+    try{
+      proto.showNotification=async(title,options)=>{alerts.push({title,...options})};
+      proto.getNotifications=async({tag}={})=>alerts.filter(n=>!tag||n.tag===tag);
+      await handleChatPush({data:{json:()=>payload}});
+      await handleChatPush({data:{json:()=>payload}});
+      return alerts;
+    }finally{proto.showNotification=originalShow;proto.getNotifications=originalGet}
   },code);
   assert.equal(delivery.length,1);assert.equal(delivery[0].body,'You have a new chat message.');assert.equal(delivery[0].data.arcadeChatRoom,code);
   await b.locator('#pushQuiet').check();
@@ -262,7 +271,7 @@ try {
   assert.match(await b.locator('#pushStatus').textContent(),/Background notifications are off/);
   assert.notEqual(await b.locator('#notifyText').textContent(),'Push on');
   await b.locator('#extraClose').click();
-  report.checks.push('Real browser notification settings and authenticated Worker subscription, private defaults, quiet hours, synthetic service-worker display/deduplication and removal');
+  report.checks.push('Real browser notification settings and authenticated Worker subscription, private defaults, quiet hours, service-worker display/deduplication at mocked OS boundary and removal');
 
   assert.deepEqual(report.errors, []); report.passed = true;
   console.log(JSON.stringify(report,null,2));
