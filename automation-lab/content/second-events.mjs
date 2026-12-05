@@ -1,5 +1,5 @@
 import {challenge,project,flow,b,v} from './kit.mjs';
-import {button,textDisplay,numberDisplay,onPress,show,change,broadcast} from './second-shared.mjs';
+import {scene,button,textDisplay,numberDisplay,onPress,show,change,broadcast} from './second-shared.mjs';
 
 const scenes = [['sky','Sky','blue'],['leaf','Leaf','green'],['sun','Sun','amber']];
 const sceneSwitch = challenge(31,'Three scene buttons',
@@ -9,7 +9,7 @@ const sceneSwitch = challenge(31,'Three scene buttons',
     scenes.map(([id,label,color])=>onPress(id,'Choose '+label,[
       show('scene',label),b('color',{target:'lamp',color}),b('light',{target:'lamp',value:true})
     ]))),[t=>{
-    const s=t.run();
+    const s=scene(t);
     for(const i of [2,0,1,1,0,2]){
       const [id,label,color]=scenes[i];s.press(id);
       t.equal(s.read('scene','text'),label,'Pressing '+label+' should show its name.');
@@ -25,7 +25,7 @@ const controls = challenge(32,'Start and Stop controls',
     onPress('start','Start machine',[b('light',{target:'machine',value:true})]),
     onPress('stop','Stop machine',[b('light',{target:'machine',value:false})])
   ]),[t=>{
-    const s=t.run();t.equal(s.read('machine','on'),false,'The machine should begin off.');
+    const s=scene(t);t.equal(s.read('machine','on'),false,'The machine should begin off.');
     for(const control of ['stop','start','start','stop','stop','start']){
       s.press(control);s.wait(90);t.equal(s.read('machine','on'),control==='start','Check the machine after pressing '+control+'.');
     }
@@ -41,7 +41,7 @@ const watch = challenge(33,'A three-button stopwatch',
     onPress('stop','Hold time',[b('timer',{target:'watch',action:'pause'})]),
     onPress('reset','Reset watch',[b('timer',{target:'watch',action:'reset'})])
   ]),[t=>{
-    const s=t.run();
+    const s=scene(t);
     function elapsed(seconds,why){t.ok(Math.abs(s.read('watch','elapsed')-seconds)<0.001,why+' Watch should show '+seconds+' seconds.');}
     s.wait(430);elapsed(0,'Before Start,');
     s.press('start');s.wait(1750);elapsed(1.75,'After starting,');
@@ -59,7 +59,7 @@ const rover = challenge(34,'Drive the rover',
   ()=>project('Rover controller',[],[
     ...directions.map(([id,label],i)=>button(id,label,{x:i,y:0})),['rover','Rover','character',{x:1,y:3,image:'rover'}]
   ],directions.map(([id,label,x,y])=>onPress(id,'Move '+label.toLowerCase(),[b('move',{target:'rover',x,y})]))),[t=>{
-    const s=t.run();let x=s.read('rover','x'),y=s.read('rover','y');
+    const s=scene(t);let x=s.read('rover','x'),y=s.read('rover','y');
     for(const name of ['up','left','left','down','right','right','down','right','right','up','up','up','up','up','up','down','left']){
       const [,,dx,dy]=directions.find(d=>d[0]===name);x=Math.min(3,Math.max(0,x+dx));y=Math.min(11,Math.max(0,y+dy));
       s.press(name);t.equal([s.read('rover','x'),s.read('rover','y')],[x,y],'Check the column and row after '+name+'.');
@@ -73,7 +73,7 @@ const mail = challenge(35,'Send a delivery event',
     onPress('send','Dispatch parcel',[broadcast('Delivery')]),
     flow('collect','Collect parcel',{type:'custom',name:'Delivery'},[change('received',1),show('parcels',v('received'))])
   ]),[t=>{
-    const s=t.run();t.equal(s.read('parcels','value'),0,'Start with zero parcels.');
+    const s=scene(t);t.equal(s.read('parcels','value'),0,'Start with zero parcels.');
     s.press('send');t.equal(s.read('parcels','value'),1,'One press should count one parcel.');
     const sent=s.events('broadcast').find(e=>e.name==='Delivery');
     t.ok(Boolean(sent),'Send the named Delivery event.');

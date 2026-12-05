@@ -1,5 +1,5 @@
 import {challenge,project,flow,b,v,prop,op,special} from './kit.mjs';
-import {button,textDisplay,numberDisplay,onPress,show,assign,change,ask,branch,broadcast,wait,answer,expectPrompt,propertyWrites,seeds} from './second-shared.mjs';
+import {scene,button,textDisplay,numberDisplay,onPress,show,assign,change,ask,branch,broadcast,wait,answer,expectPrompt,propertyWrites,seeds} from './second-shared.mjs';
 
 const reaction=challenge(46,'Reaction timer',
   'Press New round. Wait a random 1 to 3 seconds, then turn Signal on. An early Tap shows Too soon and keeps the round going. The first Tap after the light turns on shows the reaction time in whole milliseconds and turns Signal off.',
@@ -20,7 +20,7 @@ const reaction=challenge(46,'Reaction timer',
   ]),[t=>{
     const delays=new Set();
     for(const seed of seeds.slice(0,4)){
-      const s=t.run({seed});
+      const s=scene(t,{seed});
       for(const lag of [137,412]){
         const begin=s.runtime.clock.now;s.press('newRound');s.wait(250);s.press('tap');
         t.equal(s.read('message','text'),'Too soon','An early tap should ask the player to wait.');
@@ -47,7 +47,7 @@ const scoreboard=challenge(47,'Two-team scoreboard',
     ...teamControls.map(([id,label],i)=>button(id,label,{x:i,y:1})),button('reset','Reset',{x:1,y:2})
   ],[...teamControls.map(([id,label,team,delta])=>onPress(id,label,[show(team,op('max',0,op('add',prop(team,'value'),delta)))])),
     onPress('reset','Reset scoreboard',[show('home',0),show('away',0)])]),[t=>{
-    const s=t.run();let home=0,away=0;
+    const s=scene(t);let home=0,away=0;
     for(const c of ['homeMinus','awayMinus','homePlus','homePlus','awayPlus','homeMinus','awayPlus','awayPlus','reset','awayMinus','awayPlus','homePlus','reset']){
       s.press(c);
       if(c==='reset'){home=0;away=0;}else{
@@ -91,7 +91,7 @@ const memory=challenge(48,'Repeat the color sequence',
   ]),[t=>{
     const firstRounds=new Set();
     for(const seed of seeds.slice(0,4)){
-      const s=t.run({seed});s.press('newGame');
+      const s=scene(t,{seed});s.press('newGame');
       let previous=[],at=0;
       for(let round=1;round<=5;round++){
         if(s.read('status','text')==='Watch')s.press('red');
@@ -136,7 +136,7 @@ const shopping=challenge(49,'Shopping list manager',
     flow('refresh','Show current list',{type:'manual'},[show('listDisplay',v('items')),show('count',op('count',v('items')))])
   ]),[t=>{
     for(const names of [['Bread','Brown rice','Bread','Pears'],['Tea','Green tea','Tea','Apples']]){
-      const s=t.run(),expected=[];
+      const s=scene(t),expected=[];
       const check=()=>{
         const text=s.read('listDisplay','text').trim();
         const entries=text?text.split(/\s*[,;|·\n]\s*/u).map(entry=>entry.replace(/^\s*(?:[•–-]|\d+[.)])\s*/u,'')):[];
@@ -167,7 +167,7 @@ const arithmetic=challenge(50,'Reusable arithmetic quiz',
   ]),[t=>{
     const runs=new Set();
     for(const seed of seeds.slice(0,3)){
-      const s=t.run({seed}),pairs=[];
+      const s=scene(t,{seed}),pairs=[];
       for(let round=0;round<2;round++){
         const before=s.events('call').length,firstInput=s.events('input').length;
         const allWrites=()=>['variable','property','input'].flatMap(kind=>s.events(kind));

@@ -1,5 +1,5 @@
 import {challenge,project,flow,b,v,prop,op,special} from './kit.mjs';
-import {button,textDisplay,numberDisplay,onPress,show,assign,change,ask,branch,answer,expectPrompt} from './second-shared.mjs';
+import {scene,button,textDisplay,numberDisplay,onPress,show,assign,ask,branch,answer,expectPrompt} from './second-shared.mjs';
 
 const lock = challenge(41,'Digital combination lock',
   'Enter digits with the 1, 2, and 3 buttons. Show the digits on Entry, then press Check. Only 213 turns the lock light on. Check clears the entry for the next attempt. Clear erases the entry and relocks the door.',
@@ -14,7 +14,7 @@ const lock = challenge(41,'Digital combination lock',
     onPress('check','Check combination',[b('light',{target:'lockLight',value:op('eq',v('digits'),'213')}),assign('digits',''),show('entry','')]),
     onPress('clear','Clear lock',[assign('digits',''),show('entry',''),b('light',{target:'lockLight',value:false})])
   ]),[t=>{
-    const s=t.run();t.equal(s.read('lockLight','on'),false,'Start with the door locked.');
+    const s=scene(t);t.equal(s.read('lockLight','on'),false,'Start with the door locked.');
     for(const digits of ['','21','123','2133','213','321','213']){
       for(const [i,d] of Array.from(digits).entries()){s.press('digit'+d);t.equal(s.read('entry','text'),digits.slice(0,i+1),'Show each entered digit in order.');}
       s.press('check');t.equal(s.read('lockLight','on'),digits==='213','Check the complete entry “'+digits+'”.');
@@ -40,7 +40,7 @@ const lockout = challenge(42,'Three tries',
     onPress('reset','Reset attempts',[show('tries',3),show('status','Ready')])
   ]),[t=>{
     for(const pin of [314,782]){
-      const s=t.run({initialVariables:{pin}});const submit=n=>{s.press('enter');answer(t,s,'number',n);};
+      const s=scene(t,{initialVariables:{pin}});const submit=n=>{s.press('enter');answer(t,s,'number',n);};
       for(let i=0;i<3;i++){submit(pin+1+i);t.equal(s.read('tries','value'),2-i,'Subtract exactly one try per wrong PIN.');}
       t.equal(s.read('status','text'),'Locked out','Show Locked out after the third mistake.');
       s.press('enter');t.equal(s.runtime.prompts.length,0,'A locked-out keypad should wait for Reset.');
@@ -66,11 +66,11 @@ const calculator=challenge(43,'Four-operation calculator',
         show('notice',''),
         b('if',{condition:op('eq',special('event'),'add')},[show('result',op('add',v('left'),v('right')))],
           [show('result',op('div',v('left'),v('right')))],
-          [['sub','sub'],['mul','mul']].map(([event,operator])=>({when:op('eq',special('event'),event),body:[show('result',op(operator,v('left'),v('right')))]})))
+          ['sub','mul'].map(operator=>({when:op('eq',special('event'),operator),body:[show('result',op(operator,v('left'),v('right')))]})))
       ])
     ])
   ]),[t=>{
-    const s=t.run();
+    const s=scene(t);
     for(const [key,a,c,wanted] of [
       ['plus',-3,8,5],['minus',8,11,-3],['times',-2,6,-12],['divide',3,4,.75],
       ['divide',17,0,null],['plus',1.5,.25,1.75],['divide',-16,-2,8],['times',12,0,0],
@@ -93,7 +93,7 @@ const largest=challenge(44,'Largest of three',
       show('largest',op('max',v('a'),op('max',v('b'),v('c'))))
     ])
   ]),[t=>{
-    const s=t.run();
+    const s=scene(t);
     for(const values of [[9,3,7],[1,8,4],[0,1,5],[-9,-2,-11],[3.25,3.25,1],[-4,-4,-4],[6,11,11]]){
       s.press('compare');for(const val of values)answer(t,s,'number',val);
       t.equal(s.read('largest','value'),Math.max(...values),'Compare all three entries: '+values.join(', ')+'.');
@@ -116,7 +116,7 @@ const quiz=challenge(45,'A quiz with a score',
     ])
   ]),[t=>{
     for(const [questions,answers] of [[quizQuestions,quizAnswers],[['How many days make a week?','What is 6 doubled?'],[7,12]]]){
-      const s=t.run({initialVariables:{questions,answers}});
+      const s=scene(t,{initialVariables:{questions,answers}});
       for(let round=0;round<2;round++){
         s.press('begin');let score=0;t.equal(s.read('score','value'),0,'Start each quiz with a fresh score.');
         for(const [i,q] of questions.entries()){

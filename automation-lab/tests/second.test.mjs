@@ -64,3 +64,30 @@ test('Checking a running memory game preserves the current signal, score, virtua
   assert.equal(JSON.stringify([p,r.state,r.trace.entries,r.clock.now]),before);
   r.advance(400);assert.equal(r.property('status','text'),'Your turn');
 });
+
+test('Advanced projects must show their results on the playground',()=>{
+  const fixtures=[[26,'count'],[27,'total'],[31,'lamp'],[33,'watch'],[34,'rover'],[37,'die'],[40,'clue'],[43,'result'],[48,'cue'],[49,'listDisplay'],[50,'left']];
+  for(const [number,role] of fixtures){
+    const c=secondChallenges.find(c=>c.number===number),p=c.solution();
+    p.objects.find(o=>o.role===role).props.visible=false;
+    const result=verify(c,p);
+    assert.equal(result.pass,false,'A hidden '+role+' passed '+c.title+'.');
+  }
+});
+
+test('A calculation can hide a display between visible values',()=>{
+  const c=secondChallenges.find(c=>c.number===26),p=c.solution();
+  const loop=p.workflows[0].blocks[0];
+  const block=(id,type,args)=>({id,type,args});
+  loop.body.splice(1,0,block('hide','visible',{target:'count',value:false}),block('working','display',{target:'count',value:999}));
+  loop.body.push(block('reveal','visible',{target:'count',value:true}));
+  const result=verify(c,p);assert.ok(result.pass,result.message);
+});
+
+test('A configured initial value can be the first visible step of a counted sequence',()=>{
+  const c=secondChallenges.find(c=>c.number===26),p=c.solution();
+  p.objects.find(o=>o.role==='count').props.value=2;
+  p.variables.find(v=>v.role==='current').initial=2;
+  p.workflows[0].blocks[0].args.count=9;
+  const result=verify(c,p);assert.ok(result.pass,result.message);
+});

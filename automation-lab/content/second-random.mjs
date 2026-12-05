@@ -1,10 +1,10 @@
 import {challenge,project,flow,b,v,op} from './kit.mjs';
-import {button,textDisplay,numberDisplay,onPress,show,assign,ask,branch,answer,seeds} from './second-shared.mjs';
+import {scene,button,textDisplay,numberDisplay,onPress,show,assign,ask,branch,answer,seeds} from './second-shared.mjs';
 
 function testDraws(t,buttonRole,displayRole,property,choices) {
   const seen=new Set(),sequences=new Set(),transitions=new Set();
   for(const seed of seeds.slice(0,3)){
-    const s=t.run({seed}),row=[];
+    const s=scene(t,{seed}),row=[];
     for(let i=0;i<28;i++){
       s.press(buttonRole);const value=s.read(displayRole,property);
       t.ok(choices.includes(value),'Each result must be one of '+choices.join(', ')+'.');
@@ -41,7 +41,7 @@ const dice = challenge(38,'Two dice and their total',
   ])]),[t=>{
     const sequences=new Set(),blueFaces=new Set(),amberFaces=new Set(),relations=new Set(),pairsSeen=new Set();
     for(const seed of seeds){
-      const s=t.run({seed}),pairs=[];
+      const s=scene(t,{seed}),pairs=[];
       for(let i=0;i<22;i++){
         s.press('roll');const a=s.read('blue','value'),b=s.read('amber','value');
         t.ok([a,b].every(v=>Number.isInteger(v)&&v>=1&&v<=6),'Both dice should show whole numbers between 1 and 6.');
@@ -63,13 +63,13 @@ const choice = challenge(39,'Draw from a list',
     button('choose','Choose'),textDisplay('result','Choice')
   ],[onPress('choose','Choose one',[branch(op('empty',v('choices')),
     [show('result','Empty list')],[show('result',op('pick',v('choices')))])])]),[t=>{
-    const s=t.run({initialVariables:{choices:[]}});s.press('choose');t.equal(s.read('result','text'),'Empty list','Explain when the list has no choices.');
+    const s=scene(t,{initialVariables:{choices:[]}});s.press('choose');t.equal(s.read('result','text'),'Empty list','Explain when the list has no choices.');
   },t=>{
-    const s=t.run({initialVariables:{choices:['Compass']}});s.press('choose');t.equal(s.read('result','text'),'Compass','A single-item list always returns its one item.');
+    const s=scene(t,{initialVariables:{choices:['Compass']}});s.press('choose');t.equal(s.read('result','text'),'Compass','A single-item list always returns its one item.');
   },t=>{
     const values=['Compass','Map','Telescope','Notebook'],seen=new Set(),sequences=new Set();
     for(const seed of seeds.slice(0,3)){
-      const s=t.run({seed,initialVariables:{choices:values}}),row=[];
+      const s=scene(t,{seed,initialVariables:{choices:values}}),row=[];
       for(let i=0;i<22;i++){s.press('choose');const choice=s.read('result','text');
         t.ok(values.includes(choice),'Choose from the actual Choices list.');seen.add(choice);row.push(choice);}
       sequences.add(JSON.stringify(row));
@@ -95,7 +95,7 @@ const guess = challenge(40,'Guess the secret number',
   ]),[t=>{
     const secrets=new Set(),sequences=new Set();
     for(const seed of seeds.slice(0,4)){
-      const s=t.run({seed}),rounds=[];
+      const s=scene(t,{seed}),rounds=[];
       const submit=n=>{s.press('guess');answer(t,s,'number',n);return s.read('clue','text');};
       for(let round=0;round<2;round++){
         if(round)s.press('newGame');
@@ -112,7 +112,7 @@ const guess = challenge(40,'Guess the secret number',
       }
       sequences.add(JSON.stringify(rounds));
       // Replay the first seed in descending order to exercise high guesses inside the range.
-      const high=t.run({seed});
+      const high=scene(t,{seed});
       for(let n=10;n>=rounds[0];n--){
         high.press('guess');answer(t,high,'number',n);
         t.equal(high.read('clue','text'),n===rounds[0]?'Found':'Lower','An in-range guess above the secret should say Lower.');

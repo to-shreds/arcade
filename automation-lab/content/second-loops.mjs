@@ -1,5 +1,5 @@
 import {challenge,project,flow,b,v,prop,op,special} from './kit.mjs';
-import {button,textDisplay,numberDisplay,slider,onPress,show,assign,change,sumRange,propertyWrites} from './second-shared.mjs';
+import {scene,button,textDisplay,numberDisplay,slider,onPress,show,assign,change,sumRange,propertyWrites} from './second-shared.mjs';
 
 const twos = challenge(26,'Count in twos',
   'On Run, use a loop to show 2, 4, 6 and every following even number through 20 on Count.',
@@ -7,7 +7,9 @@ const twos = challenge(26,'Count in twos',
   ()=>project('Count in twos',[['current','Current','number',0]],[numberDisplay('count','Count')],[
     flow('start','Count in twos',{type:'start'},[b('repeat',{count:10},[change('current',2),show('count',v('current'))])])
   ]),[t=>{
-    const s=t.run(),values=propertyWrites(s,'count','value').map(e=>e.value);
+    const s=scene(t),values=propertyWrites(s,'count','value').map(e=>e.value);
+    const start=s.runtime.project.objects.find(o=>(o.role??o.id)==='count').props;
+    if(start.visible&&start.value===2&&values[0]!==2)values.unshift(2);
     t.equal(values,[2,4,6,8,10,12,14,16,18,20],'Show each even number from 2 through 20, once and in order.');
     t.ok(s.events('iteration').length>0,'Use a loop that runs while counting.');
   }]);
@@ -20,7 +22,7 @@ const total = challenge(27,'Sum a number range',
   ],[onPress('calculate','Add the range',[assign('sum',0),b('repeat',{count:prop('limit','value')},[
     change('sum',special('iteration'))
   ]),show('total',v('sum'))])]),[t=>{
-    const s=t.run();s.press('calculate');t.equal(s.read('total','value'),55,'Adding 1 through 10 should give 55.');
+    const s=scene(t);s.press('calculate');t.equal(s.read('total','value'),55,'Adding 1 through 10 should give 55.');
     for(const n of [1,17,0,6,6,20]){
       s.press('limit',n);s.press('calculate');
       t.equal(s.read('total','value'),sumRange(n),'Check the total for a limit of '+n+'.');
@@ -35,7 +37,7 @@ const climb = challenge(28,'Reach the target',
   ],[onPress('climb','Climb to target',[assign('height',0),show('progress',0),
     b('until',{condition:op('ge',v('height'),prop('target','value'))},[change('height',1),show('progress',v('height'))])
   ])]),[t=>{
-    const s=t.run();
+    const s=scene(t);
     for(const target of [1,7,0,12,4]){
       s.press('target',target);
       const before=propertyWrites(s,'progress','value').length;
@@ -52,7 +54,7 @@ const table = challenge(29,'Build a multiplication table',
   ()=>project('Multiplication table',[],[slider('factor','Factor',0,12,3),button('make','Make table'),numberDisplay('result','Product')],[
     onPress('make','Print five products',[b('repeat',{count:5},[show('result',op('mul',prop('factor','value'),special('iteration')))])])
   ]),[t=>{
-    const s=t.run();
+    const s=scene(t);
     for(const n of [3,0,11,2,7]){
       s.press('factor',n);const before=propertyWrites(s,'result','value').length;s.press('make');
       t.equal(propertyWrites(s,'result','value').slice(before).map(e=>e.value),[n,2*n,3*n,4*n,5*n],
@@ -68,7 +70,7 @@ const pattern = challenge(30,'Print a rectangle',
   ],[onPress('print','Print the rectangle',[b('repeat',{count:prop('height','value')},[
     assign('row',''),b('repeat',{count:prop('width','value')},[assign('row',op('join',v('row'),'*'))]),show('paper',v('row'))
   ])])]),[t=>{
-    const s=t.run();
+    const s=scene(t);
     for(const [width,height] of [[2,3],[4,1],[1,4],[3,2]]){
       s.press('width',width);s.press('height',height);const before=propertyWrites(s,'paper','text').length;s.press('print');
       const wanted=Array(height).fill('*'.repeat(width));
