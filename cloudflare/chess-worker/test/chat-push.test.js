@@ -34,7 +34,7 @@ test("VAPID JWT has correct audience, signature and separate public key; no redi
  const claims=JSON.parse(Buffer.from(payload,"base64url"));assert.equal(claims.aud,"https://fcm.googleapis.com");assert.equal(claims.exp,Math.floor(now/1000)+3600);
  const key=await crypto.subtle.importKey("raw",unb64(pair.publicKey),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);
  assert.equal(await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},key,unb64(sig),new TextEncoder().encode(header+"."+payload)),true);
- const response=await sendPush(pair,s,{code:"CHAT23",body:"Test"},{fetcher:async(url,opts)=>{assert.equal(url,s.endpoint);assert.equal(opts.redirect,"error");assert.equal(opts.headers["Content-Encoding"],"aes128gcm");assert.ok(opts.body.length>86);return new Response(null,{status:201})},now});
+ const response=await sendPush(pair,s,{code:"CHAT23",body:"Test"},{fetcher:async(url,opts)=>{assert.equal(url,s.endpoint);assert.equal(opts.redirect,"error");assert.equal(opts.headers["Content-Encoding"],"aes128gcm");assert.ok(opts.body.length>86);assert.match(opts.headers.Topic,/^[A-Za-z0-9_-]{32}$/);assert.ok(!opts.headers.Topic.includes("CHAT23"));return new Response(null,{status:201})},now});
  assert.equal(response,201);
 });
 test("provider allowlist, malformed keys and private destinations",async()=>{

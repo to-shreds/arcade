@@ -228,7 +228,8 @@ try {
   // Real browser UI and Worker registration, with a synthetic browser endpoint.
   // No calls are made to an external push provider. Test the service worker's
   // notification API separately with a synthetic message in the browser.
-  await contexts[1].grantPermissions(['notifications']);
+  await contexts[1].grantPermissions(['notifications'],{origin:'http://127.0.0.1:8787'});
+  assert.equal(await b.evaluate(()=>Notification.permission),'granted','Explicit browser permission for fixture origin');
   await b.evaluate(()=>{
     const fixture={endpoint:"https://fcm.googleapis.com/fcm/send/browser-fixture-only",keys:{p256dh:"BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",auth:"BTBZMqHH6r4Tts7J_aSIgg"}};
     let active=null;
@@ -239,7 +240,8 @@ try {
   await b.waitForFunction(()=>!document.querySelector('#pushEnable')?.disabled);
   assert.equal(await b.locator('#pushPreview').isChecked(),false);
   await b.locator('#pushEnable').click();
-  await b.waitForFunction(()=>document.querySelector('#pushStatus')?.textContent.includes('Background notifications enabled.'));
+  await b.waitForFunction(()=>!document.querySelector('#pushEnable')?.disabled);
+  assert.match(await b.locator('#pushStatus').textContent(),/Background notifications enabled\./,'Enable operation result');
   assert.equal(await b.locator('#notifyText').textContent(),'Push on');
   const worker=contexts[1].serviceWorkers()[0];
   assert.ok(worker,'An active service worker handles push notifications');
@@ -256,13 +258,18 @@ try {
   await b.locator('#pushEnable').click();
   await b.waitForFunction(()=>document.querySelector('#pushStatus')?.textContent.includes('Background notifications enabled.'));
   await b.locator('#pushDisable').click();
-  await b.waitForFunction(()=>document.querySelector('#pushStatus')?.textContent.includes('Background notifications are off'));
+  await b.waitForFunction(()=>!document.querySelector('#pushEnable')?.disabled);
+  assert.match(await b.locator('#pushStatus').textContent(),/Background notifications are off/);
   assert.notEqual(await b.locator('#notifyText').textContent(),'Push on');
   await b.locator('#extraClose').click();
   report.checks.push('Real browser notification settings and authenticated Worker subscription, private defaults, quiet hours, synthetic service-worker display/deduplication and removal');
 
   assert.deepEqual(report.errors, []); report.passed = true;
   console.log(JSON.stringify(report,null,2));
+} catch(error){
+  console.error('Chat browser checks completed:',JSON.stringify(report));
+  console.error('Fixture tail:',serverLog.slice(-4000));
+  throw error;
 } finally {
   await writeFile(out+'/report.json',JSON.stringify(report,null,2));
   await writeFile(out+'/server.log',serverLog);

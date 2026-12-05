@@ -68,7 +68,9 @@ export async function vapidAuthorization(pair,endpoint,now=Date.now()){
 }
 export async function sendPush(pair,subscription,payload,{fetcher=fetch,now=Date.now()}={}){
  const endpoint=validateEndpoint(subscription.endpoint),body=await encryptPush(subscription,payload),authorization=await vapidAuthorization(pair,endpoint,now);
- const response=await fetcher(endpoint,{method:"POST",redirect:"error",headers:{Authorization:authorization,"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream",TTL:"300",Urgency:"high",Topic:"arcade-"+payload.code},body,signal:AbortSignal.timeout(7000)});
+ const topicKey=await crypto.subtle.importKey("raw",unb64(subscription.keys.auth),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
+ const topic=b64url(await crypto.subtle.sign("HMAC",topicKey,utf("arcade-chat:"+payload.code))).slice(0,32);
+ const response=await fetcher(endpoint,{method:"POST",redirect:"error",headers:{Authorization:authorization,"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream",TTL:"300",Urgency:"high",Topic:topic},body,signal:AbortSignal.timeout(7000)});
  // Never log an endpoint, payload, credentials or provider body.
  try{await response.body?.cancel()}catch{}
  return response.status
