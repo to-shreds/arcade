@@ -36,13 +36,13 @@ function startSession(project,meta={},revision=0,needsSave=true){
 function save(s,manual=false){
   if(!s)return Promise.resolve(true);
   async function persist(){
-    if(!s.dirty&&!s.error){if(manual)notify('Saved on this device.');return true;}
+    if(!s.dirty&&!s.error){if(manual)notify('Saved “'+s.project.name+'” in this browser. Open Saved projects to find it.');return true;}
     const snapshot=copy(s.project),edit=s.edits;
     try{
       const row=await store.put(snapshot,s.revision,s.meta);
       s.revision=row.revision;s.error=null;s.dirty=s.edits!==edit;
       if(!s.dirty)memory.delete(snapshot.id);
-      if(active===s){durable={id:snapshot.id,name:snapshot.name};if(manual)notify('Saved on this device.');window.ArcadeSave?.touch(150);}
+      if(active===s){durable={id:snapshot.id,name:snapshot.name};if(manual)notify('Saved “'+s.project.name+'” in this browser. Open Saved projects to find it.');window.ArcadeSave?.touch(150);}
       return true;
     }catch(error){
       s.error=error;s.dirty=true;memory.set(snapshot.id,s);
@@ -79,7 +79,7 @@ function showSession(s,needsSave){
     project:s.project,prefs,notify,activity:d?{title:d.title,objective:d.objective,hint:d.hint,moreHint:d.moreHint}:null,
     onChange(project){s.project=copy(project);s.dirty=true;s.edits++;memory.set(project.id,s);save(s);},
     onSave:()=>save(s,true),
-    onBack:async()=>{await save(s);if(active===s){leaveStudio();await home();}},
+    onBack:async()=>{await save(s);if(active===s){leaveStudio();await home(true);}},
     onExport:()=>showExport(s.project,notify),
     onPrefs(patch){Object.assign(prefs,patch);guarded(()=>store.setPrefs(patch));}
   };
@@ -178,10 +178,10 @@ function drawRecent(container){
     container.append(el('div',{class:'project-row'},button(row.name,()=>guarded(()=>openSaved(row.id)),{'aria-label':'Open '+row.name,class:'project-open'}),
       el('small',{},row.unsaved?'In this window':row.meta.mode||'Free Build'),button('Options',()=>projectDialog(row),{'aria-label':'Options for '+row.name})));
   }
-  if(!all.size)container.append(el('p',{class:'empty-note'},'Projects you build or edit appear here.'));
+  if(!all.size)container.append(el('p',{class:'empty-note'},'Projects save automatically in this browser. Choose Free Build to create one.'));
   container.append(button('Deleted projects',()=>guarded(trash),{class:'quiet'}));
 }
-async function home(){
+async function home(focusProjects=false){
   screen='home';const token=++loadSerial;host.replaceChildren();window.scrollTo(0,0);
   const newButton=button('Free Build',()=>startSession(newProject(availableName('My project')),{mode:'Free Build'}),{class:'primary-action'});
   const hero=el('section',{class:'home-hero'},el('div',{},el('h1',{},'Automation Lab'),el('p',{},'Build a workflow. Run it on your playground.'),newButton),el('img',{src:'icon.svg',alt:'',width:112,height:112}));
@@ -190,8 +190,11 @@ async function home(){
     const name=button('',()=>browse(mode),{'aria-label':mode,class:'section-card'});
     name.append(el('span',{class:'section-icon','aria-hidden':true},icons[mode]),el('span',{},el('strong',{},mode),el('small',{},mode==='Challenges'?challenges.filter(c=>completed.has(key({mode,id:c.id}))).length+' of '+challenges.length+' complete':descriptions[mode])));menu.append(name);
   }
-  const recent=el('section',{class:'recent-projects'});host.append(el('div',{class:'home-grid'},hero,menu,recent));drawRecent(recent);
-  await readLibrary();if(token===loadSerial&&screen==='home')drawRecent(recent);
+  const recent=el('section',{class:'recent-projects'});host.append(el('div',{class:'home-grid'},hero,recent,menu));drawRecent(recent);
+  await readLibrary();if(token===loadSerial&&screen==='home'){
+    drawRecent(recent);
+    if(focusProjects===true){const title=recent.querySelector('h2');title.tabIndex=-1;title.focus();title.scrollIntoView({block:'start'});}
+  }
 }
 document.querySelector('#arcadeHome').onclick=async()=>{
   const sessions=new Set(memory.values());

@@ -1,6 +1,6 @@
 # Automation Lab
 
-Open Automation Lab on Arcade Home. Choose **Free Build**, tap **Add Display**, tap the new block, enter a message, and choose **Save block**. Press **Run** to see it on the playground. Press **Stop** to edit again. **Back to Lab** opens your project library. Give your project a name so you can find it later.
+Open Automation Lab on Arcade Home. Choose **Free Build**, tap **Add Display**, tap the new block, enter a message, and choose **Save block**. Press **Run** to see it on the playground. Press **Stop** to edit again. **Saved projects** opens the list in this browser. Reopen Automation Lab at the same address in the same browser and tap the project name. Give your project a name so you can find it later.
 
 **Learn** has 15 short experiments. In Logic gates, change the gate, try the inputs, and follow the highlighted truth-table row. Add another gate to make a circuit. **Open as workflow** turns the circuit into an editable project with switches and a light.
 

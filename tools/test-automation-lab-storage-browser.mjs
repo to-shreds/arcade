@@ -310,7 +310,7 @@ try {
       await page.goto(fixture.base + '/automation-lab/');
       await page.getByRole('button', { name: 'Free Build', exact: true }).click();
       await page.getByRole('button', { name: 'Add Display', exact: true }).click();
-      await page.getByRole('button', { name: 'Back to Lab' }).click();
+      await page.getByRole('button', { name: 'Saved projects' }).click();
       await page.getByText('In this window', { exact: true }).waitFor();
       await page.evaluate(() => { window.storageUnavailable = false; });
       await page.getByRole('button', { name: 'Options for My project' }).click();
@@ -341,7 +341,7 @@ try {
       await page.goto(fixture.base + '/automation-lab/');
       await page.getByRole('button', { name: 'Free Build', exact: true }).click();
       await page.getByRole('button', { name: 'Add Display', exact: true }).click();
-      await page.getByRole('button', { name: 'Back to Lab' }).click();
+      await page.getByRole('button', { name: 'Saved projects' }).click();
       await page.getByText('In this window', { exact: true }).waitFor();
       await page.getByRole('button', { name: 'Back to Arcade' }).click();
       const leave = page.getByRole('dialog', { name: 'Leave Automation Lab?' });

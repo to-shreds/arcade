@@ -40,7 +40,7 @@ async function openFresh(page,base) {
   await button(page,'Free Build').waitFor();
 }
 async function libraryHome(page) {
-  await button(page,'Back to Lab').click();
+  await button(page,'Saved projects').click();
   await button(page,'Free Build').waitFor();
 }
 async function browseHome(page) {
@@ -49,7 +49,7 @@ async function browseHome(page) {
 }
 async function positiveSave(page) {
   await button(page,'Save').click();
-  await notice(page).filter({hasText:'Saved on this device.'}).waitFor();
+  await notice(page).filter({hasText:'in this browser. Open Saved projects'}).waitFor();
 }
 async function exportDownload(page,form) {
   const [download]=await Promise.all([page.waitForEvent('download'),button(form,'Download JSON file').click()]);

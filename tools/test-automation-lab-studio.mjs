@@ -50,7 +50,7 @@ export async function studioLifecycle(page){
   await action('Stop').click();
   assert.equal(await answer.count(),0,'Stop cancels the requesting workflow');
   await action('Run').click();await answer.waitFor();assert.equal(await answer.inputValue(),'');
-  await action('Back to Lab').click();await action('Open Input and timer').click();
+  await action('Saved projects').click();await action('Open Input and timer').click();
   await page.getByRole('tab',{name:'Playground',exact:true}).click();
   assert.equal(Number.parseFloat(await clock.textContent()),0,'Leaving and reopening restores the initial timer state');
   await page.locator('[data-runtime-status]').filter({hasText:/^Ready$/}).waitFor();

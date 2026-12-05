@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab.3",
-  "generatedAt": "2026-12-05T22:17:47.798Z",
+  "version": "2.15.0-automation-lab.4",
+  "generatedAt": "2026-12-05T23:27:12.673Z",
   "fileCount": 656,
-  "totalBytes": 37387420,
+  "totalBytes": 37387845,
   "files": [
     {
       "path": "adventure/game.json",
@@ -72,8 +72,8 @@
     },
     {
       "path": "automation-lab/app.mjs",
-      "bytes": 14503,
-      "sha256": "5bf923069aa46d22a680fa76f77c5f7cdcdd181a53e7d262824a9eb3151ddc3d"
+      "bytes": 14830,
+      "sha256": "92f10662203547f4a677a4606783c0e0786a07f188170e1c1d8069f63ab1caa9"
     },
     {
       "path": "automation-lab/assets/rocket.png",
@@ -237,8 +237,8 @@
     },
     {
       "path": "automation-lab/README.md",
-      "bytes": 2435,
-      "sha256": "b2825e67714b97ed9d8670f267087313f611ef9ffd3c4dada171bb6aeccad713"
+      "bytes": 2530,
+      "sha256": "6202e4386681af3c0caddc8732cf35f8739a2e7c55f18171c940a5dccd551a02"
     },
     {
       "path": "automation-lab/storage.mjs",
@@ -332,8 +332,8 @@
     },
     {
       "path": "automation-lab/ui/studio.mjs",
-      "bytes": 19280,
-      "sha256": "c689fb5817471287bbf388d1c274727d396e75bb7a56ec30d61ebccaabc3e641"
+      "bytes": 19283,
+      "sha256": "197386228e6eb2cca308245b0509b67d16acd726863462c62fafad404d981374"
     },
     {
       "path": "automation-lab/ui/value-editor.mjs",
@@ -2883,7 +2883,7 @@
     {
       "path": "sw.js",
       "bytes": 32579,
-      "sha256": "b55c91a0833b18deb47016393a80918a89db5d3b9526c37df5ff094894fd6020"
+      "sha256": "08a5c6646bd65d77789599f222eb83f014ef538b19c402f92deaeace9bcf9b4c"
     },
     {
       "path": "tanks/battle-view.css",

@@ -40,7 +40,7 @@ export function openStudio(container,options) {
     if(runtime&&/unavailable|No offline speech/i.test(message))
       runtime.record('audioFeedback',message,null,runtime.location??{});
   });
-  const back=action('Back to Lab',()=>{driver.stop();audio.stop();options.onBack?.();});
+  const back=action('Saved projects',()=>{driver.stop();audio.stop();options.onBack?.();});
   const renameButton=action('Rename project',()=>rename(),{class:'studio-rename',title:'Rename project'});
   text(renameButton,'✎');
   const meta=el('div',{class:'studio-intro'},el('div',{class:'studio-project-heading'},back,title,renameButton));

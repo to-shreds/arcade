@@ -55,7 +55,7 @@ export async function projectJourney(page,capture) {
   assert.equal(await input.inputValue(),'Rotated message','rotating mid-edit retains the draft');
   await button(edit,'Save block').click();
   await button(page,'Save').click();
-  await button(page,'Back to Lab').click();
+  await button(page,'Saved projects').click();
   await button(page,'Open My project').click();
   await kind(page,'display').first().getByText(/Rotated message/).first().waitFor();
   assert.equal(await kind(page,'display').count(),2);
@@ -79,7 +79,7 @@ export async function projectJourney(page,capture) {
   await tab(page,'Workflow');
   await button(page,'Save').click();
   await capture(page,'reopened-project');
-  await button(page,'Back to Lab').click();
+  await button(page,'Saved projects').click();
   await exportAndImport(page);
 }
 
@@ -110,7 +110,7 @@ async function exportAndImport(page) {
   await modal(page).getByLabel('Project name').fill('Imported copy');
   await button(modal(page),'Apply name').click();
   await button(page,'Save').click();
-  await button(page,'Back to Lab').click();
+  await button(page,'Saved projects').click();
   await button(page,'Open Imported copy').waitFor();
   await button(page,'Open My project').click();
   await kind(page,'display').first().getByText(/Recovered draft/).first().waitFor();
@@ -211,7 +211,7 @@ export async function debugAndExamples(page,capture) {
   await button(page,'Check project').click();
   await page.locator('[data-check-result][data-pass="true"]').waitFor();
   await button(page,'Restart exercise').click();
-  await button(page,'Back to Lab').click();
+  await button(page,'Saved projects').click();
   await button(page,'Fix It').click();
   await button(page,'The starting count').getByText('✓ Completed',{exact:true}).waitFor();
   await button(page,'← Back to Lab').click();
@@ -232,7 +232,7 @@ export async function debugAndExamples(page,capture) {
   await press('Reset');
   assert.equal(parseFloat(await watch.textContent()),0);
   await capture(page,'stopwatch');
-  await button(page,'Back to Lab').click();
+  await button(page,'Saved projects').click();
   await button(page,'Learn').click();
   await page.getByRole('button',{name:/logic gates|gate laboratory/i}).click();
   const gate=page.getByLabel('Gate type');
@@ -270,7 +270,7 @@ export async function runawayLoop(page) {
   assert(await highlighted.evaluate(node=>node.contains(document.activeElement)),'runtime error focuses the instruction that exhausted the budget');
   await button(page,'Reset').click();
   await status.filter({hasText:/^Ready$/}).waitFor();
-  await button(page,'Back to Lab').click();
+  await button(page,'Saved projects').click();
   await button(page,'Free Build').waitFor();
 }
 
