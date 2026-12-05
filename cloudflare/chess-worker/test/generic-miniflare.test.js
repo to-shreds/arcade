@@ -385,7 +385,7 @@ test("authenticated chat summary counts retained unread messages without joining
  const guest=await(await request(root+"/join",{username:"Guest"})).json();
  const summary=async user=>(await(await request(root+"/chat-summary",undefined,user.token)).json());
  const denied=await request(root+"/chat-summary",undefined,"invalid-token");assert.equal(denied.status,401);
- const initial=await summary(guest);assert.deepEqual(initial,{ok:true,code:host.code,playerId:guest.playerId,title:"Arcade Chat",unread:0,latestIncoming:0,readThrough:0});
+ const initial=await summary(guest);assert.deepEqual(initial,{ok:true,code:host.code,playerId:guest.playerId,title:"Arcade Chat",unread:0,latestIncoming:0,readThrough:0,revision:guest.room.revision});
  const sent=await(await request(root+"/actions",{type:"chat",text:"private message"},host.token)).json();
  const after=await summary(guest);assert.equal(after.unread,1);assert.equal(after.latestIncoming,1);assert.equal(JSON.stringify(after).includes("private message"),false);
  assert.equal((await summary(host)).unread,0);

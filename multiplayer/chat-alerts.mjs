@@ -25,18 +25,19 @@ export function savedCloudRooms(storage){
   return result;
 }
 export function validSummary(value,code){
-  return object(value)&&value.ok===true&&value.code===code&&CODE.test(code)&&typeof value.playerId==="string"&&/^p_[A-Za-z0-9_-]{1,100}$/.test(value.playerId)&&typeof value.title==="string"&&integer(value.unread,100)&&integer(value.latestIncoming)&&integer(value.readThrough);
+  return object(value)&&value.ok===true&&value.code===code&&CODE.test(code)&&typeof value.playerId==="string"&&/^p_[A-Za-z0-9_-]{1,100}$/.test(value.playerId)&&typeof value.title==="string"&&integer(value.unread,100)&&integer(value.latestIncoming)&&integer(value.readThrough)&&integer(value.revision);
 }
 export function transitionUnread(previous,summary){
   const same=previous?.playerId===summary.playerId;
+  if(same&&integer(previous.revision)&&previous.revision>summary.revision)return {record:previous,fresh:false};
   const seen=same&&integer(previous.seen)?previous.seen:0;
   const latest=Math.max(seen,summary.latestIncoming);
-  return {record:{playerId:summary.playerId,unread:summary.unread,seen:latest,title:safe(summary.title)||"Arcade Chat"},fresh:summary.unread>0&&summary.latestIncoming>Math.max(seen,summary.readThrough)};
+  return {record:{playerId:summary.playerId,unread:summary.unread,seen:latest,revision:summary.revision,title:safe(summary.title)||"Arcade Chat"},fresh:summary.unread>0&&summary.latestIncoming>Math.max(seen,summary.readThrough)};
 }
 export function readUnread(storage){
   const value=parse(storage,CHAT_UNREAD_KEY,{});
   if(!object(value))return {};
-  return Object.fromEntries(Object.entries(value).filter(([code,r])=>CODE.test(code)&&object(r)&&typeof r.playerId==="string"&&integer(r.seen)&&integer(r.unread,100)).map(([code,r])=>[code,{playerId:r.playerId,seen:r.seen,unread:r.unread,title:safe(r.title)||"Arcade Chat"}]));
+  return Object.fromEntries(Object.entries(value).filter(([code,r])=>CODE.test(code)&&object(r)&&typeof r.playerId==="string"&&integer(r.seen)&&integer(r.unread,100)).map(([code,r])=>[code,{playerId:r.playerId,seen:r.seen,unread:r.unread,revision:integer(r.revision)?r.revision:0,title:safe(r.title)||"Arcade Chat"}]));
 }
 export function iosInstallNeeded(win=globalThis.window,nav=globalThis.navigator){
   const ios=/iPad|iPhone|iPod/i.test(nav?.userAgent||"")||(nav?.platform==="MacIntel"&&Number(nav.maxTouchPoints)>1);
@@ -58,7 +59,7 @@ export class ArcadeChatAlerts{
   constructor(shell,{storage,fetcher=globalThis.fetch?.bind(globalThis),pollMs=POLL_MS,now=Date.now}={}){
     this.shell=shell;this.fetcher=fetcher;this.pollMs=pollMs;this.now=now;
     try{this.storage=storage??localStorage}catch{this.storage=null}
-    this.records=readUnread(this.storage);this.cursor=0;this.started=false;this.controller=null;this.timer=null;this.bannerTimer=null;this.backoff=new Map();this.audio=null;this.lastPoll=0;this.installTipShown=false;this.lastChime=0;
+    this.records=readUnread(this.storage);this.cursor=0;this.started=false;this.controller=null;this.timer=null;this.bannerTimer=null;this.backoff=new Map();this.audio=null;this.lastPoll=0;this.installTipShown=false;this.lastChime=0;this.wasMonitoring=false;
     this.buildUi();
   }
   enabled(){return get(this.storage,CHAT_ALERT_KEY)!=="0"}
@@ -143,11 +144,13 @@ export class ArcadeChatAlerts{
   refreshVisibility(){if(!this.monitor()||this.modalOpen())this.hideBanner()}
   contextChanged(){
     this.refreshRecords();this.renderSettings();this.renderBadge();this.refreshVisibility();
-    clearTimeout(this.timer);this.timer=null;
     if(!this.started)return;
-    if(!this.monitor()||!this.roomList().length){this.controller?.abort();return}
-    if(this.controller)return;
-    const wait=Math.max(0,Math.min(this.pollMs,1000-(this.now()-this.lastPoll)));
+    const allowed=this.monitor()&&this.roomList().length>0;
+    const resumed=allowed&&!this.wasMonitoring;this.wasMonitoring=allowed;
+    if(!allowed){clearTimeout(this.timer);this.timer=null;this.controller?.abort();return}
+    if(this.controller||this.timer)return;
+    // Unrelated session/storage events must not increase the request frequency.
+    const wait=resumed?0:Math.max(0,this.pollMs-(this.now()-this.lastPoll));
     this.timer=setTimeout(()=>this.poll(),wait)
   }
   async fetchSummary(entry,signal){
@@ -173,7 +176,7 @@ export class ArcadeChatAlerts{
     let hadError=false;
     try{
       const results=await Promise.all(batch.map(entry=>this.fetchSummary(entry,controller.signal)));
-      if(controller.signal.aborted||!this.monitor())return;
+      if(controller.signal.aborted||!this.monitor()){hadError=controller.signal.aborted&&this.monitor();return}
       const current=new Map(this.roomList().map(r=>[r.code,r])),records=readUnread(this.storage),fresh=[];
       for(const code of Object.keys(records))if(!current.has(code))delete records[code];
       const push=parse(this.storage,PUSH_KEY,{});
@@ -182,7 +185,11 @@ export class ArcadeChatAlerts{
         if(result.inactive){delete records[entry.code];this.backoff.set(entry.code,{token:entry.token,until:this.now()+300000});continue}
         if(result.error){hadError=true;continue}
         this.backoff.delete(entry.code);
-        const next=transitionUnread(records[entry.code],value);records[entry.code]=next.record;
+        const previous=records[entry.code],next=transitionUnread(previous,value);
+        // While a modal is open, retain the older alert watermark so closing
+        // the modal can surface the unread message on the next check.
+        if(next.fresh&&this.modalOpen()&&!quietNow(push?.[entry.code]?.settings,this.now()))next.record.seen=previous?.playerId===value.playerId?previous.seen:0;
+        records[entry.code]=next.record;
         if(next.fresh&&!quietNow(push?.[entry.code]?.settings,this.now()))fresh.push({code:entry.code,...next.record,push:push?.[entry.code]?.enabled===true})
       }
       // Store only counts, a per-member sequence watermark and a room title.
@@ -212,7 +219,7 @@ export class ArcadeChatAlerts{
     this.hideBanner();this.shell.openGame("chat-room",code,{resumeChat:true})
   }
   unlockAudio(){
-    if(!this.soundEnabled())return;
+    if(!this.soundEnabled()||!this.enabled()||!this.roomList().length)return;
     try{
       const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
       if(!this.audio||this.audio.state==="closed")this.audio=new Audio();

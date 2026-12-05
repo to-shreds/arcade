@@ -403,7 +403,7 @@ export class ArcadeRoom {
         const incoming=room.chat.filter(m=>m.playerId!==member.playerId&&!m.deletedAt&&Number.isSafeInteger(m.sequence)&&m.sequence>0);
         const unread=incoming.filter(m=>m.sequence>readThrough).length;
         const latestIncoming=incoming.reduce((seq,m)=>Math.max(seq,m.sequence),0);
-        return json({ok:true,code:room.code,playerId:member.playerId,title:room.roomName||"Arcade Chat",unread,latestIncoming,readThrough});
+        return json({ok:true,code:room.code,playerId:member.playerId,title:room.roomName||"Arcade Chat",unread,latestIncoming,readThrough,revision:room.revision});
       }
       if (url.pathname === "/create" && request.method === "POST") {
         const result = await this.model.create(await request.json());
