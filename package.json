@@ -11,7 +11,7 @@
     "test:mad-libs": "node tools/test-mad-libs-case.mjs && node tools/test-mad-libs.mjs && node tools/test-mad-libs-browser.mjs",
     "test:narration": "node tools/test-narration-browser.mjs",
     "test:tanks": "node --test tanks/*.test.mjs",
-    "test:tanks:browser": "node tools/test-tanks-browser.mjs && node tools/test-tanks-polish-browser.mjs && node tools/test-tanks-terrain-browser.mjs && node tools/test-tanks-impact-browser.mjs",
+    "test:tanks:browser": "node tools/test-tanks-browser.mjs && node tools/test-tanks-polish-browser.mjs && node tools/test-tanks-terrain-browser.mjs && node tools/test-tanks-impact-browser.mjs && node tools/test-tanks-solo-browser.mjs",
     "test:upwords": "node --test upwords/*.test.mjs",
     "test:upwords:browser": "node tools/test-upwords-browser.mjs",
     "test:menus": "node tools/test-multiplayer-menus.mjs",

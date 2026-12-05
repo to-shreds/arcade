@@ -44,8 +44,12 @@ try{
  const ids=['crater-maker','tight-bouquet','stitcher','single-skip','breadcrumb-bombs','deep-drill','subway','cutting-ray','dragon-breath','time-bomb','wall-drop','road-grader','chain-reaction','earthquake'];
  for(const id of ids){
   await page.evaluate(async id=>{const {createGame}=await import('./engine.js');const game=createGame({seed:321,terrainType:'flat'});if(!game.tanks[0].inventory.includes(id))game.tanks[0].inventory[0]=id;ArcadeSave.getAdapter().restore({schema:1,mode:'hotseat',difficulty:'normal',game,aims:[{angle:45,power:35,weaponId:id}]});window.terrainBefore=game;},id);
-  await page.click('#weapon');const card=page.locator(`#weaponGrid [data-weapon="${id}"]`);assert.ok(await card.locator('.terrain-note').textContent());
-  const preview=card.locator('.terrain-preview');assert.equal(await preview.getAttribute('viewBox'),'0 0 256 116');assert.ok((await preview.boundingBox()).width>=100);await card.click();
+  await page.click('#weapon');
+  const card=page.locator(`#weaponGrid [data-weapon="${id}"]`);
+  const entry=page.locator('#weaponGrid .weapon-entry').filter({has:page.locator(`[data-weapon="${id}"]`)});
+  await entry.locator('summary').click();
+  assert.ok(await entry.locator('.terrain-note').textContent());
+  const preview=entry.locator('.terrain-preview');assert.equal(await preview.getAttribute('viewBox'),'0 0 256 116');assert.ok((await preview.boundingBox()).width>=100);await card.click();
   await page.click('#fire');await page.waitForFunction(()=>TanksGame.getState()?.shotsTotal===1&&!TanksGame.getDebug().animating);
   const verified=await page.evaluate(async()=>{const {applyAction}=await import('./engine.js');const {terrainAtTick}=await import('./terrain-rules.js');const {drawBattle}=await import('./graphics.js');const s=TanksGame.getState(),shot=s.lastShot,b=window.terrainBefore;
    const expected=applyAction(b,{type:'fire',weaponId:shot.weaponId,angle:45,power:35});

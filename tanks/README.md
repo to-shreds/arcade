@@ -8,6 +8,20 @@ Choose computer play, two players on one device, or a multiplayer room. Select c
 
 Select a weapon, set an angle from 0 to 180 degrees and power from 1 to 100, then fire. Zero degrees aims right, 90 up, and 180 left. Each tank also has four optional moves per game, each up to five tank lengths. Moving does not pass the turn. If a move would exceed the battlefield boundary or reach the opposing tank, the tank travels as far as it safely can and stops. An attempted move when already at that boundary does not consume a move.
 
+## Solo battles
+
+Easy selects and displays a suggested first shot using the weapons in your
+hand. It allows for wider misses from the computer. Normal is more accurate.
+Hard can choose a terrain tool or plant a mine after weighing the next
+exchange. The computer can use its movement budget to set up a better shot on
+all three levels. It plans in a background worker on supported browsers.
+
+Resume battle in setup reopens a saved local game. After a solo match, Retry
+this battle restores the original field, starting positions, and both hands so
+you can try a different approach. That option is available for saves that
+contain the starting battle. To leave the game without losing an Internet or
+Nearby seat, use Arcade Home. Leave room releases the seat.
+
 Every tank receives ten distinct randomized weapons. The default arsenal contains all 132 weapons (84 original and 48 new playful additions) across shells, clusters, bursts, bouncers, rollers, drills, tunnels, beams, fire, mines, terrain builders, terrain carvers, lightning and waves. Each weapon has its own offline icon and behavior profile. The 48 new additions cover food fights, school, toys, sports, backyard, home, gross-out fun and science; 26 originals also have playful names and effects without changing their physics. There are no external artwork dependencies.
 
 ## Arsenal selection and Test Range
@@ -15,6 +29,11 @@ Every tank receives ten distinct randomized weapons. The default arsenal contain
 Every new match, including local, computer, Internet and Nearby, draws from all **132 weapons**. There is no weapon-pool setting. Older saved matches keep the ammunition they already received, including matches originally made with a different pool. Each tank still receives ten different randomized weapons.
 
 The Test Range is available at `tanks/range.html` and through the game setup and settings. It is an isolated, repeatable practice field without ammunition limits. It never replaces a saved battle or submits multiplayer actions. Reset terrain restores the original practice landscape.
+
+Use Trajectory guide to see the first flight up to its first contact or split.
+Try Over the ridge, Bank shot, or Two hits for short practice challenges with
+their own shot limits. Back to battle resumes the saved local battle or
+reconnects to the multiplayer room you came from.
 
 ## Four-times-slower damage floats and arc-only firing
 
@@ -47,9 +66,10 @@ Each individual impact that scores points has an optional validated
 `damageHits` event in the authoritative saved trace, with the struck
 tank and exact point amount. Each hit emits its own rising `+N`
 number above the struck tank. Numbers travel toward the visible sky
-boundary for roughly two seconds, stagger when hits overlap and fade
-out without pausing the battle. With reduced motion, they show briefly
-without traveling. Delayed mines and self-hits work the same way.
+boundary over 8.4 seconds, follow the battlefield layout when you rotate,
+and fade without pausing the battle. The score increases as impacts appear.
+With reduced motion, the numbers show briefly in place. Delayed mines and
+self-hits work the same way.
 Old saves with no per-hit entries remain valid.
 
 ## Knockback and precision controls
@@ -63,11 +83,14 @@ These shifts are part of deterministic game state, not visual-only motion,
 and do not consume the player's four deliberate moves. A mine detonating
 during a deliberate move can also knock the moving tank away.
 
-Angle, power and movement distance have one-step left/right buttons next to
+Angle, power and movement distance have one-step minus and plus buttons next to
 the original sliders. Angle adjusts in one-degree steps (0–180), power in
 one-percent steps (1–100), and move distance in single tank lengths (1–5).
 The original slider, numeric entry and keyboard controls remain available.
-Buttons disable at endpoints and whenever it is not the player's turn.
+Each player keeps their own movement distance between turns. A ghost tank
+previews the destination, and the move arrows disable at a blocked edge.
+The last-shot line shows the weapon, aim, and points. Mine labels show
+their owner and the number of shots before they detonate.
 
 ## Landscape and impacts
 

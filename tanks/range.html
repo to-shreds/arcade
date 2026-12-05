@@ -19,17 +19,24 @@ body{margin:0;background:#090d1e;color:#f1f5f9;font-family:system-ui,sans-serif}
 .range-weapon{display:flex;align-items:center;gap:12px}
 .range-weapon svg{height:56px;width:56px;flex:none}
 .range-weapon p{margin:3px 0;font-size:13px;color:#bfd6ec}
+.practice-choices{display:flex;gap:8px;flex-wrap:wrap}
+.practice-choices button[aria-pressed=true],#trajectoryGuide[aria-pressed=true]{border-color:#21dcff;background:#173950;color:#e6fbff}
+.practice-choices button{min-height:40px}
+#objective{font-size:14px;color:#bfd6ec;margin:8px 0 0}
+[hidden]{display:none!important}
 @media(max-width:550px){.range-controls{grid-template-columns:1fr 1fr}.range-controls label:first-child{grid-column:1/-1}.range-shell{padding:8px}}
 </style></head>
 <body><main class="range-shell">
 <header class="range-header"><h1>Tank Tactics · Test Range</h1>
-<nav><a class="arcade-btn" href="index.html">Back to battle</a><a class="arcade-btn gold" href="../index.html">🏠 Arcade home</a></nav></header>
-<section class="arcade-panel"><p>Try every weapon without turns or ammunition limits. Fire as often as you want. Reset the landscape whenever you like.</p>
-<div class="range-weapon" id="weaponInfo" aria-live="polite"></div></section>
+<nav><a class="arcade-btn" id="backToBattle" href="index.html">Back to battle</a><a class="arcade-btn gold arcade-home-link" href="../index.html">🏠 Arcade home</a></nav></header>
+<section class="arcade-panel" aria-label="Solo practice">
+<div class="practice-choices" id="practiceModes"></div>
+<p id="objective"></p>
+</section>
 <canvas id="field" class="range-canvas" width="1000" height="560" aria-label="Practice battlefield"></canvas>
-<section class="arcade-panel"><div class="range-controls">
+<section class="arcade-panel"><div class="range-weapon" id="weaponInfo"></div><div class="range-controls">
 <label for="weapon">Weapon<select id="weapon"></select></label>
 <label for="angle">Angle <span id="angleOut">45°</span><input type="range" id="angle" min="0" max="180" value="45"></label>
 <label for="power">Power <span id="powerOut">55%</span><input type="range" id="power" min="1" max="100" value="55"></label>
-</div><div class="range-actions"><button class="arcade-btn gold" id="fire">FIRE</button><button class="arcade-btn" id="reset">Reset terrain</button></div><div class="range-status" id="status" role="status"></div></section>
-</main><script type="module" src="range.js"></script></body></html>
+</div><div class="range-actions"><button class="arcade-btn gold" id="fire">FIRE</button><button class="arcade-btn" id="reset">Reset terrain</button><button class="arcade-btn" id="trajectoryGuide" aria-pressed="false">Trajectory guide</button></div><div class="range-status" id="status" role="status"></div></section>
+</main><script src="../arcade-save.js"></script><script type="module" src="range.js"></script></body></html>
