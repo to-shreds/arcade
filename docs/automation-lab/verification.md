@@ -13,7 +13,7 @@ This report covers the pre-release activity. The SHA-specific QA handoff and ver
 | Real Chromium interactions | 16 editor, playground, lifecycle, responsive and offline cases, 15 persistence and transfer scenarios, and seven project library and lesson journeys. Tests create and reopen work, build nested instructions, repair a counter, operate a multi-trigger stopwatch, and export and reimport actual project files. |
 | Screen sizes | 320 × 568, 390 × 844, 568 × 320, 832 × 384, 768 × 1024, 1024 × 768 and 1280 × 800. Checks include touch, pointer, keyboard, focus, control dimensions and horizontal overflow. |
 | Local storage | Real IndexedDB transactions, concurrent tabs, rollback, quota exhaustion, recovery export, deletion and restoration. Denied access and unavailable speech also have explicit test cases. |
-| Offline distribution | A prior Arcade snapshot opens offline. A candidate update with a damaged file is rejected and the old snapshot opens again. A successful retry installs the new snapshot, which launches from a new tab without network access, runs a project, saves, returns Home and resumes. |
+| Offline distribution | A prior Arcade snapshot opens offline. A candidate update with a damaged file is rejected and the old snapshot opens again. A successful retry installs the candidate worker and snapshot, preserves the active and previous records, and opens a cold tab with the origin server shut down. The Lab runs, saves, returns Home and resumes. |
 | Portable package | A repeated build produces identical ZIP bytes. The test verifies CRC and per-file runtime hashes, extracts the ZIP, then launches a workflow and returns Home through the extracted Arcade shell. |
 | Windows packaging | The Windows x64 build cross-publishes and policy tests check its embedded child snapshot, permitted runtime files and text-only project transfer. The smoke project compiled on Linux and the Windows CI runner executed native WebView2 successfully. |
 | Existing activities | Catalog, navigation, Android wrapper, activity-save, and Robot Workshop and Train Trouble integration have separate regression exercises. The handoff records exact runs and identifies any baseline failures. |
@@ -22,6 +22,7 @@ The activity uses browser interaction tests with deterministic virtual time for 
 
 ## Corrections during review
 
+- Repeated real upgrades exposed a cache cleanup rule that could remove the active and previous snapshot records or an in-progress download. The revised cleanup preserves these records across worker replacement. The browser test verifies both snapshot versions after the new worker takes control.
 - Equal-time timer and wake ordering now follows insertion order. A finished timer starts a fresh countdown after Pause and Start.
 - A self-triggering workflow may continue across real waits. Immediate work and queue growth still have bounds. Overflow cancels outstanding input and wakes.
 - A nested ordinary Repeat retains access to the enclosing For each item. Between checks both bounds for compatible types.

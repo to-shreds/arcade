@@ -26,19 +26,21 @@ async function withoutLabManifest(current) {
 async function refresh(page, expectedPhase) {
   return page.evaluate(expected => new Promise((done, fail) => {
     const worker = navigator.serviceWorker.controller;
+    const channel = new MessageChannel();
+    const requestId = crypto.randomUUID();
     const timeout = setTimeout(() => {
-      navigator.serviceWorker.removeEventListener('message', observe);
-      fail(Error('Timed out waiting for an offline refresh result.'));
+      channel.port1.close();
+      fail(Error('Timed out waiting for this offline refresh to finish.'));
     }, 120000);
-    function observe({data}) {
-      if (data.type !== 'ARCADE_OFFLINE_PROGRESS' || !['error','ready'].includes(data.phase)) return;
-      navigator.serviceWorker.removeEventListener('message',observe);
+    channel.port1.onmessage = ({ data }) => {
+      if (data.requestId !== requestId || data.type !== 'ARCADE_OFFLINE_STATUS') return;
       clearTimeout(timeout);
-      if (data.phase !== expected) fail(Error(data.error || 'Unexpected phase '+data.phase));
-      else done(data);
-    }
-    navigator.serviceWorker.addEventListener('message',observe);
-    worker.postMessage({type:'ARCADE_PREPARE_OFFLINE'});
+      channel.port1.close();
+      const phase = data.progress?.phase;
+      if (phase !== expected) fail(Error(data.progress?.error || 'Unexpected offline phase ' + phase));
+      else done({ ...data.progress, ready: data.ready, version: data.version });
+    };
+    worker.postMessage({ type: 'ARCADE_PREPARE_OFFLINE', requestId }, [channel.port2]);
   }), expectedPhase);
 }
 
@@ -51,12 +53,25 @@ export async function offlineJourney(browser, capture) {
   const previousRoot = process.env.AUTOMATION_LAB_PREVIOUS_ROOT;
   const previous = previousRoot ? {prior:await json(resolve(previousRoot,'offline-manifest.json'))} : await withoutLabManifest(current);
   assert(!previous.prior.files.some(file => file.path.startsWith('automation-lab/')), 'prior snapshot predates Automation Lab');
+  // Keep the actual preceding worker in control through the failed refresh. The
+  // self-contained variant uses distinct worker bytes so it also exercises activation.
+  const candidateWorker = await readFile(resolve(root,'sw.js'));
+  const priorWorker = previousRoot ? await readFile(resolve(previousRoot,'sw.js'))
+    : Buffer.concat([candidateWorker,Buffer.from('\n// Prior catalog fixture.\n')]);
+  let installCandidateWorker = false;
+  let candidateScriptRequests = 0;
   let release = 'prior';
   let corruptedRequests = 0;
   const server = createServer(async (req,res) => {
     try {
       const path = decodeURIComponent(new URL(req.url,'http://localhost').pathname);
       const original = release === 'prior';
+      if (path === '/sw.js' && req.headers['service-worker'] === 'script') {
+        if (installCandidateWorker) candidateScriptRequests++;
+        res.writeHead(200,{'content-type':mime['.js'],'cache-control':'no-store'});
+        res.end(installCandidateWorker ? candidateWorker : priorWorker);
+        return;
+      }
       if (original && !previousRoot && (path === '/offline-manifest.json' || path === '/catalog.json')) {
         const body = path === '/catalog.json' ? previous.catalogBytes : Buffer.from(JSON.stringify(previous.prior));
         res.writeHead(200,{'content-type':'application/json','cache-control':'no-store'});
@@ -76,6 +91,13 @@ export async function offlineJourney(browser, capture) {
       await serveStaticFile(req,res,file,mime[extname(file)]||'application/octet-stream');
     } catch { if (!res.headersSent) res.writeHead(404); res.end(); }
   });
+  async function closeOrigin() {
+    if (!server.listening) return;
+    await new Promise((done,fail) => {
+      server.close(error => error ? fail(error) : done());
+      server.closeAllConnections();
+    });
+  }
   const context = await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
   const errors = [];
   context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
@@ -105,13 +127,33 @@ export async function offlineJourney(browser, capture) {
     assert.equal(await shell.locator('[data-arcade-folder="automation-lab"]').count(),0);
     release = 'candidate';
     await context.setOffline(false);
+    await shell.evaluate(() => { window.priorArcadeWorker = navigator.serviceWorker.controller; });
+    installCandidateWorker = true;
+    await shell.evaluate(async () => (await navigator.serviceWorker.ready).update().then(() => true));
+    await shell.waitForFunction(() => navigator.serviceWorker.controller &&
+      navigator.serviceWorker.controller !== window.priorArcadeWorker, null, {timeout:60000});
+    assert.ok(candidateScriptRequests > 0,'the candidate worker script must be installed');
     assert.equal((await refresh(shell,'ready')).version,current.version);
+    const savedMarkers = await shell.evaluate(async () => {
+      const meta = await caches.open('family-arcade-snapshot-meta');
+      return Promise.all(['__arcade_active_snapshot__','__arcade_previous_snapshot__'].map(async path => {
+        const response = await meta.match(new URL(path,location.href));
+        const marker = response && await response.json();
+        return marker && await caches.has(marker.cache) ? marker.version : null;
+      }));
+    });
+    assert.deepEqual(savedMarkers,[current.version,previous.prior.version],'retain both committed snapshots across worker replacement');
     await context.setOffline(true);
+    // This probe briefly bypasses the service worker. Use the settled tab so
+    // the probe cannot interrupt startup requests from the cold launcher.
+    assert.equal(await browserTransportIsOffline(shell),true,'direct network request must fail');
+    await closeOrigin();
+    await assert.rejects(fetch(origin), 'the cold launcher must have no origin server to fetch from');
     await shell.close();
     shell = await context.newPage();
     shell.setDefaultTimeout(12000);
     await shell.goto(origin);
-    assert.equal(await browserTransportIsOffline(shell),true,'direct network request must fail');
+    await shell.locator('.arcade-shell-ready').waitFor({timeout:30000});
     await shell.locator('#manage').click();
     const archive = shell.getByRole('link',{name:'Download Arcade files as a ZIP'});
     assert.equal(await archive.getAttribute('href'),'https://codeload.github.com/to-shreds/arcade/zip/refs/heads/main');
@@ -140,7 +182,6 @@ export async function offlineJourney(browser, capture) {
     console.log('PASS offline refresh ('+previous.prior.version+' → '+current.version+'), corrupt update rollback, cold launch, execution, save, Home and resume');
   } finally {
     await context.close();
-    server.closeAllConnections();
-    await new Promise(done=>server.close(done));
+    await closeOrigin();
   }
 }
