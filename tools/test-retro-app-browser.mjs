@@ -57,6 +57,7 @@ const fixture=await startStaticFixture(),browser=await chromium.launch(browserLa
 await mkdir('test-results/retro-app',{recursive:true});
 try{
   if(!process.argv.includes('--sync-only')){
+  if(!process.argv.includes('--recommend-only')){
   for(const viewport of [{width:1280,height:800},{width:320,height:568},{width:740,height:360}]){
     const context=await browser.newContext({viewport,hasTouch:viewport.width<800});
     await context.addInitScript(width=>{globalThis.__pads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>globalThis.__pads});globalThis.__orientation=[];globalThis.__fullscreenRequests=0;
@@ -199,6 +200,7 @@ try{
     await page.evaluate(()=>sendNearby(true));await frame.locator('#libraryScreen').waitFor({state:'visible'});assert.equal(await frame.evaluate(()=>__retroRoom.room),null);await context.close();
   }
 
+  }
   // Reproduce the reported large private library at a narrow phone viewport.
   {
     const context=await browser.newContext({viewport:{width:320,height:568},hasTouch:true});
@@ -215,14 +217,16 @@ try{
       const start=Number(url.searchParams.get('cursor')||0),end=start+250;
       return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({version:1,objects:catalog.slice(start,end),cursor:end<catalog.length?String(end):null})});
     });
-    let calls=0;
-    await context.route('https://jon-apps-ai.vercel.app/api/assist',async route=>{
+    let calls=0,unavailable=true;
+    await context.route('https://jon-apps-ai.vercel.app/api/arcade-setup',async route=>{
       if(route.request().method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
       calls++;
+      assert.equal(route.request().headers().authorization,undefined);
       const body=route.request().postDataJSON(),source=JSON.parse(body.context);
       assert.equal(body.task,'arcade-recommendations');assert.equal(body.consent,true);assert.equal(source.console,'Nintendo');assert.equal(source.entries.length,1047);
       assert.ok(!body.context.includes('ROMS/'));assert.ok(!body.context.includes('fixture-r2-key'));
-      return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({provider:'1min.AI',result:{summary:'Try this title',recommendations:[{id:1,reason:'Fixture recommendation'}]},usage:{total_tokens:22}})});
+      if(unavailable)return route.fulfill({status:502,headers:cors,contentType:'application/json',body:JSON.stringify({error:'Free AI temporarily unavailable.'})});
+      return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({provider:'OpenRouter',result:{summary:'Try this title',recommendations:[{id:1,reason:'Fixture recommendation'}]},usage:{total_tokens:22}})});
     });
     const page=await context.newPage();page.on('pageerror',error=>errors.push('large private list: '+error.message));
     await page.goto(fixture.base+'/retro/');
@@ -236,12 +240,14 @@ try{
     await page.locator('#nextGames').click();assert.equal(await page.locator('#gameGrid .game-card strong').first().textContent(),'NES Game 101');
     await page.locator('#search').fill('Game 1047');assert.equal(await page.locator('#gameGrid .game-card').count(),1);assert.equal(await page.locator('#gameGrid .game-card strong').textContent(),'NES Game 1047');
     await page.locator('#recommendGames').click();assert.equal(await page.locator('#recommendConsole').inputValue(),'nes');
-    await page.locator('#recommendPrompt').fill('Two player games');await page.locator('#recommendToken').fill('fixture-token-01234567890123456789');
+    await page.locator('#recommendPrompt').fill('Two player games');assert.equal(await page.locator('#recommendToken').count(),0);
     await page.locator('#recommendSubmit').click();assert.equal(calls,0,'no AI calls before adult consent');
     await page.locator('#recommendConsent').check();await page.locator('#recommendSubmit').click();
-    await page.waitForFunction(()=>document.querySelector('#recommendResults .recommend-result'));assert.match(await page.locator('#recommendStatus').textContent(),/1min.AI/);
-    assert.equal(calls,1);assert.equal(await page.locator('#recommendResults strong').textContent(),'NES Game 1');
-    await page.locator('[data-close="recommendationsOverlay"]').click();assert.equal(await page.locator('#recommendToken').inputValue(),'');
+    await page.waitForFunction(()=>document.querySelector('#recommendStatus').textContent.includes('temporarily unavailable'));assert.equal(await page.locator('#recommendResults .recommend-result').count(),0);
+    unavailable=false;await page.locator('#recommendConsent').check();await page.locator('#recommendSubmit').click();
+    await page.waitForFunction(()=>document.querySelector('#recommendResults .recommend-result'));assert.match(await page.locator('#recommendStatus').textContent(),/OpenRouter Free/);
+    assert.equal(calls,2);assert.equal(await page.locator('#recommendResults strong').textContent(),'NES Game 1');
+    await page.locator('[data-close="recommendationsOverlay"]').click();assert.equal(await page.locator('#recommendToken').count(),0);
     await page.locator('#gameGrid .game-card').click();await page.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='NES Game 1047');await page.locator('#startGame').click();
     await page.locator('#menuOverlay').waitFor({state:'hidden'});
     assert(await page.locator('#dpad').isVisible());assert(await page.locator('#stick').isHidden(),'NES does not substitute an analog stick for its D-pad');
@@ -254,11 +260,11 @@ try{
     assert.equal(await page.locator('#recentGames .recent-game strong').textContent(),'NES Game 1047');
     await page.locator('#recentGames .recent-game').click();await page.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='NES Game 1047');await page.locator('#closeMenu').click();
     await page.locator('#recommendGames').click();await page.evaluate(()=>{Object.defineProperty(navigator,'onLine',{configurable:true,value:false});window.dispatchEvent(new Event('offline'));});
-    assert(await page.locator('#recommendationsOverlay').isHidden());assert(await page.locator('#recommendGames').isDisabled());assert.equal(calls,1);
+    assert(await page.locator('#recommendationsOverlay').isHidden());assert(await page.locator('#recommendGames').isDisabled());assert.equal(calls,2);
     await context.close();console.log('PASS 3,044 private game list, phone row geometry, A-Z, pagination, console and name filter, scoped AI payload, consent, digital touch input, recent R2 reopen, and offline gate');
   }
   }
-  for(const viewport of [{width:390,height:844},{width:740,height:360}]){
+  if(!process.argv.includes('--recommend-only'))for(const viewport of [{width:390,height:844},{width:740,height:360}]){
     const context=await browser.newContext({viewport,hasTouch:true});
     await context.route('**/retro/netplay.mjs',route=>route.fulfill({contentType:'text/javascript',body:netplayFixture}));
     await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
@@ -315,5 +321,5 @@ try{
     assert.equal(await page.evaluate(async()=>{const{RetroLibrary}=await import('/retro/library.mjs');const saved=await new RetroLibrary().getSave(__guestGame,__guestGame.core,'ram');return Array.from(saved.data).join(',');}),'55,66,77','existing personal save survives the guest session');
     await context.close();console.log('PASS synchronized fallback UI '+viewport.width+'×'+viewport.height+': mode switch, host state preservation, settings/cheat guards, ROM mismatch, guest save isolation, and compact layout');
   }
-  assert.deepEqual(errors,[],'No unexpected UI errors');if(!process.argv.includes('--sync-only'))console.log(`PASS Retro app UI fixtures at ${results.join(', ')}: local file, favorites/search/filter, independent controller seats, cheats, database import, backup-failure preservation, native saves, guest authority, overflow, Home; Nearby/native-archive/offline guards make zero public requests; authenticated dynamic transport changes cancel downloads and guests while preserving host local play`);
+  assert.deepEqual(errors,[],'No unexpected UI errors');if(!process.argv.includes('--sync-only')&&!process.argv.includes('--recommend-only'))console.log(`PASS Retro app UI fixtures at ${results.join(', ')}: local file, favorites/search/filter, independent controller seats, cheats, database import, backup-failure preservation, native saves, guest authority, overflow, Home; Nearby/native-archive/offline guards make zero public requests; authenticated dynamic transport changes cancel downloads and guests while preserving host local play`);
 }finally{await browser.close();await fixture.close();}
