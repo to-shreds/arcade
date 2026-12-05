@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'chat-room/**'
+      - 'sw.js'
+      - 'tools/test-chat-browser.mjs'
       - 'multiplayer/models/generic-room-model.js'
       - 'cloudflare/chess-worker/**'
       - '.github/workflows/chat-v2-check.yml'
@@ -20,7 +22,7 @@ jobs:
           node-version: 22
       - run: npm ci
         working-directory: cloudflare/chess-worker
-      - run: node --test cloudflare/chess-worker/test/chat-game-bot.test.js cloudflare/chess-worker/test/chat-v2.test.js cloudflare/chess-worker/test/socket-presence.test.js cloudflare/chess-worker/test/chat-frontend.test.js cloudflare/chess-worker/test/chat-images.test.js cloudflare/chess-worker/test/generic-room-model.test.js multiplayer/nearby-room-service.test.js
+      - run: node --test cloudflare/chess-worker/test/chat-push.test.js cloudflare/chess-worker/test/chat-game-bot.test.js cloudflare/chess-worker/test/chat-v2.test.js cloudflare/chess-worker/test/socket-presence.test.js cloudflare/chess-worker/test/chat-frontend.test.js cloudflare/chess-worker/test/chat-images.test.js cloudflare/chess-worker/test/generic-room-model.test.js multiplayer/nearby-room-service.test.js
       - run: npm test
         working-directory: cloudflare/chess-worker
       - run: node tools/test-offline-runtime.mjs

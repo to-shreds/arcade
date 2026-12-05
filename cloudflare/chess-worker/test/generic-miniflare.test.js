@@ -363,3 +363,16 @@ test("chat does not stale gameplay versions and last-member leave is stale-safe 
   });
   assert.equal(lateJoinResponse.status, 410);
 });
+
+test("public push key is stable and room subscriptions are authenticated in actual Durable Object",async(t)=>{
+ const mf=createMiniflare();t.after(()=>mf.dispose());
+ const req=(path,body,token)=>mf.dispatchFetch("http://worker"+path,{method:body===undefined?"GET":"POST",headers:headers(token),...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const key=await (await req("/api/arcade/push-key")).json(),again=await(await req("/api/arcade/push-key")).json();
+ assert.equal(key.ok,true);assert.equal(key.publicKey,again.publicKey);assert.equal(typeof key.publicKey,"string");assert.equal(key.privateJwk,undefined);
+ const host=await(await req("/api/arcade/rooms",{game:"chat",username:"Push host",cloudChat:true})).json();
+ const path="/api/arcade/rooms/"+host.code+"/push",sub={endpoint:"https://fcm.googleapis.com/fcm/send/integration-test-only",keys:{p256dh:"BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvTBHm4bjyPjs7Vd8pZGH6SRpkNtoIAiw4",auth:"BTBZMqHH6r4Tts7J_aSIgg"}};
+ const denied=await req(path,{op:"subscribe",subscription:sub},"not-a-member");assert.equal(denied.status,401);
+ const registered=await req(path,{op:"subscribe",subscription:sub},host.token);const data=await registered.json();assert.equal(registered.status,200,JSON.stringify(data));assert.equal(data.enabled,true);
+ const status=await(await req(path,{op:"status",endpoint:sub.endpoint},host.token)).json();assert.equal(status.enabled,true);
+ const removed=await(await req(path,{op:"remove",endpoint:sub.endpoint},host.token)).json();assert.equal(removed.enabled,false);
+});
