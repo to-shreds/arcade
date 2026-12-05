@@ -376,3 +376,30 @@ test("public push key is stable and room subscriptions are authenticated in actu
  const status=await(await req(path,{op:"status",endpoint:sub.endpoint},host.token)).json();assert.equal(status.enabled,true);
  const removed=await(await req(path,{op:"remove",endpoint:sub.endpoint},host.token)).json();assert.equal(removed.enabled,false);
 });
+
+test("authenticated chat summary counts retained unread messages without joining or exposing content",async(t)=>{
+ const mf=createMiniflare();t.after(()=>mf.dispose());
+ const request=(path,body,token)=>mf.dispatchFetch("http://worker"+path,{method:body===undefined?"GET":"POST",headers:headers(token),...(body===undefined?{}:{body:JSON.stringify(body)})});
+ const host=await(await request("/api/arcade/rooms",{game:"chat",username:"Host",chatProtocol:2})).json();
+ const root="/api/arcade/rooms/"+host.code;
+ const guest=await(await request(root+"/join",{username:"Guest"})).json();
+ const summary=async user=>(await(await request(root+"/chat-summary",undefined,user.token)).json());
+ const denied=await request(root+"/chat-summary",undefined,"invalid-token");assert.equal(denied.status,401);
+ const initial=await summary(guest);assert.deepEqual(initial,{ok:true,code:host.code,playerId:guest.playerId,title:"Arcade Chat",unread:0,latestIncoming:0,readThrough:0});
+ const sent=await(await request(root+"/actions",{type:"chat",text:"private message"},host.token)).json();
+ const after=await summary(guest);assert.equal(after.unread,1);assert.equal(after.latestIncoming,1);assert.equal(JSON.stringify(after).includes("private message"),false);
+ assert.equal((await summary(host)).unread,0);
+ const read=await request(root+"/actions",{type:"chat-read",messageId:sent.room.chat.at(-1).id},guest.token);assert.equal(read.status,200);
+ assert.equal((await summary(guest)).unread,0);assert.equal((await summary(guest)).latestIncoming,1);
+ await new Promise(resolve=>setTimeout(resolve,180));
+ const second=await(await request(root+"/actions",{type:"chat",text:"another secret"},host.token)).json();assert.equal((await summary(guest)).unread,1);
+ await new Promise(resolve=>setTimeout(resolve,180));
+ const deleted=await request(root+"/actions",{type:"chat-delete",messageId:second.room.chat.at(-1).id},host.token);assert.equal(deleted.status,200);
+ assert.equal((await summary(guest)).unread,0);
+ const state=await(await request(root+"/state",undefined,host.token)).json();assert.ok(Object.values(state.room.presence).every(v=>!v));
+ await new Promise(resolve=>setTimeout(resolve,180));
+ const kick=await request(root+"/actions",{type:"chat-kick",playerId:guest.playerId},host.token);assert.equal(kick.status,200);
+ assert.equal((await request(root+"/chat-summary",undefined,guest.token)).status,401);
+ const legacy=await(await request("/api/arcade/rooms",{game:"chat",username:"Legacy",maxPlayers:2})).json();
+ assert.equal((await request("/api/arcade/rooms/"+legacy.code+"/chat-summary",undefined,legacy.token)).status,409);
+});
