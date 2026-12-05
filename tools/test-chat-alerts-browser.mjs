@@ -18,7 +18,7 @@ async function room(name){
  return {host,guest,path:"/api/arcade/rooms/"+host.code}
 }
 try{
- for(let n=0;n<100;n++){try{if((await fetch(origin)).ok)break}catch{}if(fixture.exitCode!==null||n===99)throw Error("Fixture failed");await wait(100)}
+ for(let n=0;n<100;n++){try{if((await fetch(origin+"/index.html")).ok)break}catch{}if(fixture.exitCode!==null||n===99)throw Error("Fixture failed");await wait(100)}
  const one=await room("One"),two=await room("Two");
  const memberships=[{code:one.guest.code,token:one.guest.token,transport:"cloudflare",title:"Room One"},{code:two.guest.code,token:two.guest.token,transport:"cloudflare",title:"Room Two"},{code:"NEAR23",token:"n".repeat(32),transport:"nearby"}];
  browser=await chromium.launch(browserLaunchOptions);
@@ -45,7 +45,7 @@ try{
  },{memberships,remote,api});
  const page=await context.newPage();page.setDefaultTimeout(25000);
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
- stage="iPhone setup prompt";await page.goto(origin);
+ stage="iPhone setup prompt";await page.goto(origin+"/index.html");
  await page.waitForFunction(()=>window.ArcadeShell&&document.querySelector('.card[data-arcade-folder="chat-room"]'));
  await page.waitForFunction(()=>document.querySelector("#arcadeChatBanner")?.textContent.includes("Get iPhone alerts")&&!document.querySelector("#arcadeChatBanner").hidden);
  await page.locator("#arcadeChatBanner .arcade-chat-banner-action").click();
