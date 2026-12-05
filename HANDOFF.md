@@ -1,6 +1,8 @@
-# Arcade Chat v2 candidate (2026-12-05)
+# Arcade Chat v2 first release (2026-12-05)
 
-Owner approved the full five-phase expansion. PR 29 is a partial implementation, not a production release. Preserve Tank Tactics and existing Nearby/game rooms. See [scope and continuation](docs/arcade-chat-v2.md). Syntax and isolated model smoke checks passed, not full CI or real browser validation. Actual closed-app push, global integration and permanent identities/history remain incomplete. No paid service or APK update.
+PR 29 merged at ecccc85fab0b60e9790212b15a839fb0affe4500; the runtime tree matches the tested candidate 5357373887f9145249c2a06c643627d8b386ad20. GitHub Pages and Cloudflare Worker deployment workflows succeeded. Snapshot 2.15.0-tanks-chat-v2.3 preserves the concurrent Tank Tactics release. Focused CI passed 51 tests, offline manifest validation, and real two-client Chromium chat tests at desktop, mobile, narrow and landscape sizes. The shared Worker/transport model suite passed; the broader Nearby browser run timed out during initial WebRTC pairing, before room logic. Production Chat readback and physical device tests remain outstanding.
+
+New Internet rooms opt into v2; legacy/Nearby/game rooms retain their old limits and transport. New rooms have no fixed participant cap, but bounded persistence (1 MiB) and recent history (100 messages/48 KiB). Use Rooms to switch without leaving membership. Emoji keyboard, typing, validated message styles, reactions, replies, owner edits/deletion, read counts, host controls, room switching/search, quick messages, drawing, browser speech and active-page notifications are deployed. True closed-app push, permanent cross-device identities/history, full direct messaging, voice messages and global Arcade integrations are unfinished. No paid service or APK change. See [scope and continuation](docs/arcade-chat-v2.md). Next: production/device checks, storage and identity architecture, true push and remaining approved scope.
 
 # Tank Tactics solo and usability (2026-12-05)
 
