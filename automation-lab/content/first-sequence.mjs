@@ -1,5 +1,5 @@
 import { b, challenge, project } from './kit.mjs';
-import { checkSequence, lamp, observedSteps, panel, sceneChanges, show, start, visible, wait } from './first-tools.mjs';
+import { checkSequence, lamp, observedSteps, panel, sceneChanges, show, start, startingProps, visible, wait } from './first-tools.mjs';
 
 export const sequenceChallenges = [
   challenge(1, 'First message',
@@ -76,7 +76,8 @@ export const sequenceChallenges = [
       scene.wait(30000);
       visible(t, scene, 'rover', 'Rover');
       const stops = ['0, 0', '2, 0', '2, 2', '1, 2'];
-      let next = 0;
+      const origin = startingProps(scene, 'rover');
+      let next = origin.x === 0 && origin.y === 0 ? 1 : 0;
       for (const { value } of sceneChanges(scene, 'rover', props => props.visible ? props.x + ', ' + props.y : null)) {
         if (value === stops[next]) next++;
         if (next === stops.length) break;

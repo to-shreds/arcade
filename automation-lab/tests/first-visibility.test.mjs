@@ -101,6 +101,10 @@ test('Moves and reveals at the same time are observed in instruction order', () 
       position(1, 2)];
   }
   for (const reveal of [true, false]) check(5, reveal, p => { p.workflows[0].blocks = route(reveal); });
+  check(5, true, p => {
+    p.objects.find(o => o.id === 'rover').props.visible = false;
+    p.workflows[0].blocks = route(true);
+  });
   const p = firstChallenges[4].solution();
   p.workflows[0].blocks = route(true);
   const result = verify({ cases: [t => {

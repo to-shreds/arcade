@@ -12,7 +12,7 @@ export const panel = () => ['panel', 'Message', 'text'];
 export const numberDisplay = (initial = 0) => ['screen', 'Number', 'number', { value: initial }];
 export const lamp = (name = 'Light', props = {}) => ['lamp', name, 'light', props];
 
-function startingProps(scene, role) {
+export function startingProps(scene, role) {
   const object = scene.runtime.project.objects.find(object => (object.role ?? object.id) === role);
   if (!object) throw new Error('Restore the starting playground object “' + role + '”.');
   return object.props;
