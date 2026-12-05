@@ -27,5 +27,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tools/test-ai-setup-browser.mjs
       - run: node tools/test-retro-app-browser.mjs --recommend-only
+      - run: npm ci --prefix cloudflare/chess-worker
       - run: node tools/test-chat-browser.mjs
       - run: node tools/test-offline-runtime.mjs
