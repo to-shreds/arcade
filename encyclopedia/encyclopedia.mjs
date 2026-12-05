@@ -75,7 +75,9 @@ async function dailyFact(count) {
   const article = await library.getArticle(card.id);
   if (!article) return '';
   const fact = article.fact || article.facts?.[0] || article.answer.match(/^.*?[.!?](?=\s|$)/)?.[0] || article.answer;
-  const feature = section('Fact of the day', el('p', '', fact), button(`Explore ${article.title}`, () => openArticle(article.id)));
+  const { speak, stop, feedback } = listen(fact, { label: 'Read this fact', stopLabel: 'Stop fact' });
+  const feature = section('Fact of the day', el('p', '', fact),
+    el('div', 'reference-actions', button(`Explore ${article.title}`, () => openArticle(article.id)), speak, stop), feedback);
   feature.classList.add('reference-fact');
   return feature;
 }

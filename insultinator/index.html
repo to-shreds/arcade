@@ -320,6 +320,7 @@
     }
     @media (max-width: 760px){ .modeGrid{grid-template-columns:1fr} }
     .modeCard{
+      color:inherit;font:inherit;text-align:left;
       border:1px solid rgba(255,255,255,.16);
       border-radius:24px;
       background:rgba(255,255,255,.05);
@@ -328,6 +329,8 @@
       transition:transform .08s ease,border-color .15s ease,background .15s ease;
       box-shadow:0 14px 40px rgba(0,0,0,.30);
     }
+    .modeCard span{display:block}
+    .modeCard:focus-visible{outline:2px solid #7cf7ff;outline-offset:3px}
     .modeCard:hover{border-color:rgba(124,247,255,.42)}
     .modeCard:active{transform:translateY(1px) scale(.995)}
     .modeCard.nice{
@@ -345,7 +348,7 @@
     .modeTitle{font-size:24px;font-weight:1000}
     .modeDesc{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.35}
     .modeExamples{margin-top:12px;font-size:14px;line-height:1.45}
-    .modeExamples div + div{margin-top:8px}
+    .modeExamples span + span{margin-top:8px}
   </style>
 
 <style id="arcadeHomeLinkStyle">
@@ -644,7 +647,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         </div>
         <div class="bd">
           <div class="bigbox">
-            <p class="insult" id="insultText">Tap Generate.</p>
+            <p class="insult" id="insultText" role="status">Tap Generate.</p>
             <div class="split">
               <button class="btn" id="btnCopy">Copy</button>
               <button class="btn" id="btnStar">Star</button>
@@ -672,29 +675,29 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
   <div class="toast" id="toast">Copied.</div>
 
-  <div class="front" id="front">
+  <div class="front" id="front" role="group" aria-labelledby="frontTitle">
     <div class="frontCard">
       <div class="frontHeader">
-        <div class="frontTitle">Choose a Mode</div>
+        <div class="frontTitle" id="frontTitle">Choose a Mode</div>
         <div class="mini" style="margin-top:6px">Choose silly compliments or silly insults.</div>
       </div>
       <div class="modeGrid">
-        <div class="modeCard nice" id="pickNice">
-          <div class="modeTitle">Nice Mode</div>
-          <div class="modeDesc">Silly compliments.</div>
-          <div class="modeExamples">
-            <div>“Logan is basically a marshmallow parade.”</div>
-            <div>“You are basically a cupcake comet.”</div>
-          </div>
-        </div>
-        <div class="modeCard mean" id="pickMean">
-          <div class="modeTitle">Mean Mode</div>
-          <div class="modeDesc">Goofy insults without nasty words.</div>
-          <div class="modeExamples">
-            <div>“Logan is a wobbly pancake with opinions.”</div>
-            <div>“Why are you acting like a confused banana?”</div>
-          </div>
-        </div>
+        <button type="button" class="modeCard nice" id="pickNice">
+          <span class="modeTitle">Nice Mode</span>
+          <span class="modeDesc">Silly compliments.</span>
+          <span class="modeExamples">
+            <span>“Logan is basically a marshmallow parade.”</span>
+            <span>“You are basically a cupcake comet.”</span>
+          </span>
+        </button>
+        <button type="button" class="modeCard mean" id="pickMean">
+          <span class="modeTitle">Mean Mode</span>
+          <span class="modeDesc">Goofy insults without nasty words.</span>
+          <span class="modeExamples">
+            <span>“Logan is a wobbly pancake with opinions.”</span>
+            <span>“Why are you acting like a confused banana?”</span>
+          </span>
+        </button>
       </div>
     </div>
   </div>
@@ -1031,11 +1034,16 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     }
 
     function showFront(){
+      $(".wrap").inert = true;
       $("#front").classList.add("show");
+      $("#pickNice").focus({preventScroll:true});
     }
 
     function hideFront(){
+      const wasOpen = $("#front").classList.contains("show");
       $("#front").classList.remove("show");
+      $(".wrap").inert = false;
+      if(wasOpen) $("#btnGenerate").focus({preventScroll:true});
     }
 
     function updateTargetLabel(){
@@ -1266,7 +1274,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     updateTargetLabel();
     updateModeLabel();
     renderHistory();
-    showFront();
+    if(state.settings.mode) hideFront(); else showFront();
   })();
   </script>
 

@@ -1,3 +1,11 @@
+# Arcade usability and downloads (2026-12-05)
+
+The usability snapshot `2.15.0-usability.1` is based on the published ParaLLEl release. It reviews 56 enabled entries and the disabled Backyard Baseball entry. Home search, load recovery, mobile navigation, and the Settings ZIP action are covered alongside 51 activity fixes. The [activity review](docs/arcade-usability-review.md) records the findings in catalog order.
+
+Use **Arcade Settings → Download Arcade files** for the current source ZIP. Android wrappers offer a copyable link for use in a browser. The separately packaged web runtime includes `START-HERE.txt` for serving the extracted files locally. Build with `python3 tools/package-web-release.py --output <zip>`. Keep the download archive outside the runtime manifest. Its version, integrity, deployment, and download links belong in ProjectStatus.
+
+The offline runtime is 598 verified files and 36,945,817 bytes. Preserve the existing APK, private storage, saved-game formats, network authority, and the N64 core default. Physical phones and tablets, live room use, private storage access, and TV playback with a real account remain outside the local browser checks. See [ProjectStatus](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/STATUS.md) for publication and verification details.
+
 # ParaLLEl N64 default and adaptive streaming published (2026-12-04)
 
 [PR 25](https://github.com/to-shreds/arcade/pull/25) merged at `b6a86636562ad03f46d241cbdf647a68ab487594`. Both default selectors verified on main; the merged tree exactly matches tested candidate `010580cf26b0c205752804e3982fa3838ccd423a`. [GitHub Pages deployment](https://github.com/to-shreds/arcade/actions/runs/47443323355) completed successfully. Manifest `2.15.0-parallel-adaptive.1` contains 597 files and 36,184,058 bytes; service worker marker `2026-12-02-parallel-adaptive-v1`. Direct live byte-for-byte readback and physical-device acceptance not yet verified.

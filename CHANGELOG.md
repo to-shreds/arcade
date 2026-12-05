@@ -1,3 +1,14 @@
+# 2.15.0 usability update
+
+- Made Home search more forgiving, added one-tap filter recovery, and left a
+  visible Home action while an activity opens or shows a load error.
+- Reviewed first-use controls across the catalog. Fixed touch, keyboard,
+  responsive layout, undo, timing, and first-move issues where reproduced.
+- Added local question and answer narration to Young Kid Trivia for devices
+  without a working speech voice.
+- Added a ZIP download in Arcade Settings. The web package includes the
+  activity review and instructions for opening the extracted files.
+
 # 2.15.0
 
 - Added Retro Gaming Center with an automatically indexed GitHub ROM folder,

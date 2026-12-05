@@ -267,7 +267,7 @@ export function setQuery(value) {
   if (queryInput.value !== value) queryInput.value = value;
 }
 
-export function listen(text, { label = 'Read aloud', status } = {}) {
+export function listen(text, { label = 'Read aloud', stopLabel = 'Stop', status } = {}) {
   const feedback = status || el('p', 'reference-status');
   feedback.setAttribute('role', 'status');
   const speak = button(label, () => {
@@ -285,7 +285,7 @@ export function listen(text, { label = 'Read aloud', status } = {}) {
     speak.disabled = speaking;
     stop.disabled = !speaking;
   });
-  const stop = button('Stop', () => window.ArcadeSpeech?.cancel());
+  const stop = button(stopLabel, () => window.ArcadeSpeech?.cancel());
   stop.disabled = true;
   function finish(error) {
     speak.disabled = false;

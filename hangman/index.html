@@ -7,7 +7,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Arcade</title>
+    <title>Arcade - Hangman</title>
     <style>
         
         body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; font-family: 'Segoe UI', system-ui, sans-serif; background: #111; color: white; touch-action: none; }
@@ -428,6 +428,7 @@
             display:flex; justify-content:center; align-items:center;
             cursor:pointer; transition: transform 0.1s, background 0.2s;
         }
+        #g-hangman button.key { font-size:22px; padding:0; border-bottom:4px solid #222; }
         #g-hangman .key:active { transform: translateY(2px); border-bottom-width: 2px; }
         #g-hangman .key.correct { background: #28a745; border-color: #1e7e34; opacity: 0.3; pointer-events:none; }
         #g-hangman .key.wrong { background: #dc3545; border-color: #a71d2a; opacity: 0.3; pointer-events:none; }
@@ -1474,7 +1475,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <canvas id="gallows" width="300" height="250"></canvas>
             <canvas id="hm-confetti-canvas"></canvas>
             <div id="word-display">_ _ _ _ _ _</div>
-            <div id="hint-box">???</div>
+            <div id="hint-box" role="status">???</div>
             <div class="controls">
                 <button class="btn-hint" id="hm-undo" onclick="HangmanGame.undo()" disabled><span>↶</span> Undo</button>
                 <button class="btn-hint" id="hm-clue" onclick="HangmanGame.showHint()"><span>❓</span> Clue</button>
@@ -1489,6 +1490,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <div style="margin-top:14px; display:flex; flex-direction:column; gap:10px; align-items:center;">
                 <button class="cat-btn" style="background:linear-gradient(135deg,#00e5ff,#7c4dff); width:min(340px, 92vw);" onclick="HangmanGame.startRandom()">🎲 Random Word</button>
                 <button class="cat-btn" style="background:#444; width:min(340px, 92vw);" onclick="HangmanGame.loadGame()">Load Saved Game</button>
+                <div id="hm-start-status" role="status" hidden></div>
                 <div style="color:#aaa; font-size:13px; max-width:340px; text-align:center;">Category is picked automatically and shown at the top while you play.</div>
             </div>
             <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; justify-content:center; max-width:360px;">
@@ -1503,7 +1505,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                 Best streak: <span id="hm-best-streak" style="color:#ffd700; font-family:monospace;">0</span>
             </div>
 
-<div style="margin-top:20px"><button class="btn-blue" onclick="HangmanGame.setupCustom()">PvP Mode</button></div>
+<div style="margin-top:20px"><button class="btn-blue" onclick="HangmanGame.setupCustom()">Play with a friend</button></div>
         </div>
         <div id="msg-overlay" class="overlay" style="display:none">
             <h1 id="msg-title">YOU WIN!</h1>
@@ -1511,12 +1513,13 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <button class="btn-green" onclick="HangmanGame.openMenu()">Play Again</button>
         </div>
         <div id="custom-overlay" class="overlay" style="display:none">
-            <h1>PvP Mode</h1>
+            <h1>Play with a friend</h1>
             <div class="input-group">
-                <label style="color:#aaa">1. Secret Word (6-8 chars):</label>
-                <input type="text" id="custom-word" class="custom-field" maxlength="8" placeholder="e.g., MYSTERY">
-                <label style="color:#aaa">2. Riddle (Optional):</label>
-                <input type="text" id="custom-clue" class="custom-field" style="text-transform:none;" maxlength="50" placeholder="e.g. You build blocks here">
+                <label for="custom-word" style="color:#eee">Secret word (2–8 letters)</label>
+                <input type="password" id="custom-word" class="custom-field" maxlength="8" placeholder="e.g., MYSTERY" autocomplete="off" spellcheck="false" aria-describedby="custom-status">
+                <label for="custom-clue" style="color:#eee">Clue (optional)</label>
+                <input type="text" id="custom-clue" class="custom-field" style="text-transform:none;" maxlength="50" placeholder="e.g., You build blocks here">
+                <p id="custom-status" role="status"></p>
             </div>
             <div style="display:flex; gap:15px; margin-top:10px;">
                 <button class="cat-btn" style="background:#555; padding:10px 20px;" onclick="HangmanGame.openMenu()">Cancel</button>
@@ -2254,10 +2257,16 @@ function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
             kbDiv.innerHTML = "";
             for(let i=65; i<=90; i++){
                 let char = String.fromCharCode(i);
-                let btn = document.createElement('div');
+                const btn = document.createElement('button');
+                btn.type = 'button';
                 btn.className = "key"; btn.textContent = char; btn.id = "key-" + char;
                 btn.setAttribute('role', 'button');
-                btn.onpointerdown = (e) => { e.preventDefault(); handleGuess(char); };
+                btn.onpointerdown = (event) => {
+                    if(event.button !== 0) return;
+                    event.preventDefault();
+                    handleGuess(char);
+                };
+                btn.onclick = (event) => { if(event.detail === 0) handleGuess(char); };
                 kbDiv.appendChild(btn);
             }
         }
@@ -2431,26 +2440,36 @@ function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
             }
         }
 
+        function showLoadStatus(message){
+            if(document.getElementById('start-overlay').style.display === 'flex'){
+                const status = document.getElementById('hm-start-status');
+                status.textContent = message;
+                status.hidden = false;
+            }else{
+                hintBox.textContent = message;
+                hintBox.style.visibility = 'visible';
+            }
+        }
+
         function loadGame(){
             if(window.ArcadeSave && ArcadeSave.hasSave()) return ArcadeSave.load();
             try{
                 const raw = localStorage.getItem(SAVE_KEY);
                 if(!raw){
-                    hintBox.textContent = 'No saved hangman game found.';
-                    hintBox.style.visibility = 'visible';
+                    showLoadStatus('No saved game yet.');
                     return;
                 }
                 restoreState(JSON.parse(raw));
                 if(window.ArcadeSave) ArcadeSave.touch(0);
             }catch(e){
                 try{ localStorage.removeItem(SAVE_KEY); }catch(_e){}
-                hintBox.textContent = 'Load failed. The saved hangman game could not be read.';
-                hintBox.style.visibility = 'visible';
+                showLoadStatus('The saved game could not be opened.');
             }
         }
 
         function openMenu(){
             document.getElementById('start-overlay').style.display = 'flex';
+            document.getElementById('hm-start-status').hidden = true;
             document.getElementById('msg-overlay').style.display = 'none';
             document.getElementById('custom-overlay').style.display = 'none';
             try{ document.getElementById('hm-streak').textContent = `🔥 ${streak}`; }catch(e){}
@@ -2490,14 +2509,23 @@ function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
 
         function setupCustom(){
             document.getElementById('custom-overlay').style.display = 'flex';
-            document.getElementById('custom-word').value = ""; document.getElementById('custom-clue').value = "";
+            const word = document.getElementById('custom-word');
+            word.value = "";
+            document.getElementById('custom-clue').value = "";
+            document.getElementById('custom-status').textContent = "";
+            word.focus();
         }
-        
+
         function startCustom(){
-            let w = document.getElementById('custom-word').value.trim().toUpperCase().replace(/[^A-Z]/g, '');
-            let c = document.getElementById('custom-clue').value.trim();
-            if(w.length < 2) return alert("Word too short!");
-            if(c.length === 0) c = "No clue provided.";
+            const word = document.getElementById('custom-word');
+            const w = word.value.trim().toUpperCase();
+            if(!/^[A-Z]{2,8}$/.test(w)){
+                document.getElementById('custom-status').textContent = "Enter 2–8 letters without spaces.";
+                word.focus();
+                return;
+            }
+            const c = document.getElementById('custom-clue').value.trim() || "No clue provided.";
+            word.value = "";
             currentCategory = "PVP MODE";
             catDisplay.textContent = "PVP MODE";
             newGame({w:w, c:c});
@@ -2590,6 +2618,11 @@ function vibrate(ms){ if(navigator.vibrate) navigator.vibrate(ms); }
         window.HangmanSharedAdapter={capture:captureSharedHangman,restore:restoreSharedHangman,startFresh};
 
         initKeyboard();
+        document.addEventListener('keydown', event => {
+            if(event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented) return;
+            if(event.target.closest?.('input,textarea,select,[contenteditable]')) return;
+            if(/^[a-z]$/i.test(event.key)) handleGuess(event.key.toUpperCase());
+        });
         try{
             if(catDisplay){
                 catDisplay.addEventListener('keydown', (e)=>{

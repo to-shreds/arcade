@@ -135,10 +135,20 @@ function syncVideo(){
 function choose(id){mutate(()=>{window.ArcadeSpeech?.cancel();trolley=chooseTrolley(trolley,id);});$('trolleyOutcome').scrollIntoView({block:'nearest',behavior:'smooth'});}
 function doSend(id){mutate(()=>{if(E.sendTrain(level,rail,id)){paused=false;selected=id;}});}
 function routeHint(){mutate(()=>{const path=E.routeToTask(level,rail,selected);if(path){selectedNode=path.find(n=>level.map.nodes[n].kind==='junction')||selectedNode;rail.events.push({time:rail.time,message:'Route set to the next station. Check other engines before sending!'});rail.events=rail.events.slice(-8);}else{rail.events.push({time:rail.time,message:'Wait for the engine to stop. A parked engine may be blocking that route.'});rail.events=rail.events.slice(-8);}});}
-function openHelp(){helpReturn=menuOpen;helpOpen=true;menuOpen=false;pauseVideo();render();}
+function openHelp(){helpReturn=menuOpen;helpOpen=true;menuOpen=false;pauseVideo();render();$('closeHelpBtn').focus();}
+function closeHelp(){helpOpen=false;menuOpen=helpReturn;render();$(helpReturn?'menuHowBtn':'howBtn').focus();touch();}
 function openMenu(){window.ArcadeSpeech?.cancel();menuOpen=true;pauseVideo();render();$('resumeBtn').focus();touch();}
 function nextJob(){if(endless){endlessIndex++;setupLevel();}else if(levelIndex<27){levelIndex++;setupLevel();}else{startJob(0,true);return;}render();touch();}
-$('campaignBtn').onclick=()=>mutate(()=>{show('jobsPanel',true);$('jobsPanel').scrollIntoView({block:'nearest',behavior:'smooth'});});
+$('campaignBtn').onclick=()=>{
+  if(spectator)return;
+  const open=$('jobsPanel').hidden;
+  show('jobsPanel',open);
+  $('campaignBtn').setAttribute('aria-expanded',String(open));
+  if(open){
+    const next=progress.stars.findIndex(stars=>!stars);
+    $('job-'+(next<0?0:next)).focus();
+  }
+};
 $('jobsGrid').onclick=e=>{const b=e.target.closest('[data-job]');if(b)startJob(Number(b.dataset.job));};
 $('endlessBtn').onclick=()=>startJob(0,true);$('trolleyBtn').onclick=startTrolley;
 for(const id of ['homeBtn','startHomeBtn','menuHomeBtn'])$(id).onclick=()=>window.ArcadeSave.goHome();
@@ -146,7 +156,7 @@ $('menuBtn').onclick=()=>{if(menuOpen){menuOpen=false;render();touch();}else ope
 $('saveBtn').onclick=async()=>{const ok=await window.ArcadeSave.saveNow();text('saveMessage',ok?'Saved.':'Saving is unavailable in this browser or shared session.');};
 $('loadBtn').onclick=async()=>{const ok=await window.ArcadeSave.load();text('saveMessage',ok?'Saved railway restored.':'No usable saved railway is available.');};
 $('modeBtn').onclick=modes;$('trolleyHomeBtn').onclick=modes;$('resultModesBtn').onclick=modes;
-$('howBtn').onclick=openHelp;$('menuHowBtn').onclick=openHelp;$('closeHelpBtn').onclick=()=>{helpOpen=false;menuOpen=helpReturn;render();touch();};
+$('howBtn').onclick=openHelp;$('menuHowBtn').onclick=openHelp;$('closeHelpBtn').onclick=closeHelp;
 $('pauseBtn').onclick=()=>mutate(()=>{paused=!paused;if(!paused&&rail.status==='ready')rail.status='running';});
 $('speedBtn').onclick=()=>mutate(()=>{slow=!slow;});$('previewBtn').onclick=()=>mutate(()=>{preview=!preview;});
 $('trainCards').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.send)doSend(b.dataset.send);if(b.dataset.brake)mutate(()=>E.brakeTrain(rail,b.dataset.brake));if(b.dataset.select)mutate(()=>{selected=b.dataset.select;const t=rail.trains.find(t=>t.id===selected);selectedNode=level.map.nodes[t.node].kind==='junction'?t.node:level.map.nodes[t.node].links[0];});};
@@ -163,7 +173,7 @@ $('replayCrashBtn').onclick=()=>{if(spectator)return;clipPosition=0;$('crashVide
 $('trolleyReadBtn').onclick=()=>{const scene=getCurrentScenario(trolley);if(!window.ArcadeSpeech?.available()){text('trolleyReadBtn','Voice is unavailable here');return;}const words=trolley.phase==='choice'?[scene.title,scene.story,...scene.facts,...scene.options.map(o=>o.label)].join('. '):trolley.history.at(-1)?.outcome||'Every decision completed.';window.ArcadeSpeech.cancel();window.ArcadeSpeech.speak(words,{rate:.88});};
 $('crashVideo').onended=()=>{clipPosition=$('crashVideo').duration;touch();};
 $('railCanvas').addEventListener('click',e=>{const r=e.currentTarget.getBoundingClientRect(),x=(e.clientX-r.left)*100/r.width,y=(e.clientY-r.top)*100/r.height;let nearest=null,d=7;for(const n of Object.values(level.map.nodes)){if(n.kind!=='junction')continue;const distance=Math.hypot(x-n.x,y-n.y);if(distance<d){nearest=n.id;d=distance;}}if(nearest)mutate(()=>{selectedNode=nearest;});});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(helpOpen){helpOpen=false;menuOpen=helpReturn;render();}else if(menuOpen){menuOpen=false;render();}else openMenu();e.preventDefault();}if(view==='play'&&!menuOpen&&!helpOpen&&!spectator&&!['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName)&&e.code==='Space'){paused=!paused;if(!paused&&rail.status==='ready')rail.status='running';render();touch();e.preventDefault();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(helpOpen){closeHelp();}else if(menuOpen){menuOpen=false;render();}else openMenu();e.preventDefault();}if(view==='play'&&!menuOpen&&!helpOpen&&!spectator&&!['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName)&&e.code==='Space'){paused=!paused;if(!paused&&rail.status==='ready')rail.status='running';render();touch();e.preventDefault();}});
 document.addEventListener('visibilitychange',()=>{lastFrame=0;if(document.hidden)pauseVideo();else if(rail.status==='crashed')syncVideo();});
 window.addEventListener('arcadepause',()=>{if(spectator)return;paused=true;pauseVideo();render();touch();});
 function capture(){return {schema:1,view,mode,levelIndex,endless,endlessSeed,endlessIndex,selected,selectedNode,paused,slow,preview,menuOpen,helpOpen,helpReturn,progress:clone(progress),rail:clone(rail),trolley:clone(trolley),crashDismissed,clipPosition:rail.status==='crashed'&&clipKind?($('crashVideo').currentTime||clipPosition):clipPosition,rewarded};}

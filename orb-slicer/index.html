@@ -1380,6 +1380,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
+<style>#g-orbslicer #orb-ov-btn{min-height:44px}</style>
 </head>
 <body>
 
@@ -1438,7 +1439,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
     <div id="g-orbslicer" class="game-view">
         <button class="back-btn" onclick="goToMenu()">← Menu</button>
-        <canvas id="orb-canvas"></canvas>
+        <canvas id="orb-canvas" aria-label="Swipe across the orbs and avoid bombs"></canvas>
 
         <div class="orb-ui" aria-hidden="true">
             <div class="orb-pill">Score: <span id="orb-score">0</span></div>
@@ -2215,10 +2216,7 @@ const FeedbackSys = (function(){
         ctx.stroke();
         ctx.restore();
 
-        for(let i=bladeTrail.length-1;i>=0;i--){
-            bladeTrail[i].life -= 0.15;
-            if(bladeTrail[i].life <= 0) bladeTrail.splice(i, 1);
-        }
+
     }
 
     function startGame(){
@@ -2286,6 +2284,8 @@ const FeedbackSys = (function(){
     function startLoop(){
         if(active) return;
         active = true;
+        lastFrame = null;
+        carryTime = 0;
         raf = requestAnimationFrame(loop);
     }
 
@@ -2300,9 +2300,7 @@ const FeedbackSys = (function(){
         floatTexts.forEach(t=>t.draw());
     }
 
-    function loop(){
-        if(!active) return;
-
+    function step(){
         if(gameState === 'playing'){
             gameTime++;
             if(gameTime % SPAWN_RAMP_EVERY === 0 && spawnRate > SPAWN_MIN){
@@ -2337,9 +2335,27 @@ const FeedbackSys = (function(){
             if(t.life <= 0) floatTexts.splice(i, 1);
         }
 
+        for(let i=bladeTrail.length-1;i>=0;i--){
+            bladeTrail[i].life -= 0.15;
+            if(bladeTrail[i].life <= 0) bladeTrail.splice(i, 1);
+        }
+    }
+
+    const frameMs = 1000/60;
+    let lastFrame = null;
+    let carryTime = 0;
+    function loop(now){
+        if(!active) return;
+        if(lastFrame !== null && now-lastFrame < 250){
+            carryTime = Math.min(4*frameMs, carryTime + now-lastFrame);
+        }
+        lastFrame = now;
+        while(carryTime >= frameMs){
+            step();
+            carryTime -= frameMs;
+        }
         drawScene();
         drawBlade();
-
         raf = requestAnimationFrame(loop);
     }
 
@@ -2410,6 +2426,7 @@ const FeedbackSys = (function(){
 
     
     function onDown(e){
+        if(pointer.isDown || e.button !== 0) return;
         if(currentGameId !== 'orbslicer') return;
         if(gameState !== 'playing') return;
 
@@ -2445,6 +2462,7 @@ const FeedbackSys = (function(){
         e.preventDefault();
     }
 
+    canvas.addEventListener('lostpointercapture', onUp);
     canvas.addEventListener('pointerdown', onDown, { passive: false });
     canvas.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', onUp, { passive: false });

@@ -128,7 +128,7 @@ const dom = new JSDOM(html, {
 try {
   if (dom.window.document.readyState !== 'complete') await new Promise((resolve) => dom.window.addEventListener('load', resolve, { once: true }));
   await wait(dom.window);
-  const { document, Event } = dom.window;
+  const { document, PointerEvent } = dom.window;
   assert.ok(dom.window.TicTacToe, 'Tic Tac Toe initializes in a browser realm');
   assert.equal(fetches, 0, 'saved room requires an explicit Resume click');
   assert.equal(document.querySelector('#ttt-online-resume').hidden, false);
@@ -153,7 +153,9 @@ try {
   const authoritativeState = clone(server.room.state);
   const stateActionsBefore = server.calls.filter((call) => call.body?.type === 'state').length;
   server.failNextStateBeforeCommit = true;
-  document.querySelectorAll('#ttt-board .ttt-cell')[0].dispatchEvent(new Event('pointerdown', { bubbles: true, cancelable: true }));
+  document.querySelectorAll('#ttt-board .ttt-cell')[0].dispatchEvent(new PointerEvent('pointerdown', {
+    bubbles: true, cancelable: true, pointerType: 'mouse', button: 0
+  }));
   await wait(dom.window, 150);
 
   assert.equal(server.room.version, authoritativeVersion, 'pre-commit 503 leaves the Tic room version unchanged');

@@ -504,6 +504,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <button class="ui-btn" id="kid-listen" data-shared-ui="true" onclick="Game.listen()" aria-label="Listen to the question again"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h6l7-6v20l-7-6H4z" fill="currentColor" stroke="none"/><path d="M22 11q5 5 0 10m4-14q9 9 0 18"/></svg></button>
             <button class="ui-btn" id="kid-next" onclick="Game.next()" aria-label="Next question" disabled>➜</button>
         </div>
+        <audio id="kid-recorded-audio" preload="none" hidden></audio>
         <p id="kid-audio-status" data-shared-ui="true" role="status" hidden></p>
     </div>
 
@@ -854,6 +855,8 @@ const Game = (function(){
     let currentQuestion = null;
     let undoStack = [];
     let nextTimer = 0, nextDueAt = 0;
+    let narrationToken = 0;
+    let recordingLoad = null;
     const SAVE_KEY = 'arcade_trivia_save_v1';
 
     
@@ -869,6 +872,7 @@ const Game = (function(){
         kidControls: document.getElementById('kid-controls'),
         kidNext: document.getElementById('kid-next'),
         kidListen: document.getElementById('kid-listen'),
+        recordedAudio: document.getElementById('kid-recorded-audio'),
         audioStatus: document.getElementById('kid-audio-status')
     };
 
@@ -881,7 +885,7 @@ const Game = (function(){
     }
 
     function start(category) {
-        window.ArcadeSpeech?.cancel();Feedback.hide();
+        stopNarration();Feedback.hide();
         clearTimeout(nextTimer);nextTimer=0;undoStack=[];syncUndo();
         currentMode = category;
         
@@ -938,16 +942,56 @@ const Game = (function(){
             'The answer is '+String(currentQuestion.correct).toLowerCase()+'. Tap the arrow for the next question.';
     }
 
+    function stopNarration(){
+        narrationToken++;
+        window.ArcadeSpeech?.cancel();
+        ui.recordedAudio.pause();
+    }
+
+    function loadRecordings(){
+        if(window.ArcadeTriviaNarration)return Promise.resolve(window.ArcadeTriviaNarration);
+        if(!recordingLoad){
+            recordingLoad=new Promise((resolve,reject)=>{
+                const script=document.createElement('script');
+                script.src='kid-narration.js';
+                script.onload=()=>resolve(window.ArcadeTriviaNarration);
+                script.onerror=()=>{script.remove();recordingLoad=null;reject(new Error('Recordings unavailable'));};
+                document.head.appendChild(script);
+            });
+        }
+        return recordingLoad;
+    }
+
     function listen(){
         if(currentMode!=='kids'||!currentQuestion)return false;
+        stopNarration();
         ui.audioStatus.textContent='';
         if(!Settings.get('sound')){ui.audioStatus.textContent='Turn Sound on in Settings to hear the question.';return false;}
-        if(!window.ArcadeSpeech?.available()){
-            ui.audioStatus.textContent='Read-aloud needs a device voice. A grown-up can read the question.';return false;
+        const token=narrationToken;
+        const clipGroup=isTransitioning?'answer':'question', question=currentQuestion.q;
+        const cannotPlay=()=>{
+            if(token===narrationToken)ui.audioStatus.textContent='Tap the speaker to try the audio again.';
+        };
+        const playClip=clips=>{
+            if(token!==narrationToken)return false;
+            const recording=clips?.[clipGroup]?.[question];
+            if(!recording){cannotPlay();return false;}
+            ui.recordedAudio.src='data:audio/mpeg;base64,'+recording;
+            ui.recordedAudio.play().catch(cannotPlay);
+            return true;
+        };
+        const playRecording=()=>{
+            if(window.ArcadeTriviaNarration)return playClip(window.ArcadeTriviaNarration);
+            loadRecordings().then(playClip,cannotPlay);
+            return true;
+        };
+        const speech=window.ArcadeSpeech;
+        if(!speech?.available()||(speech.mode()==='browser'&&!window.speechSynthesis.getVoices?.()?.length)){
+            return playRecording();
         }
-        return window.ArcadeSpeech.speak(isTransitioning?answerMessage():currentQuestion.q+' Tap a picture.',{
+        return speech.speak(isTransitioning?answerMessage():currentQuestion.q+' Tap a picture.',{
             rate:0.85,
-            onerror:()=>{ui.audioStatus.textContent='The voice could not play. Tap the speaker to try again.';}
+            onerror:playRecording
         });
     }
 
@@ -1086,7 +1130,7 @@ const Game = (function(){
     }
 
     function load(){
-        window.ArcadeSpeech?.cancel();Feedback.hide();
+        stopNarration();Feedback.hide();
         clearTimeout(nextTimer);nextTimer=0;undoStack=[];syncUndo();
         let saved = null;
         try{ saved = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); }catch(e){ saved = null; }
@@ -1117,7 +1161,7 @@ const Game = (function(){
 
     function restoreState(saved,shared=false){
         if(!saved || !saved.currentQuestion || typeof saved.currentMode !== 'string') throw new Error('Invalid Trivia save');
-        if(currentMode!==saved.currentMode||currentQuestion?.q!==saved.currentQuestion.q||isTransitioning!==!!saved.isTransitioning){window.ArcadeSpeech?.cancel();ui.audioStatus.textContent='';}
+        if(currentMode!==saved.currentMode||currentQuestion?.q!==saved.currentQuestion.q||isTransitioning!==!!saved.isTransitioning){stopNarration();ui.audioStatus.textContent='';}
         currentMode=saved.currentMode;
         currentPool=Array.isArray(saved.currentPool)?JSON.parse(JSON.stringify(saved.currentPool)):[];
         score={c:Math.max(0,parseInt(saved.score&&saved.score.c,10)||0),s:Math.max(0,parseInt(saved.score&&saved.score.s,10)||0),w:Math.max(0,parseInt(saved.score&&saved.score.w,10)||0)};
@@ -1143,14 +1187,14 @@ const Game = (function(){
     }
 
     function fresh(){
-        window.ArcadeSpeech?.cancel();Feedback.hide();
+        stopNarration();Feedback.hide();
         clearTimeout(nextTimer);nextTimer=0;undoStack=[];currentPool=[];score={c:0,s:0,w:0};isTransitioning=false;currentMode='';currentQuestion=null;syncUndo();
         updateScore();syncKidUI();ui.qLabel.innerText='TRIVIA';ui.qText.innerText='Choose a category';ui.grid.innerHTML='';ui.menu.style.display='flex';
     }
 
-    return { start, save, load, undo, captureState, restoreState, fresh, listen,
+    return { start, save, load, undo, captureState, restoreState, fresh, listen, stopNarration,
         next:()=>{if(currentMode==='kids'&&isTransitioning){Feedback.hide();nextQuestion();}},
-        audioSettingChanged:()=>{if(!Settings.get('sound'))window.ArcadeSpeech?.cancel();else if(currentMode==='kids')listen();},
+        audioSettingChanged:()=>{if(!Settings.get('sound'))stopNarration();else if(currentMode==='kids')listen();},
         hasGame:()=>!!(currentMode&&currentQuestion), summary:()=>score.c+' right • '+score.w+' wrong' };
 })();
 
@@ -1164,15 +1208,22 @@ window.TriviaAutosave={
 };
 window.TriviaSharedAdapter={capture:()=>Game.captureState(),restore:saved=>Game.restoreState(saved,true),startFresh:()=>Game.fresh()};
 window.addEventListener('click',event=>{
-    if(event.target?.closest?.('[data-shared-menu-toggle],[data-shared-home],.back-btn'))window.ArcadeSpeech?.cancel();
+    if(event.target?.closest?.('[data-shared-menu-toggle],[data-shared-home],.back-btn'))Game.stopNarration();
 },true);
 window.addEventListener('keydown',event=>{
-    if(['Enter',' '].includes(event.key)&&event.target?.closest?.('[data-shared-menu-toggle],[data-shared-home],.back-btn'))window.ArcadeSpeech?.cancel();
+    if(['Enter',' '].includes(event.key)&&event.target?.closest?.('[data-shared-menu-toggle],[data-shared-home],.back-btn'))Game.stopNarration();
 },true);
+window.addEventListener('pagehide',Game.stopNarration);
+window.addEventListener('arcadepause',Game.stopNarration);
+document.addEventListener('arcadepause',Game.stopNarration);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Game.stopNarration();});
+window.addEventListener('message',event=>{
+    if(event.origin===location.origin&&event.source===window.parent&&event.data?.scope==='arcade-shell'&&event.data.version===1&&event.data.type==='pause')Game.stopNarration();
+});
 
 const Settings = (function(){
     let s = { sound: true, motion: true };
-    function open() { window.ArcadeSpeech?.cancel();document.getElementById('global-settings-modal').style.display = 'flex'; }
+    function open() { Game.stopNarration();document.getElementById('global-settings-modal').style.display = 'flex'; }
     function close() { document.getElementById('global-settings-modal').style.display = 'none'; }
     function toggle(key) {
         s[key] = !s[key];

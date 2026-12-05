@@ -18,7 +18,7 @@
 </style>
 </head>
 <body class="arcade-shell">
-<main class="arcade-app">
+<main class="arcade-app" id="gameView" inert>
   <header class="arcade-top"><button id="home" class="arcade-btn arcade-home" aria-label="Arcade home">🏠<span class="label">Arcade</span></button><h1 class="arcade-title">Guess Who<span style="color:var(--arcade-cyan)">?</span></h1><div class="arcade-actions"><button id="settings" class="arcade-btn" aria-label="Game settings">⚙</button></div></header>
   <div id="roomBar" hidden><div id="players"></div><div class="connection-row"><span id="connection"></span><div class="small-actions"><button id="roomCode" class="arcade-btn compact" title="Copy room code"></button><button id="invite" class="arcade-btn compact" hidden>Invite</button><button id="leave" class="arcade-btn compact">Leave</button></div></div></div>
   <div id="banner"><div id="bannerText"><strong id="headline">Meet the suspects</strong><small id="subline">Two players. Twenty-four faces. Who will crack the mystery?</small></div><button id="start" class="arcade-btn gold compact" hidden>Start round</button><button id="mySecret" class="arcade-btn compact" hidden>🙈 My secret</button></div>

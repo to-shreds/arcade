@@ -700,6 +700,8 @@ body.reduce-motion.unicorn-mega #g-balloons, body.reduce-motion.unicorn-mega #g-
             cursor: pointer; user-select: none;
             transition: transform 0.08s, border-color 0.2s, background 0.2s;
         }
+        #g-tictactoe button.ttt-cell { padding:0; font-size:clamp(32px,8vmin,86px); }
+        #g-tictactoe .ttt-cell:focus-visible { outline:3px solid #ffd700; outline-offset:-4px; }
         #g-tictactoe .ttt-cell:active { transform: scale(0.98); }
         #g-tictactoe .ttt-x { color: #ff5252; text-shadow: 0 0 14px rgba(255,82,82,0.35); }
         #g-tictactoe .ttt-o { color: #00e5ff; text-shadow: 0 0 14px rgba(0,229,255,0.35); }
@@ -1692,7 +1694,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         <button class="back-btn" onclick="goToMenu()">← MENU</button>
         <div class="ttt-top">
             <div class="ttt-top-row">
-                <div class="ttt-pill" id="ttt-status">TURN: <span class="ttt-score" id="ttt-turn">X</span></div>
+                <div class="ttt-pill" id="ttt-status" aria-live="polite">TURN: <span class="ttt-score" id="ttt-turn">X</span></div>
                 <div class="ttt-pill" id="ttt-online-pill" hidden>ROOM</div>
             </div>
             <div class="ttt-top-row">
@@ -1709,7 +1711,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                     <button class="ttt-btn" id="ttt-load" onclick="TicTacToe.loadGame()">Load</button>
                     <button class="ttt-btn" onclick="TicTacToe.openMenu()">Mode</button>
                 </div>
-                <div class="ttt-sub" id="ttt-sub">Tap a square. If you're vs CPU, it will play as O.</div>
+                <div class="ttt-sub" id="ttt-sub" aria-live="polite">Tap a square. If you're vs CPU, it will play as O.</div>
             </div>
         </div>
 
@@ -2856,17 +2858,26 @@ const FeedbackSys = (function(){
         function buildBoardUI(){
             clearBoardUI();
             for(let i=0;i<9;i++){
-                const cell = document.createElement('div');
+                const cell = document.createElement('button');
                 cell.className = 'ttt-cell';
+                cell.type = 'button';
                 cell.dataset.i = i;
-                cell.onpointerdown = (e) => { e.preventDefault(); tap(i); };
+                cell.setAttribute('aria-label', squareLabel(i));
+                cell.onpointerdown = (e) => { if(e.button===0) tap(i); };
+                cell.onclick = (e) => { if(e.detail===0) tap(i); };
                 boardEl.appendChild(cell);
             }
+        }
+
+        function squareLabel(i){
+            const position = ['Top', 'Middle', 'Bottom'][Math.floor(i/3)] + ' ' + ['left', 'center', 'right'][i%3];
+            return position + ', ' + (board[i] ? symbolFor(board[i]) : 'empty');
         }
 
         function renderMarks(){
             [...boardEl.children].forEach((cell, i) => {
                 cell.textContent = board[i] ? symbolFor(board[i]) : '';
+                cell.setAttribute('aria-label', squareLabel(i));
                 cell.classList.remove('ttt-x','ttt-o','ttt-win');
                 if(board[i]==='X') cell.classList.add('ttt-x');
                 if(board[i]==='O') cell.classList.add('ttt-o');

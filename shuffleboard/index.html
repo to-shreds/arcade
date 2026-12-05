@@ -504,6 +504,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
 <style id="shuffleboard-home-space">
+#modalBack > .modal{max-height:100%!important;overflow:auto!important;overscroll-behavior:contain;touch-action:pan-y}
+#modalBack .modalBody{max-height:none!important;overflow:visible!important}
 @media (min-width:521px){.topbar{padding-left:100px!important}}
 @media (max-width:520px){.topbar{padding-left:0!important;padding-right:0!important}}
 </style>
@@ -514,10 +516,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   <div class="topbar">
     <div class="brand">
       <div class="brandTitle">Shuffleboard</div>
-      <div class="brandSub">portrait arcade mode</div>
     </div>
     <div class="turnPill" id="turnPill">
-      <div class="turnBig" id="turnBig">Set up a game</div>
+      <div class="turnBig" id="turnBig" aria-live="polite">Set up a game</div>
       <div class="turnSmall" id="turnSmall">Choose settings to start</div>
     </div>
     <div class="toolbar">
@@ -577,7 +578,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       <div class="namesGrid" id="nameFields"></div>
 
       <div class="helper">
-        Turns alternate automatically. The starting player rotates every end, so the last shot advantage rotates too. Top rail is live, side gutters score zero, and all pucks in scoring bands count.
+        Pull the puck back like a slingshot, then let go. Land in a numbered band to score. Pucks in the side gutters score zero.
       </div>
 
       <div class="footerActions">
@@ -1213,9 +1214,11 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     if (!puck) return;
     const dx = aim.sx - aim.cx;
     const dy = aim.sy - aim.cy;
-    const pull = clamp(Math.hypot(dx, dy), 0, state.maxPull);
-    const nx = dx / (pull || 1);
-    const ny = dy / (pull || 1);
+    const distance = Math.hypot(dx, dy);
+    const pull = Math.min(distance, state.maxPull);
+    if (distance === 0) return;
+    const nx = dx / distance;
+    const ny = dy / distance;
     const len = 26 + pull * .82;
     const lx = puck.x + nx * len;
     const ly = puck.y + ny * len;
@@ -1278,39 +1281,39 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   }
 
   canvas.addEventListener('pointerdown', (e) => {
-    if (!canShoot()) return;
+    if (!canShoot() || state.aiming || e.button !== 0) return;
     const puck = ensureCurrentPuck();
     if (!puck) return;
     const pt = pointFromEvent(e);
     if (!findCurrentPuckHit(pt.x, pt.y)) return;
     canvas.setPointerCapture(e.pointerId);
-    state.aiming = { puckId: puck.id, sx: puck.x, sy: puck.y, cx: pt.x, cy: pt.y };
+    state.aiming = { pointerId: e.pointerId, puckId: puck.id, sx: pt.x, sy: pt.y, cx: pt.x, cy: pt.y };
   });
 
   canvas.addEventListener('pointermove', (e) => {
-    if (!state.aiming) return;
+    if (state.aiming?.pointerId !== e.pointerId) return;
     const pt = pointFromEvent(e);
     state.aiming.cx = pt.x;
     state.aiming.cy = pt.y;
   });
 
-  function releaseShot() {
-    if (!state.aiming) return;
+  function releaseShot(e) {
+    if (state.aiming?.pointerId !== e.pointerId) return;
     const aim = state.aiming;
     state.aiming = null;
     const puck = state.pucks.find(p => p.id === aim.puckId);
     if (!puck) return;
-    const dx = aim.sx - aim.cx;
-    const dy = aim.sy - aim.cy;
-    const pull = clamp(Math.hypot(dx, dy), 0, state.maxPull);
-    if (pull < 10) return;
+    const pt = pointFromEvent(e);
+    const dx = aim.sx - pt.x;
+    const dy = aim.sy - pt.y;
+    const distance = Math.hypot(dx, dy);
+    if (distance < 10) return;
 
     snapshot();
 
-    const nx = dx / pull;
-    const ny = dy / pull;
-    puck.vx = nx * pull * state.shotPower;
-    puck.vy = ny * pull * state.shotPower;
+    const speed = Math.min(distance, state.maxPull) * state.shotPower;
+    puck.vx = dx / distance * speed;
+    puck.vy = dy / distance * speed;
     puck.isCurrent = false;
 
     state.players[state.currentPlayer].shotsTakenThisEnd += 1;
@@ -1326,7 +1329,11 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   }
 
   canvas.addEventListener('pointerup', releaseShot);
-  canvas.addEventListener('pointercancel', () => { state.aiming = null; });
+  function cancelAim(e) {
+    if (state.aiming?.pointerId === e.pointerId) state.aiming = null;
+  }
+  canvas.addEventListener('pointercancel', cancelAim);
+  canvas.addEventListener('lostpointercapture', cancelAim);
 
   btnSettings.addEventListener('click', openModal);
   btnCloseModal.addEventListener('click', closeModal);

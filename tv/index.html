@@ -29,7 +29,7 @@
     <section class="details arcade-panel" id="details" aria-labelledby="selected-title">
       <button class="arcade-btn list-back" id="list-back" type="button">← All titles</button>
       <div class="tv-symbol" aria-hidden="true">📺</div>
-      <h2 id="selected-title">What shall we watch?</h2>
+      <h2 id="selected-title" tabindex="-1">What shall we watch?</h2>
       <p id="selected-year">Choose a show or movie from the list.</p>
       <div id="episode-fields" hidden>
         <label for="season">Season</label><select id="season" aria-label="Season"></select>
@@ -38,6 +38,7 @@
       <button class="arcade-btn gold play-button" id="play" type="button" disabled>▶ Play</button>
       <button class="arcade-btn quality-settings" id="quality-settings" type="button">Quality: 480p</button>
       <p id="detail-status" class="status" role="status" aria-live="polite"></p>
+      <button class="arcade-btn" id="retry-details" type="button" hidden>Try loading again</button>
       <label class="check autoplay-setting"><input id="autoplay" type="checkbox" checked> Play the next episode automatically</label>
     </section>
   </div>

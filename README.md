@@ -5,6 +5,13 @@
 The production arcade is served from this repository at
 [to-shreds.github.io/arcade](https://to-shreds.github.io/arcade/).
 
+To keep a copy of the web files, open **Arcade Settings → Download Arcade
+files** or use the [Arcade ZIP](https://codeload.github.com/to-shreds/arcade/zip/refs/heads/main).
+Extract the ZIP, serve the extracted folder over HTTP, and open its home page.
+For example, run `python3 -m http.server 8787` in that folder and open
+`http://localhost:8787/`. To play offline on the same device, use the Offline
+button in the hosted Arcade before disconnecting.
+
 GitHub is the content source of truth. Each game lives in a self-contained
 folder with its entry page, icon, and `game.json` metadata. `catalog.json`
 powers the central menu, and the generated offline manifest describes the

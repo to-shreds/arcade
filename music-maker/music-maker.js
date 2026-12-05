@@ -101,10 +101,21 @@ function renderSide(side){
     button.dataset.small=side.instrument==='drums'?item[0]:side.pitch;
     button.style.setProperty('--pad-top',colors[index][0]);
     button.style.setProperty('--pad-bottom',colors[index][1]);
-    button.addEventListener('pointerdown',event=>startPad(side,button,event));
-    button.addEventListener('pointerup',event=>releasePad(side,event.pointerId));
+    button.addEventListener('pointerdown',event=>{
+      if(event.button!==0)return;
+      event.preventDefault();
+      try{button.setPointerCapture(event.pointerId)}catch(_error){}
+      startPad(side,button,event.pointerId);
+    });
+    button.addEventListener('pointerup',event=>releasePad(side,event.pointerId,true));
     button.addEventListener('pointercancel',event=>releasePad(side,event.pointerId));
     button.addEventListener('lostpointercapture',event=>releasePad(side,event.pointerId));
+    button.addEventListener('click',event=>{
+      if(event.detail!==0)return;
+      const key=Symbol('keyboard note');
+      startPad(side,button,key);
+      releasePad(side,key,true);
+    });
     button.addEventListener('contextmenu',event=>event.preventDefault());
     side.pads.append(button);
   });
@@ -160,29 +171,30 @@ async function getBuffer(path){
   return promise;
 }
 
-async function startPad(side,pad,event){
-  event.preventDefault();
+async function startPad(side,pad,pointerId){
   if(window.ArcadeSharedActivity&&ArcadeSharedActivity.isSpectator())return;
-  try{pad.setPointerCapture(event.pointerId)}catch(e){}
+  const epoch=sharedMusicEpoch;
   const path=samplePath(side,pad.dataset.value);
   const note={id:noteSession+':'+(++noteSerial),side:side.id,value:pad.dataset.value,path,at:Date.now(),drum:side.instrument==='drums'};
   sharedNoteEvents.push(note);
   if(sharedNoteEvents.length>64)sharedNoteEvents.shift();
   const state={pad,source:null,gain:null,note};
-  side.pointers.set(event.pointerId,state);
+  side.pointers.set(pointerId,state);
   pad.classList.add('pressed');
   try{
     const buffer=await getBuffer(path);
-    if(side.pointers.get(event.pointerId)!==state)return;
+    if(epoch!==sharedMusicEpoch||!pad.isConnected)return;
+    if(side.pointers.get(pointerId)!==state&&(!state.tapped||Date.now()-note.at>600))return;
     const source=audioContext.createBufferSource();
     const gain=audioContext.createGain();
     source.buffer=buffer;
-    gain.gain.setValueAtTime(side.instrument==='drums'?.72:.58,audioContext.currentTime);
+    gain.gain.setValueAtTime(note.drum?.72:.58,audioContext.currentTime);
     source.connect(gain).connect(master);
     state.source=source;
     state.gain=gain;
     trackSource(source,gain);
     source.start();
+    if(state.tapped&&!note.drum)fadePad(state,.09);
   }catch(error){setStatus(side,'Sound file unavailable')}
 }
 
@@ -200,16 +212,19 @@ function trackSource(source,gain){
   },{once:true});
 }
 
-function releasePad(side,pointerId){
+function fadePad(state,hold=0){
+  const start=audioContext.currentTime+hold;
+  try{state.gain.gain.cancelScheduledValues(start);state.gain.gain.setTargetAtTime(0,start,.025);state.source.stop(start+.12)}catch(_error){}
+}
+
+function releasePad(side,pointerId,tapped=false){
   const state=side.pointers.get(pointerId);
   if(!state)return;
   side.pointers.delete(pointerId);
-  if(state.note)state.note.endedAt=Date.now();
+  state.note.endedAt=Date.now();
   state.pad.classList.remove('pressed');
-  if(state.source&&side.instrument!=='drums'){
-    const now=audioContext.currentTime;
-    try{state.gain.gain.cancelScheduledValues(now);state.gain.gain.setTargetAtTime(0,now,.025);state.source.stop(now+.12)}catch(e){}
-  }
+  if(state.source&&!state.note.drum)fadePad(state);
+  else if(!state.source)state.tapped=tapped;
 }
 
 async function setBacking(name,startOffset=0){

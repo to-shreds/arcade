@@ -21,7 +21,7 @@ for entry in manifest['files']:
     if len(data) != entry['bytes'] or hashlib.sha256(data).hexdigest() != entry['sha256']:
         raise SystemExit(f"Stale offline manifest: {entry['path']}")
 paths.update(['offline-manifest.json', 'README.md', 'CHANGELOG.md', 'HANDOFF.md'])
-paths.add('docs/arcade-netplay-fallback.md')
+paths.update(['docs/arcade-netplay-fallback.md', 'docs/arcade-usability-review.md'])
 paths.update(str(path.relative_to(root)) for path in (root / 'licenses').rglob('*') if path.is_file())
 paths.update(str(path.relative_to(root)) for path in (root / 'docs').glob('arcade-stress-test-*.md'))
 args.output.parent.mkdir(parents=True, exist_ok=True)
@@ -34,7 +34,7 @@ with zipfile.ZipFile(args.output, 'w', compression=zipfile.ZIP_DEFLATED, compres
     item = zipfile.ZipInfo('START-HERE.txt', date_time=(2026, 10, 8, 0, 0, 0))
     item.compress_type = zipfile.ZIP_DEFLATED
     item.external_attr = 0o100644 << 16
-    archive.writestr(item, f'Family Arcade {release_version} web release\n\nExtract this folder and serve it over HTTP or HTTPS. For a local preview:\n  python3 -m http.server 8787\nThen open http://localhost:8787/ in a browser.\n\nInternet rooms use the existing public Arcade Worker. Nearby pairing uses the\nArcade Connect Devices flow. Prepare Make Available Offline before losing\nInternet access. Camera permissions require HTTPS or localhost.\n\nFull source and deployment configuration:\nhttps://github.com/to-shreds/arcade\nLive Arcade:\nhttps://to-shreds.github.io/arcade/\n\nSee README.md and docs/arcade-stress-test-{release_version}.md for supported play and tests. TV requires Internet and a TorBox account.\n')
+    archive.writestr(item, f'Family Arcade {release_version} web release\nSnapshot: {manifest["version"]}\n\nExtract the ZIP. In the extracted folder, run:\n  python3 -m http.server 8787\nThen open http://localhost:8787/ in a browser.\nKeep the local server open while you play.\n\nSome activities use online services or your own media files. For offline play\non a device without a local server, open hosted Arcade and use the Offline\nbutton before disconnecting.\n\nLive Arcade: https://to-shreds.github.io/arcade/\nSource code: https://github.com/to-shreds/arcade\n\nSee README.md and docs/arcade-usability-review.md for details.\n')
 with zipfile.ZipFile(args.output) as archive:
     assert archive.testzip() is None
     for entry in manifest['files']:

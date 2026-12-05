@@ -26,12 +26,11 @@ button:disabled{opacity:.38;transform:none}
 .turn-copy{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .top-actions{margin-left:auto;display:flex;gap:6px}
 .top-actions button{min-height:36px;padding:5px 9px;font-size:12px}
-.score-wrap{min-height:0;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:14px;background:rgba(11,17,40,.9);scrollbar-width:none}
-.score-wrap::-webkit-scrollbar{display:none}
-.scoreboard{display:grid;min-width:760px}
+.score-wrap{min-height:0;overflow:auto;border:1px solid var(--line);border-radius:14px;background:rgba(11,17,40,.9);scrollbar-width:thin}
+.scoreboard{display:grid;min-width:762px}
 .score-row{display:grid;grid-template-columns:106px repeat(9,58px) 68px 66px;min-height:49px;border-top:1px solid rgba(255,255,255,.09)}
 .score-row:first-child{border-top:0}
-.player-label{display:flex;align-items:center;gap:6px;padding:5px 8px;min-width:0;font-size:11px;font-weight:1000;background:rgba(255,255,255,.04)}
+.player-label{display:flex;align-items:center;gap:6px;padding:5px 8px;min-width:0;font-size:11px;font-weight:1000;background:#171f3b;position:sticky;left:0;z-index:1}
 .player-label span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mini-ball{width:15px;height:15px;border-radius:50%;flex:0 0 15px;box-shadow:inset -3px -4px 4px rgba(0,0,0,.35)}
 .frame,.total{position:relative;border-left:1px solid rgba(255,255,255,.11);display:grid;grid-template-rows:22px 1fr;min-width:0}
@@ -39,7 +38,7 @@ button:disabled{opacity:.38;transform:none}
 .frame-no{position:absolute;left:4px;top:2px;color:rgba(255,255,255,.38);font-size:8px;font-weight:900}
 .marks{text-align:right;padding:3px 4px 0 16px;font:900 11px ui-monospace,SFMono-Regular,monospace;letter-spacing:3px;white-space:nowrap}
 .cum{display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:1000;color:#fff}
-.total{grid-template-rows:auto;align-items:center;justify-items:center;background:rgba(255,209,62,.08);font-size:18px;font-weight:1000;color:var(--gold)}
+.total{grid-template-rows:auto;align-items:center;justify-items:center;background:#252137;font-size:18px;font-weight:1000;color:var(--gold);position:sticky;right:0;z-index:1}
 .total small{font-size:8px;color:var(--muted);letter-spacing:.6px}
 .play{min-height:0;display:grid;grid-template-columns:minmax(320px,1.25fr) minmax(270px,.75fr);gap:7px}
 .lane-card{position:relative;min-width:0;min-height:0;overflow:hidden;border:1px solid var(--line);border-radius:19px;background:#080b20;box-shadow:0 15px 35px rgba(0,0,0,.28)}
@@ -68,6 +67,8 @@ input[type=range]{width:100%;height:25px;margin:0;accent-color:var(--cyan);touch
 .overlay{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 20% 10%,rgba(66,220,255,.17),transparent 34%),radial-gradient(circle at 85% 85%,rgba(255,85,125,.18),transparent 34%),rgba(5,8,24,.97);backdrop-filter:blur(8px)}
 .overlay[hidden]{display:none}
 .setup-card,.result-card{width:min(680px,100%);max-height:calc(100svh - 24px);overflow-y:auto;border:1px solid rgba(255,255,255,.2);border-radius:25px;background:linear-gradient(155deg,#1a2752,#0f1735);box-shadow:0 25px 70px rgba(0,0,0,.45);padding:clamp(15px,3vw,25px)}
+.setup-header{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:start;gap:4px}
+.setup-header button{min-width:44px;min-height:44px}
 .setup-title{margin:0;text-align:center;font-size:clamp(37px,9vw,68px);line-height:.9;font-weight:1000;letter-spacing:-2px;color:var(--gold);text-shadow:0 0 25px rgba(255,209,62,.3)}
 .setup-sub{text-align:center;color:var(--muted);font-weight:800;font-size:12px;margin:8px 0 14px}
 .count-picker{display:flex;justify-content:center;gap:7px;margin-bottom:12px}
@@ -81,6 +82,7 @@ input[type=range]{width:100%;height:25px;margin:0;accent-color:var(--cyan);touch
 .color{width:29px;height:29px;min-height:29px;padding:0;border-radius:50%;border:3px solid transparent;box-shadow:inset -4px -5px 5px rgba(0,0,0,.25)}
 .color.selected{border-color:#fff;transform:scale(1.08)}
 .setup-actions{display:flex;gap:8px;margin-top:13px}
+.setup-status{margin:8px 0 0;color:#ffadc0;font-size:13px;text-align:center}.setup-status:empty{margin:0}
 .start,.play-again{flex:1;border:0;background:linear-gradient(135deg,var(--gold),#ff8d47);color:#26120a;font-size:17px;min-height:50px}
 .resume{flex:1;background:linear-gradient(135deg,#6ee783,#42dcff);color:#071b1f;border:0}
 .result-card{text-align:center;width:min(520px,100%)}
@@ -92,10 +94,15 @@ input[type=range]{width:100%;height:25px;margin:0;accent-color:var(--cyan);touch
 .place .score{margin-left:auto;font-size:21px}
 .result-actions{display:flex;gap:8px}
 .result-actions button{flex:1}
-@media(max-width:720px){.play{grid-template-columns:1fr;grid-template-rows:minmax(265px,1fr) auto}.controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px;overflow:visible}.player-card{grid-column:1/-1;padding:5px 8px}.big-ball{width:26px;height:26px;flex-basis:26px}.control{padding:5px 7px}.control-head{margin-bottom:0}.roll{grid-column:1/-1;min-height:45px;margin:0}.status{grid-column:1/-1}.lane-tip{bottom:4px}.score-row{min-height:43px}.players-setup{grid-template-columns:1fr}}
+@media(max-width:720px){.play{grid-template-columns:1fr;grid-template-rows:minmax(265px,1fr) auto}.controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:7px;overflow:visible}.player-card{grid-column:1/-1;padding:5px 8px}.big-ball{width:26px;height:26px;flex-basis:26px}.control{padding:5px 7px}.control-head{margin-bottom:0}.roll{grid-column:1/-1;min-height:45px;margin:0}.status{grid-column:1/-1}.lane-tip{bottom:4px}.score-row{min-height:43px}.score-wrap{max-height:100px}.players-setup{grid-template-columns:1fr}}
 @media(max-width:420px){.top{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:5px}.home{width:36px;min-height:36px}.title{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:18px}.top-actions{grid-column:3;grid-row:1;gap:4px}.top-actions button{padding:5px 6px;font-size:10px}.turn-pill{grid-column:1/-1;grid-row:2;justify-content:center;min-height:28px;padding:3px 8px;font-size:10px}.turn-ball{width:13px;height:13px;flex-basis:13px}}
 @media(max-width:720px) and (max-height:700px) and (orientation:portrait){.play{grid-template-rows:minmax(120px,1fr) auto}.controls{gap:4px;padding:5px}.player-card{padding:3px 7px}.control{padding:3px 6px}.scale{display:none}.control-head{font-size:10px}.control-head output{font-size:10px}input[type=range]{height:22px}.roll{min-height:40px;font-size:17px}.status{font-size:9px}}
-@media(max-height:590px) and (orientation:landscape){.app{grid-template-rows:auto 46px minmax(0,1fr);gap:5px;padding:5px}.title{font-size:19px}.home{width:36px;flex-basis:36px;min-height:34px}.top-actions button{min-height:33px}.score-row{min-height:44px}.controls{padding:7px;gap:5px}.player-card{padding:5px 7px}.big-ball{width:27px;height:27px;flex-basis:27px}.control{padding:4px 7px}.control-head{margin-bottom:0}.roll{min-height:42px;font-size:17px}.lane-tip{display:none}}
+@media(max-height:590px) and (orientation:landscape){.app{grid-template-rows:auto 52px minmax(0,1fr);gap:5px;padding:5px}.title{font-size:19px}.home{width:36px;flex-basis:36px;min-height:34px}.top-actions button{min-height:33px}.score-row{min-height:44px}.controls{padding:7px;gap:5px}.player-card{padding:5px 7px}.big-ball{width:27px;height:27px;flex-basis:27px}.control{padding:4px 7px}.control-head{margin-bottom:0}.roll{min-height:42px;font-size:17px}.lane-tip{display:none}}
+@media(max-width:720px) and (orientation:landscape){
+  .play{grid-template-columns:minmax(0,1fr) minmax(215px,1fr);grid-template-rows:minmax(0,1fr)}
+  .controls{overflow-y:auto;align-content:start}
+  .scale{display:none}
+}
 </style>
 </head>
 <body>
@@ -106,7 +113,7 @@ input[type=range]{width:100%;height:25px;margin:0;accent-color:var(--cyan);touch
     <div class="turn-pill"><span class="turn-ball" id="turnBall"></span><span class="turn-copy" id="turnCopy">Set up a game</span></div>
     <div class="top-actions"><button id="undo" disabled>↶ Undo</button><button id="newGame">New Game</button></div>
   </header>
-  <section class="score-wrap" aria-label="Scoreboard"><div class="scoreboard" id="scoreboard"></div></section>
+  <section class="score-wrap" aria-label="Scoreboard" tabindex="0"><div class="scoreboard" id="scoreboard"></div></section>
   <section class="play">
     <div class="lane-card" id="laneCard">
       <canvas id="lane"></canvas>
@@ -120,24 +127,25 @@ input[type=range]{width:100%;height:25px;margin:0;accent-color:var(--cyan);touch
       <label class="control" for="spin"><span class="control-head"><span>Hook / spin</span><output id="spinOut">Straight</output></span><input id="spin" type="range" min="-100" max="100" value="0"><span class="scale"><span>Curve left</span><span>Curve right</span></span></label>
       <label class="control" for="power"><span class="control-head"><span>Power</span><output id="powerOut">72%</output></span><input id="power" type="range" min="35" max="100" value="72"><span class="scale"><span>Control</span><span>Fast</span></span></label>
       <button class="roll" id="roll">ROLL</button>
-      <div class="status" id="status">Line up a pocket shot, add a little hook, then roll.</div>
+      <div class="status" id="status">Press Roll to bowl. Drag the target to aim.</div>
     </aside>
   </section>
 </main>
 <section class="overlay" id="setup">
   <div class="setup-card">
-    <h1 class="setup-title">NEON<br>BOWLING</h1>
+    <div class="setup-header"><button class="home" id="setupHome" type="button" aria-label="Back to Arcade">⌂</button><h1 class="setup-title">NEON<br>BOWLING</h1></div>
     <div class="setup-sub">Choose bowlers and give each one a ball.</div>
     <div class="count-picker" id="countPicker" aria-label="Number of players"></div>
     <div class="players-setup" id="playersSetup"></div>
     <div class="setup-actions"><button class="resume" id="resume" hidden>Resume Game</button><button class="start" id="start">Start Bowling</button></div>
+    <p class="setup-status" id="setupStatus" role="status"></p>
   </div>
 </section>
 <section class="overlay" id="results" hidden>
   <div class="result-card">
     <h2 id="resultTitle">Winner!</h2>
     <div class="podium" id="podium"></div>
-    <div class="result-actions"><button id="resultHome">Arcade</button><button id="resultUndo">↶ Undo Last Roll</button><button class="play-again" id="playAgain">Play Again</button></div>
+    <div class="result-actions"><button id="resultHome" aria-label="Back to Arcade">⌂ Arcade</button><button id="resultUndo">↶ Undo Last Roll</button><button class="play-again" id="playAgain">Play Again</button></div>
   </div>
 </section>
 <script>
@@ -145,6 +153,7 @@ input[type=range]{width:100%;height:25px;margin:0;accent-color:var(--cyan);touch
 'use strict';
 const SAVE_KEY='arcade_neon_bowling_v1';
 const palette=['#42dcff','#ff557d','#ffd13e','#6ee783','#a77cff','#ff914d'];
+const colorNames=['Blue','Pink','Yellow','Green','Purple','Orange'];
 const pinLayout=[[0,.91],[-.12,.955],[.12,.955],[-.24,1],[0,1],[.24,1],[-.36,1.045],[-.12,1.045],[.12,1.045],[.36,1.045]];
 const lane=document.getElementById('lane');
 const ctx=lane.getContext('2d');
@@ -216,9 +225,12 @@ function renderPlayersSetup(){
     const input=document.createElement('input');input.className='name-input';input.maxLength=18;input.value=draftNames[i];input.setAttribute('aria-label',`Bowler ${i+1} name`);
     input.addEventListener('input',()=>draftNames[i]=input.value);
     const colors=document.createElement('div');colors.className='colors';
-    palette.forEach(color=>{
-      const button=document.createElement('button');button.type='button';button.className='color';button.style.background=color;button.classList.toggle('selected',draftColors[i]===color);button.setAttribute('aria-label',`${color} bowling ball`);
-      button.addEventListener('click',()=>{draftColors[i]=color;renderPlayersSetup()});colors.append(button);
+    palette.forEach((color,colorIndex)=>{
+      const button=document.createElement('button');button.type='button';button.className='color';button.style.background=color;const selected=draftColors[i]===color;button.classList.toggle('selected',selected);button.setAttribute('aria-label',`${colorNames[colorIndex]} bowling ball`);button.setAttribute('aria-pressed',String(selected));
+      button.addEventListener('click',()=>{
+        draftColors[i]=color;
+        for(const choice of colors.children){choice.classList.toggle('selected',choice===button);choice.setAttribute('aria-pressed',String(choice===button));}
+      });colors.append(button);
     });
     row.append(label,input,colors);playersSetup.append(row);
   }
@@ -230,6 +242,7 @@ function showSetup(){
   if(rolling)return;
   if(players.length){playerCount=players.length;draftNames=players.map(p=>p.name);draftColors=players.map(p=>p.color)}
   const hasCommon=!!(window.ArcadeSave&&ArcadeSave.hasSave());
+  document.getElementById('setupStatus').textContent='';
   resumeBtn.hidden=!(gameActive||hasCommon||hasLegacySave());renderCountPicker();renderPlayersSetup();setup.hidden=false;
 }
 function startNew(){
@@ -244,9 +257,10 @@ function saveGame(){
   if(window.ArcadeSave)ArcadeSave.touch(0);
 }
 function resumeGame(){
+  const setupStatus=document.getElementById('setupStatus');
   if(gameActive&&players.length){setup.hidden=true;results.hidden=true;updateAll();startLoop();return}
   if(window.ArcadeSave&&ArcadeSave.hasSave()){
-    ArcadeSave.load().then(loaded=>{if(!loaded)statusEl.textContent='That saved game could not be loaded.'});return;
+    ArcadeSave.load().then(loaded=>{if(!loaded)setupStatus.textContent='Could not load that game. You can start a new one.'});return;
   }
   try{
     const saved=JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -258,7 +272,7 @@ function resumeGame(){
     });
     if(window.ArcadeSave){ArcadeSave.saveNow().then(entry=>{if(entry)localStorage.removeItem(SAVE_KEY)})}
     resumeBtn.hidden=true;
-  }catch(_){localStorage.removeItem(SAVE_KEY);resumeBtn.hidden=true;statusEl.textContent='That saved game could not be loaded.'}
+  }catch(_){localStorage.removeItem(SAVE_KEY);resumeBtn.hidden=true;setupStatus.textContent='Could not load that game. You can start a new one.'}
 }
 function resetControls(){startX=0;aim=0;spin=0;power=.72;ball={x:0,y:0,visible:true,gutter:false};controls.position.value=0;controls.aim.value=0;controls.spin.value=0;controls.power.value=72;updateOutputs()}
 function signedLabel(value){if(Math.abs(value)<.015)return 'Center';return `${Math.round(Math.abs(value)*100)} ${value<0?'left':'right'}`}
@@ -324,7 +338,7 @@ function goHome(){
   stopAudio();
   ArcadeSave.goHome();
 }
-document.getElementById('home').addEventListener('click',goHome);document.getElementById('resultHome').addEventListener('click',goHome);
+for(const id of ['home','setupHome','resultHome'])document.getElementById(id).addEventListener('click',goHome);
 document.getElementById('newGame').addEventListener('click',showSetup);document.getElementById('start').addEventListener('click',startNew);resumeBtn.addEventListener('click',resumeGame);document.getElementById('playAgain').addEventListener('click',()=>{results.hidden=true;showSetup()});
 function curveX(y){return startX+aim*y+spin*y*y}
 function curveSlope(y){return aim+2*spin*y}

@@ -333,7 +333,7 @@ h1{
 <body>
 <div id="app">
   <header class="topbar">
-    <button id="arcadeBtn" class="ui-btn compact" type="button" aria-label="Back to Arcade">← <span class="wide-label">Arcade</span></button>
+    <button id="arcadeBtn" class="ui-btn compact" type="button" aria-label="Back to Arcade">⌂ <span class="wide-label">Arcade</span></button>
     <div class="hud" aria-label="Team progress">
       <div id="roundPill" class="pill">READY</div>
       <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
@@ -350,11 +350,11 @@ h1{
 <div id="startOverlay" class="overlay">
   <section class="panel" role="dialog" aria-modal="true" aria-labelledby="startTitle">
     <div class="panel-head">
-      <button id="startBackBtn" class="ui-btn compact" type="button" aria-label="Back to Arcade">←</button>
+      <button id="startBackBtn" class="ui-btn compact" type="button" aria-label="Back to Arcade">⌂</button>
       <h1 id="startTitle">Monster Dentist</h1>
       <div class="spacer" aria-hidden="true"></div>
     </div>
-    <div class="tagline">Three silly stages in every gigantic mouth.</div>
+    <div class="tagline">Hold and drag your brush over the spots.</div>
     <div class="hero-art" aria-hidden="true">
 <svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg">
   <defs><filter id="mglow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
@@ -375,12 +375,12 @@ h1{
 </svg>
 </div>
     <div class="instruction-grid">
-      <div class="instruction"><strong>SCRUB AND CHASE</strong>Clean goo, then catch wiggly sugar bugs.</div>
-      <div class="instruction"><strong>TEAM SPARKLE</strong>Use both brushes on sticky gunk, then polish every rainbow tooth white.</div>
+      <div class="instruction"><strong>SCRUB AND CHASE</strong>Hold over goo until it disappears. Then chase the bugs.</div>
+      <div class="instruction"><strong>TEAM SPARKLE</strong>Polish every rainbow tooth until it turns white. A second brush makes it faster.</div>
     </div>
     <div class="player-keys"><span class="player-key"><span class="player-dot blue"></span>Left player</span><span class="player-key"><span class="player-dot pink"></span>Right player</span></div>
     <div class="no-lose">Grab toothpaste power-ups, meet changing monsters, and finish every patient with a celebration.</div>
-    <button id="startBtn" class="big-btn" type="button">START TOGETHER</button>
+    <button id="startBtn" class="big-btn" type="button">START BRUSHING</button>
   </section>
 </div>
 
@@ -396,7 +396,7 @@ h1{
       <button id="resumeBtn" class="big-btn" type="button">RESUME</button>
       <button id="restartBtn" class="big-btn" type="button">RESTART GAME</button>
       <button id="soundBtn" class="big-btn" type="button">Sound: On</button>
-      <button id="menuBackBtn" class="big-btn" type="button">BACK TO ARCADE</button>
+      <button id="menuBackBtn" class="big-btn" type="button" aria-label="Back to Arcade">⌂ BACK TO ARCADE</button>
     </div>
     <div class="menu-note">Progress is shared. There are no individual scores.</div>
   </section>
@@ -550,7 +550,7 @@ function resizeCanvas(Game,force=false){
   const pw=Math.max(1,Math.round(W*DPR)),ph=Math.max(1,Math.round(H*DPR));
   if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.imageSmoothingEnabled=true;
-  if(changed&&Game&&typeof Game.resize==='function')Game.resize(W,H);
+  if(changed&&Game){Game.resize?.(W,H);Game.draw?.();}
   return true;
 }
 function queueResize(Game,force=false){if(resizeFrame)cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;resizeCanvas(Game,force);});}
@@ -563,6 +563,7 @@ function ArcadeBoot(Game){
     ui.menuOverlay.hidden=false;
     updateSoundLabel();
     if(Game.pause)Game.pause();
+    if(Game.draw)Game.draw();
   }
   function startFresh(){
     AudioFX.unlock();
@@ -583,12 +584,13 @@ function ArcadeBoot(Game){
   ui.menuBackBtn.addEventListener('click',goToArcade);
   document.addEventListener('contextmenu',e=>e.preventDefault());
   document.addEventListener('visibilitychange',()=>{
-    if(document.hidden&&gameStarted){gamePaused=true;}
+    if(document.hidden&&gameStarted){gamePaused=true;Game.pause?.();}
     else if(!document.hidden&&gameStarted&&ui.menuOverlay.hidden)showMenu();
   });
   if(Game.attach)Game.attach();
   resizeCanvas(Game,true);
   Game.reset({preview:true});
+  Game.draw?.();
   const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(()=>queueResize(Game)):null;
   if(ro)ro.observe(stage);
   window.addEventListener('resize',()=>queueResize(Game),{passive:true});
@@ -597,8 +599,7 @@ function ArcadeBoot(Game){
   function frame(now){
     const dt=Math.min(.04,Math.max(0,(now-lastFrame)/1000));
     lastFrame=now;
-    if(gameStarted&&!gamePaused&&Game.update)Game.update(dt,now);
-    if(Game.draw)Game.draw(now);
+    if(gameStarted&&!gamePaused){Game.update?.(dt,now);Game.draw?.(now);}
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -770,7 +771,7 @@ const Game=(()=>{
     bugs=[];spots=[];teamCharge=0;toothPolish=Array(layout.teeth.length).fill(0);
     phaseDone=0;phaseTotal=layout.teeth.length;
     E.setHud('PATIENT '+round,'TEAM SPARKLE',hudProgress(0));
-    E.showBanner('BOTH BRUSHES ON THE TEETH!','gold');
+    E.showBanner('HOLD YOUR BRUSH ON EACH TOOTH!','gold');
     E.AudioFX.play('team');
   }
 
@@ -978,7 +979,7 @@ const Game=(()=>{
         if(hits===2)s.teamGlow=.25;
         if(Math.random()<dt*18)addParticle(p.x,p.y,powerTimer>0?'#fff7a8':'#dffbff',1,36);
         if(s.sticky&&hits===1&&bannerCooldown<=0){
-          bannerCooldown=1.2;E.showBanner('STICKY GUNK: TEAM UP!','pink');
+          bannerCooldown=1.2;E.showBanner('HOLD A LITTLE LONGER ON STICKY GUNK!','pink');
         }
         if(s.health<=0){
           s.dead=true;phaseDone++;
@@ -1016,7 +1017,7 @@ const Game=(()=>{
         b.vx+=E.rand(-28,28)+b.vx/n*8;b.vy+=E.rand(-28,28)+b.vy/n*8;
         if(Math.random()<dt*20)addParticle(b.x,b.y,'#baf8ff',1,58);
         if(b.giant&&hits===1&&bannerCooldown<=0){
-          bannerCooldown=1.15;E.showBanner('GIANT BUG: BOTH BRUSHES!','pink');
+          bannerCooldown=1.15;E.showBanner('KEEP BRUSHING THE GIANT BUG!','pink');
         }
         if(b.health<=0){
           b.dead=true;phaseDone++;

@@ -157,20 +157,33 @@ function combinedBooks() {
   }
   return [...byId.values()].sort((a,b) => naturalCompare(a.title,b.title));
 }
-function shelf() {
-  UI.reader.hidden = true; UI.shelf.hidden = false; closeModals(); renderShelf();
+function shelf(returnBookId) {
+  UI.reader.hidden = true; UI.shelf.hidden = false; closeModals(); renderShelf(returnBookId);
 }
-function renderShelf() {
+function renderShelf(returnBookId) {
+  const focusedId = typeof returnBookId === 'string' ? returnBookId : document.activeElement?.dataset.bookId;
   const term = UI.search.value.trim().toLowerCase();
   const list = combinedBooks().filter(book => !term || book.title.toLowerCase().includes(term));
   UI.books.replaceChildren();
   if (!list.length) {
-    const empty = document.createElement('p'); empty.className = 'status';
-    empty.textContent = term ? 'No matching comics.' : 'No comics yet. Add CBZ or PDF files to private storage or Misc/cbz, or open a local file.';
-    UI.books.append(empty); return;
+    const empty = document.createElement('div'); empty.className = 'empty-shelf';
+    const message = document.createElement('p'); message.className = 'status';
+    message.textContent = term ? 'No comics match your search.' : 'Choose Open CBZ or PDF to read a comic from this device.';
+    empty.append(message);
+    if (term) {
+      const clear = document.createElement('button'); clear.type = 'button'; clear.textContent = 'Show all comics';
+      clear.addEventListener('click', () => { UI.search.value = ''; renderShelf(); UI.search.focus(); });
+      empty.append(clear);
+    }
+    UI.books.append(empty);
+    if (focusedId) (term ? UI.search : UI.chooseFile).focus({ preventScroll: true });
+    return;
   }
+  let focusTarget;
   for (const book of list) {
     const button = document.createElement('button'); button.className = 'book'; button.type='button';
+    button.dataset.bookId = book.id;
+    if (book.id === focusedId) focusTarget = button;
     button.setAttribute('aria-label', `Open ${book.title}`);
     const cover = document.createElement('div'); cover.className = 'cover';
     const meta = metadata.get(book.id);
@@ -192,6 +205,7 @@ function renderShelf() {
     }
     button.addEventListener('click', () => openBook(book)); UI.books.append(button);
   }
+  if (focusedId) (focusTarget || UI.search).focus({ preventScroll: true });
 }
 function privateBook(item){
   const name=item.key.split('/').at(-1);if(!supportedFile(name))return null;
@@ -316,11 +330,11 @@ async function releaseDocument() {
 }
 async function closeBook() {
   if (!activeBook) { shelf(); return; }
-  const closingGeneration=++documentGeneration; ++displayGeneration;
+  const closingGeneration=++documentGeneration, returnBookId=activeBook.id; ++displayGeneration;
   if (currentDownload) { currentDownload.abort(); currentDownload=null; }
   recordProgress(); activeBook=null; activeBlob=null;
   await releaseDocument();
-  if (closingGeneration===documentGeneration) shelf();
+  if (closingGeneration===documentGeneration) shelf(returnBookId);
 }
 function mediaType(name) {
   switch(extensionOf(name)) { case 'png':return 'image/png'; case 'webp':return 'image/webp'; case 'gif':return 'image/gif'; case 'avif':return 'image/avif'; default:return 'image/jpeg'; }

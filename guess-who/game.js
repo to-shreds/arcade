@@ -90,7 +90,7 @@ function cleanName() {
 }
 async function enter(kind) {
   if (joining || session) return;
-  joining = true; showMessage('', true); updateButtons();
+  joining = true; showMessage(kind === 'create' ? 'Creating room…' : 'Joining room…', true); updateButtons();
   try {
     if (!mp) throw new Error('The shared Arcade multiplayer script did not load. Reopen this game from Arcade.');
     await mp.ready();
@@ -110,7 +110,7 @@ async function enter(kind) {
     epoch++; session = {code:result.code, token:result.token, playerId:result.playerId, username:playerIn(result.room, result.playerId)?.username || name, transport:chosenTransport};
     notes = saved ? sanitizeNotes(saved.notes) : emptyNotes();
     room = null; historyKey = ''; suspended = false;
-    $('setup').hidden = true; $('roomBar').hidden = false; $('setupMessage').textContent = '';
+    $('setup').hidden = true; $('gameView').inert = false; $('roomBar').hidden = false; $('setupMessage').textContent = '';
     accept(result.room); connectSocket(); startPolling();
   } catch (error) {
     showMessage(error.message, true);
@@ -217,7 +217,7 @@ async function leave() {
     try { localStorage.removeItem(storeKey(session.transport)); } catch {}
     epoch++; stopNetwork(); session = room = null; notes = emptyNotes(); mode = 'flip'; historyKey = '';
     closeModal(); mp?.resetRoomTransport();
-    $('setup').hidden = false; $('roomBar').hidden = true; showMessage('');
+    $('setup').hidden = false; $('gameView').inert = true; $('roomBar').hidden = true; showMessage('');
     render(); updateTransport();
   } catch (error) { showMessage(error.message); }
   finally { busy = false; updateButtons(); }
