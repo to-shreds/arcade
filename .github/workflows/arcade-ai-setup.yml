@@ -1,0 +1,25 @@
+name: Arcade AI setup checks
+on:
+  pull_request:
+    paths:
+      - arcade-ai-client.js
+      - arcade-ai.js
+      - memory/index.html
+      - tools/test-ai-setup-browser.mjs
+      - .github/workflows/arcade-ai-setup.yml
+      - offline-manifest.json
+permissions:
+  contents: read
+jobs:
+  ai-setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: node tools/test-ai-setup-browser.mjs
+      - run: node tools/test-offline-runtime.mjs

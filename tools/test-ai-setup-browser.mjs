@@ -13,16 +13,19 @@ const memory = {
 };
 let proposals = 0;
 let mock = memory;
+let serviceUnavailable = false;
 const requests = [];
-await page.route('https://jon-apps-ai.vercel.app/api/assist', async route => {
+await page.route('https://jon-apps-ai.vercel.app/api/arcade-setup', async route => {
   proposals++;
   requests.push(route.request().postDataJSON());
+  assert.equal(route.request().headers().authorization,undefined,'No client credential is sent');
+  if(serviceUnavailable){await route.fulfill({status:429,json:{error:'Free game setup has reached its request limit. Use the regular settings or try later.'}});return;}
   await route.fulfill({json:{provider:'Browser fixture',result:mock}});
 });
 const read = () => page.evaluate(() => window.MemoryGame.autosave.capture());
 async function generate(instruction) {
   await page.locator('#personal-ai-instruction').fill(instruction);
-  await page.locator('#personal-ai-token').fill('test-session-token-not-a-provider-key');
+  assert.equal(await page.locator('#personal-ai-token').count(),0,'No token input');
   await page.locator('#personal-ai-consent').check();
   await page.getByRole('button',{name:'Generate',exact:true}).click();
 }
@@ -43,9 +46,14 @@ try {
   await page.goto(fixture.base+'/memory/');
   await page.locator('#memoryAiSetup').click();
   await page.locator('#personal-ai-instruction').fill(request);
-  await page.locator('#personal-ai-token').fill('test-session-token-not-a-provider-key');
+  assert.equal(await page.locator('#personal-ai-token').count(),0,'No token input');
   await page.getByRole('button',{name:'Generate',exact:true}).click();
-  assert.equal(proposals,0,'No request without adult approval');
+  assert.equal(proposals,0,'No request without approval');
+  serviceUnavailable=true;
+  await generate(request);
+  await page.getByRole('status').filter({hasText:'request limit'}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Start this game'}).isEnabled(),false);
+  serviceUnavailable=false;
   await generate(request);
   await page.getByRole('button',{name:'Start this game'}).click();
   assert.equal(requests[0].instruction,request);
@@ -84,7 +92,7 @@ try {
   await page.goto(fixture.base+'/shuffleboard/');
   const button = page.getByRole('button',{name:'AI setup',exact:true});
   await button.click();
-  assert.equal(await page.locator('#personal-ai-token').inputValue(),'','Adult token never persists');
+  assert.equal(await page.locator('#personal-ai-token').count(),0,'No token input in other game adapters');
   mock={settings:{playerCount:'4',ends:8,puckSize:'2',difficulty:'hard'},summary:'Prepare a four-player game.'};
   await generate('Four players, eight ends, small pucks, hard.');
   await page.getByRole('button',{name:'Fill game settings'}).click();
