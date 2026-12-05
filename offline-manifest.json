@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-tanks-chat-v2.3",
-  "generatedAt": "2026-12-05T20:58:00.000Z",
-  "fileCount": 601,
-  "totalBytes": 37006135,
+  "version": "2.15.0-automation-lab.1",
+  "generatedAt": "2026-12-05T21:42:05.097Z",
+  "fileCount": 655,
+  "totalBytes": 37313967,
   "files": [
     {
       "path": "adventure/game.json",
@@ -69,6 +69,276 @@
       "path": "arcade.png",
       "bytes": 34427,
       "sha256": "a1082d341de5aa9c1fee6efd178f20720df7434a2aabd0b6216bb6d520237c03"
+    },
+    {
+      "path": "automation-lab/app.mjs",
+      "bytes": 14503,
+      "sha256": "5bf923069aa46d22a680fa76f77c5f7cdcdd181a53e7d262824a9eb3151ddc3d"
+    },
+    {
+      "path": "automation-lab/assets/rocket.png",
+      "bytes": 207,
+      "sha256": "92c99bcc3a35e8ad5f73e246a9970054463eb3a2ef3100d3e9c2676d94f7ab54"
+    },
+    {
+      "path": "automation-lab/assets/rover.png",
+      "bytes": 198,
+      "sha256": "711074ddfbb3913ea21ceef89318f87c9995668441f11633125030b826fc7390"
+    },
+    {
+      "path": "automation-lab/assets/star.png",
+      "bytes": 165,
+      "sha256": "b7fff2d5083e711d0216affc071d740e5e8c4ccc98e4d7b8f1db8f4fbce7d493"
+    },
+    {
+      "path": "automation-lab/content/catalog.mjs",
+      "bytes": 908,
+      "sha256": "19b902c6de9a61971770fca2744964e7bdc8656db0d1ef90c4c88a1713155b7d"
+    },
+    {
+      "path": "automation-lab/content/first-conditions.mjs",
+      "bytes": 5800,
+      "sha256": "9d910737f852cf5319729dae641bd429f0763e0a2110c0fd3e62c188b8c0be4b"
+    },
+    {
+      "path": "automation-lab/content/first-gates.mjs",
+      "bytes": 4127,
+      "sha256": "50eae98bb9a4a8e0f1e59e0a8bf5f3cc339dcd7599816296b05fa419814a8dbb"
+    },
+    {
+      "path": "automation-lab/content/first-sequence.mjs",
+      "bytes": 4088,
+      "sha256": "eb0dcdb1e1654f874bcbbfbfcaab747b1bf66fe6056e940c323340ebfad58648"
+    },
+    {
+      "path": "automation-lab/content/first-timing.mjs",
+      "bytes": 5591,
+      "sha256": "481ca13da1a0db717ce8e6ddf6c00c4a8ece499f007b7406a9d30572e4a74886"
+    },
+    {
+      "path": "automation-lab/content/first-tools.mjs",
+      "bytes": 2696,
+      "sha256": "29f1c1e43f28d7641bcebd15c17bc5056767832a64bed167d4440723d840b655"
+    },
+    {
+      "path": "automation-lab/content/first-variables.mjs",
+      "bytes": 5306,
+      "sha256": "1b6e9b2d55ea5d5a56b90227d3e725307c676056121d63c78c3cce525d462177"
+    },
+    {
+      "path": "automation-lab/content/first.mjs",
+      "bytes": 436,
+      "sha256": "9b2918400335d16072389c420ed5266fb2f897c969d707450fc6034d82f6e5c3"
+    },
+    {
+      "path": "automation-lab/content/fix.mjs",
+      "bytes": 7989,
+      "sha256": "aea457bfc6c60641c8fd4f85ed8766052223a2ca38615fc21472b25b95493d16"
+    },
+    {
+      "path": "automation-lab/content/kit.mjs",
+      "bytes": 5206,
+      "sha256": "30a65408f6b0473b5fcae21231bb8629e43c6e806e5b6077dcf16f679082817d"
+    },
+    {
+      "path": "automation-lab/content/learn.mjs",
+      "bytes": 4714,
+      "sha256": "886588c0f76098a97607fd07701cdb1f61d75f494b8d9ac1ffa15b54a1c1f836"
+    },
+    {
+      "path": "automation-lab/content/second-apps.mjs",
+      "bytes": 13840,
+      "sha256": "9d5af1b4bff8ff3aa2ea70c17ce5b0a5085fba3068a418aeafc2e786711f25b1"
+    },
+    {
+      "path": "automation-lab/content/second-combined.mjs",
+      "bytes": 9239,
+      "sha256": "12f7e99c23c1ffb35d339015bacf312236dd14247bd16f833667676274a45b69"
+    },
+    {
+      "path": "automation-lab/content/second-events.mjs",
+      "bytes": 5888,
+      "sha256": "36320cc8477ad0a333634706c2f54b35afa75e9949a4d9e3d9fb1a066712ae3e"
+    },
+    {
+      "path": "automation-lab/content/second-loops.mjs",
+      "bytes": 5328,
+      "sha256": "e72cb4db2dbe7a325500a4477220b82080b68282d4132a5d169baa317961bb2e"
+    },
+    {
+      "path": "automation-lab/content/second-random.mjs",
+      "bytes": 7937,
+      "sha256": "60172dd44f99b72332a73e0e4337728a74a22d9a5ac7d418e985c7379b40056a"
+    },
+    {
+      "path": "automation-lab/content/second-shared.mjs",
+      "bytes": 2676,
+      "sha256": "3b5830054dc68bd5925deb47d3eaae58a7a7b74c8e78a60042909e5a0fba7dd2"
+    },
+    {
+      "path": "automation-lab/content/second.mjs",
+      "bytes": 399,
+      "sha256": "cb36705d0798104a7324d5cf0d20292780e2ce2f82cc294084d7c89f2a317586"
+    },
+    {
+      "path": "automation-lab/core/expressions.mjs",
+      "bytes": 4819,
+      "sha256": "93ca1532ae539252e78663ce2f5fc862da144c878938daa4f19b3b441f6dc3d1"
+    },
+    {
+      "path": "automation-lab/core/interpreter.mjs",
+      "bytes": 5853,
+      "sha256": "f5dc772a31c847826f1890cdcd4a9b5aa5194f4e269a3251457adace7a4ed949"
+    },
+    {
+      "path": "automation-lab/core/model.mjs",
+      "bytes": 8162,
+      "sha256": "1ab008378a134a06583a51ddfe322a788e1c258ee04308b5c178e57211a3218b"
+    },
+    {
+      "path": "automation-lab/core/playground.mjs",
+      "bytes": 2495,
+      "sha256": "242577b61515169cfe7c0984e2b9a3b2d689378e5243cfcbdff16132cec402bb"
+    },
+    {
+      "path": "automation-lab/core/registry.mjs",
+      "bytes": 8205,
+      "sha256": "0833cb73e24c38c8952614f70efe98d66bb4f6bdf68e7d4c0021c081c2e2b279"
+    },
+    {
+      "path": "automation-lab/core/runtime.mjs",
+      "bytes": 12121,
+      "sha256": "ad363fe61f6fb7adc54ef0f6e46c03867b463091b42ee2869d6047d91f103a22"
+    },
+    {
+      "path": "automation-lab/core/scheduler.mjs",
+      "bytes": 1641,
+      "sha256": "d1abcb7227ed260d596471e23de4457ab3f11f4c13d8bbff2f1d05d524d4a753"
+    },
+    {
+      "path": "automation-lab/core/values.mjs",
+      "bytes": 2717,
+      "sha256": "cda7cfd76b2f2f66ee5ac3db1921de8bdb7758968390540909174a6b4b0779c6"
+    },
+    {
+      "path": "automation-lab/game.json",
+      "bytes": 398,
+      "sha256": "ff3c7621818f7128a2297c0f222e7530add451f0174e718e50f41ade67947fba"
+    },
+    {
+      "path": "automation-lab/icon.svg",
+      "bytes": 542,
+      "sha256": "8b3567083365940a662729dacdd0774dd1ebd4f3d039f6607fe9c8b85311d82f"
+    },
+    {
+      "path": "automation-lab/index.html",
+      "bytes": 901,
+      "sha256": "468a83196bdc2c037ec8c6c133c54b95dd97039dae437454f0c5e8dcdcd784d2"
+    },
+    {
+      "path": "automation-lab/README.md",
+      "bytes": 2435,
+      "sha256": "b2825e67714b97ed9d8670f267087313f611ef9ffd3c4dada171bb6aeccad713"
+    },
+    {
+      "path": "automation-lab/storage.mjs",
+      "bytes": 10497,
+      "sha256": "c3e540747701aa4090ad3f6d547487563c5401f94eb153ef2c6d4b452c4d6f5e"
+    },
+    {
+      "path": "automation-lab/style.css",
+      "bytes": 4947,
+      "sha256": "9553ffb430b72508670efc75ca75aea5fe059226d42258419ccfb6388876f30d"
+    },
+    {
+      "path": "automation-lab/ui/audio.mjs",
+      "bytes": 3706,
+      "sha256": "095631d3fe4549567dc20481585e454204b0a6b45afaa5625b558d1dc926aefb"
+    },
+    {
+      "path": "automation-lab/ui/block-dialogs.mjs",
+      "bytes": 15331,
+      "sha256": "3ba1cc336b6c130b8e12659fd4ee2fe06c9f22c2132d612d84d3f7e9f3462993"
+    },
+    {
+      "path": "automation-lab/ui/block-draft.mjs",
+      "bytes": 3823,
+      "sha256": "8a8594f88c26c5dcffe308a91c815a5ec5c95302aebb73679d53d79528403b84"
+    },
+    {
+      "path": "automation-lab/ui/check-worker.mjs",
+      "bytes": 320,
+      "sha256": "cf32052845450ed0ae317b31a01fa370f59b40007ab09890ce462f355539076a"
+    },
+    {
+      "path": "automation-lab/ui/check.mjs",
+      "bytes": 1114,
+      "sha256": "f92787bdc3793d647e87063386008d2a6790cdd48333b1e265576b7be6974c57"
+    },
+    {
+      "path": "automation-lab/ui/debugger.mjs",
+      "bytes": 4624,
+      "sha256": "a38627b6282ed74c4a786ae8884016b9e32c788ad71b4a869fbb0789d06fbae0"
+    },
+    {
+      "path": "automation-lab/ui/dom.mjs",
+      "bytes": 1695,
+      "sha256": "c157142f7e39d8a426f68430e861410f03fbfda8dc78d2afd627db6fd0321bd7"
+    },
+    {
+      "path": "automation-lab/ui/editor-tree.mjs",
+      "bytes": 7169,
+      "sha256": "ecaad10af520f33057595eb967d274d9f61524ee955dfea17d39d03e7fdc6f37"
+    },
+    {
+      "path": "automation-lab/ui/editor.css",
+      "bytes": 8239,
+      "sha256": "3afd234e6ebb0f785d52bd1805023ab6db5b1afafd7473fa5942cddc2a86edfe"
+    },
+    {
+      "path": "automation-lab/ui/editor.mjs",
+      "bytes": 12267,
+      "sha256": "627bf0d101480e587cfd65c1ce3fae2347041f795a8a9fed7e23e57cb2b1b2f2"
+    },
+    {
+      "path": "automation-lab/ui/file-transfer.mjs",
+      "bytes": 1485,
+      "sha256": "07e24541633fbedc80e6201261cfb35edbde3ddb116a800d3374687c5829d9e0"
+    },
+    {
+      "path": "automation-lab/ui/gates.mjs",
+      "bytes": 5363,
+      "sha256": "e94f265f77a9283a113d5ec1e44931e4b60cc63cdf6f30d8ef038fee851d8b0e"
+    },
+    {
+      "path": "automation-lab/ui/playground.mjs",
+      "bytes": 14954,
+      "sha256": "6091afa90a4f5d8f759416311755d5b1a69ac6c1c6e735894fadc4ccb31f510b"
+    },
+    {
+      "path": "automation-lab/ui/projects.mjs",
+      "bytes": 2322,
+      "sha256": "855ca12512e51c2d2a3755979079861fc204c29e60dcaec620473bca1880c446"
+    },
+    {
+      "path": "automation-lab/ui/session.mjs",
+      "bytes": 3859,
+      "sha256": "9757a2a8835df0128ac34fc390857ad92887bdd68d45454da386390ab0147a9e"
+    },
+    {
+      "path": "automation-lab/ui/studio.css",
+      "bytes": 13770,
+      "sha256": "6b22f5ddf04bcd7234b17d8dd7ebe3f4ac6159966350490130fe045e5588e067"
+    },
+    {
+      "path": "automation-lab/ui/studio.mjs",
+      "bytes": 19280,
+      "sha256": "c689fb5817471287bbf388d1c274727d396e75bb7a56ec30d61ebccaabc3e641"
+    },
+    {
+      "path": "automation-lab/ui/value-editor.mjs",
+      "bytes": 14953,
+      "sha256": "c577dab2e314347d23dca2eaa992eba4f839c41de011c52fef8de15702e3a1ac"
     },
     {
       "path": "balloons/game.json",
@@ -172,8 +442,8 @@
     },
     {
       "path": "catalog.json",
-      "bytes": 32696,
-      "sha256": "98c2d227eadf321f007ad0a08b5c21760bb8db2fc762e2f47398bb27c2118901"
+      "bytes": 33278,
+      "sha256": "c95732c97bd94384cb08814678f2fe033461d84c7f57a26b7c6c30f4205a8b0d"
     },
     {
       "path": "chat-room/game.json",
@@ -2607,8 +2877,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 29724,
-      "sha256": "ed915afd71bc51d86fcdafd3164782dc7e3fa08fc327e9bf91a596378646ff66"
+      "bytes": 29726,
+      "sha256": "ef72b578f068d9be2dc3de57775351757361315f4bae80ce8f7b11ea87987e52"
     },
     {
       "path": "tanks/battle-view.css",

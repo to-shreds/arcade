@@ -62,12 +62,12 @@ function testContext(submission){
 }
 export function verify(definition,submission){
   try{validateProject(submission);for(const check of definition.cases)check(testContext(submission));
-    return {pass:true,message:'All '+definition.cases.length+' behavior checks passed.'};
+    return {pass:true,message:definition.cases.length===1?'Behavior check passed.':'All '+definition.cases.length+' behavior checks passed.'};
   }catch(error){return {pass:false,message:error.message};}
 }
 export async function verifyAsync(definition,submission,{signal}={}){
   try{const snapshot=copy(validateProject(submission));
     for(const check of definition.cases){await new Promise(resolve=>setTimeout(resolve,0));ensure(!signal?.aborted,'Check cancelled.');check(testContext(snapshot));}
-    return {pass:true,message:'All '+definition.cases.length+' behavior checks passed.'};
+    return {pass:true,message:definition.cases.length===1?'Behavior check passed.':'All '+definition.cases.length+' behavior checks passed.'};
   }catch(error){return {pass:false,message:error.message};}
 }

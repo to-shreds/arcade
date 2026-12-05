@@ -1,3 +1,11 @@
+# Automation Lab release candidate
+
+Automation Lab is an offline learning activity with a vertical workflow editor, a programmable playground, 15 Learn demonstrations, 50 challenges, 15 debugging exercises and 12 examples. Open Automation Lab from Arcade Home and choose Free Build to start an empty workflow. In a challenge, Check project runs fresh simulations against the project's observable behavior.
+
+Run `npm run test:automation-lab`, `npm run test:automation-lab:browser` and `npm run test:automation-lab:package`. Regenerate the full offline manifest whenever a runtime asset changes. Windows child mode offers manual text transfer. Ordinary browser file import and export use the same versioned JSON. The Android wrapper uses the normal hosted snapshot update.
+
+The [assignment](docs/automation-lab/specification.md), [technical guide](docs/automation-lab/development.md) and [verification report](docs/automation-lab/verification.md) describe the candidate. The independent QA handoff in [ProjectStatus](https://github.com/to-shreds/ProjectStatus/tree/main/projects/arcade/artifacts) identifies the exact reviewed source and archive. Keep candidate verification, independent review, physical device checks and authorized production publication distinct.
+
 # Arcade Chat v2 first release (2026-12-05)
 
 PR 29 merged at ecccc85fab0b60e9790212b15a839fb0affe4500; the runtime tree matches the tested candidate 5357373887f9145249c2a06c643627d8b386ad20. GitHub Pages and Cloudflare Worker deployment workflows succeeded. Snapshot 2.15.0-tanks-chat-v2.3 preserves the concurrent Tank Tactics release. Focused CI passed 51 tests, offline manifest validation, and real two-client Chromium chat tests at desktop, mobile, narrow and landscape sizes. The shared Worker/transport model suite passed; the broader Nearby browser run timed out during initial WebRTC pairing, before room logic. Production Chat readback and physical device tests remain outstanding.
