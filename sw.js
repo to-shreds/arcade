@@ -1,8 +1,12 @@
 const WORKER_VERSION = '2026-12-05-automation-lab-v2';
 const SNAPSHOT_PREFIX = 'family-arcade-snapshot-';
+// Keep new snapshots outside the prefix swept by older worker generations.
+const SCOPED_SNAPSHOT_PREFIX = 'family-arcade-offline-v2-' + encodeURIComponent(self.registration.scope) + '|';
+const LOCKED_SNAPSHOT_PREFIX = SCOPED_SNAPSHOT_PREFIX + 'locked-';
 const META_CACHE = 'family-arcade-snapshot-meta';
 const ACTIVE_KEY = new URL('__arcade_active_snapshot__', self.registration.scope).href;
 const PREVIOUS_KEY = new URL('__arcade_previous_snapshot__', self.registration.scope).href;
+const RETIRED_KEY = new URL('__arcade_retired_snapshot__', self.registration.scope).href;
 const NETWORK_MODES_KEY = new URL('__arcade_client_network_modes__', self.registration.scope).href;
 const MANIFEST_URL = new URL('offline-manifest.json', self.registration.scope).href;
 const SCOPE_PATH = new URL(self.registration.scope).pathname;
@@ -91,12 +95,21 @@ async function fetchManifest(signal) {
   return { manifest, bytes, digest: await sha256(bytes) };
 }
 
+function isSnapshotCache(name) {
+  return typeof name === 'string' && name !== META_CACHE &&
+    (name.startsWith(SCOPED_SNAPSHOT_PREFIX) || name.startsWith(SNAPSHOT_PREFIX));
+}
+
+function hasWriterLock(name) {
+  return name.startsWith(LOCKED_SNAPSHOT_PREFIX) && Boolean(self.navigator?.locks);
+}
+
 async function readMarker(key) {
   const response = await (await caches.open(META_CACHE)).match(key);
   if (!response) return null;
   try {
     const marker = await response.json();
-    if (!marker || typeof marker.cache !== 'string' || !marker.cache.startsWith(SNAPSHOT_PREFIX) ||
+    if (!marker || !isSnapshotCache(marker.cache) ||
         typeof marker.version !== 'string' || !/^[a-f0-9]{64}$/.test(marker.manifestSha256 || '')) return null;
     if (!(await caches.has(marker.cache))) return null;
     return marker;
@@ -157,7 +170,6 @@ async function validateSnapshot(marker, expectedManifest = null, expectedDigest 
       const valid = await Promise.all(batch.map(file => reusableResponse(cache, file)));
       if (valid.some(response => !response)) return null;
     }
-    validatedSnapshotKey = markerKey(marker);
     return marker;
   } catch (_) {
     return null;
@@ -166,30 +178,30 @@ async function validateSnapshot(marker, expectedManifest = null, expectedDigest 
 
 async function recoverSnapshot() {
   const names = (await caches.keys())
-    .filter(name => name.startsWith(SNAPSHOT_PREFIX))
+    .filter(isSnapshotCache)
     .sort((left, right) => {
       const leftTime = Number((left.match(/-(\d{10,})-[^-]+$/) || [])[1] || 0);
       const rightTime = Number((right.match(/-(\d{10,})-[^-]+$/) || [])[1] || 0);
       return rightTime - leftTime || right.localeCompare(left);
     });
   let recovered = null;
+  async function adopt(cacheName) {
+    const marker = await recoverableMarker(cacheName);
+    if (!marker) return false;
+    if (!recovered) {
+      await writeMarker(ACTIVE_KEY, marker);
+      recovered = marker;
+      return false;
+    }
+    await writeMarker(PREVIOUS_KEY, marker);
+    return true;
+  }
   for (const cacheName of names) {
-    const cache = await caches.open(cacheName);
-    const storedManifest = await cache.match(MANIFEST_URL);
-    if (!storedManifest) continue;
     try {
-      const bytes = await storedManifest.clone().arrayBuffer();
-      if (!bytes.byteLength || bytes.byteLength > MAX_MANIFEST_BYTES) continue;
-      const manifest = validateManifest(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
-      const marker = { cache: cacheName, version: manifest.version, manifestSha256: await sha256(bytes), worker: WORKER_VERSION };
-      if (!await validateSnapshot(marker, manifest, marker.manifestSha256)) continue;
-      if (!recovered) {
-        recovered = marker;
-        await writeMarker(ACTIVE_KEY, marker);
-      } else {
-        await writeMarker(PREVIOUS_KEY, marker);
-        return recovered;
-      }
+      const haveBoth = hasWriterLock(cacheName)
+        ? await self.navigator.locks.request(cacheName, { ifAvailable: true }, lock => lock && adopt(cacheName))
+        : await adopt(cacheName);
+      if (haveBoth) return recovered;
     } catch (_) {}
   }
   if (recovered) {
@@ -200,11 +212,25 @@ async function recoverSnapshot() {
   return null;
 }
 
+async function recoverableMarker(cacheName) {
+  const storedManifest = await caches.match(MANIFEST_URL, { cacheName });
+  if (!storedManifest) return null;
+  const bytes = await storedManifest.arrayBuffer();
+  if (!bytes.byteLength || bytes.byteLength > MAX_MANIFEST_BYTES) return null;
+  const manifest = validateManifest(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)));
+  const marker = { cache: cacheName, version: manifest.version, manifestSha256: await sha256(bytes), worker: WORKER_VERSION };
+  return validateSnapshot(marker, manifest, marker.manifestSha256);
+}
+
 async function verifiedActiveMarker() {
   const marker = await activeMarker();
   if (marker && validatedSnapshotKey === markerKey(marker)) return marker;
   if (validationTask) return validationTask;
-  validationTask = (async () => await validateSnapshot(marker) || await recoverSnapshot())()
+  validationTask = (async () => {
+    const verified = await validateSnapshot(marker) || await recoverSnapshot();
+    validatedSnapshotKey = markerKey(verified);
+    return verified;
+  })()
     .finally(() => { validationTask = null; });
   return validationTask;
 }
@@ -248,10 +274,30 @@ async function publishProgress(progress) {
   await broadcast(latestProgress);
 }
 
-async function cleanupSnapshots(active, previous) {
+async function cleanupSnapshots(active, previous, displacedPrevious) {
   const keep = new Set([active && active.cache, previous && previous.cache].filter(Boolean));
-  const names = await caches.keys();
-  await Promise.all(names.map(name => name.startsWith(SNAPSHOT_PREFIX) && !keep.has(name) ? caches.delete(name) : null));
+  // CacheStorage is origin-wide. An unmarked cache may be another scope's
+  // installation, or a worker still downloading, validating or promoting it.
+  // Only a cache displaced from our own previous marker is known to be retired.
+  const displaced = displacedPrevious && displacedPrevious.cache;
+  if (isSnapshotCache(displaced) && !keep.has(displaced) && !hasWriterLock(displaced) && await caches.has(displaced)) {
+    const cache = await caches.open(displaced);
+    if (await cache.match(MANIFEST_URL)) await cache.put(RETIRED_KEY, new Response('retired'));
+  }
+  async function deleteIfUnreferenced(name) {
+    const [current, fallback] = await Promise.all([activeMarker(), previousMarker()]);
+    if (name !== current?.cache && name !== fallback?.cache) await caches.delete(name);
+  }
+  for (const name of await caches.keys()) {
+    if (!isSnapshotCache(name) || keep.has(name)) continue;
+    if (hasWriterLock(name)) {
+      // A terminated worker releases its lock. Never wait for a live writer
+      // or mistake its complete but uncommitted manifest for a retired cache.
+      await self.navigator.locks.request(name, { ifAvailable: true }, lock => lock && deleteIfUnreferenced(name));
+    } else if (await caches.match(RETIRED_KEY, { cacheName: name })) {
+      await deleteIfUnreferenced(name);
+    }
+  }
 }
 
 function retainSnapshotError(error, cacheName) {
@@ -265,11 +311,16 @@ async function discardFailedSnapshot(cacheName, error) {
   // Once ACTIVE may reference the candidate, keeping an extra validated cache
   // is always safer than deleting the only cache named by the active marker.
   if (error && error.arcadeRetainSnapshot === cacheName) return false;
+  // A second worker can recover a fully written candidate before the original
+  // builder finishes validation or notices a cancellation.
+  const [active, previous] = await Promise.all([activeMarker(), previousMarker()]);
+  if (cacheName === active?.cache || cacheName === previous?.cache) return false;
   return caches.delete(cacheName);
 }
 
 async function commitSnapshot(marker, previous, signal) {
   let activeMayReferenceCandidate = false;
+  const displacedPrevious = await previousMarker();
   await writeMarker(PREVIOUS_KEY, previous);
   if ((signal && signal.aborted) || await anyLiveStrictNetworkMode()) {
     throw new Error('Offline snapshot activation paused for Nearby Arcade');
@@ -293,7 +344,7 @@ async function commitSnapshot(marker, previous, signal) {
   }
   // Cleanup is intentionally post-commit and best effort. A storage error while
   // deleting an obsolete cache must never invalidate the newly active snapshot.
-  try { await cleanupSnapshots(marker, previous); } catch (_) {}
+  try { await cleanupSnapshots(marker, previous, displacedPrevious); } catch (_) {}
 }
 
 async function buildSnapshot(signal, ownerClientId) {
@@ -327,17 +378,25 @@ async function buildSnapshot(signal, ownerClientId) {
   }
 
   const suffix = `${remote.manifest.version.replace(/[^A-Za-z0-9._-]/g, '_')}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  const cacheName = `${SNAPSHOT_PREFIX}${suffix}`;
-  const snapshot = await caches.open(cacheName);
-  const oldSnapshot = oldMarker ? await caches.open(oldMarker.cache) : null;
+  if (self.navigator?.locks) {
+    const name = LOCKED_SNAPSHOT_PREFIX + suffix;
+    return self.navigator.locks.request(name, () => fillSnapshot(name, oldMarker, remote, signal));
+  }
+  const cacheName = SCOPED_SNAPSHOT_PREFIX + 'unlocked-' + suffix;
+  return fillSnapshot(cacheName, oldMarker, remote, signal);
+}
+
+async function fillSnapshot(cacheName, oldMarker, remote, signal) {
   let completedFiles = 0;
   let completedBytes = 0;
-  await publishProgress({
-    phase: 'downloading', ready: !!oldMarker, version: remote.manifest.version,
-    completedFiles, totalFiles: remote.manifest.fileCount,
-    completedBytes, totalBytes: remote.manifest.totalBytes
-  });
   try {
+    const snapshot = await caches.open(cacheName);
+    const oldSnapshot = oldMarker ? await caches.open(oldMarker.cache) : null;
+    await publishProgress({
+      phase: 'downloading', ready: !!oldMarker, version: remote.manifest.version,
+      completedFiles, totalFiles: remote.manifest.fileCount,
+      completedBytes, totalBytes: remote.manifest.totalBytes
+    });
     for (let start = 0; start < remote.manifest.files.length; start += 4) {
       const batch = remote.manifest.files.slice(start, start + 4);
       await Promise.all(batch.map(async file => {
@@ -630,7 +689,7 @@ self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const active = await verifiedActiveMarker();
     const previous = await previousMarker();
-    if (active) await cleanupSnapshots(active, previous);
+    try { await cleanupSnapshots(active, previous); } catch (_) {}
     await self.clients.claim();
     await pruneClientNetworkModes();
   })());
