@@ -1671,7 +1671,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     if(!window.PersonalAI){alert("The AI assistant is unavailable.");return;}
     window.PersonalAI.open({
       task:"arcade-memory",parentOnly:true,title:"Set up Memory",
-      note:"Adults only. Send a typed local-game setup instruction to the external AI service. Do not include sensitive personal information. Review the proposal before starting.",
+      note:"Describe the Memory game you want. Free AI receives your instruction and current local settings. Do not include private information. Review the proposal before starting.",
       placeholder:"Four players on two teams, alternating after every turn, on the largest board.",
       context:()=>JSON.stringify({size:sizeSel.value,matchSize:Number(matchSel.value),turnRule:turnRuleSel.value}),
       validate:validateAiMemory,

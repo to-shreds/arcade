@@ -110,7 +110,7 @@
     if (!controls.size) return;
     window.PersonalAI.open({
       task:'arcade-settings', parentOnly:true, title:`Set up ${adapter.title}`,
-      note:'For adults. The AI receives your typed instruction and the local settings shown here. Review the proposal before filling the game controls.',
+      note:'Describe the game you want. Free AI receives your instruction and the available local settings. Review the proposal before filling the game controls.',
       context:() => JSON.stringify({game:adapter.title,choices:[...currentControls().values()].map(field => field.schema)}),
       validate:result => proposal(result, currentControls()),
       canApply:result => Object.keys(result.settings).length > 0,
