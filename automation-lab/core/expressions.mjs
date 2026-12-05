@@ -20,7 +20,7 @@ for(const [id,label,op] of [['eq','Equals',same],['ne','Does not equal',(a,b)=>!
   define(id,label,'Comparisons',['any','any'],'boolean',([a,b])=>op(a,b));
 for(const [id,label,op] of [['gt','Greater than',(a,b)=>a>b],['lt','Less than',(a,b)=>a<b],['ge','At least',(a,b)=>a>=b],['le','At most',(a,b)=>a<=b]])
   define(id,label,'Comparisons',['number','number'],'boolean',([a,b])=>op(number(a),number(b)));
-define('between','Between (including endpoints)','Comparisons',['number','number','number'],'boolean',([v,a,b])=>number(v)>=number(a) && number(v)<=number(b));
+define('between','Between (including endpoints)','Comparisons',['number','number','number'],'boolean',([v,a,b])=>{[v,a,b].forEach(number);return v>=a && v<=b;});
 define('contains','Contains','Comparisons',['any','any'],'boolean',([a,b])=>Array.isArray(a)?a.some(v=>same(v,b)):string(a).includes(string(b)));
 define('empty','Is empty','Comparisons',['any'],'boolean',([v])=>(Array.isArray(v)?v:string(v)).length===0);
 define('true','Is true','Comparisons',['boolean'],'boolean',([v])=>truth(v));

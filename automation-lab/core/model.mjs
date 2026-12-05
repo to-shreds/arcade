@@ -26,6 +26,7 @@ function sizeGuard(root) {
   while(todo.length){const [v,d]=todo.pop();ensure(++nodes<100000&&d<100,'This project is too large or nested too deeply.');
     if(v===null||typeof v!=='object')continue;
     ensure(Array.isArray(v)||plain(v),'Unknown project data.');
+    ensure(Object.keys(v).length<=limits.blocks,'This project contains an oversized group.');
     for(const [k,child] of Object.entries(v)){ensure(!badKeys.has(k),'Unsupported field in project.');todo.push([child,d+1]);}
   }
   ensure(new TextEncoder().encode(JSON.stringify(root)).length<=limits.bytes,'The project is larger than 1 MiB.');
@@ -44,15 +45,23 @@ export function validateProject(p) {
   for(const w of p.workflows){keys(w,['id','name','trigger','blocks']);record(w,'workflow');}
   const object=id=>{const o=p.objects.find(x=>x.id===id);ensure(o,'A referenced object no longer exists: '+id);return o;};
   const variable=id=>{const v=p.variables.find(x=>x.id===id);ensure(v,'A referenced variable no longer exists: '+id);return v;};
+  function compatible(actual,expected) {
+    ensure(actual==='any'||!expected||expected==='any'||actual===expected,'This field needs '+expected+' but the expression gives '+actual+'.');
+  }
   function exp(e,depth=0){
     ensure(depth<=limits.depth,'This expression is nested too deeply.');
-    if(Array.isArray(e)){list(e).forEach(scalar);return;}
-    if(!plain(e)){scalar(e);return;}
-    if(own(e,'var')){keys(e,['var']);variable(e.var);return;}
-    if(own(e,'object')){keys(e,['object','property']);ensure(properties(object(e.object).type).includes(e.property),'Unknown object property.');return;}
-    if(own(e,'special')){keys(e,['special']);ensure(['event','item','iteration','clock'].includes(e.special),'Unknown special value.');return;}
+    if(Array.isArray(e)){valueOf('list',e);return 'list';}
+    if(!plain(e)){scalar(e);return typeof e==='string'?'text':typeof e;}
+    if(own(e,'var')){keys(e,['var']);return variable(e.var).type;}
+    if(own(e,'object')){
+      keys(e,['object','property']);const o=object(e.object);
+      ensure(properties(o.type).includes(e.property),'Unknown object property.');
+      if(e.property==='elapsed')return 'number';if(e.property==='running')return 'boolean';
+      return typeof o.props[e.property]==='string'?'text':typeof o.props[e.property];
+    }
+    if(own(e,'special')){keys(e,['special']);ensure(['event','item','iteration','clock'].includes(e.special),'Unknown special value.');return ['clock','iteration'].includes(e.special)?'number':'any';}
     keys(e,['op','args']);const op=expressions[e.op];ensure(op&&Array.isArray(e.args)&&e.args.length===op.inputs.length,'Unknown or incomplete expression.');
-    e.args.forEach(x=>exp(x,depth+1));
+    e.args.forEach((x,i)=>compatible(exp(x,depth+1),op.inputs[i]));return op.result;
   }
   let count=0;
   function sequence(seq,depth,loops){
@@ -64,15 +73,18 @@ export function validateProject(p) {
       keys(b,['id','type','args',...extra]);keys(b.args,def.fields.map(f=>f.key));
       try{
         for(const f of def.fields){const v=b.args[f.key];
-          if(f.kind==='expression')exp(v);
+          if(f.kind==='expression')compatible(exp(v),f.expected);
           else if(f.kind==='choice')ensure(f.choices.includes(v),'Choose a listed '+f.label+'.');
           else if(f.kind==='name')validName(v);
           else ensure(candidates(f,p).some(x=>x.id===v),'Choose an existing '+f.label.toLowerCase()+'.');
         }
+        if(b.type==='set')compatible(exp(b.args.value),variable(b.args.variable).type);
+        if(b.type==='display'&&object(b.args.target).type!=='text')compatible(exp(b.args.value),'number');
+        if(b.type==='ask'&&b.args.kind!=='selection')compatible(b.args.kind,variable(b.args.variable).type);
         if(b.type==='break'||b.type==='continue')ensure(loops>0,'Place this instruction inside a loop.');
       }catch(error){throw Object.assign(new Error(def.label+' — '+error.message),{blockId:b.id});}
       if(def.structure)sequence(b.body,depth+1,loops+(def.group==='Loops'?1:0));
-      if(def.structure==='branches'){ensure(Array.isArray(b.elseIf)&&b.elseIf.length<=32,'Too many Otherwise if branches.');for(const a of b.elseIf){keys(a,['when','body']);exp(a.when);sequence(a.body,depth+1,loops);}sequence(b.otherwise,depth+1,loops);}
+      if(def.structure==='branches'){ensure(Array.isArray(b.elseIf)&&b.elseIf.length<=32,'Too many Otherwise if branches.');for(const a of b.elseIf){keys(a,['when','body']);compatible(exp(a.when),'boolean');sequence(a.body,depth+1,loops);}sequence(b.otherwise,depth+1,loops);}
     }
   }
   for(const w of p.workflows){
@@ -86,6 +98,9 @@ export function validateProject(p) {
   }
   return p;
 }
-export function parseProject(text) {ensure(typeof text==='string'&&text.length<=limits.bytes,'The project is larger than 1 MiB.');let p;try{p=JSON.parse(text);}catch{throw new Error('This file does not contain valid JSON.');}return validateProject(p);}
-export function exportProject(p){return JSON.stringify(validateProject(p),null,2);}
+export function parseProject(text) {ensure(typeof text==='string'&&text.length<=limits.bytes&&new TextEncoder().encode(text).length<=limits.bytes,'The project is larger than 1 MiB.');let p;try{p=JSON.parse(text);}catch{throw new Error('This file does not contain valid JSON.');}return validateProject(p);}
+export function exportProject(p){
+  validateProject(p);const pretty=JSON.stringify(p,null,2);
+  return new TextEncoder().encode(pretty).length<=limits.bytes?pretty:JSON.stringify(p);
+}
 

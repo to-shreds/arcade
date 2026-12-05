@@ -7,7 +7,13 @@ export function ensure(ok, message) { if (!ok) throw new Error(message); }
 export function number(value) { ensure(typeof value === 'number' && Number.isFinite(value), 'This calculation needs a finite number.'); return value; }
 export function truth(value) { ensure(typeof value === 'boolean', 'This condition needs true or false.'); return value; }
 export function string(value) { ensure(typeof value === 'string' && value.length <= limits.text, 'Use a text value of up to 4,096 characters.'); return value; }
-export function list(value) { ensure(Array.isArray(value) && value.length <= limits.list, 'Use a list of up to 512 items.'); return value; }
+export function list(value) {
+  ensure(Array.isArray(value) && value.length<=limits.list,'Use a list of up to 512 items.');
+  let size=0;
+  for(const item of value)size+=typeof item==='string'?item.length:16;
+  ensure(size<=32768,'This list holds too much text. Shorten an item or remove some items.');
+  return value;
+}
 export function scalar(value) {
   if (typeof value === 'number') return number(value);
   if (typeof value === 'boolean') return value;
@@ -29,6 +35,10 @@ export function randomSource(seed = 1) {
   let state = seed >>> 0;
   return () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
 }
-export function identifier(prefix = 'id') { return prefix + '-' + crypto.randomUUID(); }
+export function identifier(prefix = 'id') {
+  if(typeof crypto.randomUUID === 'function')return prefix + '-' + crypto.randomUUID();
+  const bytes=crypto.getRandomValues(new Uint8Array(16));
+  return prefix+'-'+Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('');
+}
 export function plain(obj) { return obj !== null && typeof obj === 'object' && !Array.isArray(obj) && [null, Object.prototype].includes(Object.getPrototypeOf(obj)); }
 export const own = (obj, key) => Object.hasOwn(obj, key);
