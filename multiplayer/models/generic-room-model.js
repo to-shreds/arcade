@@ -1,5 +1,5 @@
 import { randomToken, tokenHash } from "./room-model.js";
-import { applyGameBot, publicGameBot } from "./chat-game-bot.js";
+import { applyGameBot, publicGameBot, publicGameBotSettings } from "./chat-game-bot.js";
 
 import { createGuessWhoState, applyGuessWhoAction, publicGuessWhoState } from "./guess-who-authority.js";
 import { createTanksState, applyTanksAction, publicTanksState } from "./tanks-authority.js";
@@ -354,7 +354,7 @@ export class GenericRoomModel {
       hostPlayerId: room.hostPlayerId,
       minPlayers: room.minPlayers,
       maxPlayers: room.maxPlayers,
-      ...(room.chatFeatures === 2 ? { chatFeatures: 2, gameBotProtocol: 1, gameBot: publicGameBot(room, viewerPlayerId), roomName: room.roomName, locked: !!room.locked, pinnedMessageId: room.pinnedMessageId || null } : {}),
+      ...(room.chatFeatures === 2 ? { chatFeatures: 2, gameBotProtocol: 1, gameBot: publicGameBot(room, viewerPlayerId), gameBotSettings: publicGameBotSettings(room), roomName: room.roomName, locked: !!room.locked, pinnedMessageId: room.pinnedMessageId || null } : {}),
       playerId: viewer?.playerId || null,
       seat: viewer?.seat ?? null,
       members,

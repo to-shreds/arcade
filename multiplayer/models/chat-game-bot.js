@@ -2,6 +2,8 @@
 const TYPES=["madlibs","words","math","trivia","guess","chain"];
 const MODES=["race","turns","team","everyone","solo"];
 const LEVELS=["little","grade2","older","adult"];
+const MATH_CATEGORIES=["mixed","addition","subtraction","missing","patterns","multiplication","division","fractions","time","money","comparison","word-problems"];
+const WORD_CATEGORIES=["mixed","scramble","missing","rhyme","opposites","synonyms"];
 const LABELS={madlibs:"Mad Libs",words:"Word Puzzles",math:"Math Challenge",trivia:"Trivia",guess:"20 Questions",chain:"Word Chain"};
 const WORDS=[
 ["cat","pet that purrs"],["dog","pet that barks"],["sun","bright star in the daytime sky"],["hat","something to wear on your head"],["cup","holds a drink"],["fish","animal that swims with fins"],["bird","animal with feathers"],["frog","green animal that jumps"],["cake","birthday dessert"],["milk","white drink from a cow"],["tree","plant with a trunk"],["moon","object in the night sky"],["apple","round fruit that grows on a tree"],["train","vehicle that runs on tracks"],["bread","food used for a sandwich"],["cloud","white or gray shape in the sky"],["house","place where people live"],["tiger","big striped cat"],["horse","animal you can ride"],["ocean","very large body of salt water"],["plane","vehicle that flies"],["pizza","round food with toppings"],["chair","something to sit on"],["clock","shows the time"],["snake","animal without legs"],["zebra","striped African animal"],["plant","living thing that grows leaves"],["robot","machine that can perform tasks"],["pencil","tool used for writing"],["rabbit","animal with long ears"],["planet","large object that orbits a star"],["garden","place to grow plants"],["monkey","animal that climbs trees"],["turtle","animal with a shell"],["yellow","color of a lemon"],["castle","large building with towers"],["rocket","vehicle launched into space"],["basket","container often made of woven material"],["button","fastener on a shirt"],["window","glass opening in a wall"],["puzzle","problem or game to solve"],["jungle","thick tropical forest"],["dolphin","ocean mammal"],["giraffe","animal with a very long neck"],["elephant","huge animal with a trunk"],["penguin","black-and-white bird that swims"],["octopus","sea animal with eight arms"],["rainbow","colorful arc after rain"],["bicycle","vehicle with two wheels"],["library","place to borrow books"],["dinosaur","prehistoric animal"],["mountain","very high landform"],["triangle","shape with three sides"],["sandwich","food between slices of bread"],["umbrella","keeps rain off your head"],["telescope","instrument for looking at distant objects"],["butterfly","insect with colorful wings"],["astronaut","person who travels into space"],["adventure","exciting journey"],["chocolate","sweet made from cocoa"],["dictionary","book that defines words"],["volcano","mountain that can erupt"],["continent","one of Earth's major land areas"],["photosynthesis","process plants use to make food from light"],["metamorphosis","major change in an animal's body as it grows"],["architecture","design of buildings"],["equilibrium","state of balance"],["constellation","named pattern of stars"],["archipelago","group of islands"],["symmetry","balanced matching arrangement"],["hypothesis","testable proposed explanation"],["thermometer","instrument that measures temperature"],["perimeter","distance around a shape"],["evaporation","change from liquid to gas"],["independent","able to act without another's control"],["miscellaneous","made up of different kinds of things"],["kaleidoscope","device producing changing patterns"],["onomatopoeia","word that imitates a sound"],["isthmus","narrow land connecting two larger areas"],["peninsula","land nearly surrounded by water"]
@@ -58,7 +60,8 @@ const norm=s=>String(s??"").trim().toLowerCase().replace(/\s+/g," ");
 function clean(s,max=120){if(typeof s!=="string"||!s.trim()||s.length>max||/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069<>]/.test(s))err(400,"Enter a short plain-text answer");return s.trim()}
 function q(prompt,answer,options=[],extra={}){return {prompt,answer:String(answer),options,...extra}}
 function multi(prompt,answer,distractors,rng){return q(prompt,answer,shuffle([...new Set([answer,...distractors])].map(String),rng).slice(0,4))}
-function wordQuestion(level,rng,i){
+function wordQuestion(level,rng,i,category="mixed"){
+ if(category!=="mixed")i=WORD_CATEGORIES.indexOf(category)-1;
  const pool=WORDS.filter(([word])=>level===0?word.length<=5:level===1?word.length>=4&&word.length<=8:level===2?word.length>=6&&word.length<=12:word.length>=8);
  if(i%5===2){const [a,b,...d]=choose(level<2?RHYMES:RHYMES,rng);return multi("Which word rhymes with "+a.toUpperCase()+"?",b,d,rng)}
  if(i%5===3){const [a,b,...d]=choose(level<2?OPPOSITES.slice(0,10):OPPOSITES,rng);return multi("Which word means the opposite of "+a+"?",b,d,rng)}
@@ -67,10 +70,11 @@ function wordQuestion(level,rng,i){
  if(i%5===1){const at=rand(rng,0,word.length-1);const chars=[...word];const answer=chars[at];chars[at]="_";const others=shuffle("abcdefghijklmnopqrstuvwxyz".split("").filter(c=>c!==answer),rng).slice(0,3);return multi("Fill the missing letter: "+chars.join(" ").toUpperCase()+" ("+clue+")",answer,others,rng)}
  let mixed=shuffle([...word],rng).join("");if(mixed===word)mixed=word.slice(1)+word[0];return q("Unscramble: "+mixed.toUpperCase()+" • "+clue,word,level===0?shuffle([word,...shuffle(pool.filter(x=>x[0]!==word),rng).slice(0,3).map(x=>x[0])],rng):[])
 }
-function mathQuestion(level,rng,i){
+function mathQuestion(level,rng,i,category="mixed"){
  const a=rand(rng,level===0?1:level===1?100:level===2?20:100,level===0?10:level===1?999:level===2?999:9999),b=rand(rng,1,level===0?10:level===1?999:level===2?999:9999);
  let p,answer;
- const kind=i%(level===0?4:level===1?9:11);
+ const kinds=level===0?[0,1,2,3,11,12]:level===1?[0,1,2,3,4,5,6,7,8,11,12]:[0,1,2,3,4,5,6,7,8,9,10,11,12];
+ const kind=category==="mixed"?kinds[i%kinds.length]:({addition:0,subtraction:1,missing:2,patterns:3,multiplication:4,division:5,fractions:6,time:7,money:8,comparison:11,"word-problems":12})[category];
  if(kind===0){p=a+" + "+b+" = ?";answer=a+b}
  else if(kind===1){p=Math.max(a,b)+" − "+Math.min(a,b)+" = ?";answer=Math.abs(a-b)}
  else if(kind===2){p=a+" + ? = "+(a+b);answer=b}
@@ -81,11 +85,13 @@ function mathQuestion(level,rng,i){
  else if(kind===7){const h=rand(rng,1,12),m=choose([0,15,30,45],rng);p="How many minutes after "+h+":00 is "+h+":"+String(m).padStart(2,"0")+"?";answer=m}
  else if(kind===8){const pennies=rand(rng,1,9),dimes=rand(rng,1,9);p="How many cents are "+dimes+" dimes and "+pennies+" pennies?";answer=dimes*10+pennies}
  else if(kind===9){p="What is "+a+" × 10?";answer=a*10}
+ else if(kind===11){const x=rand(rng,1,level===0?20:999),y=i%4===0?x:rand(rng,1,level===0?20:999);return q("Compare "+x+" and "+y+". The first number is…",x===y?"Equal":x>y?"Greater":"Less",shuffle(["Greater","Less","Equal"],rng))}
+ else if(kind===12){const subtract=i%2===1;p=subtract?"A shop had "+(a+b)+" stickers and sold "+b+". How many are left?":"A box has "+a+" marbles. "+b+" more are added. How many are there?";answer=subtract?a:a+b}
  else {p="A box has "+a+" marbles. "+b+" more are added. How many are there?";answer=a+b}
  const ds=new Set();for(let tries=0;ds.size<3&&tries<30;tries++){const v=Math.max(0,answer+rand(rng,-Math.max(4,Math.ceil(answer/10)),Math.max(4,Math.ceil(answer/10))));if(v!==answer)ds.add(v)}for(let n=1;ds.size<3;n++)ds.add(answer+n);
  return i%2===0||level===0?multi(p,String(answer),[...ds].map(String),rng):q(p,answer)
 }
-function buildQuestions(type,level,count,rng){const out=[],seen=new Set(),l=LEVELS.indexOf(level);let tries=0;while(out.length<count&&tries++<count*30){let question;if(type==="math")question=mathQuestion(l,rng,out.length);else if(type==="words")question=wordQuestion(l,rng,out.length);else{const exact=TRIVIA.filter(t=>t[0]===l);const t=choose(exact,rng);question=multi(t[1],t[2],t.slice(3),rng)}if(seen.has(question.prompt))continue;seen.add(question.prompt);out.push(question)}return out}
+function buildQuestions(type,level,count,rng,category="mixed"){const out=[],seen=new Set(),l=LEVELS.indexOf(level);let tries=0;while(out.length<count&&tries++<count*30){let question;if(type==="math")question=mathQuestion(l,rng,out.length,category);else if(type==="words")question=wordQuestion(l,rng,out.length,category);else{const exact=TRIVIA.filter(t=>t[0]===l);const t=choose(exact,rng);question=multi(t[1],t[2],t.slice(3),rng)}if(seen.has(question.prompt))continue;seen.add(question.prompt);out.push(question)}return out}
 function members(room){return room.members.filter(m=>!m.leftAt)}
 function eligible(room,bot){const live=new Set(members(room).map(m=>m.playerId));return bot.players.filter(id=>live.has(id))}
 function currentTurn(room,b){const ids=eligible(room,b);return ids.length?ids[b.turn%ids.length]:null}
@@ -110,12 +116,22 @@ function checkPack(pack,type,level){
  const out=[];const seen=new Set();for(const x of pack.questions){if(!x||!Array.isArray(x.options)||x.options.length!==4)return null;const prompt=clean(x.prompt,200),answer=clean(x.answer,60),options=x.options.map(v=>clean(v,60));if(new Set(options.map(norm)).size!==4||!options.some(v=>norm(v)===norm(answer))||seen.has(norm(prompt)))return null;seen.add(norm(prompt));out.push(q(prompt,answer,options))}return out
 }
 export function validateGameBotPack(pack,type,level){try{return !!checkPack(pack,type,level)}catch{return false}}
+export function publicGameBotSettings(room){return room.gameBotSettings||{games:TYPES.slice(),levels:LEVELS.slice(),defaultLevel:"grade2"}}
 export function applyGameBot(room,member,action,connectedIds,rng=Math.random){
  if(room.game!=="chat"||room.chatFeatures!==2)err(400,"Game Bot requires an Internet chat room");
  const type=action.type,id=member.playerId;let b=room.gameBot;
+ if(type==="chat-bot-config"){
+  if(room.hostPlayerId!==id)err(403,"Only the room host can change Game Bot settings");
+  const {games,levels,defaultLevel}=action;
+  if(!Array.isArray(games)||!games.length||games.length>TYPES.length||!games.every(g=>TYPES.includes(g))||new Set(games).size!==games.length||!Array.isArray(levels)||!levels.length||levels.length>LEVELS.length||!levels.every(l=>LEVELS.includes(l))||new Set(levels).size!==levels.length||!levels.includes(defaultLevel))err(400,"Choose at least one game and level, including the default level");
+  room.gameBotSettings={games:games.slice(),levels:levels.slice(),defaultLevel};return
+ }
  if(type==="chat-bot-start"){
   if(b?.phase==="playing"||b?.phase==="reveal")err(409,"Finish or stop the current game first");
-  const game=action.game,level=action.level||"grade2",mode=action.mode||"turns";
+  const settings=publicGameBotSettings(room),game=action.game,level=action.level||settings.defaultLevel,mode=action.mode||"turns",category=action.category||"mixed";
+  if(!settings.games.includes(game)||!settings.levels.includes(level))err(403,"That game or level is disabled by the room host");
+  if(game==="math"&&(!MATH_CATEGORIES.includes(category)||(level==="little"&&["multiplication","division","fractions","time","money"].includes(category))))err(400,"Choose a math category for this level");
+  if(game==="words"&&!WORD_CATEGORIES.includes(category))err(400,"Choose a word puzzle category");
   if(!TYPES.includes(game)||!LEVELS.includes(level)||!MODES.includes(mode))err(400,"Choose a game, difficulty and mode");
   if(["madlibs","guess","chain"].includes(game)&&!["turns","team","solo"].includes(mode))err(400,"Choose turns, teamwork or solo for this game");
   const present=connectedIds instanceof Set?connectedIds:new Set(connectedIds||[]);
@@ -127,7 +143,7 @@ export function applyGameBot(room,member,action,connectedIds,rng=Math.random){
   if(game==="madlibs"){const s=choose(pack||STORIES,rng);b.story={title:s[0],slots:s[1].split(","),template:s[2],words:[]};}
   else if(game==="guess"){const pool=level==="little"?OBJECTS.slice(0,20):OBJECTS;const obj=choose(pool,rng);b.object={answer:obj[0],category:obj[1],attrs:obj[2].split(","),asked:[],attempts:0,choices:shuffle([obj[0],...shuffle(pool.filter(o=>o[0]!==obj[0]),rng).slice(0,5).map(o=>o[0])],rng)}}
   else if(game==="chain"){b.chain={words:[choose(["cat","dog","apple","sun","bird","fish","tree","book","ball","frog"],rng)],limit:count}}
-  else {b.questions=pack?shuffle(pack,rng).slice(0,count):buildQuestions(game,level,count,rng);if(!b.questions.length)err(400,"No questions available")}
+  else {b.questions=pack?shuffle(pack,rng).slice(0,count):buildQuestions(game,level,count,rng,category);if(!b.questions.length)err(400,"No questions available")}
   room.gameBot=b;return
  }
  if(!b)err(409,"Start a game first");

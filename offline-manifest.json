@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-chat-game-bot.2",
-  "generatedAt": "2026-12-05T21:31:00.000Z",
+  "version": "2.15.0-chat-game-bot.3",
+  "generatedAt": "2026-12-05T21:35:00.000Z",
   "fileCount": 602,
-  "totalBytes": 37057615,
+  "totalBytes": 37062809,
   "files": [
     {
       "path": "adventure/game.json",
@@ -192,8 +192,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 97473,
-      "sha256": "9f923c32bbc6199e6539c6011f388fac140fc72c36b88915484b040532259b27"
+      "bytes": 100193,
+      "sha256": "b952c6fba0ed635f11c0ce844e884de207fc055014224a51c2549135be54e8d9"
     },
     {
       "path": "checkers/game.json",
@@ -727,8 +727,8 @@
     },
     {
       "path": "multiplayer/models/chat-game-bot.js",
-      "bytes": 32034,
-      "sha256": "eb4af8252e381204cb723fcf4dbbd10fccfefb9b7ec9dbcbb271d9b64fba41c3"
+      "bytes": 34439,
+      "sha256": "5af0a5dbe3d4722950354cab1df5cc9ab18c055b6d47ff7de79b2d962ca0c8df"
     },
     {
       "path": "multiplayer/models/chess-engine.js",
@@ -737,8 +737,8 @@
     },
     {
       "path": "multiplayer/models/generic-room-model.js",
-      "bytes": 31407,
-      "sha256": "0a7f6e6dbb220a5f807b43ccbddd3379951ab930fd11e5742e63bc9764f7d171"
+      "bytes": 31476,
+      "sha256": "d4187695d952a338a241ed8ba976d1ad3b6a792922f96a7cd5ce780a80767c0f"
     },
     {
       "path": "multiplayer/models/generic-transition-validators.js",

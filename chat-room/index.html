@@ -296,7 +296,8 @@
     const BOT_GAMES=[["madlibs","📖 Mad Libs"],["words","🔤 Word Puzzles"],["math","🔢 Math Challenge"],["trivia","🧠 Trivia"],["guess","🔎 20 Questions"],["chain","🔗 Word Chain"]];
     const BOT_LEVELS=[["little","Ages 5–6"],["grade2","Ages 7–8"],["older","Ages 9–12"],["adult","Adult"]];
     const BOT_MODES=[["turns","Take turns"],["race","Race"],["team","Teamwork"],["everyone","Everyone answers"],["solo","Solo"]];
-    let botPanelOpen=false,botPanelSignature="",botPending=false,botChoice="madlibs",botLevel="grade2",botMode="turns",botCount="10",botUsePack=false,botLocalPack=null,botPacks={};
+    const BOT_MATH=[["mixed","Mixed math"],["addition","Addition"],["subtraction","Subtraction"],["missing","Missing numbers"],["patterns","Number patterns"],["multiplication","Multiplication"],["division","Division"],["fractions","Fractions"],["time","Time"],["money","Money"],["comparison","Compare numbers"],["word-problems","Word problems"]],BOT_WORDS=[["mixed","Mixed puzzles"],["scramble","Word scrambles"],["missing","Missing letters"],["rhyme","Rhyming words"],["opposites","Opposites"],["synonyms","Similar words"]];
+    let botPanelOpen=false,botPanelSignature="",botPending=false,botChoice="madlibs",botLevel="grade2",botMode="turns",botCount="10",botCategory="mixed",botUsePack=false,botLocalPack=null,botPacks={};
     const botPackKey="arcade-chat-reviewed-game-pack-v1";
     try{const stored=JSON.parse(localStorage.getItem(botPackKey)||"null");if(stored&&typeof stored==="object"){if(stored.type&&stored.level)botPacks[stored.type+":"+stored.level]=stored;else botPacks=stored}}catch(_){}
     function botPack(){return botPacks[botChoice+":"+botLevel]||null}
@@ -323,7 +324,7 @@
       else status.textContent=b.title+" • "+(b.number||1)+"/"+(b.total||1)+(b.canAnswer?" • Your turn":b.phase==="reveal"?" • Answer revealed":b.mode==="everyone"?" • Waiting for players":" • "+botName(b.turn));
       $("#gameBotBtn").textContent=b&&b.phase!=="finished"?"🤖 Play / resume":"🤖 Game Bot";
       if(!botPanelOpen)return;
-      const signature=JSON.stringify([b,room.members.map(m=>[m.playerId,m.username])]);if(signature===botPanelSignature)return;
+      const signature=JSON.stringify([b,room.gameBotSettings,room.members.map(m=>[m.playerId,m.username])]);if(signature===botPanelSignature)return;
       const panel=$("#extraContent"),previous=panel.querySelector("#botCustomAnswer"),draft=previous?.value,focused=document.activeElement===previous,oldStep=panel.dataset.botStep;
       botPanelSignature=signature;panel.textContent="";
       if(!b){renderBotSetup(panel);return}
@@ -333,21 +334,27 @@
     function openGameBot(){if(room?.gameBotProtocol!==1){toast("Game Bot needs an updated Internet room.");return}openExtra("🤖 Game Bot");botPanelOpen=true;botPanelSignature="";renderGameBot()}
     function renderBotSetup(panel){
       panel.className="botSetup";delete panel.dataset.botStep;
+      const settings=room.gameBotSettings||{games:BOT_GAMES.map(g=>g[0]),levels:BOT_LEVELS.map(l=>l[0]),defaultLevel:"grade2"};if(!settings.games.includes(botChoice))botChoice=settings.games[0];if(!settings.levels.includes(botLevel))botLevel=settings.defaultLevel;
       const intro=botEl("p","Pick a game and play right here in Chat.");panel.append(intro);
       const games=botEl("div",undefined,"botGameGrid");panel.append(games);
-      for(const [id,label] of BOT_GAMES){const b=botButton(label,()=>{botChoice=id;botUsePack=false;renderChoices()});b.setAttribute("aria-pressed",String(id===botChoice));b.dataset.game=id;games.append(b)}
+      for(const [id,label] of BOT_GAMES.filter(g=>settings.games.includes(g[0]))){const b=botButton(label,()=>{botChoice=id;botUsePack=false;botCategory="mixed";renderChoices()});b.setAttribute("aria-pressed",String(id===botChoice));b.dataset.game=id;games.append(b)}
       const fields=botEl("div",undefined,"botSetup");panel.append(fields);
       function renderChoices(){for(const b of games.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.game===botChoice));fields.textContent="";
-        botSelect(fields,"Difficulty",BOT_LEVELS,botLevel,v=>{botLevel=v;botUsePack=false;renderChoices()},"botLevel");
+        botSelect(fields,"Difficulty",BOT_LEVELS.filter(l=>settings.levels.includes(l[0])),botLevel,v=>{botLevel=v;botUsePack=false;botCategory="mixed";renderChoices()},"botLevel");
         const modes=["madlibs","guess","chain"].includes(botChoice)?BOT_MODES.filter(([k])=>["turns","team","solo"].includes(k)):BOT_MODES;
         if(!modes.some(([k])=>k===botMode))botMode="turns";
         botSelect(fields,"How to play",modes,botMode,v=>botMode=v,"botMode");
         if(!["madlibs","guess"].includes(botChoice))botSelect(fields,"Round length",[["5","5 questions / words"],["10","10 questions / words"],["15","15 questions / words"]],botCount,v=>botCount=v,"botCount");
-        botLocalPack=botPack();if(botLocalPack?.type===botChoice&&botLocalPack.level===botLevel&&room.playerId===room.hostPlayerId){const label=botEl("label","Use reviewed bonus content");const c=botEl("input");c.type="checkbox";c.checked=botUsePack;c.addEventListener("change",()=>botUsePack=c.checked);label.prepend(c);fields.append(label)}
-        fields.append(botButton("Start game",()=>botAct("chat-bot-start",{game:botChoice,level:botLevel,mode:botMode,count:Number(botCount),...(botUsePack&&botLocalPack?{pack:botLocalPack}:{})}),"primaryBtn"));
+        if(botChoice==="math"||botChoice==="words"){const categories=botChoice==="words"?BOT_WORDS:BOT_MATH.filter(([k])=>botLevel!=="little"||!["multiplication","division","fractions","time","money"].includes(k));if(!categories.some(([k])=>k===botCategory))botCategory="mixed";botSelect(fields,"Category",categories,botCategory,v=>{botCategory=v;botUsePack=false;renderChoices()},"botCategory")}
+        botLocalPack=botPack();if(botCategory==="mixed"&&botLocalPack?.type===botChoice&&botLocalPack.level===botLevel&&room.playerId===room.hostPlayerId){const label=botEl("label","Use reviewed bonus content");const c=botEl("input");c.type="checkbox";c.checked=botUsePack;c.addEventListener("change",()=>botUsePack=c.checked);label.prepend(c);fields.append(label)}
+        fields.append(botButton("Start game",()=>botAct("chat-bot-start",{game:botChoice,level:botLevel,mode:botMode,count:Number(botCount),category:botCategory,...(botUsePack&&botLocalPack?{pack:botLocalPack}:{})}),"primaryBtn"));
         const note=botEl("p","Built-in games are ready without AI. Players who are connected when a game starts join that round.");note.className="botProgress";fields.append(note);
         if(room.playerId===room.hostPlayerId){const details=botEl("details");const sum=botEl("summary","Grown-up content settings");details.append(sum);const parent=botEl("div",undefined,"botParent");details.append(parent);fields.append(details);
-          const p=botEl("p","Use reviewed bonus packs of Mad Libs, word puzzles, or trivia. No chat messages are sent. Only adults should create or approve packs.");parent.append(p);
+          const p=botEl("p","The room host can limit games and difficulty for this room. AI generation requires your adult access token. No chat messages are sent.");parent.append(p);
+          const roomConfig=botEl("details");roomConfig.append(botEl("summary","Allowed games and difficulty"));const configBody=botEl("div",undefined,"botSetup");roomConfig.append(configBody);parent.append(roomConfig);const gameChecks=[],levelChecks=[];
+          for(const [key,name] of BOT_GAMES){const l=botEl("label",name),c=botEl("input");c.type="checkbox";c.checked=settings.games.includes(key);c.value=key;l.prepend(c);configBody.append(l);gameChecks.push(c)}
+          for(const [key,name] of BOT_LEVELS){const l=botEl("label",name),c=botEl("input");c.type="checkbox";c.checked=settings.levels.includes(key);c.value=key;l.prepend(c);configBody.append(l);levelChecks.push(c)}
+          let defaultLevel=settings.defaultLevel;botSelect(configBody,"Default difficulty",BOT_LEVELS,defaultLevel,v=>defaultLevel=v,"botDefaultLevel");configBody.append(botButton("Save room limits",()=>{const allowedGames=gameChecks.filter(c=>c.checked).map(c=>c.value),allowedLevels=levelChecks.filter(c=>c.checked).map(c=>c.value);if(!allowedGames.length||!allowedLevels.includes(defaultLevel)){toast("Select at least one game and include the default difficulty.");return}botLevel=defaultLevel;botCategory="mixed";botUsePack=false;botAct("chat-bot-config",{games:allowedGames,levels:allowedLevels,defaultLevel})}));
           const inp=botEl("textarea");inp.placeholder='Paste a reviewed JSON game pack';inp.setAttribute("aria-label","Reviewed content pack");if(botLocalPack)inp.value=JSON.stringify(botLocalPack,null,2);parent.append(inp);
           const agree=botEl("input");agree.type="checkbox";const label=botEl("label","I am an adult and have checked all content and answers.");label.prepend(agree);parent.append(label);inp.addEventListener("input",()=>agree.checked=false);
           const status=botEl("div",undefined,"botProgress");status.setAttribute("role","status");
@@ -398,7 +405,7 @@
       if(b.log?.length){const log=botEl("div",undefined,"botLog");for(const line of b.log)log.append(botEl("div",line));panel.append(log)}
       if(b.type!=="madlibs"){const scores=botEl("div",undefined,"botScores");if(b.mode==="team")scores.append(botEl("span","Team score: "+Object.values(b.scores||{}).reduce((a,n)=>a+n,0)));else for(const [id,n] of Object.entries(b.scores||{}).sort((a,c)=>c[1]-a[1]))scores.append(botEl("span",botName(id)+": "+n));panel.append(scores)}
       const actions=botEl("div",undefined,"botActions");
-      if(b.phase==="finished"){actions.append(botButton("Play another game",()=>{panel.textContent="";botPanelSignature=JSON.stringify([b,room.members.map(m=>[m.playerId,m.username])]);renderBotSetup(panel)},"primaryBtn"))}
+      if(b.phase==="finished"){actions.append(botButton("Play another game",()=>{panel.textContent="";botPanelSignature=JSON.stringify([b,room.gameBotSettings,room.members.map(m=>[m.playerId,m.username])]);renderBotSetup(panel)},"primaryBtn"))}
       else if(b.canControl)actions.append(botButton("Stop game",()=>{if(confirm("Stop this game for everyone?"))botAct("chat-bot-stop",{},b)}));
       panel.append(actions)
     }
