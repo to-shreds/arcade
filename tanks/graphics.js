@@ -314,7 +314,7 @@ function tankOnGround(tank, terrain, position) {
   return {...tank,x,y:Math.min(ground(terrain,x-12),ground(terrain,x),ground(terrain,x+12))-hop,hop,tilt};
 }
 
-export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewportTop=0,displayScale=1,floatingDamage=[]}={}) {
+export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewportTop=0,displayScale=1,floatingDamage=[],guide=null,movePreview=null}={}) {
   const ctx=canvas.getContext('2d');if(!ctx||!game)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,WIDTH,canvas.height);ctx.translate(0,-viewportTop);
   ctx.drawImage(backdrop(canvas,game.seed),0,0);
   if(animation?.shot){
@@ -361,9 +361,23 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     line(ctx,[(i-1)*step,terrain[i-1]],[i*step,terrain[i]]);
   }
 
-  for(const mine of game.mines||[]){ctx.fillStyle=mine.color||'#ff9f43';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=6;ctx.beginPath();ctx.ellipse(mine.x,ground(terrain,mine.x)-2,5,3,0,Math.PI,0);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle='#fff4b0';circle(ctx,mine.x,ground(terrain,mine.x)-5,1);
-    const mw=weaponById(mine.weaponId);if(mw?.playful){ctx.font='12px "Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.fillText(mw.symbol,mine.x,ground(terrain,mine.x)-9);}}
-  const shooting=!!animation;for(let i=0;i<tanks.length;i++){const tank=tanks[i],a=shot?.actor===i?shot.angle:(aims[i]?.angle??(i?135:45));const recoil=shot?.actor===i&&tick>=(shot.launchTick||0)&&tick<(shot.launchTick||0)+9?Math.sin((tick-(shot.launchTick||0))/9*Math.PI)*3:0;drawTank(ctx,{...tank,x:tank.x-Math.cos(a*Math.PI/180)*recoil},a,!shooting&&!game.finished&&game.turn===i,time);ctx.font=`700 ${Math.min(32,12/displayScale)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#eff6ff';ctx.shadowColor='#081529';ctx.shadowBlur=4;ctx.fillText(tank.name,tank.x,tank.y+16/displayScale);ctx.shadowBlur=0;}
+  for(const mine of game.mines||[]){
+    const y=ground(terrain,mine.x)-4;
+    ctx.fillStyle='#131d2b';ctx.strokeStyle=mine.color||'#ffce3a';ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(mine.x,y-14);ctx.lineTo(mine.x+12,y);
+    ctx.lineTo(mine.x,y+8);ctx.lineTo(mine.x-12,y);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.font=`800 ${Math.min(24,10/displayScale)}px system-ui`;ctx.textAlign='center';
+    ctx.fillStyle='#fff3bb';ctx.fillText(`P${mine.owner+1} · ${mine.fuse}`,mine.x,y-20);
+  }
+  if(movePreview && !animation){
+    const tank=tanks[movePreview.seat], x=movePreview.x;
+    const y=Math.min(ground(terrain,x-12),ground(terrain,x),ground(terrain,x+12));
+    ctx.save();ctx.strokeStyle='#e7f7ff';ctx.globalAlpha=.75;ctx.lineWidth=3;ctx.setLineDash([8,6]);
+    line(ctx,[tank.x,tank.y-5],[x,y-5]);ctx.setLineDash([]);ctx.globalAlpha=.55;
+    drawTank(ctx,{...tank,x,y},aims[movePreview.seat]?.angle??45,false,time);
+    ctx.restore();
+  }
+  const shooting=!!animation;for(let i=0;i<tanks.length;i++){const tank=tanks[i],a=shot?.actor===i?shot.angle:(aims[i]?.angle??(i?135:45));const recoil=shot?.actor===i&&tick>=(shot.launchTick||0)&&tick<(shot.launchTick||0)+9?Math.sin((tick-(shot.launchTick||0))/9*Math.PI)*3:0;drawTank(ctx,{...tank,x:tank.x-Math.cos(a*Math.PI/180)*recoil},a,!shooting&&!game.finished&&game.turn===i,time);ctx.font=`800 ${Math.min(32,12/displayScale)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#eff6ff';ctx.shadowColor='#081529';ctx.shadowBlur=4;ctx.fillText(`${i+1} · ${tank.name}`,tank.x,tank.y+16/displayScale,WIDTH*.31);ctx.shadowBlur=0;}
   if(shot){const w=weaponById(shot.weaponId);for(let i=0;i<shot.paths.length;i++)drawProjectile(ctx,shot.paths[i],tick,i,viewportTop,displayScale,w);for(let i=0;i<shot.effects.length;i++)drawEffect(ctx,shot.effects[i],tick,i,weaponById(shot.effects[i].weaponId)||w);}
   if(animation?.move){const move=animation.move;for(let i=0;i<(move.effects||[]).length;i++)drawEffect(ctx,move.effects[i],tick,i,weaponById(move.effects[i].weaponId));}
   // Each score event is a separate lightweight number. Numbers keep rising
@@ -386,7 +400,14 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     ctx.shadowBlur=0;ctx.fillStyle=item.color||'#ffe28b';
     ctx.fillText('+'+item.amount,x,y);ctx.restore();
   }
-  if(!shooting&&!game.finished){
+  if(!shooting&&!game.finished&&guide?.points.length){
+    ctx.save();ctx.strokeStyle='#bcf1ff';ctx.lineWidth=Math.max(2,1.25/displayScale);
+    ctx.setLineDash([7,5]);ctx.beginPath();
+    guide.points.forEach(([x,y],index)=>index?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.stroke();
+    ctx.setLineDash([]);ctx.fillStyle=guide.kind==='split'?'#7de8ff':'#ffcf58';
+    if(guide.kind!=='miss')circle(ctx,guide.x,guide.y,Math.max(4,3/displayScale));
+    ctx.restore();
+  }else if(!shooting&&!game.finished){
     const tank=tanks[game.turn],aim=aims[game.turn]||{},a=(aim.angle??45)*Math.PI/180;
     const speed=launchSpeed(weaponById(aim.weaponId),aim.power??55);
     const ox=tank.x+Math.cos(a)*23,oy=tank.y-15-Math.sin(a)*23;

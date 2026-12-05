@@ -1,3 +1,14 @@
+# 2.15.0 Tank Tactics update
+
+- Rebalanced Easy, Normal, and Hard, and added an opening suggestion on
+  Easy. The computer can reposition, and Hard can plan with mines and
+  terrain. Computer planning runs in a background worker.
+- Added retries with the same battlefield and weapon draws, three short
+  solo challenges, an optional Test Range guide, and direct battle resume.
+- Improved narrow-screen controls, movement previews, weapon browsing,
+  shot replays, mine labels, and room navigation.
+- Fixed held-key double firing and surfaced saves that could not be written.
+
 # 2.15.0 usability update
 
 - Made Home search more forgiving, added one-tap filter recovery, and left a

@@ -31,6 +31,7 @@ function mapping({ api }) {
   window.WebSocket = class extends NativeWebSocket {
     constructor(url, protocols) {
       const mapped = String(url).replace('wss://arcade-chess.jonathanjablon.workers.dev', api.replace(/^http/, 'ws'));
+      if(window.__tanksForcePolling && mapped.includes('/api/arcade/rooms/'))throw new Error('Test polling only');
       if (protocols === undefined) super(mapped); else super(mapped, protocols);
       window.__tanksSockets.push(this);
       this.addEventListener('message', event => { try { note(JSON.parse(event.data)); } catch {} });
@@ -313,6 +314,11 @@ try {
       await a.locator('#nickname').fill('Alice'); await a.locator('#create').click();
       await a.waitForFunction(() => !!TanksGame.getDebug().room?.code);
       const code = (await debug(a)).room.code;
+      assert.equal(await a.locator('#lobbyLeave').isVisible(),true);
+      assert.equal(await a.locator('#lobbyHome').isVisible(),true);
+      await left.context.grantPermissions(['clipboard-read','clipboard-write']);
+      await a.locator('#lobbyCode').click();
+      assert.equal(await a.evaluate(()=>navigator.clipboard.readText()),code);
       await b.locator('#nickname').fill('Bob'); await b.locator('#joinCode').fill(code); await b.locator('#join').click();
       await a.waitForFunction(() => TanksGame.getDebug().room?.ready);
       await Promise.all([settled(a), settled(b)]);
@@ -359,10 +365,21 @@ try {
         shots.push({ weaponId, kind: byId.get(weaponId)?.kind, pathCount: after.lastShot.paths.length, effectCount: after.lastShot.effects.length, scores: after.tanks.map(tank => tank.score) });
       }
       const socketCount = await b.evaluate(() => window.__tanksSockets.length);
-      await b.evaluate(() => window.__tanksSockets.filter(socket => socket.readyState === 1).forEach(socket => socket.close(1000, 'test reconnect')));
+      await b.evaluate(() => {
+        window.__tanksForcePolling=true;
+        window.__tanksSockets.filter(socket => socket.readyState === 1).forEach(socket => socket.close(1000, 'test reconnect'));
+      });
+      await b.waitForFunction(()=>document.getElementById('connection').textContent.includes('Syncing'));
+      await b.evaluate(()=>{window.__tanksForcePolling=false;});
       await b.waitForFunction(count => window.__tanksSockets.length > count && window.__tanksSockets.some(socket => socket.readyState === 1), socketCount);
       await sameState(a, b);
       const saved = await state(a), savedCode = (await debug(b)).room.code;
+      await b.locator('#settings').click();
+      await b.getByRole('button',{name:'Test Range',exact:true}).click();
+      await b.getByRole('link',{name:'Back to battle',exact:true}).click();
+      await b.waitForFunction(code => window.TanksGame?.getDebug().room?.code === code, savedCode);
+      assert.deepEqual(await state(b),saved,'Returning from practice automatically resumes the exact room');
+      await b.waitForURL(url=>!url.searchParams.has('resumeRoom'));
       await b.reload(); await b.waitForFunction(() => !!window.TanksGame);
       await b.locator('#mode').selectOption('network'); await b.locator('#resumeRoom').click();
       await b.waitForFunction(code => TanksGame.getDebug().room?.code === code, savedCode); await settled(b);
@@ -382,9 +399,13 @@ try {
       await b.locator('#playAgain').click();
       await Promise.all([a, b].map(page => page.waitForFunction(() => TanksGame.getState()?.shotsTotal === 0 && !TanksGame.getState()?.finished)));
       await sameState(a, b); assert.equal((await state(a)).turn, 1 - initial.starter, 'Rematch alternates the starting tank');
+      await b.setViewportSize({width:568,height:320});
       await a.locator('#leave').click(); await a.getByRole('button', { name: 'Leave room', exact: true }).click();
       await a.waitForFunction(() => !TanksGame.getDebug().session);
       assert.deepEqual(await a.evaluate(() => TanksGame.capture()), preservedLocal, 'Joining, aiming, rematching and leaving an online room preserve exact local game and aim settings');
+      await b.getByRole('heading',{name:'Room ended'}).waitFor({state:'visible'});
+      assert.match(await b.locator('#resultText').innerText(),/A player left/);
+      assert.equal(await b.locator('#resultHome').isVisible(),true);
       return { code, shots, weaponFamilies: [...families], fullGameShots: 20, finalScores: finished.tanks.map(tank => tank.score), exactResume: true, reconnect: true, rematch: true, localGamePreserved: true, rejected: { outOfTurn: forbidden.status, stale: stale.status, forgedSnapshot: forged.status } };
     } finally {
       await Promise.all([snapshot(a, 'last-online-desktop').catch(() => {}), snapshot(b, 'last-online-mobile').catch(() => {})]);

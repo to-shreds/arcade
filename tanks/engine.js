@@ -466,6 +466,13 @@ function resolveWeapon(state, trace, actor, weapon, angle, power) {
   blast(state, trace, actor, weapon, impact.x, impact.y, damage, radius, impact.tick);
 }
 
+export function moveDestination(state, actor, distance) {
+  const tank = state.tanks[actor], other = state.tanks[1 - actor];
+  const left = actor === 0 ? MIN_X : other.x + TANK_WIDTH * 1.2;
+  const right = actor === 0 ? other.x - TANK_WIDTH * 1.2 : MAX_X;
+  return round(clamp(tank.x + distance, left, right));
+}
+
 export function applyAction(snapshot, action, actor = snapshot?.turn) {
   const state = validateGame(snapshot);
   assert(!state.finished, 'This game has finished.');
@@ -475,12 +482,10 @@ export function applyAction(snapshot, action, actor = snapshot?.turn) {
   if (action.type === 'move') {
     assert(finite(action.distance) && Math.abs(action.distance) >= 1 && Math.abs(action.distance) <= MAX_MOVE, 'Move between 1 and 150 units.');
     assert(tank.movesLeft > 0, 'No moves remain.');
-    const from = tank.x, other = state.tanks[1 - actor];
+    const from = tank.x;
     // Stop at the nearest boundary or opposing tank rather than rejecting
     // an otherwise valid move. Exactly one move is spent if we travel.
-    const left = actor === 0 ? MIN_X : other.x + TANK_WIDTH * 1.2;
-    const right = actor === 0 ? other.x - TANK_WIDTH * 1.2 : MAX_X;
-    const to = round(clamp(from + action.distance, left, right));
+    const to = moveDestination(state, actor, action.distance);
     assert(Math.abs(to - from) >= 1, 'Your tank is already at the edge in that direction.');
     tank.x = to; tank.movesLeft--; settle(state);
     const trace = { terrainVersion: 1, scoreGain: [0, 0], paths: [], effects: [], duration: 0 };
@@ -631,30 +636,68 @@ function predictLanding(state, actor, angle, power, weapon) {
   }
   return { x, y, missed: true };
 }
-export function chooseCpuAction(snapshot, difficulty = 'normal') {
+// Show only the opening projectile, before any bounce, split or ground effect.
+export function previewFlight(state, actor, { weaponId, angle, power }) {
+  const weapon = weaponById(weaponId);
+  const trace = newTrace(state, actor, weapon, angle, power);
+  const firstAngle = weapon.kind === 'burst' && weapon.count > 1
+    ? clamp(angle - (weapon.spread ?? 20) / 2, 0, 180) : angle;
+  const end = projectile(state, actor, weapon, firstAngle, power, trace, { splitAtApex: weapon.kind === 'cluster' });
+  return { points: trace.paths[0]?.points || [], x: end.x, y: end.y,
+    kind: end.missed ? 'miss' : end.split ? 'split' : 'impact' };
+}
+
+function shotIntent(weapon, angle, power) {
+  return { type: 'fire', weaponId: weapon.id, angle: round(angle), power };
+}
+
+function humanizeAim(state, best, skill) {
+  const actor = state.turn;
+  const seed = (Math.imul(state.rng ^ state.seed, 0x9e3779b1) ^ Math.imul(state.shotsTotal + 1, 0x85ebca6b)) >>> 0;
+  const fraction = (skill === 0 ? .26 : .58) + (seed % 100) / 100 * .22;
+  const intent = shotIntent(best.weapon, best.angle, best.power);
+  const gain = applyAction(state, intent).lastShot.scoreGain;
+  if (gain[actor] < 14) return intent;
+  const desired = gain[actor] * fraction;
+  let chosen = intent, closest = Math.abs(gain[actor] - desired);
+  for (const offset of [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 7, -7]) {
+    const power = clamp(best.power + (seed & 1 ? offset : -offset), 1, 100);
+    if (power === best.power) continue;
+    const next = shotIntent(best.weapon, best.angle, power);
+    const scores = applyAction(state, next).lastShot.scoreGain;
+    const error = Math.abs(scores[actor] - desired) + Math.max(0, scores[1 - actor] - gain[1 - actor]) * 2;
+    if (error < closest) { chosen = next; closest = error; }
+  }
+  return chosen;
+}
+
+export function chooseCpuAction(snapshot, difficulty = 'normal', options = {}) {
   const state = validateGame(snapshot);
   assert(!state.finished, 'This game has finished.');
   const actor = state.turn, target = tankCenter(state.tanks[1 - actor]);
   const skill = typeof difficulty === 'number' ? difficulty : ({ easy: 0, normal: 1, hard: 2 }[difficulty] ?? 1);
-  const increment = skill >= 2 ? 3 : skill === 0 ? 10 : 6;
-  const inventory = state.tanks[actor].inventory.map(weaponById);
+  const increment = options.quick ? 10 : skill >= 2 ? 3 : skill === 0 ? 9 : 6;
+  const available = state.tanks[actor].inventory.map(weaponById);
+  const filtered = options.weaponIds ? available.filter(weapon => options.weaponIds.includes(weapon.id)) : available;
+  const inventory = filtered.length ? filtered : available;
+  const placement = Number.isFinite(options.targetX);
   const shortlist = [];
   for (const weapon of inventory) {
     const candidates = [];
     // The same arcing trajectory predictor is used for every weapon family.
     const direction = target.x > state.tanks[actor].x ? 1 : -1;
     const groundAdvance = ['roller', 'wave', 'tunnel', 'carver'].includes(weapon.kind) ? weapon.reach * .5 : weapon.kind === 'flame' ? weapon.reach * .2 : 0;
-    const aimedX = clamp(target.x - direction * groundAdvance, 10, WIDTH - 10);
+    const aimedX = placement ? clamp(options.targetX, 10, WIDTH - 10) : clamp(target.x - direction * groundAdvance, 10, WIDTH - 10);
     for (let aimed = 2; aimed <= 86; aimed += increment) {
       const angle = direction > 0 ? aimed : 180 - aimed;
       for (let power = 10; power <= 100; power += increment) {
         const impact = predictLanding(state, actor, angle, power, weapon);
-        const cost = Math.hypot(impact.x - aimedX, impact.y - target.y) + (impact.missed ? 250 : 0);
+        const cost = (placement ? Math.abs(impact.x - aimedX) : Math.hypot(impact.x - aimedX, impact.y - target.y)) + (impact.missed ? 250 : 0);
         candidates.push({ weapon, angle, power, cost });
       }
     }
     candidates.sort((left, right) => left.cost - right.cost || left.angle - right.angle || left.power - right.power);
-    shortlist.push(...candidates.slice(0, skill >= 2 ? 8 : skill === 0 ? 1 : 4));
+    shortlist.push(...candidates.slice(0, options.quick ? 2 : skill >= 2 ? 8 : skill === 0 ? 2 : 4));
   }
   let best = null;
   for (const candidate of shortlist) {
@@ -663,13 +706,9 @@ export function chooseCpuAction(snapshot, difficulty = 'normal') {
     triggerMines(simulation, trace, actor, false, false);
     // Rank using the actual family simulator; trajectory closeness breaks zero-damage ties.
     const gain = trace.scoreGain[actor] - trace.scoreGain[1 - actor] * 1.35;
-    const rating = gain * 1000 - candidate.cost;
+    const rating = placement ? -candidate.cost - trace.scoreGain[1 - actor] * 2 : gain * 1000 - candidate.cost;
     if (!best || rating > best.rating) best = { ...candidate, rating };
   }
-  // A deterministic aiming error makes the easiest opponent forgiving and saves reproducible.
-  if (skill === 0) {
-    const offset = ((state.seed ^ (state.shotsTotal * 2654435761)) >>> 0) % 9 - 4;
-    best.power = clamp(best.power + offset, 1, 100);
-  }
-  return { type: 'fire', weaponId: best.weapon.id, angle: round(best.angle), power: best.power };
+  if (skill < 2 && !placement && !options.accurate) return humanizeAim(state, best, skill);
+  return shotIntent(best.weapon, best.angle, best.power);
 }

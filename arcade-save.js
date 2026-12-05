@@ -93,8 +93,10 @@
     catch(_){ return null; }
   }
   function fallbackWrite(entry){
-    try{ localStorage.setItem(FALLBACK_PREFIX + entry.id, JSON.stringify(entry)); }catch(_){}
-    return entry;
+    try{
+      localStorage.setItem(FALLBACK_PREFIX + entry.id, JSON.stringify(entry));
+      return true;
+    }catch(_){ return false; }
   }
   function fallbackDelete(id){
     try{ localStorage.removeItem(FALLBACK_PREFIX + id); }catch(_){}
@@ -111,10 +113,10 @@
   function writeEntry(entry){
     // A synchronous shadow copy protects navigation-triggered saves when the
     // browser closes the page before IndexedDB finishes its transaction.
-    fallbackWrite(entry);
+    var shadowSaved = fallbackWrite(entry);
     return idbRequest('readwrite', function(store){ return store.put(entry); })
       .then(function(){ fallbackDelete(entry.id); return entry; })
-      .catch(function(){ return entry; });
+      .catch(function(error){ if(shadowSaved) return entry; throw error; });
   }
   function deleteEntry(id){
     return idbRequest('readwrite', function(store){ return store.delete(id); })

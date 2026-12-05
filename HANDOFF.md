@@ -1,3 +1,30 @@
+# Arcade Chat v2 candidate (2026-12-05)
+
+Owner approved the full five-phase expansion. PR 29 is a partial implementation, not a production release. Preserve Tank Tactics and existing Nearby/game rooms. See [scope and continuation](docs/arcade-chat-v2.md). Syntax and isolated model smoke checks passed, not full CI or real browser validation. Actual closed-app push, global integration and permanent identities/history remain incomplete. No paid service or APK update.
+
+# Tank Tactics solo and usability (2026-12-05)
+
+The `2.15.0-tank-tactics.1` snapshot implements the Tank Tactics stress
+audit and solo follow-up. Solo planning lives in `tanks/solo.js` and
+`solo-worker.js`; practice objectives live in `tanks/practice.js`. The
+deterministic shared engine still owns shots, damage, movement, and terrain.
+All 132 weapons use arcs, and regular games still conclude after twenty shots.
+
+Use Easy for a selected opening shot, Normal or Hard for a stronger computer,
+and Solo challenges in setup or settings to practice. Retry restores the
+original game saved with a solo match. Legacy saves still resume even when they
+do not contain an original board. The Test Range resumes the current context
+without writing practice results to a local or room save. Keep the long
+damage-number animation and the explicit Home and Leave room actions.
+
+On fixed fields, all 72 suggested openings scored. In 54 complete
+bot-versus-bot matches, the higher level won 52, and the bots used 93 moves.
+Hard demonstrated both terrain and mine setup choices. Run
+`npm run test:tanks` and `npm run test:tanks:browser` for model and native
+browser coverage. Test actual offline Nearby pairing on devices on a LAN.
+Publication, the verified web archive, and any remaining device checks are in
+[ProjectStatus](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/STATUS.md).
+
 # Arcade usability and downloads (2026-12-05)
 
 The usability snapshot `2.15.0-usability.2` is based on the published ParaLLEl release. It reviews 56 enabled entries and the disabled Backyard Baseball entry. Home search, load recovery, mobile navigation, and the Settings ZIP action are covered alongside 51 activity fixes. Solitaire restores the original chooser when a guest joins before dealing locally and then leaves. The [activity review](docs/arcade-usability-review.md) records the findings in catalog order.
