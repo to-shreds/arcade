@@ -123,6 +123,7 @@ export default {
               game: body.game,
               username: body.username,
               maxPlayers: body.maxPlayers,
+              cloudChat: body.game === "chat" && body.chatProtocol === 2,
               state: Object.hasOwn(body, "state") ? body.state : null
             })
           });
@@ -357,6 +358,7 @@ export class ArcadeRoom {
     for (const socket of this.state.getWebSockets()) {
       if (socket.readyState !== WebSocket.OPEN) continue;
       const attachment = socket.deserializeAttachment() || {};
+      if (!room.members.some(member => member.playerId === attachment.playerId && !member.leftAt)) { try { socket.close(1008, "Membership ended"); } catch {} continue; }
       try { socket.send(JSON.stringify({ type: "state", room: this.model.public(room, attachment.playerId || null, presence) })); }
       catch { try { socket.close(1011, "Delivery failed"); } catch {} }
     }
@@ -381,6 +383,7 @@ export class ArcadeRoom {
         const action = await request.json();
         const room = await this.model.act(bearer(request), action, this.connections());
         if (action.type === "leave") this.closePlayerSockets(room.playerId);
+        if (action.type === "chat-kick") this.closePlayerSockets(action.playerId);
         await this.broadcast();
         return json({ ok: true, room });
       }
@@ -409,8 +412,27 @@ export class ArcadeRoom {
       const source = typeof message === "string" ? message : new TextDecoder().decode(message);
       if (new TextEncoder().encode(source).byteLength > 384 * 1024) throw Object.assign(new Error("Action is too large"), { status: 413 });
       const action = JSON.parse(source);
+      if (action?.type === "chat-typing") {
+        if (typeof action.active !== "boolean") throw Object.assign(new Error("Invalid typing status"), {status:400});
+        const chat = await this.model.load();
+        const member = chat?.chatFeatures === 2 && chat.members.find(m => m.playerId === attachment.playerId && !m.leftAt);
+        if (!member) throw Object.assign(new Error("Typing is unavailable"), {status:403});
+        const now = Date.now();
+        if (action.active && now - Number(attachment.lastTypingAt || 0) < 1200) return;
+        socket.serializeAttachment({...attachment, lastTypingAt: now});
+        const payload = JSON.stringify({type:"chat-typing",playerId:member.playerId,active:action.active});
+        for (const peer of this.state.getWebSockets()) {
+          if (peer === socket || peer.readyState !== WebSocket.OPEN) continue;
+          const other = peer.deserializeAttachment()?.playerId;
+          if (other !== member.playerId && chat.members.some(m => m.playerId === other && !m.leftAt)) {
+            try { peer.send(payload); } catch {}
+          }
+        }
+        return;
+      }
       const room = await this.model.actAsPlayer(attachment.playerId, action, this.connections());
       if (action.type === "leave") this.closePlayerSockets(attachment.playerId);
+      if (action.type === "chat-kick") this.closePlayerSockets(action.playerId);
       await this.broadcast();
       if (action.type !== "leave") {
         try { socket.send(JSON.stringify({ type: "ack", version: room.version })); } catch {}
