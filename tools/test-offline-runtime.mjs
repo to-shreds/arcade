@@ -714,7 +714,42 @@ async function verifyScopedNearbyNetworkGuard() {
   assert.equal(await migrated.api.activeMarker(), null, 'the metadata cache never qualifies as a data snapshot');
 }
 
+
+async function verifyHomeRefreshDispatch() {
+  const index = await readFile(path.join(root, 'index.html'), 'utf8');
+  const handler = index.match(/document\.getElementById\('reload'\)\.addEventListener\('click',\(\)=>\{[\s\S]*?\n\}\);/)?.[0];
+  assert(handler, 'home refresh listener is present');
+  for (const scenario of [
+    { name: 'Android native', native: true, shell: true, expected: ['native'] },
+    { name: 'browser', shell: true, expected: ['catalog', 'shell'] },
+    { name: 'Nearby Android', native: true, shell: true, nearby: true, expected: ['catalog', 'shell'] },
+    { name: 'legacy Android migration', native: true, shell: true, legacy: true, expected: ['catalog', 'shell'] },
+    { name: 'native before shell initialization', native: true, expected: ['native'] },
+    { name: 'browser without shell', expected: ['catalog'] },
+    { name: 'native bridge without reload method', partial: true, shell: true, expected: ['catalog', 'shell'] },
+    { name: 'native bridge throws', native: true, throws: true, shell: true, expected: ['native', 'catalog', 'shell'] }
+  ]) {
+    const calls = [];
+    let click;
+    const window = {};
+    if (scenario.native) window.ArcadeNative = { reloadArcade() { calls.push('native'); if (scenario.throws) throw new Error('bridge unavailable'); } };
+    else if (scenario.partial) window.ArcadeNative = {};
+    if (scenario.shell) window.ArcadeShell = { getNearbyState: () => ({ active: !!scenario.nearby }), refresh: () => calls.push('shell') };
+    const document = { getElementById(id) {
+      if (id === 'reload') return { addEventListener(type, listener) { assert.equal(type, 'click'); click = listener; } };
+      if (id === 'legacyAndroidUpgradeDetails') return scenario.legacy ? {} : null;
+      return null;
+    } };
+    vm.runInNewContext(handler, { window, document, load: () => calls.push('catalog') });
+    assert.equal(typeof click, 'function');
+    click();
+    assert.deepEqual(calls, scenario.expected, scenario.name);
+  }
+  console.log('Home refresh dispatch: native, browser, Nearby, legacy, initialization and bridge failure checks passed.');
+}
+
 const committed = JSON.parse(await readFile(manifestPath, 'utf8'));
+await verifyHomeRefreshDispatch();
 await verifyManifestFiles(committed);
 await verifyGeneratedManifest(committed);
 await verifyScopedNearbyNetworkGuard();
