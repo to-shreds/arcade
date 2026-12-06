@@ -218,7 +218,18 @@ sort.addEventListener('change',()=>{render();grid.scrollTop=0;});
 window.addEventListener('arcade:game-opened',event=>recordRecent(event.detail?.folder));
 window.addEventListener('arcade:game-closed',()=>{saves=readSaves();render();});
 window.addEventListener('storage',event=>{if(event.key===recentKey||event.key===null){recent=readRecent();if(items.length)recent=availableRecent();render();}});
-document.getElementById('reload').addEventListener('click',()=>{if(window.ArcadeShell&&typeof ArcadeShell.refresh==='function'){load();ArcadeShell.refresh();return;}if(window.ArcadeNative&&ArcadeNative.reloadArcade)ArcadeNative.reloadArcade();else load()});
+document.getElementById('reload').addEventListener('click',()=>{
+const shell=window.ArcadeShell;
+const native=window.ArcadeNative;
+// Use the existing native refresh (including the APK update check) without
+// restarting an active Nearby session or hiding the legacy upgrade notice.
+const nearby=shell?.getNearbyState?.()?.active===true;
+if(typeof native?.reloadArcade==='function'&&!nearby&&!document.getElementById('legacyAndroidUpgradeDetails')){
+try{native.reloadArcade();return;}catch(_){}
+}
+load();
+if(typeof shell?.refresh==='function')shell.refresh();
+});
 document.getElementById('manage').addEventListener('click',()=>{if(window.ArcadeShell&&typeof ArcadeShell.openSettings==='function'){ArcadeShell.openSettings();return;}if(window.ArcadeNative&&ArcadeNative.openManager)ArcadeNative.openManager()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){saves=readSaves();render();}});
 load();

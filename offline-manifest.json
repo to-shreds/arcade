@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-seamless-ai-fallback.1",
-  "generatedAt": "2026-12-06T00:42:02.440Z",
+  "version": "2.15.0-native-home-refresh.1",
+  "generatedAt": "2026-12-06T00:46:28.000Z",
   "fileCount": 659,
-  "totalBytes": 37449703,
+  "totalBytes": 37450009,
   "files": [
     {
       "path": "adventure/game.json",
@@ -732,8 +732,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 17662,
-      "sha256": "a6874ef006963fb7017089c1aede2399f3db8d70df444461624864c174654c02"
+      "bytes": 17968,
+      "sha256": "0e70643aa3e22bb0ab864acbaae46dcc3182809a9610c642ef2742a367771c7f"
     },
     {
       "path": "insultinator/game.json",
