@@ -28,7 +28,7 @@ button,select,input:not([type=checkbox]):not([type=radio]),textarea{background:#
 .automation-studio[data-layout=side] .studio-commandbar{position:sticky;top:max(3px,env(safe-area-inset-top));max-height:calc(100dvh - 8px);overflow:auto;scrollbar-width:thin}
 .automation-studio .studio-runbar{display:flex;gap:3px;padding:0;border:0;background:transparent;border-radius:0}
 .automation-studio .studio-runbar>button{min-height:var(--lab-row);font-size:inherit;min-width:0;padding:3px 4px}
-.automation-studio .studio-runbar>button:is([data-run],[data-stop]){min-height:44px}
+.automation-studio .studio-runbar>button:is([data-run],[data-stop]){min-height:44px;min-width:44px}
 .automation-studio .studio-runbar>button[data-run]::before,.automation-studio .studio-runbar>button[data-stop]::before{margin-inline-end:3px}
 .studio-run-state{margin:0;min-height:21px;padding:2px;gap:4px;line-height:1.2;font-size:.86em;overflow-wrap:anywhere}
 .studio-run-state::before{flex:none;width:6px;height:6px}
@@ -95,7 +95,7 @@ button,select,input:not([type=checkbox]):not([type=radio]),textarea{background:#
 .workbench-open .ed-expression,.workbench-open .ed-list-field{background:#303234;border-color:var(--line);padding:3px 6px 5px;gap:4px;margin:0}
 .workbench-open .ed-expression .ed-expression{background:#393b3e;border-inline-start:3px solid #a8a3cc}
 .workbench-open .ed-form-actions{margin-top:5px;gap:4px}
-.workbench-open .ed-form-actions button{min-height:44px}
+.workbench-open .lab-dialog .ed-form-actions button{min-height:44px;min-width:44px}
 .workbench-open .ed-library-group{border-color:var(--line);border-inline-start-color:var(--block-color)}
 .workbench-open .ed-library-option{gap:2px;text-align:left}
 .workbench-open .ed-library-option small{font-size:.9em}
@@ -112,3 +112,5 @@ button,select,input:not([type=checkbox]):not([type=radio]),textarea{background:#
 @media(max-width:340px){.automation-studio[data-layout=side]{--rail-width:70px}.automation-studio[data-layout=side] .studio-commandbar .studio-tabs button{font-size:12px}.ed-toolbar button{padding-inline:3px!important}.ed-block .ed-block-icon{display:none}.ed-variable-menu{grid-template-columns:minmax(0,1fr)}}
 @media(max-height:460px) and (max-width:340px){.automation-studio[data-layout=side]{--rail-width:96px}}
 @media(min-height:500px){.workbench-open .ed-form-actions{position:sticky;bottom:0;z-index:2;background:#303235;padding-block:4px;border-top:1px solid var(--line)}}
+
+.workbench-open .lab-dialog .ed-form-actions button[type]{min-height:44px;min-width:44px}

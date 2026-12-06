@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab-compact.1",
+  "version": "2.15.0-automation-lab-compact.2",
   "generatedAt": "2026-12-06T01:03:00.000Z",
   "fileCount": 660,
-  "totalBytes": 37465495,
+  "totalBytes": 37465628,
   "files": [
     {
       "path": "adventure/game.json",
@@ -282,8 +282,8 @@
     },
     {
       "path": "automation-lab/ui/compact.css",
-      "bytes": 11907,
-      "sha256": "420264f8014faab16e6e07da8550b4e2f798ce8a19d16486c27401d9f9fb7b14"
+      "bytes": 12040,
+      "sha256": "276ac42639717b3f490d8bb174cb2f229a89755308643cd6c589f3b20f9f0b64"
     },
     {
       "path": "automation-lab/ui/debugger.mjs",
