@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-native-home-refresh.1",
-  "generatedAt": "2026-12-06T00:46:28.000Z",
-  "fileCount": 659,
-  "totalBytes": 37450009,
+  "version": "2.15.0-automation-lab-compact.2",
+  "generatedAt": "2026-12-06T01:03:00.000Z",
+  "fileCount": 660,
+  "totalBytes": 37465628,
   "files": [
     {
       "path": "adventure/game.json",
@@ -237,13 +237,13 @@
     },
     {
       "path": "automation-lab/index.html",
-      "bytes": 936,
-      "sha256": "ecd4e94b73c16e63f9558e6053f219edaccd0043c97af32cfe773cc2c3f75803"
+      "bytes": 981,
+      "sha256": "efa8fedc1cc90869ee061c35e5b2f583dce697306f52877cdbcd5c02ca5ee799"
     },
     {
       "path": "automation-lab/README.md",
-      "bytes": 3957,
-      "sha256": "7bdcbe6c725908d2e43e9468eff73167d9d35c42581d4a58e63b83d94988e5be"
+      "bytes": 4341,
+      "sha256": "a57deafdc8f97941107cd21e2ae97e4f9d22fe87de68adf4baf3a2eb80a32c15"
     },
     {
       "path": "automation-lab/storage.mjs",
@@ -281,6 +281,11 @@
       "sha256": "f92787bdc3793d647e87063386008d2a6790cdd48333b1e265576b7be6974c57"
     },
     {
+      "path": "automation-lab/ui/compact.css",
+      "bytes": 12040,
+      "sha256": "276ac42639717b3f490d8bb174cb2f229a89755308643cd6c589f3b20f9f0b64"
+    },
+    {
       "path": "automation-lab/ui/debugger.mjs",
       "bytes": 4624,
       "sha256": "a38627b6282ed74c4a786ae8884016b9e32c788ad71b4a869fbb0789d06fbae0"
@@ -302,8 +307,8 @@
     },
     {
       "path": "automation-lab/ui/editor.mjs",
-      "bytes": 12935,
-      "sha256": "cd8696db0f90b2cc6c0a8e0326e967421f463b59cb13d08c6033381608808ed6"
+      "bytes": 13009,
+      "sha256": "98162ff8ddbdf299376f85670241fa7542b6da171a6a95dee587274b65497e28"
     },
     {
       "path": "automation-lab/ui/file-transfer.mjs",
@@ -342,13 +347,13 @@
     },
     {
       "path": "automation-lab/ui/studio.mjs",
-      "bytes": 21106,
-      "sha256": "84c75f360c8d8b8bed8566faaa372dfce261c0702a4edc988ab64a0b30211eb1"
+      "bytes": 23200,
+      "sha256": "bf44d0c10979cb8f0eea0b5f98d184597ce70ada3f869e3abb36e71d64edc44e"
     },
     {
       "path": "automation-lab/ui/value-editor.mjs",
-      "bytes": 20658,
-      "sha256": "7ca11865598e8b4800152ac31f59f78523fa62edd674f4f15d46db470a1c8cf7"
+      "bytes": 21640,
+      "sha256": "99cf4d8077cfd4711f19fd897e177a65f08e61f5137ceca0eab9b2db2cbbe02a"
     },
     {
       "path": "balloons/game.json",

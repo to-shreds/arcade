@@ -191,6 +191,96 @@ async function globalVariableJourney(page) {
   await button(page.locator('dialog[open]').last(),'Save block').tap();
 }
 
+async function compactWorkbench(page,capture) {
+  const tab=name=>page.getByRole('tab',{name,exact:true});
+  await button(page,'Free Build').click();
+  const root=page.locator('.automation-studio');
+  assert.equal(await root.getAttribute('data-layout'),'side');
+  const display=button(page,'Add Display');
+  for(let i=0;i<18;i++)await display.click();
+  const blocks=page.locator('[data-block-type="display"]');
+  assert.equal(await blocks.count(),18);
+  for(const [width,height,minRows] of [[390,750,10],[320,568,6],[568,320,2],[832,384,3]]){
+    await page.setViewportSize({width,height});
+    await page.evaluate(()=>window.scrollTo(0,0));
+    await page.waitForTimeout(80);
+    const result=await page.evaluate(()=>{
+      const rail=document.querySelector('.studio-commandbar');
+      const r=rail.getBoundingClientRect(), first=document.querySelector('.ed-block').getBoundingClientRect();
+      const tail=document.querySelector('.ed-root-tail')?.getBoundingClientRect();
+      const bottom=tail&&tail.top<innerHeight?tail.top:innerHeight;
+      const rows=[...document.querySelectorAll('[data-block-type="display"]')].filter(node=>{
+        const b=node.getBoundingClientRect();return b.top>=0&&b.bottom<=bottom+1;
+      }).length;
+      return {rows,railRight:r.right,firstLeft:first.left,scrollWidth:document.documentElement.scrollWidth,background:getComputedStyle(document.body).backgroundColor,railHeight:rail.clientHeight,railScroll:rail.scrollHeight};
+    });
+    console.log('COMPACT '+width+'x'+height+' '+JSON.stringify(result));
+    assert(result.rows>=minRows,'Too few complete blocks: '+JSON.stringify(result));
+    assert(result.railRight<=result.firstLeft+1,'Controls must sit to the left of the blocks');
+    assert(result.scrollWidth<=width+1,'Horizontal overflow');
+    assert.equal(result.background,'rgb(41, 42, 44)');
+    await capture(page,'compact-'+width+'x'+height);
+    await reachable(button(page,'Run'),'Compact Run');
+    await reachable(button(page,'Stop'),'Compact Stop');
+    await reachable(page.getByLabel('Execution speed'),'Compact speed');
+    await reachable(button(page,'Add block'),'Compact Add block');
+  }
+  await page.setViewportSize({width:390,height:750});
+  // Create a variable inside a staged expression. It must be inserted at the cursor and committed with the block.
+  await blocks.last().locator('[data-edit-block]').click();
+  let form=page.locator('dialog[open]').last(),value=form.getByLabel('Value',{exact:true});
+  await value.fill('Score: ');
+  await value.evaluate(n=>n.setSelectionRange(n.value.length,n.value.length));
+  await button(form,'Insert variable').click();
+  let menu=page.locator('dialog[open]').last();
+  await button(menu,'New variable').click();
+  let create=page.locator('dialog[open]').last();
+  await create.getByLabel('Variable name',{exact:true}).fill('Score');
+  await create.getByLabel('Starting value',{exact:true}).fill('42');
+  await button(create,'Create variable').click();
+  await page.waitForFunction(()=>document.querySelectorAll('dialog[open]').length===1);
+  assert.equal(await value.inputValue(),'Score: %Score');
+  await button(form,'Save block').click();
+  await button(page,'Run').click();
+  await page.locator('[data-object-value]').filter({hasText:'Score: 42'}).waitFor();
+  await button(page,'Stop').click();
+  await tab('Workflow').click();
+  await blocks.last().locator('[data-edit-block]').click();
+  form=page.locator('dialog[open]').last();value=form.getByLabel('Value',{exact:true});
+  await value.fill('Temporary: ');
+  await value.evaluate(n=>n.setSelectionRange(n.value.length,n.value.length));
+  await button(form,'Insert variable').click();
+  menu=page.locator('dialog[open]').last();
+  await button(menu,'New variable').click();
+  create=page.locator('dialog[open]').last();
+  await create.getByLabel('Variable name',{exact:true}).fill('Temp');
+  await button(create,'Create variable').click();
+  await page.waitForFunction(()=>document.querySelectorAll('dialog[open]').length===1);
+  assert.equal(await value.inputValue(),'Temporary: %Temp');
+  await button(form,'Cancel').click();
+  await tab('Variables').click();
+  assert.equal(await page.getByText('%Score',{exact:true}).count(),1);
+  assert.equal(await page.getByText('%Temp',{exact:true}).count(),0);
+  // Settings persist across projects, and the alternate layout remains usable.
+  await tab('Workflow').click();
+  await button(page,'Layout settings').click();
+  const settings=page.locator('dialog[open]').last();
+  await settings.getByLabel('Controls',{exact:true}).selectOption('top');
+  await settings.getByLabel('Spacing',{exact:true}).selectOption('comfortable');
+  await settings.getByLabel('Text size',{exact:true}).selectOption('large');
+  await button(settings,'Apply layout').click();
+  assert.equal(await root.getAttribute('data-layout'),'top');
+  assert.equal(await page.locator('body').getAttribute('data-lab-density'),'comfortable');
+  assert.equal(await page.locator('body').getAttribute('data-lab-font'),'large');
+  await page.setViewportSize({width:320,height:568});await fits(page,'Large comfortable top layout');
+  await reachable(button(page,'Run'),'Alternate layout Run');
+  await capture(page,'compact-alternate-layout');
+  await button(page,'Saved projects').click();
+  await button(page,'Free Build').click();
+  assert.equal(await root.getAttribute('data-layout'),'top');
+  assert.equal(await page.locator('body').getAttribute('data-lab-font'),'large');
+}
+
 async function runCase(name,initialViewport,test,options={}) {
   if(selected.length && !selected.includes(name) && !(name.startsWith('viewport-') && selected.includes('viewports')))return;
   const context=await browser.newContext({
@@ -227,6 +317,7 @@ try {
   for(const [width,height] of sizes)await runCase('viewport-'+width+'x'+height,{width,height},page=>sweep(page,width,height,width<1024));
   await runCase('mobile-workbench',{width:390,height:750},mobileWorkbench);
   await runCase('global-variables',{width:390,height:750},globalVariableJourney);
+  await runCase('compact-workbench',{width:390,height:750},page=>compactWorkbench(page,capture));
   await runCase('first-project',{width:390,height:844},page=>projectJourney(page,capture));
   await runCase('build-programs',{width:1280,height:800},page=>buildPrograms(page,capture));
   await runCase('debug-and-examples',{width:768,height:1024},page=>debugAndExamples(page,capture));
