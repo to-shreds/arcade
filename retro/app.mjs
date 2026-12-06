@@ -637,8 +637,7 @@ async function changeStreamSettings(){
   streamUpdate=streamUpdate.catch(()=>{}).then(async()=>{if(!room.isHost||isSynchronized()||room.room.code!==code||gen!==loadGeneration)return;if(changedCapture){const stream=await emulator.captureStream({...quality,audio:true});if(!room.isHost||room.room.code!==code||gen!==loadGeneration){for(const track of stream.getTracks())track.stop();return;}await room.setStream(stream);}if(!room.isHost||isSynchronized()||room.room.code!==code||gen!==loadGeneration)return;await room.setQuality(quality);status('Streaming settings updated.');});return streamUpdate;
 }
 function updateTVConnectButton(){
- if(!tvDevice())return;
- let button=$('connectTVStorage');if(!button){button=el('button','Connect library with phone',{id:'connectTVStorage',type:'button'});$('refresh').after(button);button.addEventListener('click',()=>{openMenu('options');const details=$('r2StorageSettings').querySelector('details');if(details)details.open=true;$('r2StorageSettings').querySelector('#connectStoragePhone')?.click();});}
+ let button=$('connectTVStorage');if(!button){button=el('button','Connect library',{id:'connectTVStorage',type:'button'});$('refresh').after(button);button.addEventListener('click',()=>{openMenu('options');const details=$('r2StorageSettings').querySelector('details');if(details)details.open=true;$('r2StorageSettings').querySelector('#connectStoragePhone')?.click();});}
  button.hidden=Boolean(readConfig());
 }
 const favoriteQueue=new FavoriteDownloadQueue(async(game,core,signal)=>{

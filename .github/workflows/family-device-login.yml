@@ -1,0 +1,22 @@
+name: Family device login verification
+on:
+  push:
+    branches: [work/family-device-login]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate family login, existing ROM sources and offline manifest
+        run: |
+          node --check retro/r2-library.mjs
+          node --check retro/app.mjs
+          node --test retro/storage-upgrade.test.mjs retro/native-launch.test.mjs tools/test-r2-library.mjs
+          npm run test:retro
+          node tools/test-offline-runtime.mjs
