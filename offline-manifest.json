@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-tv-library.1",
-  "generatedAt": "2026-12-06T17:23:00.000Z",
+  "version": "2.15.0-tv-library.2",
+  "generatedAt": "2026-12-06T17:30:00.000Z",
   "fileCount": 670,
-  "totalBytes": 37521299,
+  "totalBytes": 37522080,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2572,8 +2572,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 90074,
-      "sha256": "385aa63f792b5c8a8d16ada8bfa21cd27658b7c438463de87c4410a4d7694d7b"
+      "bytes": 90855,
+      "sha256": "a19ffa545408d33bf8da0f9d17254043df9d570ed200ca9065fef2da3219d22f"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",

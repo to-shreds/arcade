@@ -24,4 +24,4 @@ jobs:
           npm ci --ignore-scripts --no-audit --no-fund
           npx playwright install --with-deps chromium
           node tools/test-retro-library-browser.mjs
-          node tools/test-retro-app-browser.mjs
+          node tools/test-tv-favorite-browser.mjs

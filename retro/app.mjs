@@ -180,10 +180,12 @@ function libraryRowButton(row,downloaded,favorites,recent=false){
  button.append(copy,el('span','›',{class:'row-arrow','aria-hidden':'true'}));
  button.addEventListener('click',run(()=>selectLibraryRow(row),'libraryStatus'));return button;
 }
-function renderLibrary(){
+function renderLibrary({preservePosition=false}={}){
  const rows=currentLibraryRows(),page=pageRows(rows,libraryPage);
  libraryPage=page.index;
  const grid=$('gameGrid'),downloaded=new Set(cachedGames.map(g=>g.id)),favorites=new Set(library.favorites());
+ const scrollTop=grid.scrollTop,focused=grid.contains(document.activeElement)?document.activeElement:null;
+ const focusIdentity=focused?.dataset.gameId||focused?.dataset.r2Key;
  const fragment=document.createDocumentFragment();
  if($('viewFilter').value==='all'&&!$('search').value.trim()&&page.index===0){
   const recent=currentLibraryRows({query:'',view:'recent'}).slice(0,5);
@@ -197,7 +199,8 @@ function renderLibrary(){
   }
  }
  for(const row of page.rows)fragment.append(libraryRowButton(row,downloaded,favorites));
- grid.replaceChildren(fragment);grid.scrollTop=0;
+ grid.replaceChildren(fragment);grid.scrollTop=preservePosition?scrollTop:0;
+ if(preservePosition&&focusIdentity){const replacement=Array.from(grid.querySelectorAll('button[data-game-id],button[data-r2-key]')).find(b=>(b.dataset.gameId||b.dataset.r2Key)===focusIdentity);replacement?.focus({preventScroll:true});}
  $('emptyLibrary').hidden=page.total>0;grid.hidden=page.total===0;
  const filtered=Boolean(consoleFilter||$('search').value.trim()||$('viewFilter').value!=='all');
  $('emptyLibrary').querySelector('h2').textContent=filtered?'No games match this view':'Ready for your games';
@@ -273,7 +276,7 @@ function renderSelected(){
   for(const id of ['startGame','hostRoom','favoriteGame','cacheGame','removeGame','loadBios'])$(id).disabled=!selected||loading;
   $('startGame').textContent=loading?'Loading…':playing?'Resume game':'Play game';
   $('favoriteGame').textContent=selected&&library.favorites().includes(selected.id)?'Remove favorite':'Add to favorites';
-  if(selected&&favoriteQueue.has(selected.id)){ $('cacheGame').disabled=true;if(!playing){$('startGame').disabled=true;$('startGame').textContent='Saving offline…';} }
+  if(selected&&favoriteQueue.has(selected.id)){ $('cacheGame').disabled=true;$('removeGame').disabled=true;if(!playing){$('startGame').disabled=true;$('startGame').textContent='Saving offline…';} }
   $('removeGame').hidden=!selected||!cachedGames.some(g=>g.id===selected.id);
   $('loadBios').hidden=!system?.bios&&!['nds','arcade','mame'].includes(system?.id);
   $('biosStatus').textContent=selected&&biosBySystem.has(selected.system)?`BIOS selected: ${biosBySystem.get(selected.system).name||'saved file'}`:'';
@@ -661,7 +664,7 @@ const favoriteQueue=new FavoriteDownloadQueue(async(game,core,signal)=>{
 });
 function queueOffline(game,core){
  const task=favoriteQueue.enqueue({...game},core);renderSelected();
- return task.finally(()=>{renderLibrary();renderSelected();});
+ return task.finally(()=>{renderLibrary({preservePosition:true});renderSelected();});
 }
 function favoriteSourceRecords(){const value=library.getPreference('favoriteSources',{});return value&&typeof value==='object'&&!Array.isArray(value)?value:{};}
 function rememberFavorite(game,added,core){
@@ -673,20 +676,21 @@ function resumeFavoriteDownloads(){
  if(!internetAllowed())return;
  const records=favoriteSourceRecords(),catalog=allGames(),cached=new Set(cachedGames.map(g=>g.id));
  for(const id of library.favorites()){
-  const game=catalog.find(g=>g.id===id)||records[id];if(!game||favoriteQueue.has(id))continue;
+  const game=catalog.find(g=>g.id===id)||records[id];if(!game||favoriteQueue.has(id)||library.getPreference('offlineOptOut:'+id,false))continue;
   const core=records[id]?.core||game.core;if(cached.has(id)&&library.getPreference('offlineReady:'+id+':'+core,false))continue;
   queueOffline(game,core).catch(()=>{});
  }
 }
 async function cacheSelected(){
  const game=currentGame();if(!game)throw Error('Choose a game first.');
+ library.setPreference('offlineOptOut:'+game.id,false);
  await queueOffline(game,activeCore||$('coreSelect').value||game.core);
 }
 async function toggleSelectedFavorite(){
  if(!selected)return;
  const game={...selected},core=$('coreSelect').value||game.core,added=library.toggleFavorite(game.id);
  rememberFavorite(game,added,core);renderSelected();renderLibrary();
- if(added)await queueOffline(game,core).catch(()=>{});
+ if(added){library.setPreference('offlineOptOut:'+game.id,false);await queueOffline(game,core).catch(()=>{});}
  else status('Favorite removed. Downloaded copy and saved progress are kept.');
 }
 
@@ -697,7 +701,7 @@ on('clearLibraryFilters','click',()=>{
  renderSystems();renderLibrary();$('search').focus();
 });
 on('refresh','click',()=>{libraryPage=0;return refreshLibrary();},'libraryStatus');on('search','input',()=>{libraryPage=0;renderLibrary();});on('viewFilter','change',()=>{libraryPage=0;renderLibrary();});on('previousGames','click',()=>{libraryPage--;renderLibrary();});on('nextGames','click',()=>{libraryPage++;renderLibrary();});on('recommendGames','click',openRecommendations,'libraryStatus');on('recommendConsole','change',updateRecommendationCatalog,'recommendStatus');on('recommendForm','submit',requestRecommendations,'recommendStatus');$('recommendConsent').addEventListener('change',()=>{if(!$('recommendConsent').checked&&recommendAbort)clearRecommendationRequest();});$('recommendPrompt').addEventListener('input',()=>{clearRecommendationRequest();});on('loadLocal','click',()=>$('romPicker').click());on('romPicker','change',async()=>{const file=$('romPicker').files[0];$('romPicker').value='';await chooseLocal(file);});on('localSystem','change',()=>{$('localSystemNote').textContent=getSystem($('localSystem').value)?.note||'';});on('confirmLocal','click',confirmLocal);
-on('startGame','click',startGame);on('coreSelect','change',()=>{if(selected&&!activeGame)selected.core=$('coreSelect').value;renderSelected();});on('favoriteGame','click',toggleSelectedFavorite);on('cacheGame','click',cacheSelected);on('removeGame','click',async()=>{if(!selected)return;await library.removeCached(selected.id);library.setPreference('offlineReady:'+selected.id+':'+($('coreSelect').value||selected.core),false);cachedGames=await library.listCached();status('Downloaded ROM removed. Saved progress is kept.');renderLibrary();renderSelected();});
+on('startGame','click',startGame);on('coreSelect','change',()=>{if(selected&&!activeGame)selected.core=$('coreSelect').value;renderSelected();});on('favoriteGame','click',toggleSelectedFavorite);on('cacheGame','click',cacheSelected);on('removeGame','click',async()=>{if(!selected)return;if(favoriteQueue.has(selected.id))return;await library.removeCached(selected.id);library.setPreference('offlineOptOut:'+selected.id,true);library.setPreference('offlineReady:'+selected.id+':'+($('coreSelect').value||selected.core),false);cachedGames=await library.listCached();status('Downloaded ROM removed. Saved progress is kept.');renderLibrary();renderSelected();});
 on('loadBios','click',()=>$('biosPicker').click());on('biosPicker','change',async()=>{const file=$('biosPicker').files[0];$('biosPicker').value='';if(!file||!selected)return;if(file.size>64*1024*1024)throw Error('Choose a BIOS file or BIOS archive smaller than 64 MB.');biosBySystem.set(selected.system,file);await library.putSetting(`bios:${selected.system}`,file);renderSelected();status('BIOS saved for this console. It will be used on the next launch.');});
 on('inputPort','change',()=>hub.setInputPort(Number($('inputPort').value)));on('touchToggle','click',()=>{settings.touch=$('touchControls').hidden?'on':'off';saveSettings();updateTouch();});on('touchMode','change',()=>{settings.touch=$('touchMode').value;saveSettings();updateTouch();});
 on('fullscreen','click',()=>presentation.toggle());on('unmuteRemote','click',async()=>{$('remoteVideo').muted=false;await $('remoteVideo').play();$('unmuteRemote').hidden=true;});
