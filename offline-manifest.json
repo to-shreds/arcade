@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab-learning.2",
-  "generatedAt": "2026-12-06T01:41:00.000Z",
-  "fileCount": 664,
-  "totalBytes": 37499050,
+  "version": "2.15.0-native-engine-preview.1",
+  "generatedAt": "2026-12-06T16:00:00.000Z",
+  "fileCount": 665,
+  "totalBytes": 37506621,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2572,8 +2572,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 80683,
-      "sha256": "b80c1f0098daf80c20b8e8461c05c150596a1f0bb2d35500b4a24fba036fbb35"
+      "bytes": 85725,
+      "sha256": "c8cb142e0645860bbbbb21ba371484db319c4e7d035d10dc95e442cb394f9bf3"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2624,6 +2624,11 @@
       "path": "retro/library.mjs",
       "bytes": 25716,
       "sha256": "22a656d9fe1ffb0f666c29e2f6b3b72322bbb1b3845d156b011cec4b40f8a803"
+    },
+    {
+      "path": "retro/native-launch.mjs",
+      "bytes": 2529,
+      "sha256": "d4e9b46fa909a09cf94c682fab313b2c04424dccdaeb82656f42017f30931fa3"
     },
     {
       "path": "retro/netplay-driver.mjs",

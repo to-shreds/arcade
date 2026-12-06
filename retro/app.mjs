@@ -10,6 +10,7 @@ import {RetroNetplay,createSyncConfiguration,syncManifest,verifySyncConfiguratio
 import {NETPLAY_CORES} from './netplay-driver.mjs';
 import {normalizeCheat,parseCheatFile,exportCheats,storedCheats,rememberCheats,loadCheatIndex,findCheatGames,loadDatabaseCheats,MAX_ACTIVE_CHEATS} from './cheats.mjs';
 import {downloadConsole,cachedConsole,releaseConsoleAssets} from './runtime.mjs';
+import {nativeBridge,supportedNativeGame,selectEngine,transferNative} from './native-launch.mjs';
 
 const $=id=>document.getElementById(id);
 const safeStorage=(()=>{try{return localStorage;}catch{return null;}})();
@@ -28,6 +29,30 @@ const lastInputs=new Map();
 let streamUpdate=Promise.resolve();
 let netplay=null,syncConfiguration=null,syncRows=[],syncAbort=null,guestSession=false,activeLegacy=false,activeBiosHash='',roomGeneration=0;
 const pendingSyncData=[];
+let pendingNative=null;
+const engineModes=['auto','native','browser'];
+function engineMode(game){const per=game&&library.getPreference('engine:'+game.id,'default');const global=library.getPreference('nativeEngine','auto');return engineModes.includes(per)?per:engineModes.includes(global)?global:'auto';}
+function renderEnginePicker(game){
+  let box=$('nativeEngineChoice');const connection=nativeBridge();
+  if(!connection){if(box)box.hidden=true;return;}
+  if(!box){box=el('div',null,{id:'nativeEngineChoice'});$('startGame').before(box);}
+  box.hidden=false;box.replaceChildren();if(!game){box.hidden=true;return;}
+  const select=el('select',null,{'aria-label':'Emulation engine'});
+  for(const [value,label] of [['default','Use default engine'],['auto','Automatic'],['native','Native N64'],['browser','Browser']])select.append(el('option',label,{value}));
+  select.value=library.getPreference('engine:'+game.id,'default');if(!select.value)select.value='default';select.disabled=loading||playing||Boolean(pendingNative);
+  select.addEventListener('change',()=>{library.setPreference('engine:'+game.id,select.value);renderSelected();});
+  const label=el('label','Emulation engine ');label.append(select);box.append(label);
+  const mode=selectEngine({mode:engineMode(game),game,connection});
+  const note=mode==='native'?'Native Mupen64Plus-Next • separate local saves':!supportedNativeGame(game)?'This game uses the browser engine.':mode==='unavailable'?'Native unavailable. Install Arcade Native Engine or choose Browser.':'Browser engine • install Arcade Native Engine via APK Shelf for native play.';
+  box.append(el('small',note,{class:'muted'}));
+}
+function renderDefaultEngine(){let box=$('defaultNativeEngine');const connection=nativeBridge();if(!connection){if(box)box.hidden=true;return;}
+  if(!box){box=el('div',null,{id:'defaultNativeEngine'});$('coreOptions').before(box);}
+  box.hidden=false;box.replaceChildren();const select=el('select',null,{'aria-label':'Default emulation engine'});for(const [value,label] of [['auto','Automatic (native when available)'],['native','Native N64'],['browser','Browser']])select.append(el('option',label,{value}));
+  select.value=library.getPreference('nativeEngine','auto');if(!select.value)select.value='auto';select.addEventListener('change',()=>{library.setPreference('nativeEngine',select.value);renderSelected();});const label=el('label','Default emulation engine ');label.append(select);box.append(label,el('small','Online multiplayer and unsupported systems use the browser. Native and browser saves are separate.',{class:'muted'}));
+}
+function checkNativeResult(){if(!pendingNative||document.hidden)return;const current=pendingNative;let result;try{result=current.connection.bridge.result(current.connection.token,current.id);}catch{result='unknown';}if(!['returned','cancelled','failed','unknown'].includes(result))return;pendingNative=null;renderSelected();if(result==='failed'||result==='unknown'){status('Native emulator did not complete.');if(current.mode==='auto'&&selected?.id===current.gameId&&!playing&&!loading&&!room.room&&!pendingRoomAction){startGame(true).catch(error=>report(error));}else status('Native emulator failed. Choose Browser and try again.');}else status(result==='returned'?'Returned from native game. Native saves are separate.':'Native launch cancelled.');}
+setInterval(checkNativeResult,1000);addEventListener('focus',checkNativeResult);addEventListener('visibilitychange',checkNativeResult);addEventListener('arcadenativeretroready',()=>{renderSelected();renderOptions();});
 const emulator=new RetroEmulator($('emulatorMount'),{onStatus:info=>{$('playStatus').textContent=info.message||'';$('playLoading').textContent=info.message||'';}});
 const hub=new ControllerHub({storage:safeStorage,onInput:routeInput,onChange:()=>{renderControllers();updateTouch();},onMenu:()=>{if(visibleOverlay())closeTopOverlay();else openMenu('game');},onNavigate:navigate});
 const room=new RetroRoomClient({canUseInternet:internetAllowed,onState:onRoomState,onStream:stream=>{
@@ -239,6 +264,7 @@ function renderSelected(){
   $('loadBios').hidden=!system?.bios&&!['nds','arcade','mame'].includes(system?.id);
   $('biosStatus').textContent=selected&&biosBySystem.has(selected.system)?`BIOS selected: ${biosBySystem.get(selected.system).name||'saved file'}`:'';
   if(isGuest()){$('hostRoom').disabled=true;$('loadBios').disabled=true;$('startGame').textContent=room.room?.mode==='sync'?'Return to game':'Return to stream';}
+  renderEnginePicker(selected);if(pendingNative){$('startGame').disabled=true;$('hostRoom').disabled=true;}
 }
 async function chooseLocal(file){
   if(!file)return;pendingFile=file;const candidates=systemsForFile(file.name);$('localFileName').textContent=file.name;$('localSystem').replaceChildren();
@@ -254,13 +280,22 @@ async function confirmLocal(){
 function progress(info){const total=info.total?` / ${fmtBytes(info.total)}`:'';status(`${info.phase==='checksum'?'Checking':'Downloading'} ${fmtBytes(info.loaded||0)}${total}…`);$('playLoading').textContent=$('menuStatus').textContent;}
 function assertGeneration(generation){if(generation!==loadGeneration)throw new DOMException('This game session ended.','AbortError');}
 function assertGameSession(game,core,generation,bridge){if(generation!==null)assertGeneration(generation);if(activeGame!==game||activeCore!==core||emulator.bridge!==bridge||!emulator.capabilities)throw new DOMException('This game session ended.','AbortError');}
-async function startGame(){
-  if(playing){closeMenu();return;}if(!selected||loading)return;
+async function startGame(forceBrowser=false){
+  if(playing){closeMenu();return;}if(!selected||loading||pendingNative)return;
   const game={...selected,core:$('coreSelect').value||selected.core},system=getSystem(game.system),bootLegacy=settings.legacy;
-  const capability=coreCapability(game.system,game.core,{crossOriginIsolated,webgl2:!!document.createElement('canvas').getContext('webgl2')});if(!capability.supported)throw Error(capability.reason);
+  const mode=engineMode(game),connection=nativeBridge(),engine=selectEngine({mode,game,connection,forceBrowser:forceBrowser===true,room:Boolean(room.room||pendingRoomAction||shellNearby)});
+  if(engine==='unavailable'&&supportedNativeGame(game))throw Error('Native N64 engine unavailable. Install Arcade Native Engine or choose Browser.');
+  const checkBrowser=()=>{const capability=coreCapability(game.system,game.core,{crossOriginIsolated,webgl2:!!document.createElement('canvas').getContext('webgl2')});if(!capability.supported)throw Error(capability.reason);};
+  if(engine!=='native')checkBrowser();
   const gen=++loadGeneration,controller=downloadAbort=new AbortController();loading=true;renderSelected();$('libraryScreen').hidden=true;$('playScreen').hidden=false;$('emulatorMount').hidden=false;$('remoteVideo').hidden=true;$('playTitle').textContent=game.title;$('playLoading').hidden=false;presentation.enter();
   try{
     const rom=await library.getBlob(game,{onProgress:progress,signal:controller.signal});if(gen!==loadGeneration)return;
+    if(engine==='native'){
+      try{
+        const launch=await transferNative(connection,game,rom,{signal:controller.signal,onProgress:(loaded,total)=>{status('Preparing native game: '+Math.round(100*loaded/total)+'%');$('playLoading').textContent='Preparing native game: '+Math.round(100*loaded/total)+'%';}});assertGeneration(gen);
+        pendingNative={...launch,mode,gameId:game.id};library.markPlayed(game.id,game);presentation.leave();$('playLoading').hidden=true;$('playScreen').hidden=true;$('libraryScreen').hidden=false;openMenu('game');status('Opening native Nintendo 64…');renderLibrary();return;
+      }catch(error){assertGeneration(gen);if(error?.name==='AbortError'||mode==='native')throw error;status('Native launch unavailable. Opening browser emulator.');checkBrowser();}
+    }
     let bios=biosBySystem.get(game.system);if(!bios)bios=await library.getSetting(`bios:${game.system}`,null).catch(()=>null);
     if(gen!==loadGeneration)return;
     if(!bios&&game.biosUrl){if(!internetAllowed())throw Error('Download the required BIOS while online.');const response=await fetch(safeAssetUrl(game.biosUrl),{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error('The BIOS file could not be downloaded.');bios=await response.blob();if(game.biosSha256&&await hashBlob(bios,{signal:controller.signal})!==game.biosSha256)throw Error('The BIOS checksum does not match.');}
@@ -454,7 +489,7 @@ async function hostRoom(modeOverride){
   const mode=typeof modeOverride==='string'?modeOverride:$('roomMode').value;
   pendingRoomAction=true;const generation=roomGeneration;let touchedRoom=false;
   try{
-    if(!playing)await startGame();requireOwner({allowSync:true});if(room.isHost&&(room.room.mode||'stream')===mode){openMenu('room');return;}
+    if(!playing)await startGame(true);requireOwner({allowSync:true});if(room.isHost&&(room.room.mode||'stream')===mode){openMenu('room');return;}
     let configuration=null,manifest=null;
     if(mode==='sync'){
       if(emulator.capabilities.netplay!==true)throw Error('Synchronized play is not available for this emulator. Use Streaming for this game.');
@@ -571,6 +606,7 @@ async function copyInvite(){const text=room.inviteUrl(new URL('./index.html',loc
 function showQr(){const qr=window.qrcode(0,'M');qr.addData(room.inviteUrl(new URL('./index.html',location.href).href));qr.make();$('roomQr').innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true});$('roomQr').hidden=!$('roomQr').hidden;}
 
 function renderOptions(){
+  renderDefaultEngine();
   $('touchMode').value=settings.touch;$('volume').value=settings.volume;$('streamHeight').value=settings.height;$('streamFps').value=settings.fps;$('streamBitrate').value=settings.bitrate;$('allowRelay').checked=settings.relay;$('autoQuality').checked=settings.autoQuality;$('rewind').checked=settings.rewind;$('legacyCore').checked=settings.legacy;
   for(const id of ['streamHeight','streamFps','streamBitrate','autoQuality','rewind','legacyCore'])$(id).disabled=isSynchronized();
   $('fastForward').disabled=!emulator.capabilities||isGuest()||Boolean(room.room);$('rewindNow').disabled=!emulator.capabilities?.rewind||isGuest()||Boolean(room.room);
