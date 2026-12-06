@@ -1,3 +1,9 @@
+# Automation Lab web candidate
+
+- Added a touch and keyboard workflow editor, shared variables, nested expressions, events, timers, reusable workflows, a customizable playground and a step debugger.
+- Added 15 Learn demonstrations, 50 behavior-graded challenges, 15 Fix It exercises and 12 executable examples.
+- Added a revision-protected local project library and portable JSON, plus offline web and locked Windows child-mode support.
+
 # 2.15.0 Tank Tactics update
 
 - Rebalanced Easy, Normal, and Hard, and added an opening suggestion on

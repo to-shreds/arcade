@@ -35,6 +35,12 @@ file import or unreviewed device access are excluded. Curated Reference pages
 share the same articles, words, and indices as the browser; they can read
 aloud when Windows offers an installed matching voice.
 
+Automation Lab saves projects in the Windows profile. From **Export project**,
+select the project JSON and use the normal text copy command. To open a copy,
+use **Import project**, paste the JSON, and choose **Import copy**. The child
+snapshot includes the text-transfer interface and the project validator. File
+pickers and downloads belong to the ordinary browser edition.
+
 ## Owner recovery
 
 Windows task switching, Ctrl+Alt+Delete, Task Manager and sign-out remain

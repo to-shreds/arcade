@@ -850,6 +850,33 @@
       "onlinePlayersMax": 8
     },
     {
+      "title": "Automation Lab",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 215,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "learning",
+        "puzzle"
+      ],
+      "tags": [
+        "coding",
+        "automation",
+        "logic",
+        "programming",
+        "touch",
+        "offline",
+        "autosave"
+      ],
+      "orientation": "any",
+      "folder": "automation-lab",
+      "launchPath": "automation-lab/index.html"
+    },
+    {
       "title": "Tic Tac Toe",
       "entry": "index.html",
       "icon": "icon.png",
