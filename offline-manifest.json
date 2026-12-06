@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab-learning.1",
-  "generatedAt": "2026-12-06T01:36:00.000Z",
+  "version": "2.15.0-automation-lab-learning.2",
+  "generatedAt": "2026-12-06T01:41:00.000Z",
   "fileCount": 664,
-  "totalBytes": 37498415,
+  "totalBytes": 37499050,
   "files": [
     {
       "path": "adventure/game.json",
@@ -327,8 +327,8 @@
     },
     {
       "path": "automation-lab/ui/learning.css",
-      "bytes": 7704,
-      "sha256": "95973e30184eb4c85459b0871925ea4f4936fad896b1454216a751e2244e2ace"
+      "bytes": 7875,
+      "sha256": "ee48cf3717dd5807c849093eea7642ba3e6649eb221c9dad96dd3f8fd7b15ff6"
     },
     {
       "path": "automation-lab/ui/palette.mjs",
@@ -362,13 +362,13 @@
     },
     {
       "path": "automation-lab/ui/studio.mjs",
-      "bytes": 25205,
-      "sha256": "99d1a76eaebab0d9418777b287ac64fa517e363319adca1ea26d7e20ec05c2c5"
+      "bytes": 25290,
+      "sha256": "17261607ca4c5436b07864beedec651926bf8d2576a6c1ccb38fd5e09a7e4c9b"
     },
     {
       "path": "automation-lab/ui/timeline.mjs",
-      "bytes": 11352,
-      "sha256": "8c425c5b5bedfb49f4d89d7d1d6c376858322296c8db1a28ee173c7c26d99276"
+      "bytes": 11731,
+      "sha256": "beec55d847a28338d173c8163c7a42488a3610e3bff73c18a1f5cd65cb665ced"
     },
     {
       "path": "automation-lab/ui/value-editor.mjs",

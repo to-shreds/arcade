@@ -127,7 +127,7 @@ export function openStudio(container,options) {
     });
     const panel=el('section',{class:'studio-panel studio-'+id,role:'tabpanel',id:owner+'-panel-'+id,
       'aria-labelledby':tabButton.id,'data-panel':id});
-    tabButton.dataset.shortLabel=({workflow:'Blocks',playground:'Play',variables:'Vars',debugger:'Debug',tracks:'Flows',timeline:'Timeline'})[id];
+    tabButton.dataset.shortLabel=({workflow:'Blocks',playground:'Play',variables:'Vars',debugger:'Debug',tracks:'Flows',timeline:'Time'})[id];
     tabs.append(tabButton);deck.append(panel);panels[id]=panel;tabButtons[id]=tabButton;
   }
   const promptArea=el('section',{class:'studio-prompt','data-prompt':true,hidden:true});
@@ -371,7 +371,7 @@ export function openStudio(container,options) {
   update(true);
   document.addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onVisibility);
   window.addEventListener('pagehide',onHide);window.addEventListener('arcadepause',onPause);
-  document.addEventListener('arcadepause',onPause);wide.addEventListener('change',onResize);
+  document.addEventListener('arcadepause',onPause);wide.addEventListener('change',onResize);window.addEventListener('resize',onResize);
   return {
     getProject:()=>structuredClone(history.project),
     dispose(){
@@ -379,7 +379,7 @@ export function openStudio(container,options) {
       disposed=true;checkSerial++;clearInterval(timelineTicker);driver.dispose();audio.dispose();
       document.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVisibility);
       window.removeEventListener('pagehide',onHide);window.removeEventListener('arcadepause',onPause);
-      document.removeEventListener('arcadepause',onPause);wide.removeEventListener('change',onResize);
+      document.removeEventListener('arcadepause',onPause);wide.removeEventListener('change',onResize);window.removeEventListener('resize',onResize);
       commandObserver?.disconnect();document.documentElement.style.removeProperty('--lab-command-height');delete document.body.dataset.labDensity;delete document.body.dataset.labFont;root.remove();
     }
   };

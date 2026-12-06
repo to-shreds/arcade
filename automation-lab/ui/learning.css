@@ -54,7 +54,7 @@
 .timeline-lane{position:absolute;left:0;border-bottom:1px solid #505457;background:#35373920;z-index:1}
 .timeline-lane-label{position:sticky;left:0;width:var(--timeline-label-width);height:100%;display:flex;align-items:center;padding:4px 5px;border-inline-start:3px solid #91dfcc;border-inline-end:1px solid #575b60;background:#373a3d;overflow-wrap:anywhere;overflow:hidden;font-weight:550;z-index:4}
 .timeline-track{position:absolute;top:0;height:100%;min-width:0}
-.timeline-wait{position:absolute;top:17px;height:19px;border:1px solid #cbb173;background:#74623a90;color:#f6e7b3;font-size:10px;overflow:hidden;white-space:nowrap;padding:1px 3px;border-radius:2px}
+.timeline-wait{position:absolute;top:28px;height:17px;border:1px solid #cbb173;background:#74623a90;color:#f6e7b3;font-size:10px;overflow:hidden;white-space:nowrap;padding:1px 3px;border-radius:2px}
 .automation-studio button.timeline-marker{position:absolute;top:4px;min-height:22px;min-width:27px;padding:2px 3px;font-size:10px;line-height:1.15;border:1px solid #131e1d;color:#122523;font-weight:650;z-index:3;white-space:nowrap}
 .timeline-marker.selected{outline:2px solid #fff;outline-offset:1px}
 .timeline-links{position:absolute;z-index:2;pointer-events:none;overflow:visible}
@@ -71,3 +71,6 @@
 .automation-studio .timeline-order li>button,.timeline-order li>.timeline-order-cell{width:100%;text-align:left;background:#36383b;border:1px solid #54585c;border-radius:4px;padding:4px 6px;display:block}
 .timeline-order-cell{display:grid;gap:2px;overflow-wrap:anywhere;min-width:0}
 .timeline-order-cell small{font-size:.8em;color:var(--muted);font-weight:400}
+
+.automation-studio .timeline-order li>.timeline-order-cell{display:grid}
+.automation-studio button.timeline-marker{max-width:50px;overflow:hidden;text-overflow:ellipsis}
