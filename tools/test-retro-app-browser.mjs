@@ -223,10 +223,10 @@ try{
       calls++;
       assert.equal(route.request().headers().authorization,undefined);
       const body=route.request().postDataJSON(),source=JSON.parse(body.context);
-      assert.equal(body.task,'arcade-recommendations');assert.equal(body.consent,true);assert.equal(body.routingVersion,2);assert.equal(source.console,'Nintendo');assert.equal(source.entries.length,1047);
+      assert.equal(body.task,'arcade-recommendations');assert.equal(body.consent,true);assert.equal(body.routingVersion,3);assert.equal(source.console,'Nintendo');assert.equal(source.entries.length,1047);
       assert.ok(!body.context.includes('ROMS/'));assert.ok(!body.context.includes('fixture-r2-key'));
       if(unavailable)return route.fulfill({status:502,headers:cors,contentType:'application/json',body:JSON.stringify({error:'Free AI temporarily unavailable.'})});
-      return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({provider:'1min.AI',result:{summary:'Try this title',recommendations:[{id:1,reason:'Fixture recommendation'}]},usage:{total_tokens:22}})});
+      return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({provider:'OpenAI',result:{summary:'Try this title',recommendations:[{id:1,reason:'Fixture recommendation'}]},usage:{total_tokens:22}})});
     });
     const page=await context.newPage();page.on('pageerror',error=>errors.push('large private list: '+error.message));
     await page.goto(fixture.base+'/retro/');

@@ -19,11 +19,11 @@ const requests = [];
 await page.route('https://jon-apps-ai.vercel.app/api/arcade-setup', async route => {
   proposals++;
   requests.push(route.request().postDataJSON());
-  assert.equal(requests.at(-1).routingVersion,2,'Fallback-consented client contract');
+  assert.equal(requests.at(-1).routingVersion,3,'Fallback-consented client contract');
   if(holdReply)await holdReply;
   assert.equal(route.request().headers().authorization,undefined,'No client credential is sent');
   if(serviceUnavailable){await route.fulfill({status:429,json:{error:'Free game setup has reached its request limit. Use the regular settings or try later.'}});return;}
-  await route.fulfill({json:{provider:'1min.AI',result:mock,usage:{total_tokens:999}}});
+  await route.fulfill({json:{provider:'OpenAI',result:mock,usage:{total_tokens:999}}});
 });
 const read = () => page.evaluate(() => window.MemoryGame.autosave.capture());
 async function generate(instruction) {
