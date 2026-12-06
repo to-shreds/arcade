@@ -13,7 +13,7 @@ export function libraryRows(games,remote,{query='',system='',view='all',favorite
  for(const id of recent){const s=recentSources[id];if(s&&!remoteHistory.has(identity(s)))remoteHistory.set(identity(s),history.get(id));}
  if((view==='all'||view==='recent')&&online)for(const game of remote){
   if(view==='recent'&&!remoteHistory.has(remoteIdentity(game)))continue;
-  if((system&&game.system!==system)||existing.has(remoteIdentity(game)))continue;
+  if((system&&game.system!==system)||existing.has(remoteIdentity(game))||(game.sha256&&games.some(g=>g.system===game.system&&g.sha256===game.sha256)))continue;
   if(needle&&!((game.title+' '+(getSystem(game.system)?.label||'')).toLocaleLowerCase().includes(needle)))continue;
   rows.push({game,remote:true,title:game.title,system:game.system});
  }
