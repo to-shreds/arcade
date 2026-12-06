@@ -1,0 +1,27 @@
+name: TV library focused checks
+on:
+  push:
+    branches: [work/tv-library-repair]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify source priority, pairing, favorite queue, and offline manifest
+        run: |
+          node --check retro/app.mjs
+          node --check retro/r2-library.mjs
+          node --test retro/storage-upgrade.test.mjs retro/native-launch.test.mjs tools/test-r2-library.mjs
+          npm run test:retro
+          node tools/test-offline-runtime.mjs
+      - name: Test real browser storage and UI
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node tools/test-retro-library-browser.mjs
+          node tools/test-retro-app-browser.mjs
