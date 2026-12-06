@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-all-ai-providers.1",
-  "generatedAt": "2026-12-06T16:30:00.000Z",
-  "fileCount": 665,
-  "totalBytes": 37506775,
+  "version": "2.15.0-tv-library.2",
+  "generatedAt": "2026-12-06T17:30:00.000Z",
+  "fileCount": 670,
+  "totalBytes": 37522080,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2572,8 +2572,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 85842,
-      "sha256": "a1ac054d65e37d81bed75f0ba64fd59a8848d83cf2a21cba56f871da5e68496b"
+      "bytes": 90855,
+      "sha256": "a19ffa545408d33bf8da0f9d17254043df9d570ed200ca9065fef2da3219d22f"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2601,6 +2601,11 @@
       "sha256": "7f6afc8eea8158d6f71e3e2e290b873445e99c559ec4ccffd606401c7e6b2903"
     },
     {
+      "path": "retro/favorite-cache.mjs",
+      "bytes": 786,
+      "sha256": "d6e501a445c8b5a115ef8b1ae7cef7586f08fd2da99a5fc2e5550377bc97550f"
+    },
+    {
       "path": "retro/game.json",
       "bytes": 448,
       "sha256": "cc46a56358bce6eacd927b672dd758093b83244cc664da35084f9d6007021035"
@@ -2617,13 +2622,13 @@
     },
     {
       "path": "retro/library-view.mjs",
-      "bytes": 3820,
-      "sha256": "7feafa5b3d9553d8328f6e92dca7957a69f873b6ef1fdbb76e85052043acfdfc"
+      "bytes": 3898,
+      "sha256": "a54d8c111a88fe8299137e023398701a75f925e7c618544fa575c08d3508720b"
     },
     {
       "path": "retro/library.mjs",
-      "bytes": 25716,
-      "sha256": "22a656d9fe1ffb0f666c29e2f6b3b72322bbb1b3845d156b011cec4b40f8a803"
+      "bytes": 26327,
+      "sha256": "d955f396ffd8899790d17a7ace6900335116439a879746858190e6ec2ea9d140"
     },
     {
       "path": "retro/native-launch.mjs",
@@ -2639,6 +2644,16 @@
       "path": "retro/netplay.mjs",
       "bytes": 26277,
       "sha256": "e04398b9dfa49c127313bf08ae969d9170ab1b271d0aa6a5062422d9ef7dd8e2"
+    },
+    {
+      "path": "retro/pair-page.mjs",
+      "bytes": 1204,
+      "sha256": "db4af596911aadf00a1b2b171fd290b9194647b025b3b201d9300d20ea65c0bc"
+    },
+    {
+      "path": "retro/pair.html",
+      "bytes": 1216,
+      "sha256": "8cd76365f107f0f94ae3fd3e2cd4c314691841cfbc6b469f9280c3e6f1c23697"
     },
     {
       "path": "retro/play-presentation.mjs",
@@ -2657,8 +2672,8 @@
     },
     {
       "path": "retro/r2-library.mjs",
-      "bytes": 11294,
-      "sha256": "e2657c19ad3d315511eb99c62ec23c40fe54e7f1d6044a23e25c8b2d16b76976"
+      "bytes": 14485,
+      "sha256": "5d49dd1a79739d8751bced93a439d660adc89b20dd994b59d35575012eb96829"
     },
     {
       "path": "retro/README.md",
@@ -2671,6 +2686,11 @@
       "sha256": "7785c38b50cc500cfd7debcac399953d442b97e7e8204d9c3f0de40208c23571"
     },
     {
+      "path": "retro/rom-sources.mjs",
+      "bytes": 1535,
+      "sha256": "a9b5f9f9d9d8d6c8fbebad09c6417fc11d5c617d26430c23b753e063dde8aca6"
+    },
+    {
       "path": "retro/rooms.mjs",
       "bytes": 40713,
       "sha256": "da404da0eb5049516cb0de9f85d3c98a0d86c46b265960f7e96d3f4aefd59cc9"
@@ -2679,6 +2699,11 @@
       "path": "retro/runtime.mjs",
       "bytes": 2856,
       "sha256": "db082834ad08527d6459e99803ba2ace0a7d5d7dea1e29515c17367a8885874f"
+    },
+    {
+      "path": "retro/storage-pairing.mjs",
+      "bytes": 1671,
+      "sha256": "e69028df75d7db466a4eaae7f646540ee34553bd51939d883d6619ae4a6d3453"
     },
     {
       "path": "retro/systems.mjs",

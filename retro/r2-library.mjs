@@ -1,5 +1,6 @@
 // Shared private R2 client for Arcade Home, Retro and Comics.
 import {getSystem,extensionOf} from './systems.mjs';
+import {DEFAULT_PRIVATE_ENDPOINT,tvDevice,makePairing,pairPost} from './storage-pairing.mjs';
 
 const ROM_FOLDER_ALIASES = Object.freeze({
   nintendo64:'n64',nintendoentertainmentsystem:'nes',supernintendo:'snes',
@@ -28,7 +29,7 @@ const ROUTE='/__arcade_library/v1/';
 const COLLECTIONS=new Set(['roms','comics','books']);
 // Preserve the legacy bearer format for simple keys; encode arbitrary UTF-8 keys
 // for safe HTTP header transport, including spaces and punctuation.
-function keyAuthorization(key){
+export function keyAuthorization(key){
   if(/^[A-Za-z0-9_-]+$/.test(key))return 'Bearer '+key;
   const bytes=new TextEncoder().encode(key);let binary='';
   for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
@@ -82,10 +83,18 @@ export async function listCollection(config,collection,options={}){
   }
   throw Error('Private library listing exceeds 100 pages.');
 }
+export async function listMirror(config,options={}){
+ const res=await requestLibrary(config,'mirror-list',{},options),data=await res.json();
+ if(data?.version!==1||!Array.isArray(data.objects)||data.objects.length>500)throw Error('Invalid private GitHub mirror catalog.');
+ return data.objects.map(item=>{
+  if(!validObject(item,'roms')||item.source!=='github-private'||!/^github-[a-f0-9]{40}$/.test(item.version)||!/^[a-f0-9]{64}$/.test(item.sha256)||item.etag!==item.sha256)throw Error('Invalid private GitHub mirror record.');
+  return {...item,endpoint:normalizeConfig(config).endpoint};
+ });
+}
 export async function downloadObject(config,item,options={}){
   const safe=normalizeConfig(config);
   if(item.endpoint!==safe.endpoint||![...COLLECTIONS].some(c=>validObject(item,c)))throw Error('Refresh the private library before downloading.');
-  const res=await requestLibrary(safe,'file',{key:item.key,version:item.version},{...options,etag:item.etag});
+  const res=await requestLibrary(safe,item.source==='github-private'?'mirror-file':'file',{key:item.key,version:item.version},{...options,etag:item.etag});
   if(res.headers.get('etag')!=='"'+item.etag+'"')throw Error('The private file changed. Refresh the library.');
   // Cloudflare may stream without a Content-Length header; the final byte count is always checked.
   const lengthHeader=res.headers.get('content-length');
@@ -106,7 +115,7 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
   const summary=document.createElement('summary');summary.textContent='Private Arcade storage';details.append(summary);
   const form=document.createElement('form');form.noValidate=true;form.style.cssText='display:grid;gap:8px;padding:8px 0;';
   const input=(label,type,placeholder)=>{const wrapper=document.createElement('label');wrapper.style.cssText='display:grid;gap:4px;';wrapper.textContent=label;const node=document.createElement('input');node.type=type;node.placeholder=placeholder;node.autocomplete='off';node.spellcheck=false;node.style.cssText='width:100%;min-width:0;';wrapper.append(node);form.append(wrapper);return node;};
-  const endpoint=input('Worker URL','url','https://r2-webdav.example.workers.dev');
+  const endpoint=input('Worker URL','url',DEFAULT_PRIVATE_ENDPOINT);
   const token=input('Read-only access key','password','ARCADE_READ_TOKEN');token.autocomplete='new-password';
   const rememberLabel=document.createElement('label'),remember=document.createElement('input');remember.type='checkbox';remember.checked=false;rememberLabel.append(remember,' Remember on this device');form.append(rememberLabel);
   const note=document.createElement('small');note.textContent='Use the separate read-only key, never your WebDAV password. Remembering stores the key in browser storage accessible to other scripts on this site. Do not enable on a shared or untrusted device.';form.append(note);
@@ -116,8 +125,31 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
   actions.append(save,disconnect);form.append(actions);
   const status=document.createElement('p');status.setAttribute('role','status');status.style.margin='0';form.append(status);
   details.append(form);container.append(details);
+  let pairing=null,pairAbort=null;
+  if(tvDevice()){
+   const pairBox=document.createElement('section');pairBox.style.cssText='display:grid;gap:8px;padding:8px 0;';
+   const start=document.createElement('button');start.type='button';start.id='connectStoragePhone';start.textContent='Connect using phone';
+   const qr=document.createElement('canvas');qr.hidden=true;qr.style.cssText='max-width:230px;width:100%;height:auto;background:white;justify-self:center';
+   const hint=document.createElement('small');hint.textContent='Scan a pairing QR with your phone instead of typing the key on the TV.';
+   const finish=document.createElement('button');finish.type='button';finish.textContent='Finish connection';finish.hidden=true;
+   pairBox.append(start,qr,hint,finish);details.insertBefore(pairBox,form);
+   start.addEventListener('click',async()=>{
+    if(!canUseInternet())return;pairAbort?.abort();pairing=null;finish.hidden=true;qr.hidden=true;start.disabled=true;
+    try{pairing=await makePairing();const {renderQrToCanvas}=await import('../multiplayer/qr.mjs');await renderQrToCanvas(pairing.link,qr,{size:230,errorCorrection:'M'});qr.hidden=false;finish.hidden=false;hint.textContent='Scan with phone camera, approve, then select Finish connection. Code: '+pairing.challenge.slice(0,8).toUpperCase();}
+    catch(error){hint.textContent=error.message||'Phone pairing unavailable. Use the manual key below.';}
+    finally{start.disabled=false;}
+   });
+   finish.addEventListener('click',async()=>{
+    if(!pairing||!canUseInternet())return;if(Date.now()>=pairing.expiresAt){hint.textContent='Pairing expired. Select Connect using phone again.';finish.hidden=true;qr.hidden=true;pairing=null;return;}
+    pairAbort?.abort();const controller=pairAbort=new AbortController();finish.disabled=true;
+    try{const result=await pairPost('pair-claim',{secret:pairing.secret},{signal:controller.signal});if(controller.signal.aborted||!canUseInternet())return;
+     const config=normalizeConfig({endpoint:DEFAULT_PRIVATE_ENDPOINT,token:result.token});saveConfig(config,true);pairing=null;qr.hidden=true;finish.hidden=true;sync();hint.textContent='Connected. This TV will reconnect automatically.';onChange();
+    }catch(error){if(!controller.signal.aborted)hint.textContent=error.message;}
+    finally{if(pairAbort===controller){pairAbort=null;finish.disabled=false;}}
+   });
+  }
   function sync(){
-    const current=readConfig();endpoint.value=current?.endpoint||'';token.value='';try{remember.checked=Boolean(localStorage.getItem(KEY));}catch{}
+    const current=readConfig();endpoint.value=current?.endpoint||DEFAULT_PRIVATE_ENDPOINT;token.value='';try{remember.checked=tvDevice()||Boolean(localStorage.getItem(KEY));}catch{}
     status.textContent=current?'Connected on this device. Leave key blank to keep the existing key.':'Not connected.';
   }
   sync();details.addEventListener('toggle',()=>{if(details.open)sync();});
@@ -130,7 +162,7 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
     }catch(error){if(!controller.signal.aborted)status.textContent=error.message||'Connection failed.';}
     finally{if(testing===controller){testing=null;save.disabled=false;}}
   });
-  disconnect.addEventListener('click',()=>{testing?.abort();testing=null;save.disabled=false;try{removeConfig();sync();onChange();}catch(error){status.textContent=error.message;}});
-  const restrict=()=>{if(!canUseInternet())testing?.abort();};
+  disconnect.addEventListener('click',()=>{testing?.abort();pairAbort?.abort();pairing=null;testing=null;save.disabled=false;try{removeConfig();sync();onChange();}catch(error){status.textContent=error.message;}});
+  const restrict=()=>{if(!canUseInternet()){testing?.abort();pairAbort?.abort();}};
   window.addEventListener('offline',restrict);window.addEventListener('arcademultiplayerchange',restrict);
 }

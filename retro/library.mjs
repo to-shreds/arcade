@@ -143,8 +143,8 @@ export async function localGame(file,systemId,options={}) {
 
 function requestValue(request){return new Promise((resolve,reject)=>{request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error || new Error('Storage could not be read.'));});}
 export class RetroLibrary {
-  constructor({manifestUrl=DEFAULT_LIBRARY_URL,fetchImpl=globalThis.fetch?.bind(globalThis),offlineCheck=()=>false,indexedDB=globalThis.indexedDB,localStorage=availableLocalStorage()}={}) {
-    this.manifestUrl=safeAssetUrl(manifestUrl,DEFAULT_LIBRARY_URL,{allowLocal:true});this.allowLocal=['localhost','127.0.0.1','[::1]'].includes(new URL(this.manifestUrl).hostname);this.fetchImpl=fetchImpl;this.offlineCheck=offlineCheck;this.indexedDB=indexedDB;this.localStorage=localStorage;this.games=[];this.memoryPrefs={favorites:[],recent:[],values:{}};this.dbPromise=null;
+  constructor({manifestUrl=DEFAULT_LIBRARY_URL,fetchImpl=globalThis.fetch?.bind(globalThis),offlineCheck=()=>false,indexedDB=globalThis.indexedDB,localStorage=availableLocalStorage(),fallback=null}={}) {
+    this.manifestUrl=safeAssetUrl(manifestUrl,DEFAULT_LIBRARY_URL,{allowLocal:true});this.allowLocal=['localhost','127.0.0.1','[::1]'].includes(new URL(this.manifestUrl).hostname);this.fetchImpl=fetchImpl;this.offlineCheck=offlineCheck;this.fallback=fallback;this.indexedDB=indexedDB;this.localStorage=localStorage;this.games=[];this.memoryPrefs={favorites:[],recent:[],values:{}};this.dbPromise=null;
   }
   async db(){
     if(!this.indexedDB)fail('Browser storage is unavailable. Export progress before leaving this page.');
@@ -191,6 +191,7 @@ export class RetroLibrary {
     }
     if(!blob){
       if(this.offlineCheck())fail('This game is not downloaded on this device. Go online once to download it.');
+      try{
       if(!game.url)fail('Choose the local game file again, or download a copy before leaving this page.');
       const response=await this.fetchImpl(safeAssetUrl(game.url,this.manifestUrl,{allowLocal:this.allowLocal}),{credentials:'omit',signal});
       if(!response.ok)fail(`Game download failed (${response.status}).`);
@@ -201,13 +202,21 @@ export class RetroLibrary {
       else{const buffer=await response.arrayBuffer();loaded=buffer.byteLength;hasher.update(new Uint8Array(buffer));chunks.push(buffer);}
       if(loaded!==expected || hasher.digest()!==game.sha256)fail('The game download failed its checksum. Refresh the game list and retry; the previous saved progress is intact.');
       blob=new Blob(chunks,{type:'application/octet-stream'});await rejectPointer(blob);
+      }catch(error){
+        if(error?.name==='AbortError'||signal?.aborted||!this.fallback||this.offlineCheck())throw error;
+        const alternate=await this.fallback(game,{signal,onProgress});
+        if(!(alternate instanceof Blob)||alternate.size!==game.size||await hashBlob(alternate,{signal,onProgress})!==game.sha256)throw error;
+        await rejectPointer(alternate);blob=alternate;
+      }
     }
     if(cache)await this.cacheGame(game,blob);
     return blob;
   }
   async cacheGame(game,blobOrOptions={}) {
     const blob=blobOrOptions instanceof Blob?blobOrOptions:await this.getBlob(game,blobOrOptions);
-    assertIdentity(game);if(blob.size!==game.size || await hashBlob(blob)!==game.sha256)fail('Cannot save an offline ROM with a different checksum.');
+    const signal=blobOrOptions instanceof Blob?undefined:blobOrOptions.signal;
+    assertIdentity(game);if(blob.size!==game.size || await hashBlob(blob,{signal})!==game.sha256)fail('Cannot save an offline ROM with a different checksum.');
+    if(signal?.aborted)throw new DOMException('Cancelled','AbortError');
     const {file,...metadata}=game;
     await this.write('roms',{id:game.id,game:metadata,blob,updatedAt:Date.now()});
     return metadata;
