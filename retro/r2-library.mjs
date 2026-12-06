@@ -1,6 +1,6 @@
 // Shared private R2 client for Arcade Home, Retro and Comics.
 import {getSystem,extensionOf} from './systems.mjs';
-import {DEFAULT_PRIVATE_ENDPOINT,tvDevice,makePairing,pairPost} from './storage-pairing.mjs';
+import {DEFAULT_PRIVATE_ENDPOINT,FAMILY_PORTAL,DEVICE_TOKEN,tvDevice,makePairing,claimPairing} from './storage-pairing.mjs';
 
 const ROM_FOLDER_ALIASES = Object.freeze({
   nintendo64:'n64',nintendoentertainmentsystem:'nes',supernintendo:'snes',
@@ -61,7 +61,12 @@ export async function requestLibrary(config,action,params,{signal,etag,fetchImpl
   for(const [k,v] of Object.entries(params))if(v!=null)url.searchParams.set(k,v);
   const headers={Authorization:keyAuthorization(safe.token)};if(etag)headers['If-Match']='"'+etag+'"';
   const response=await fetchImpl(url.href,{headers,signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
-  if(!response.ok)throw Error(response.status===401?'Private storage access key was rejected.':response.status===503?'Set ARCADE_READ_TOKEN in the Cloudflare Worker.':response.status===412?'This file changed. Refresh the library and try again.':response.status===404?'Private library or file not found. Check the Worker deployment and address.':'Private storage returned HTTP '+response.status+'.');
+  if(!response.ok){
+    if(response.status===401&&DEVICE_TOKEN.test(safe.token)){
+      const current=readConfig();if(current?.endpoint===safe.endpoint&&current?.token===safe.token){try{removeConfig();}catch{}}
+    }
+    throw Error(response.status===401?'Library access needs authorization. Select Connect library using your family login.':response.status===503?'Private library is temporarily unavailable.':response.status===412?'This file changed. Refresh the library and try again.':response.status===404?'Private library or file not found.':'Private storage returned HTTP '+response.status+'.');
+  }
   return response;
 }
 function validObject(o,collection){
@@ -109,60 +114,74 @@ export async function downloadObject(config,item,options={}){
   return blob;
 }
 export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=storageInternetAllowed}={}){
-  if(!container||container.dataset.r2Mounted)return;
-  container.dataset.r2Mounted='1';
-  const details=document.createElement('details');details.style.margin='0.5rem 0';
-  const summary=document.createElement('summary');summary.textContent='Private Arcade storage';details.append(summary);
-  const form=document.createElement('form');form.noValidate=true;form.style.cssText='display:grid;gap:8px;padding:8px 0;';
-  const input=(label,type,placeholder)=>{const wrapper=document.createElement('label');wrapper.style.cssText='display:grid;gap:4px;';wrapper.textContent=label;const node=document.createElement('input');node.type=type;node.placeholder=placeholder;node.autocomplete='off';node.spellcheck=false;node.style.cssText='width:100%;min-width:0;';wrapper.append(node);form.append(wrapper);return node;};
-  const endpoint=input('Worker URL','url',DEFAULT_PRIVATE_ENDPOINT);
-  const token=input('Read-only access key','password','ARCADE_READ_TOKEN');token.autocomplete='new-password';
-  const rememberLabel=document.createElement('label'),remember=document.createElement('input');remember.type='checkbox';remember.checked=false;rememberLabel.append(remember,' Remember on this device');form.append(rememberLabel);
-  const note=document.createElement('small');note.textContent='Use the separate read-only key, never your WebDAV password. Remembering stores the key in browser storage accessible to other scripts on this site. Do not enable on a shared or untrusted device.';form.append(note);
-  const actions=document.createElement('div');actions.style.cssText='display:flex;gap:6px;flex-wrap:wrap;';
-  const save=document.createElement('button');save.type='submit';save.textContent='Test and connect';
-  const disconnect=document.createElement('button');disconnect.type='button';disconnect.textContent='Disconnect';
-  actions.append(save,disconnect);form.append(actions);
-  const status=document.createElement('p');status.setAttribute('role','status');status.style.margin='0';form.append(status);
-  details.append(form);container.append(details);
-  let pairing=null,pairAbort=null;
-  if(tvDevice()){
-   const pairBox=document.createElement('section');pairBox.style.cssText='display:grid;gap:8px;padding:8px 0;';
-   const start=document.createElement('button');start.type='button';start.id='connectStoragePhone';start.textContent='Connect using phone';
-   const qr=document.createElement('canvas');qr.hidden=true;qr.style.cssText='max-width:230px;width:100%;height:auto;background:white;justify-self:center';
-   const hint=document.createElement('small');hint.textContent='Scan a pairing QR with your phone instead of typing the key on the TV.';
-   const finish=document.createElement('button');finish.type='button';finish.textContent='Finish connection';finish.hidden=true;
-   pairBox.append(start,qr,hint,finish);details.insertBefore(pairBox,form);
-   start.addEventListener('click',async()=>{
-    if(!canUseInternet())return;pairAbort?.abort();pairing=null;finish.hidden=true;qr.hidden=true;start.disabled=true;
-    try{pairing=await makePairing();const {renderQrToCanvas}=await import('../multiplayer/qr.mjs');await renderQrToCanvas(pairing.link,qr,{size:230,errorCorrection:'M'});qr.hidden=false;finish.hidden=false;hint.textContent='Scan with phone camera, approve, then select Finish connection. Code: '+pairing.challenge.slice(0,8).toUpperCase();}
-    catch(error){hint.textContent=error.message||'Phone pairing unavailable. Use the manual key below.';}
-    finally{start.disabled=false;}
-   });
-   finish.addEventListener('click',async()=>{
-    if(!pairing||!canUseInternet())return;if(Date.now()>=pairing.expiresAt){hint.textContent='Pairing expired. Select Connect using phone again.';finish.hidden=true;qr.hidden=true;pairing=null;return;}
-    pairAbort?.abort();const controller=pairAbort=new AbortController();finish.disabled=true;
-    try{const result=await pairPost('pair-claim',{secret:pairing.secret},{signal:controller.signal});if(controller.signal.aborted||!canUseInternet())return;
-     const config=normalizeConfig({endpoint:DEFAULT_PRIVATE_ENDPOINT,token:result.token});saveConfig(config,true);pairing=null;qr.hidden=true;finish.hidden=true;sync();hint.textContent='Connected. This TV will reconnect automatically.';onChange();
-    }catch(error){if(!controller.signal.aborted)hint.textContent=error.message;}
-    finally{if(pairAbort===controller){pairAbort=null;finish.disabled=false;}}
-   });
-  }
-  function sync(){
-    const current=readConfig();endpoint.value=current?.endpoint||DEFAULT_PRIVATE_ENDPOINT;token.value='';try{remember.checked=tvDevice()||Boolean(localStorage.getItem(KEY));}catch{}
-    status.textContent=current?'Connected on this device. Leave key blank to keep the existing key.':'Not connected.';
-  }
-  sync();details.addEventListener('toggle',()=>{if(details.open)sync();});
-  let testing=null;
-  form.addEventListener('submit',async event=>{
-    event.preventDefault();testing?.abort();const controller=testing=new AbortController();save.disabled=true;
-    try{const current=readConfig();const newToken=token.value||((current&&endpoint.value.trim().replace(/\/$/,'')===current.endpoint)?current.token:'');const config=normalizeConfig({endpoint:endpoint.value,token:newToken});
-      status.textContent='Testing connection…';await requestLibrary(config,'list',{collection:'roms'},{signal:controller.signal,canUseInternet});
-      if(controller.signal.aborted)return;saveConfig(config,remember.checked);sync();status.textContent='Connected. Refresh ROMs or comics to see your files.';onChange();
-    }catch(error){if(!controller.signal.aborted)status.textContent=error.message||'Connection failed.';}
-    finally{if(testing===controller){testing=null;save.disabled=false;}}
-  });
-  disconnect.addEventListener('click',()=>{testing?.abort();pairAbort?.abort();pairing=null;testing=null;save.disabled=false;try{removeConfig();sync();onChange();}catch(error){status.textContent=error.message;}});
-  const restrict=()=>{if(!canUseInternet()){testing?.abort();pairAbort?.abort();}};
-  window.addEventListener('offline',restrict);window.addEventListener('arcademultiplayerchange',restrict);
+ if(!container||container.dataset.r2Mounted)return;
+ container.dataset.r2Mounted='1';
+ const node=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e;};
+ const details=node('details');details.style.margin='0.5rem 0';
+ const summary=node('summary','Family game library');details.append(summary);
+ const box=node('section');box.style.cssText='display:grid;gap:9px;padding:8px 0;';details.append(box);container.append(details);
+ const status=node('p');status.setAttribute('role','status');status.style.margin='0';
+ const start=node('button','Connect with family login');start.type='button';start.id='connectStoragePhone';
+ const disconnect=node('button','Disconnect this device');disconnect.type='button';
+ const qr=node('canvas');qr.hidden=true;qr.style.cssText='max-width:240px;width:100%;height:auto;background:white;justify-self:center';
+ const approve=node('a','Open approval page');approve.target='_blank';approve.rel='noopener noreferrer';approve.hidden=true;
+ const code=node('small');code.hidden=true;
+ const check=node('button','Check connection now');check.type='button';check.hidden=true;
+ const cancel=node('button','Cancel connection');cancel.type='button';cancel.hidden=true;
+ const manage=node('a','Manage authorized devices');manage.href=FAMILY_PORTAL+'/devices';manage.target='_blank';manage.rel='noopener noreferrer';
+ const hint=node('small','Use the same password as your /all portal. No Cloudflare or storage key is needed.');
+ box.append(status,start,qr,code,approve,check,cancel,disconnect,hint,manage);
+ let current=null,pairing=null,timer=null,controller=null,starting=false,generation=0;
+ function sync(){
+  current=readConfig();const authorized=Boolean(current);
+  if(!pairing&&!starting){status.textContent=authorized?'Library connected. It will reconnect automatically.':'Connect once to see your private games and books.';}
+  start.textContent=authorized?'Authorize with family login':'Connect with family login';
+  disconnect.hidden=!authorized;
+  if(authorized&&!DEVICE_TOKEN.test(current.token))hint.textContent='Your old connection still works. Authorize with family login to give this device its own revocable access.';
+  else hint.textContent='Use your usual /all login. No separate storage key.';
+ }
+ function clearPair(){
+  generation++;clearTimeout(timer);timer=null;controller?.abort();controller=null;pairing=null;starting=false;qr.hidden=true;approve.hidden=true;approve.removeAttribute('href');code.hidden=true;check.hidden=true;cancel.hidden=true;start.disabled=false;
+ }
+ function schedule(delay=3500){clearTimeout(timer);if(pairing)timer=setTimeout(()=>claim(),delay);}
+ async function claim(){
+  if(!pairing||controller)return;
+  if(Date.now()>=pairing.expiresAt){clearPair();sync();status.textContent='Approval expired. Select Connect again.';return;}
+  if(!canUseInternet()||document.hidden){schedule(5000);return;}
+  const active=pairing,g=generation,c=controller=new AbortController();check.disabled=true;
+  try{
+   const token=await claimPairing(active,{signal:c.signal});
+   if(g!==generation||c.signal.aborted||!canUseInternet())return;
+   saveConfig(normalizeConfig({endpoint:DEFAULT_PRIVATE_ENDPOINT,token}),true);
+   clearPair();sync();status.textContent='Connected. Your library will load automatically.';onChange();
+  }catch(error){
+   if(g!==generation||c.signal.aborted)return;
+   if(error.status===410||error.status===409){clearPair();sync();status.textContent='Approval expired or was revoked. Connect again.';return;}
+   status.textContent=error.status===404?'Waiting for approval. Scan the code or open the approval page.':error.message;
+   schedule(error.status===404?3500:8000);
+  }finally{if(controller===c)controller=null;check.disabled=false;}
+ }
+ start.addEventListener('click',async()=>{
+  if(!canUseInternet()){status.textContent='Go online to connect your library.';return;}
+  clearPair();const g=generation;starting=true;start.disabled=true;
+  try{
+   const device=await makePairing(tvDevice()?'Arcade TV':'Arcade browser / Android');
+   if(g!==generation)return;pairing=device;
+   approve.href=device.link;approve.hidden=false;code.textContent='Match this code: '+device.challenge.slice(0,8).toUpperCase();code.hidden=false;check.hidden=false;cancel.hidden=false;
+   status.textContent=tvDevice()?'Scan with your phone, sign in to /all if needed, and approve. The TV connects automatically.':'Open the approval page and use your /all login, or scan with another device.';
+   try{const {renderQrToCanvas}=await import('../multiplayer/qr.mjs');await renderQrToCanvas(device.link,qr,{size:240,errorCorrection:'M'});if(g===generation)qr.hidden=false;}catch{}
+   if(g===generation)schedule(1500);
+  }catch(error){if(g===generation){clearPair();sync();status.textContent=error.message||'Unable to create device connection.';}}
+  finally{if(g===generation){starting=false;start.disabled=false;}}
+ });
+ check.addEventListener('click',()=>{clearTimeout(timer);claim();});
+ cancel.addEventListener('click',()=>{clearPair();sync();});
+ disconnect.addEventListener('click',()=>{clearPair();try{removeConfig();sync();onChange();}catch{status.textContent='Could not disconnect this device.';}});
+ details.addEventListener('toggle',()=>{if(details.open)sync();});
+ window.addEventListener('arcadecontentstoragechange',sync);
+ window.addEventListener('storage',event=>{if(event.key===KEY||event.key===null)sync();});
+ window.addEventListener('focus',()=>{if(pairing)schedule(100);});
+ document.addEventListener('visibilitychange',()=>{if(pairing&&!document.hidden)schedule(100);});
+ window.addEventListener('pagehide',clearPair);
+ sync();
 }

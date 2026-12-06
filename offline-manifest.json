@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab-buttons.1",
-  "generatedAt": "2026-12-06T17:45:00.000Z",
+  "version": "2.15.0-family-login.1",
+  "generatedAt": "2026-12-06T17:53:00.000Z",
   "fileCount": 670,
-  "totalBytes": 37532431,
+  "totalBytes": 37531887,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2572,8 +2572,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 90855,
-      "sha256": "a19ffa545408d33bf8da0f9d17254043df9d570ed200ca9065fef2da3219d22f"
+      "bytes": 90820,
+      "sha256": "8650d79d1b7cffe80a272818234d78af9318477c28d30da83de7f11466160bd3"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2647,13 +2647,13 @@
     },
     {
       "path": "retro/pair-page.mjs",
-      "bytes": 1204,
-      "sha256": "db4af596911aadf00a1b2b171fd290b9194647b025b3b201d9300d20ea65c0bc"
+      "bytes": 469,
+      "sha256": "ee8a75c74f1ab1ac0c262ca2b21b3f389f3b891281cb0c3652cf9d1e2bed99fe"
     },
     {
       "path": "retro/pair.html",
-      "bytes": 1216,
-      "sha256": "8cd76365f107f0f94ae3fd3e2cd4c314691841cfbc6b469f9280c3e6f1c23697"
+      "bytes": 695,
+      "sha256": "dbdb82c280845300f3ab0be70d05c0a3d1bb353becfedea675e0ca2cb4a5db93"
     },
     {
       "path": "retro/play-presentation.mjs",
@@ -2672,8 +2672,8 @@
     },
     {
       "path": "retro/r2-library.mjs",
-      "bytes": 14485,
-      "sha256": "5d49dd1a79739d8751bced93a439d660adc89b20dd994b59d35575012eb96829"
+      "bytes": 14224,
+      "sha256": "1c98f87d02d426d34d3b5a175e80dd6c0097f15975ddb06851888840e35343f7"
     },
     {
       "path": "retro/README.md",
@@ -2702,8 +2702,8 @@
     },
     {
       "path": "retro/storage-pairing.mjs",
-      "bytes": 1671,
-      "sha256": "e69028df75d7db466a4eaae7f646540ee34553bd51939d883d6619ae4a6d3453"
+      "bytes": 2679,
+      "sha256": "87c8e22f3f0e873d1a01fe22e641a1bbe5615a41893d778625092ceddcaa1501"
     },
     {
       "path": "retro/systems.mjs",
