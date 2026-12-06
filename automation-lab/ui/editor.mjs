@@ -5,6 +5,7 @@ import { dialog } from './dom.mjs';
 import { forgetDraft, localDrafts } from './block-draft.mjs';
 import { action, choice, node, variableForm } from './value-editor.mjs';
 import { quickNotation } from './quick-value.mjs';
+import { globalVariables } from '../core/globals.mjs';
 import { childGroups, describeBlock, findBlock, formatExpression, insertBlock, moveBlock, referencesTo, rootGroup } from './editor-tree.mjs';
 import { blockDialog, commitEdit, focusBlock, library, moveDialog, quickDisplay, triggerDescription, workflowDialog, workflowOptions } from './block-dialogs.mjs';
 
@@ -219,5 +220,8 @@ export function renderVariables(container,api) {
     }
     panel.append(row);
   }
+  const builtins=node('details','ed-builtins',node('summary','','Built-in variables (read-only)'));
+  for(const v of globalVariables)builtins.append(node('div','ed-builtin-row',node('strong','ed-shortcut','%'+v.name),node('span','ed-note',v.label)));
+  panel.append(builtins);
   container.replaceChildren(panel);
 }

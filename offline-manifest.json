@@ -3,7 +3,7 @@
   "version": "2.15.0-automation-lab.7",
   "generatedAt": "2026-12-06T00:25:00.000Z",
   "fileCount": 659,
-  "totalBytes": 37445062,
+  "totalBytes": 37449851,
   "files": [
     {
       "path": "adventure/game.json",
@@ -242,8 +242,8 @@
     },
     {
       "path": "automation-lab/README.md",
-      "bytes": 3199,
-      "sha256": "24e7807f0939372d013c4eabae28bd8c1378136cec6184e13a9a3b35b0d4b2cf"
+      "bytes": 3957,
+      "sha256": "7bdcbe6c725908d2e43e9468eff73167d9d35c42581d4a58e63b83d94988e5be"
     },
     {
       "path": "automation-lab/storage.mjs",
@@ -292,18 +292,18 @@
     },
     {
       "path": "automation-lab/ui/editor-tree.mjs",
-      "bytes": 7425,
-      "sha256": "9110db8b2c75b399707b96e906ce8238dfeb2708962b6372b782764c65cd5979"
+      "bytes": 7619,
+      "sha256": "ad61f41b5886028d7a6ce75b27d32459684a1c92b4346ef265e5dbc9fdb0ad79"
     },
     {
       "path": "automation-lab/ui/editor.css",
-      "bytes": 9293,
-      "sha256": "627acd5e9de13f73dff61569a2b9d4df75a8d8963df15442cf35b52ec53da73c"
+      "bytes": 9992,
+      "sha256": "b498c431578d8172090b8df8cc038cb6f3acd91ac92891509c8d57f131784bbc"
     },
     {
       "path": "automation-lab/ui/editor.mjs",
-      "bytes": 12603,
-      "sha256": "c7edac1a97e716c83594728fb8c072fd37b002f3d37ddc1fb3a6854e4adf8199"
+      "bytes": 12935,
+      "sha256": "cd8696db0f90b2cc6c0a8e0326e967421f463b59cb13d08c6033381608808ed6"
     },
     {
       "path": "automation-lab/ui/file-transfer.mjs",
@@ -347,8 +347,8 @@
     },
     {
       "path": "automation-lab/ui/value-editor.mjs",
-      "bytes": 17852,
-      "sha256": "057e5b8cbdec70df9e5e4170c13f790f999428ec79770492463659ec9edab9bf"
+      "bytes": 20658,
+      "sha256": "7ca11865598e8b4800152ac31f59f78523fa62edd674f4f15d46db470a1c8cf7"
     },
     {
       "path": "balloons/game.json",

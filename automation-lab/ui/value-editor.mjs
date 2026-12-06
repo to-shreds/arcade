@@ -4,7 +4,8 @@ import { expressions } from '../core/expressions.mjs';
 import { objectLabels, objectTypes, properties } from '../core/playground.mjs';
 import { makeObject, makeVariable, makeWorkflow, validName } from '../core/model.mjs';
 import { formatExpression, specialNames } from './editor-tree.mjs';
-import { quickNotation, parseQuickValue, quickExpressionText } from './quick-value.mjs';
+import { quickNotation, parseQuickValue, quickExpressionText, checkVariableName, variableChoices } from './quick-value.mjs';
+import { globalType } from '../core/globals.mjs';
 
 export function node(tag, className = '', ...children) {
   const element = document.createElement(tag);
@@ -117,7 +118,9 @@ function startingValue(type, value, label, set) {
 }
 
 export function variableForm(project, existing, typeChoices, done, dependencies = []) {
-  const variable = existing ? copy(existing) : makeVariable('Variable ' + (project.variables.length + 1), typeChoices[0] || 'number');
+  let suffix=project.variables.length+1;
+  while(project.variables.some(v=>v.name.toLowerCase()===('Variable '+suffix).toLowerCase()))suffix++;
+  const variable = existing ? copy(existing) : makeVariable('Variable ' + suffix, typeChoices[0] || 'number');
   formDialog(existing ? 'Edit variable' : 'Create variable', existing ? 'Save variable' : 'Create variable', host => {
     const initial = node('div', 'ed-field');
     function paintInitial() {
@@ -130,7 +133,10 @@ export function variableForm(project, existing, typeChoices, done, dependencies 
     host.append(nameInput('Variable name', variable.name, name => variable.name = name), node('p','ed-note','Use this name with % in a block, for example %Count or %{My score}.'), field('Variable type', select));
     if (select.disabled) host.append(node('p', 'ed-note', 'Used in ' + dependencies[0] + '. Change its uses before changing the type.'));
     host.append(initial); paintInitial();
-  }, close => { variable.name = validName(variable.name.trim()); done(variable); close(); });
+  }, close => { variable.name = validName(variable.name.trim());
+    // Keep stable IDs in imported legacy projects; enforce uniqueness on new names and renames.
+    if(!existing||existing.name!==variable.name)checkVariableName(project.variables,variable.name,variable.id);
+    done(variable); close(); });
 }
 function objectForm(project, types, done) {
   const choices = types.length ? types : Object.keys(objectTypes);
@@ -223,7 +229,7 @@ export function expressionField(project, value, expected, label, update, context
   }
   const box = node('fieldset', 'ed-expression');
   let current = copy(value);
-  let quickMode=Boolean((current?.var||current?.op==='join')&&quickExpressionText(current,project.variables)!==null);
+  let quickMode=Boolean((current?.var||current?.special||current?.op==='join')&&quickExpressionText(current,project.variables)!==null);
   function write(next) { current = next; update(copy(next)); }
   const accepts = type => expected === 'any' || type === expected || type === 'any';
   function selectSource(key) {
@@ -251,7 +257,7 @@ export function expressionField(project, value, expected, label, update, context
     options.push(['quick','Type %variable'],['variable','Choose variable'],['object','Object property']);
     for (const [special,title] of Object.entries(specialNames)) {
       if (context[special] === false && key !== 'special/'+special) continue;
-      if (accepts(['iteration','clock'].includes(special) ? 'number' : 'any') || key === 'special/'+special) options.push(['special/'+special,title]);
+      if (accepts(globalType(special)||(['iteration','clock'].includes(special) ? 'number' : 'any')) || key === 'special/'+special) options.push(['special/'+special,title]);
     }
     const selector = choice(options, key, label + ' source', selectSource);
     const groups = new Map();
@@ -273,12 +279,12 @@ export function expressionField(project, value, expected, label, update, context
       else{input.type='text';input.maxLength=limits.text;input.autocapitalize='off';}
       input.spellcheck=false;
       let initial=typeof current==='number'&&mode==='number'?String(current):quickExpressionText(current,project.variables);
-      if(mode==='reference'&&!(current?.var))initial=null;
+      if(mode==='reference'&&!(current?.var||current?.special))initial=null;
       input.value=initial??'';
       const hint=node('p','ed-quick-hint');
       const compatible=project.variables.filter(v=>expected==='any'||expected==='text'||expected===v.type);
       const sample=compatible[0]?quickNotation(compatible[0].name):'%Count';
-      hint.textContent=mode==='text'?'Type '+sample+' to use a variable in text. Use %{My score} for spaces; %% for a percent sign.':
+      hint.textContent=mode==='text'?'Type '+sample+' or use Insert variable. Names ignore capitalization. Ordinary percentages like 100% stay unchanged.':
         'Enter '+(mode==='number'?'a number or ':'')+sample+'. Use %{My score} for names with spaces.';
       const error=node('p','ed-quick-error');error.setAttribute('aria-live','polite');
       const wrapper=field(label,input);wrapper.querySelector('label').classList.add('ed-vhidden');
@@ -293,7 +299,46 @@ export function expressionField(project, value, expected, label, update, context
       input.addEventListener('input',()=>validate());
       // An existing literal is not reinterpreted merely because its editor was opened.
       if(initial===null){const message='Type a value or %variable, or choose a different source.';input.setCustomValidity(message);error.textContent=message;}
-      box.append(wrapper,hint,error);
+      const insert=action('Insert variable',()=>{
+        let start=input.selectionStart??input.value.length,end=input.selectionEnd??start;
+        if(mode!=='text'){start=0;end=input.value.length;}
+        else if(start===end){
+          // Complete a partially typed variable, without eating the percent sign in 100%.
+          const partial=input.value.slice(0,start).match(/(?:^|[\s(:,=])(%[A-Za-z_][A-Za-z0-9_]*|%)$/);
+          if(partial)start-=partial[1].length;
+        }
+        let chosen=false;
+        const menu=dialog('Insert variable',(body,close)=>{
+          const search=node('input','ed-variable-search');
+          search.type='search';search.placeholder='Find a variable';search.setAttribute('aria-label','Find a variable');
+          const list=node('div','ed-variable-menu');
+          body.append(search,list);
+          function paintMenu(){
+            list.replaceChildren();
+            const filter=search.value.trim().replace(/^%/,'').toLowerCase();
+            for(const group of variableChoices(project.variables,expected,mode)){
+              const entries=group.items.filter(v=>(v.name+' '+v.label).toLowerCase().includes(filter));
+              if(!entries.length)continue;
+              list.append(node('h3','',group.label));
+              for(const v of entries){
+                const label=quickNotation(v.name)+' · '+v.label;
+                const item=action(label,()=>{
+                  const following=input.value.slice(end,end+1);
+                  const token=quickNotation(v.name,mode==='text'&&/[A-Za-z0-9_]/.test(following));
+                  input.setRangeText(token,start,end,'end');validate();chosen=true;close();input.focus();
+                },'ed-variable-choice');
+                item.disabled=Boolean(v.disabled);
+                if(v.disabled)item.append(node('small','','Rename this variable or use the visual variable picker.'));
+                list.append(item);
+              }
+            }
+            if(!list.children.length)list.append(node('p','ed-note','No matching variables.'));
+          }
+          search.addEventListener('input',paintMenu);paintMenu();
+        });
+        menu.addEventListener('close',()=>{if(chosen&&input.isConnected)input.focus({preventScroll:true});},{once:true});
+      },'ed-insert-variable');
+      box.append(wrapper,insert,hint,error);
     } else if (key.startsWith('literal/')) {
       const type = key.slice(8);
       const control = startingValue(type, current, label, write);

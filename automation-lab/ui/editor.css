@@ -153,3 +153,13 @@
   .ed-root-tail button {flex:1 1 auto;}
   html {scroll-padding-bottom:64px;}
 }
+
+.ed-insert-variable {justify-self:start;min-height:44px;}
+.ed-variable-menu {display:grid;gap:6px;min-width:0;}
+.ed-variable-menu h3 {font-size:1rem;margin-top:8px;color:var(--accent);}
+.ed-variable-choice {text-align:left;display:grid;gap:3px;min-height:44px;overflow-wrap:anywhere;}
+.ed-variable-choice small {font-weight:400;color:var(--muted);}
+.ed-builtins {width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px;}
+.ed-builtins summary {cursor:pointer;min-height:44px;align-content:center;font-weight:650;}
+.ed-builtin-row {display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding:5px;}
+.ed-builtin-row .ed-note {margin:0;}

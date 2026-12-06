@@ -2,6 +2,7 @@ import { blocks } from '../core/registry.mjs';
 import { expressions } from '../core/expressions.mjs';
 import { ensure } from '../core/values.mjs';
 import { quickNotation, quickExpressionText } from './quick-value.mjs';
+import { globalVariables, globalType } from '../core/globals.mjs';
 
 export const rootGroup = workflowId => ({ workflowId, ownerId: null, slot: 'blocks' });
 
@@ -88,7 +89,7 @@ export function referencesTo(project, kind, id) {
   return [...uses];
 }
 
-export const specialNames = { event: 'Event value', item: 'Current item', iteration: 'Loop iteration', clock: 'Clock (seconds)' };
+export const specialNames = { event: 'Event value', item: 'Current item', iteration: 'Loop iteration', clock: 'Clock (seconds)', ...Object.fromEntries(globalVariables.map(v=>[v.name,'%'+v.name+' · '+v.label])) };
 const infix = {
   add: '+', sub: '−', mul: '×', div: '÷', mod: 'remainder', eq: 'equals', ne: 'does not equal',
   gt: 'is greater than', lt: 'is less than', ge: 'is at least', le: 'is at most',
@@ -101,7 +102,7 @@ export function formatExpression(value, project, depth = 0) {
   if (value === null || typeof value !== 'object') return String(value);
   if (value.var) {const variable=project.variables.find(v=>v.id===value.var);return variable?quickNotation(variable.name):'Missing variable';}
   if (value.object) return (project.objects.find(o => o.id === value.object)?.name || 'Missing object') + ' · ' + value.property;
-  if (value.special) return specialNames[value.special];
+  if (value.special) return globalType(value.special)?'%'+value.special:specialNames[value.special];
   if(value.op==='join'){const template=quickExpressionText(value,project.variables);if(template!==null)return '“'+compact(template)+'”';}
   if (depth >= 4) return expressions[value.op]?.label + ' (…)';
   const args = value.args.map(v => formatExpression(v, project, depth + 1));

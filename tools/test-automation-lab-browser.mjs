@@ -146,6 +146,51 @@ async function mobileWorkbench(page) {
   await waitBlock.getByText(/Wait %Count seconds/).waitFor();
 }
 
+async function globalVariableJourney(page) {
+  const tab=name=>page.getByRole('tab',{name,exact:true});
+  await button(page,'Free Build').tap();
+  await tab('Variables').tap();
+  await button(page,'Add variable').tap();
+  let create=page.locator('dialog[open]').last();
+  await create.getByLabel('Variable name',{exact:true}).fill('Count');
+  await create.getByLabel('Starting value',{exact:true}).fill('7');
+  await button(create,'Create variable').tap();
+  await button(page,'Add variable').tap();
+  create=page.locator('dialog[open]').last();
+  await create.getByLabel('Variable name',{exact:true}).fill('COUNT');
+  await button(create,'Create variable').tap();
+  await create.getByRole('alert').filter({hasText:/already exists/}).waitFor();
+  await create.getByLabel('Variable name',{exact:true}).fill('time');
+  await button(create,'Create variable').tap();
+  await create.getByRole('alert').filter({hasText:/built-in/}).waitFor();
+  await button(create,'Cancel').tap();
+  await tab('Workflow').tap();
+  await button(page,'Add Display').tap();
+  await page.locator('[data-edit-block]').first().tap();
+  const form=page.locator('dialog[open]').last(),value=form.getByLabel('Value',{exact:true});
+  await value.fill('Score: %cOuNt, 100%, 100%%, time: ');
+  await value.evaluate(n=>n.setSelectionRange(n.value.length,n.value.length));
+  await button(form,'Insert variable').tap();
+  const menu=page.locator('dialog[open]').last();
+  await menu.getByLabel('Find a variable').fill('TIME');
+  await menu.getByRole('button',{name:/^%TIME ·/}).tap();
+  assert.equal(await value.inputValue(),'Score: %cOuNt, 100%, 100%%, time: %TIME');
+  await value.fill((await value.inputValue())+', unix: %times');
+  await button(form,'Save block').tap();
+  const before=await page.evaluate(()=>Math.floor(Date.now()/1000));
+  await button(page,'Run').tap();
+  const output=page.locator('[data-object-value]').filter({hasText:/Score: 7, 100%, 100%%, time: \d{2}\.\d{2}, unix: \d+/});
+  await output.waitFor();
+  const actual=Number((await output.textContent()).match(/unix: (\d+)$/)[1]);
+  const after=await page.evaluate(()=>Math.floor(Date.now()/1000));
+  assert(actual>=before&&actual<=after,'built-ins use the device wall clock');
+  await button(page,'Stop').tap();
+  await tab('Workflow').tap();
+  await page.locator('[data-edit-block]').first().tap();
+  assert.match(await page.locator('dialog[open]').last().getByLabel('Value',{exact:true}).inputValue(),/%\{TIME\}/);
+  await button(page.locator('dialog[open]').last(),'Save block').tap();
+}
+
 async function runCase(name,initialViewport,test,options={}) {
   if(selected.length && !selected.includes(name) && !(name.startsWith('viewport-') && selected.includes('viewports')))return;
   const context=await browser.newContext({
@@ -181,6 +226,7 @@ try {
   const sizes=[[320,568],[390,844],[568,320],[832,384],[768,1024],[1024,768],[1280,800]];
   for(const [width,height] of sizes)await runCase('viewport-'+width+'x'+height,{width,height},page=>sweep(page,width,height,width<1024));
   await runCase('mobile-workbench',{width:390,height:750},mobileWorkbench);
+  await runCase('global-variables',{width:390,height:750},globalVariableJourney);
   await runCase('first-project',{width:390,height:844},page=>projectJourney(page,capture));
   await runCase('build-programs',{width:1280,height:800},page=>buildPrograms(page,capture));
   await runCase('debug-and-examples',{width:768,height:1024},page=>debugAndExamples(page,capture));

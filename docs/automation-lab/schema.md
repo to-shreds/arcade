@@ -30,7 +30,7 @@ A text display and one Start workflow form a complete portable project.
 
 ## Expressions and nesting
 
-Literal values can be numbers, text, Booleans or lists of those values. A variable reference takes the form `{"var":"score"}`. An object-property reference looks like `{"object":"clock","property":"elapsed"}`. Registered expressions carry an operator and its ordered operands, such as `{"op":"add","args":[{"var":"score"},1]}`. Nesting defines the grouping. Contextual values use `special` with `event`, `clock`, `iteration` or `item`. These are edited with labeled controls in the app.
+Literal values can be numbers, text, Booleans or lists of those values. A variable reference takes the form `{"var":"score"}`. An object-property reference looks like `{"object":"clock","property":"elapsed"}`. Registered expressions carry an operator and its ordered operands, such as `{"op":"add","args":[{"var":"score"},1]}`. Nesting defines the grouping. Contextual values use `special` with `event`, `clock`, `iteration` or `item`. Read-only built-ins use the same expression field, with the canonical uppercase key (such as `{"special":"TIME"}`). See `core/globals.mjs` for the allowlist and types. They are not writable variable declarations. Old definitions load unchanged; exports using the new built-ins require a version that supports them. These are edited with labeled controls in the app.
 
 Loop and conditional blocks own their nested block arrays. An If block also owns an ordered array of Otherwise if branches and an Otherwise body. Each Otherwise if has a condition called `when` and a `body`. This tree representation keeps matching group boundaries together during edits.
 
