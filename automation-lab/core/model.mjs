@@ -132,7 +132,7 @@ export function validateProject(p) {
     valueOf(v.type, v.initial);
   }
   for (const o of p.objects) {
-    keys(o, ['id', 'name', 'type', 'props'], ['role']);
+    keys(o, ['id', 'name', 'type', 'props'], ['role','onPress']);
     record(o, 'object');
     ensure(own(objectTypes, o.type), 'Unknown object type.');
     validProps(o.type, o.props);
@@ -157,7 +157,7 @@ export function validateProject(p) {
       'This field needs ' + expected + ' but the expression gives ' + actual + '.'
     );
   }
-  function exp(e, depth = 0) {
+  function exp(e, depth = 0, buttonValue = false) {
     ensure(depth <= limits.depth, 'This expression is nested too deeply.');
     if (Array.isArray(e)) {
       valueOf('list', e);
@@ -184,13 +184,28 @@ export function validateProject(p) {
       const builtin=globalType(e.special);
       if(builtin)return builtin;
       ensure(['event', 'item', 'iteration', 'clock'].includes(e.special), 'Unknown special value.');
+      if(buttonValue)ensure(e.special==='clock','This value is available only inside a workflow.');
       return ['clock', 'iteration'].includes(e.special) ? 'number' : 'any';
     }
     keys(e, ['op', 'args']);
     const op = expressions[e.op];
     ensure(op && Array.isArray(e.args) && e.args.length === op.inputs.length, 'Unknown or incomplete expression.');
-    e.args.forEach((x, i) => compatible(exp(x, depth + 1), op.inputs[i]));
+    e.args.forEach((x, i) => compatible(exp(x, depth + 1, buttonValue), op.inputs[i]));
     return op.result;
+  }
+  // Optional object-level shortcuts use the same stable references and expression types as blocks.
+  for(const o of p.objects)if(own(o,'onPress')){
+    ensure(o.type==='button','Only a button can have a press action.');
+    const a=o.onPress;
+    ensure(plain(a)&&['set','clear','move'].includes(a.type),'Choose a supported button action.');
+    if(a.type==='move'){
+      keys(a,['type','target','direction']);object(a.target);
+      ensure(['left','right','up','down'].includes(a.direction),'Choose a direction.');
+    }else{
+      keys(a,['type','variable',...(a.type==='set'?['value']:[])]);
+      const v=variable(a.variable);
+      if(a.type==='set')compatible(exp(a.value,0,true),v.type);
+    }
   }
   let count = 0;
   function sequence(seq, depth, loops) {

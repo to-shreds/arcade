@@ -158,7 +158,7 @@ for (const [id, label, delta] of [
     id,
     label,
     'Playground',
-    'Use playground grid columns and rows.',
+    delta?'Move across and down. Negative numbers move left or up; the object stays on the grid.':'Set the column and row, using numbers or variables. The position stays on the grid.',
     [
       target(),
       expr('x', delta ? 'Across' : 'Column', 'number', delta ? 1 : 0),
@@ -280,6 +280,7 @@ export const blocks = Object.freeze(items);
 export const triggers = {
   start: { label: 'Start is pressed' },
   button: { label: 'Button is pressed', object: 'button' },
+  anyButton: { label: 'Any button is pressed' },
   switch: { label: 'Switch changes', object: 'switch' },
   slider: { label: 'Slider changes', object: 'slider' },
   tap: { label: 'Playground is tapped' },

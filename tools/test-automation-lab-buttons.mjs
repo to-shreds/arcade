@@ -1,0 +1,73 @@
+import assert from 'node:assert/strict';
+import {newProject,makeObject,makeVariable,makeWorkflow,exportProject} from '../automation-lab/core/model.mjs';
+import {createBlock} from '../automation-lab/core/registry.mjs';
+const button=(root,name)=>root.getByRole('button',{name,exact:true});
+const modal=page=>page.locator('dialog[open]').last();
+const tab=(page,name)=>page.getByRole('tab',{name,exact:true}).click();
+const object=(page,id)=>page.locator('[data-playground-board] [data-object-id="'+id+'"]');
+async function importProject(page,p){
+  await button(page,'Import project').click();const m=modal(page);
+  await m.getByLabel('Paste project JSON').fill(exportProject(p));await button(m,'Import copy').click();
+}
+export async function buttonActionsJourney(page,capture){
+  const p=newProject('One workflow','buttons-qa');p.objects=[makeObject('Left','button',0,'left'),makeObject('Right','button',1,'right'),makeObject('Clear','button',2,'clear'),makeObject('Rover','character',9,'rover'),makeObject('Display','text',12,'out')];p.objects.slice(0,3).forEach(o=>o.props.text=o.name);
+  const w=p.workflows[0];w.trigger={type:'anyButton'};
+  const b=createBlock('display',p,'button-name');b.args={target:'out',value:{special:'event'}};w.blocks=[b];
+  await importProject(page,p);await tab(page,'Playground');
+  await object(page,'left').getByRole('button').click();
+  let m=modal(page);
+  await m.getByLabel('Button action',{exact:true}).selectOption('move');
+  await m.getByLabel('Move object',{exact:true}).selectOption('rover');
+  await m.getByLabel('Direction',{exact:true}).selectOption('left');
+  await capture(page,'button-action-move');
+  await button(m,'Apply changes').click();
+  await object(page,'right').getByRole('button').click();m=modal(page);
+  await m.getByLabel('Button action',{exact:true}).selectOption('set');
+  await button(m,'New variable').click();let create=modal(page);
+  await create.getByLabel('Variable name',{exact:true}).fill('Count');
+  await create.getByLabel('Starting value',{exact:true}).fill('5');
+  await button(create,'Create variable').click();
+  await m.getByLabel('Value',{exact:true}).fill('8');
+  await button(m,'Apply changes').click();
+  await object(page,'clear').getByRole('button').click();m=modal(page);
+  await m.getByLabel('Button action',{exact:true}).selectOption('clear');
+  await m.getByLabel('Variable',{exact:true}).selectOption({label:'Count'});
+  await button(m,'Apply changes').click();
+  await object(page,'rover').getByRole('button').click();m=modal(page);
+  await button(m,'Remove').click();await m.getByRole('alert').filter({hasText:/Left.*When pressed/}).waitFor();
+  await m.getByRole('button',{name:/Close Edit/}).click();
+  await button(page,'Run').click();
+  await object(page,'left').getByRole('button').click();await object(page,'left').getByRole('button').click();
+  assert.equal(await object(page,'rover').locator('..').getAttribute('data-column'),'0');
+  await object(page,'right').getByRole('button').click();await object(page,'right').getByRole('button').click();
+  await object(page,'out').locator('[data-object-value]').filter({hasText:/^Right$/}).waitFor();
+  await tab(page,'Variables');await page.locator('[data-variable-value]').filter({hasText:/^8$/}).waitFor();
+  await tab(page,'Playground');await object(page,'clear').getByRole('button').click();
+  await tab(page,'Variables');await page.locator('[data-variable-value]').filter({hasText:/^0$/}).waitFor();
+  await button(page,'Stop').click();
+  await tab(page,'Workflow');
+  assert.equal(await page.getByLabel('Workflow',{exact:true}).locator('option').count(),1);
+  await button(page,'Save').click();await button(page,'Saved projects').click();await button(page,'Open One workflow').click();
+  await tab(page,'Playground');await object(page,'left').getByRole('button').click();
+  assert.equal(await modal(page).getByLabel('Button action').inputValue(),'move');
+  await modal(page).getByRole('button',{name:/Close Edit/}).click();
+}
+export async function beginnerErrorsJourney(page,capture){
+  const p=newProject('Fix the math','error-qa');p.objects=[makeObject('Display','text',0,'out')];
+  const b=createBlock('display',p,'bad-math');b.args={target:'out',value:{op:'div',args:[1,0]}};p.workflows[0].blocks=[b];
+  await importProject(page,p);await button(page,'Run').click();
+  const bad=page.locator('[data-block-id="bad-math"]');
+  await bad.locator('.ed-inline-error').filter({hasText:/divide by zero/}).waitFor();
+  assert.equal(await page.getByRole('tab',{name:'Workflow',exact:true}).getAttribute('aria-selected'),'true');
+  assert(await bad.evaluate(n=>n.contains(document.activeElement)),'The failed block is focused without Debugger.');
+  await capture(page,'beginner-inline-error');
+  await bad.locator('[data-edit-block]').click();await modal(page).getByLabel('Second value',{exact:true}).fill('2');
+  await button(modal(page),'Save block').click();
+  assert.equal(await page.locator('.ed-inline-error').count(),0);
+  await button(page,'Run').click();await object(page,'out').locator('[data-object-value]').filter({hasText:/^0.5$/}).waitFor();
+  await button(page,'Stop').click();await button(page,'Saved projects').click();
+  const q=newProject('Bad button','button-error-qa');q.objects=[makeObject('Bad','button',0,'bad')];q.objects[0].props.text='Bad';q.variables=[makeVariable('Count','number',0,'count')];q.objects[0].onPress={type:'set',variable:'count',value:{op:'div',args:[1,0]}};
+  await importProject(page,q);await button(page,'Run').click();await object(page,'bad').getByRole('button').click();
+  await page.getByRole('alert').filter({hasText:/Stopped at: Bad/}).waitFor();
+  await button(page,'Edit button or object').click();await modal(page).getByLabel('Button action').waitFor();
+}

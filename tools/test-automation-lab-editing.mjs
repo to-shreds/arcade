@@ -265,8 +265,8 @@ export async function runawayLoop(page) {
   await button(page,'Run').click();
   await status.filter({hasText:/^Error$/}).waitFor({timeout:20000});
   await page.getByRole('alert').filter({hasText:/keeps running without waiting/}).waitFor();
-  await button(page,'Show block').click();
   const highlighted=page.locator('[data-block-id][aria-current="step"]');
+  await page.locator('.ed-inline-error').waitFor();
   await highlighted.waitFor();
   assert(await highlighted.evaluate(node=>node.contains(document.activeElement)),'runtime error focuses the instruction that exhausted the budget');
   await button(page,'Reset').click();

@@ -105,6 +105,10 @@ function renderGroup(api,list,group,depth,expanded,groupLabel) {
       dropTarget(bar,api,group,b.id);
     }
     item.append(bar);
+    if(api.runtime?.error?.blockId===b.id){
+      item.classList.add('ed-block-error');
+      item.append(node('p','ed-inline-error','Fix this block: '+api.runtime.error.message));
+    }
     if(b.body&&!collapsed){
       for(const child of childGroups(b)) {
         const nest=node('div','ed-nest');

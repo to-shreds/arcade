@@ -70,6 +70,11 @@ export function referencesTo(project, kind, id) {
     if (kind === 'object' && value.object === id) return true;
     return value.args?.some(hasExpressionReference) ?? false;
   }
+  for(const o of project.objects){
+    if(kind==='object'&&o.id===id)continue;
+    const a=o.onPress;if(!a)continue;
+    if((kind==='variable'&&a.variable===id)||(kind==='object'&&a.target===id)||hasExpressionReference(a.value))uses.add(o.name+' · When pressed');
+  }
   for (const flow of project.workflows) {
     const t = flow.trigger;
     if (t.source === id) uses.add(flow.name + ' · Trigger');

@@ -6,7 +6,7 @@ import { renderWorkflow, renderVariables, renderTracks } from './editor.mjs';
 import { TimelineLog } from '../core/timeline.mjs';
 import { createTimeline } from './timeline.mjs';
 import { describeBlock, findBlock } from './editor-tree.mjs';
-import { createPlayground } from './playground.mjs';
+import { createPlayground, configureObject } from './playground.mjs';
 import { createDebugger } from './debugger.mjs';
 import { EditHistory, RuntimeDriver, speeds } from './session.mjs';
 import { StudioAudio } from './audio.mjs';
@@ -25,7 +25,7 @@ export function openStudio(container,options) {
   const ui={recentBlocks:Array.isArray(prefs.recentBlocks)?[...prefs.recentBlocks]:[]};
   let flowId=history.project.workflows[0].id,tab='workflow',runtime,driver,board,debuggerView,timelineView;
   let timelineLog=new TimelineLog();
-  let disposed=false,wasArmed=false,checkSerial=0,revision=0,activePrompt='',highlight=null,lastDebugPaint=0,lastFollowed=null,lastStepKey=null,recentSignature=JSON.stringify(ui.recentBlocks);
+  let disposed=false,wasArmed=false,checkSerial=0,revision=0,activePrompt='',highlight=null,lastDebugPaint=0,lastFollowed=null,lastStepKey=null,recentSignature=JSON.stringify(ui.recentBlocks),shownError=null;
   let currentSpeed=speeds.some(s=>s.id===prefs.speed)?prefs.speed:'normal';
   const root=el('section',{class:'automation-studio','aria-label':'Automation Lab workbench'});
   const title=el('h1',{},history.project.name);
@@ -185,7 +185,7 @@ export function openStudio(container,options) {
     timelineLog=new TimelineLog();timelineView?.reset();
     runtime=createRuntime(history.project,{timeline:e=>timelineLog.record(e),wallNow:()=>Date.now(),random:randomSource(crypto.getRandomValues(new Uint32Array(1))[0]),
       observe(e){if(e.kind==='audio')audio.play(e.action,e.value);}});
-    driver=new RuntimeDriver(runtime,update,{speed:currentSpeed});activePrompt='';wasArmed=false;highlight=null;lastFollowed=null;lastStepKey=null;lastStep.hidden=true;
+    driver=new RuntimeDriver(runtime,update,{speed:currentSpeed});activePrompt='';wasArmed=false;highlight=null;lastFollowed=null;lastStepKey=null;shownError=null;lastStep.hidden=true;
   }
   function start(){
     timelineLog.clear();timelineView?.reset();
@@ -336,12 +336,31 @@ export function openStudio(container,options) {
     }
     if(!panels.timeline.hidden)timelineView?.update(force);
     if(runtime.error){
-      if(problem.hidden||problem.dataset.message!==runtime.error.message){
-        problem.replaceChildren(el('strong',{},runtime.error.message));problem.dataset.message=runtime.error.message;
-        if(runtime.error.blockId)problem.append(action('Show block',()=>jump(runtime.error)));
+      const err=runtime.error;
+      if(shownError!==err){
+        shownError=err;
+        const object=history.project.objects.find(o=>o.id===err.objectId);
+        const block=err.blockId?findBlock(history.project,err.blockId)?.block:null;
+        const title=block?'Stopped at: '+describeBlock(block,history.project):object?'Stopped at: '+object.name:'Project stopped';
+        problem.replaceChildren(el('div',{class:'studio-error-copy'},el('strong',{},title),el('p',{},err.message)));
+        if(err.blockId)problem.append(action('Show block',()=>jump(err)));
+        else if(object)problem.append(action('Edit button or object',()=>configureObject(api(),object)));
+        problem.hidden=false;
+        // Automatically return a child to the editable failed instruction, even when
+        // the runtime stopped within its very first execution slice.
+        queueMicrotask(()=>{
+          if(disposed||runtime.error!==err)return;
+          if(err.blockId)jump(err);
+          else if(object){
+            selectTab('playground',false);board?.update();
+            const tile=panels.playground.querySelector('[data-object-id="'+CSS.escape(object.id)+'"]');
+            if(tile){tile.scrollIntoView({block:'nearest'});tile.querySelector('[data-object-control]')?.focus({preventScroll:true});}
+            else problem.scrollIntoView({block:'nearest'});
+          }else problem.scrollIntoView({block:'nearest'});
+        });
       }
       problem.hidden=false;
-    }else problem.hidden=true;
+    }else{problem.hidden=true;shownError=null;}
     if(!panels.variables.hidden){
       const changed=new Set(runtime.trace.entries.slice(-8).filter(e=>e.kind==='variable'&&e.changed).map(e=>e.target));
       for(const node of panels.variables.querySelectorAll('[data-variable-value]')){

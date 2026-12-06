@@ -120,6 +120,7 @@ test('all triggers and calls share deterministic dispatch, including equal-time 
     flow('timerOne',{type:'timer',source:'objClock'},[mark('first')]),
     flow('timerTwo',{type:'timer',source:'objClockTwo'},[mark('second')]),
     flow('button',{type:'button',source:'objPress'},[mark('button')]),
+    flow('any',{type:'anyButton'},[mark('any button')]),
     flow('tap',{type:'tap'},[mark('tap')]), flow('touch',{type:'touch',source:'objFigure'},[mark('touch')]),
     flow('switched',{type:'switch',source:'objToggle'},[mark({special:'event'})]),
     flow('slide',{type:'slider',source:'objGauge'},[mark({special:'event'})]),
@@ -130,7 +131,7 @@ test('all triggers and calls share deterministic dispatch, including equal-time 
   run.interact(null); run.interact('objFigure'); run.interact('objPress'); run.interact('objToggle',true); run.interact('objGauge',4);
   run.advance(1000);
   assert.equal(run.error,null,run.error?.message);
-  assert.deepEqual(run.variable('answers'),[2,'returned','tap','touch','button',true,4,'changed','tick','first','second']);
+  assert.deepEqual(run.variable('answers'),[2,'returned','tap','touch','button','any button',true,4,'changed','tick','first','second']);
   run.stop();
   run.advance(10000);
   assert.equal(run.property('objClock','elapsed'),1);
