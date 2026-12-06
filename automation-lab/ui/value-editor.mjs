@@ -263,7 +263,8 @@ export function expressionField(project, value, expected, label, update, context
     add('variable','Choose variable','Select or create a variable','variables');
     for(const variable of project.variables.filter(v=>accepts(v.type)||expected==='text'))add('var/'+variable.id,quickNotation(variable.name),typeName[variable.type],'variables');
     add('object','Object property','Read a display, switch or other object','objects');
-    for(const [special,title] of Object.entries(specialNames)){
+    for(const [special,originalTitle] of Object.entries(specialNames)){
+      const title=special==='event'&&context.anyButton?'Pressed button name':originalTitle;
       if(context[special]===false&&key!=='special/'+special)continue;
       const type=globalType(special)||(['iteration','clock'].includes(special)?'number':'any');
       if(accepts(type)||expected==='text'&&globalType(special)||key==='special/'+special)add('special/'+special,title.split(' · ')[0],title.includes(' · ')?title.split(' · ').slice(1).join(' · '):'Value from this run',globalType(special)?'device':'context');

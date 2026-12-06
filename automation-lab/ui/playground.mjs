@@ -1,6 +1,8 @@
 import { makeObject, validName } from '../core/model.mjs';
 import { colors, images, shapes, objectLabels, validProps } from '../core/playground.mjs';
-import { copy, identifier } from '../core/values.mjs';
+import { copy, identifier, initialValue } from '../core/values.mjs';
+import { expressionField, referenceControl } from './value-editor.mjs';
+import { formatExpression } from './editor-tree.mjs';
 import { referencesTo } from './editor-tree.mjs';
 import { button, dialog, el } from './dom.mjs';
 
@@ -31,19 +33,56 @@ function text(node,value){const result=String(value);if(node.textContent!==resul
 /** All changes in this dialog form a single undoable project edit. */
 export function configureObject(api, existing=null) {
   if(api.running)return;
-  const project=api.project;
+  const project=api.project,staged=copy(project);
   const slot=vacant(project);
   dialog(existing?'Edit '+existing.name:'Add object',(body,close)=>{
     const form=el('form',{class:'studio-object-form'});
     const nameInput=el('input',{type:'text',required:true,maxlength:100});
     const typeInput=select(Object.keys(objectLabels),existing?.type??'button',objectLabels);
     const formFields=el('div',{class:'studio-property-fields'});
+    const pressFields=el('section',{class:'studio-press-settings',hidden:true});
     const error=el('p',{class:'studio-form-error',role:'alert',hidden:true});
-    let inputs={};
+    let inputs={},press=existing?.onPress?copy(existing.onPress):null;
+    const actionTypes={none:'No direct action',set:'Set variable',clear:'Clear variable',move:'Move object'};
+    function paintPress(){
+      pressFields.hidden=typeInput.value!=='button';
+      pressFields.replaceChildren();
+      if(pressFields.hidden)return;
+      const selector=select(Object.keys(actionTypes),press?.type??'none',actionTypes);
+      selector.addEventListener('change',()=>{
+        const type=selector.value,v=staged.variables[0];
+        press=type==='none'?null:type==='move'?{type,target:staged.objects.find(o=>o.type==='character')?.id??staged.objects.find(o=>o.type!=='button')?.id??'',direction:'left'}:type==='set'?{type,variable:v?.id??'',value:initialValue(v?.type??'text')}:{type,variable:v?.id??''};
+        paintPress();
+      });
+      pressFields.append(el('h3',{},'When pressed'),label('Button action',selector));
+      if(!press){pressFields.append(el('p',{class:'ed-note'},'Choose an action, or use a workflow with a button trigger.'));return;}
+      if(press.type==='move'){
+        pressFields.append(referenceControl(staged,'object',[],press.target,'Move object',id=>press.target=id));
+        const direction=select(['left','right','up','down'],press.direction);
+        direction.addEventListener('change',()=>press.direction=direction.value);
+        pressFields.append(label('Direction',direction),el('p',{class:'ed-note'},'Moves one square and stops at the edge.'));
+      }else{
+        const valueHost=el('div',{class:'studio-press-value'});
+        function paintValue(){
+          valueHost.replaceChildren();
+          const v=staged.variables.find(v=>v.id===press.variable);
+          if(!v)return;
+          if(press.type==='set')valueHost.append(expressionField(staged,press.value,v.type,'Value',value=>press.value=value,{event:false,item:false,iteration:false}));
+          else valueHost.append(el('p',{class:'ed-note'},'Clears to '+formatExpression(initialValue(v.type),staged)+'.'));
+        }
+        pressFields.append(referenceControl(staged,'variable',[],press.variable,'Variable',id=>{
+          const changed=press.variable!==id;press.variable=id;
+          if(changed&&press.type==='set')press.value=initialValue(staged.variables.find(v=>v.id===id)?.type??'text');
+          paintValue();
+        }),valueHost);paintValue();
+      }
+      pressFields.append(el('p',{class:'ed-note'},'Runs once per press, in addition to any workflows triggered by the button.'));
+    }
     function populate(){
       const type=typeInput.value;
       const def=existing ?? makeObject(uniqueName(project,objectLabels[type]),type,slot);
       nameInput.value=def.name;inputs={};formFields.replaceChildren();
+      if(type!=='button')press=null;paintPress();
       const props=def.props;
       function inputFor(key,title,input) {
         inputs[key]=input;
@@ -60,6 +99,7 @@ export function configureObject(api, existing=null) {
       if(Object.hasOwn(props,'image'))inputFor('image','Picture',select(images,props.image));
       if(Object.hasOwn(props,'shape'))inputFor('shape','Shape',select(shapes,props.shape));
       inputFor('color','Color',select(colors,props.color));
+      formFields.append(el('p',{class:'studio-start-position ed-note'},'Starting position · use Move by or Set position blocks to move during a run.'));
       inputFor('x','Column (0–3)',el('input',{type:'number',min:0,max:3,step:1,required:true}));
       inputFor('y','Row (0–11)',el('input',{type:'number',min:0,max:11,step:1,required:true}));
       inputFor('size','Size (%)',el('input',{type:'number',min:50,max:150,step:'any',required:true}));
@@ -92,13 +132,18 @@ export function configureObject(api, existing=null) {
           obj.props[key]=input.type==='checkbox'?input.checked:input.type==='number'?input.valueAsNumber:input.value;
         }
         validProps(type,obj.props);
+        if(type==='button'&&press)obj.onPress=copy(press);else delete obj.onPress;
         if(api.edit(p=>{
+          for(const key of ['variables','objects','workflows']){
+            const originalIds=new Set(project[key].map(e=>e.id));
+            for(const e of staged[key])if(!originalIds.has(e.id))p[key].push(copy(e));
+          }
           if(existing)p.objects[p.objects.findIndex(o=>o.id===existing.id)]=obj;
           else p.objects.push(obj);
-        })!==false)close();
+        },{throwOnError:true})!==false)close();
       }catch(err){showError(err.message);}
     });
-    form.append(label('Object type',typeInput),label('Object name',nameInput),formFields,error,actions);
+    form.append(label('Object type',typeInput),label('Object name',nameInput),pressFields,formFields,error,actions);
     body.append(form);
   });
 }
@@ -154,6 +199,7 @@ function addTile(board,o,apiProvider,interact) {
   let pictureKey=null,previousProps=null,previousStatus=null,previousTime='';
   return {tile,update(p,api){
     const rt=api.runtime,live=api.running,canPress=rt?.status==='running';
+    tile.classList.toggle('studio-object-error',rt?.error?.objectId===o.id);
     const time=o.type==='timer'?((rt?.property(o.id,'elapsed')??0).toFixed(1)+'/'+rt?.timers.get(o.id)?.state):'';
     if(previousProps===p && previousStatus===rt?.status && previousTime===time)return;
     previousProps=p;previousStatus=rt?.status;previousTime=time;
@@ -182,6 +228,7 @@ function addTile(board,o,apiProvider,interact) {
     text(value,shown);
     tile.dataset.on=String(Boolean(p.on));
     control.setAttribute('aria-label',live?(type==='button'?(p.text && p.text!==o.name?o.name+' · '+p.text:o.name):o.name+' · '+shown):'Edit '+o.name);
+    if(!live&&o.onPress){const a=o.onPress;const target=a.type==='move'?api.project.objects.find(x=>x.id===a.target)?.name:api.project.variables.find(x=>x.id===a.variable)?.name;control.title='When pressed: '+(a.type==='move'?'Move '+target+' '+a.direction:a.type==='clear'?'Clear '+target:'Set '+target+' to '+formatExpression(a.value,api.project));}else control.removeAttribute('title');
     control.disabled=live && (!canPress||type==='slider');
     if(type==='switch'&&live)control.setAttribute('aria-pressed',String(p.on));else control.removeAttribute('aria-pressed');
     if(range){

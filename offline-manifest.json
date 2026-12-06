@@ -3,7 +3,7 @@
   "version": "2.15.0-automation-lab-buttons.1",
   "generatedAt": "2026-12-06T17:45:00.000Z",
   "fileCount": 670,
-  "totalBytes": 37525320,
+  "totalBytes": 37532431,
   "files": [
     {
       "path": "adventure/game.json",
@@ -247,8 +247,8 @@
     },
     {
       "path": "automation-lab/README.md",
-      "bytes": 5911,
-      "sha256": "13061c55b25162aef104dfa9b090d438161f5037e72d51b26c0e497e8e6e5bfc"
+      "bytes": 6728,
+      "sha256": "77231a7c9534c54410a46f7da21b773c7159622ad9cce122cca86433cc3ec798"
     },
     {
       "path": "automation-lab/storage.mjs",
@@ -312,8 +312,8 @@
     },
     {
       "path": "automation-lab/ui/editor.mjs",
-      "bytes": 15727,
-      "sha256": "ef1f397e3ad2895b48003d11a3fd6e69bd072a7e633e24b08d4bab38a9366a40"
+      "bytes": 15914,
+      "sha256": "05035f3418693940c99a927e03d3c4dafc675096bfb188ca34214e12c8975292"
     },
     {
       "path": "automation-lab/ui/file-transfer.mjs",
@@ -327,8 +327,8 @@
     },
     {
       "path": "automation-lab/ui/learning.css",
-      "bytes": 7875,
-      "sha256": "ee48cf3717dd5807c849093eea7642ba3e6649eb221c9dad96dd3f8fd7b15ff6"
+      "bytes": 8929,
+      "sha256": "536e593676f64e613cea1e9c0745d58a92cc9ddbd0703a2899cdfb70438391a8"
     },
     {
       "path": "automation-lab/ui/palette.mjs",
@@ -337,8 +337,8 @@
     },
     {
       "path": "automation-lab/ui/playground.mjs",
-      "bytes": 14954,
-      "sha256": "6091afa90a4f5d8f759416311755d5b1a69ac6c1c6e735894fadc4ccb31f510b"
+      "bytes": 18700,
+      "sha256": "aadd93bdc7a336e6e2abf9a4d6979040a4dedd225cf4560d7d9bda603d21835c"
     },
     {
       "path": "automation-lab/ui/projects.mjs",
@@ -362,8 +362,8 @@
     },
     {
       "path": "automation-lab/ui/studio.mjs",
-      "bytes": 25290,
-      "sha256": "17261607ca4c5436b07864beedec651926bf8d2576a6c1ccb38fd5e09a7e4c9b"
+      "bytes": 26497,
+      "sha256": "2481e464ba2645f2c0f5e5c6b88e5634e07023017d785a6dfeb40daa2344064b"
     },
     {
       "path": "automation-lab/ui/timeline.mjs",
@@ -372,8 +372,8 @@
     },
     {
       "path": "automation-lab/ui/value-editor.mjs",
-      "bytes": 23637,
-      "sha256": "7105c4098a6b3a681c02faa43ca8e71545c08b88861217c4c26dfca27b83b6ed"
+      "bytes": 23737,
+      "sha256": "4ee8e64708bd86bfc531f11cfeb1c31e308b20db0f0e0fe754c51094ca2ee71d"
     },
     {
       "path": "balloons/game.json",

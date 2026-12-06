@@ -74,3 +74,16 @@
 
 .automation-studio .timeline-order li>.timeline-order-cell{display:grid}
 .automation-studio button.timeline-marker{max-width:50px;overflow:hidden;text-overflow:ellipsis}
+
+/* Beginner-friendly button setup and immediate, local runtime feedback. */
+.studio-press-settings{display:grid;min-width:0;gap:5px;padding:7px;background:#383e3b;border:1px solid #718b81;border-radius:6px}
+.studio-press-settings h3{font-size:1.05em;color:var(--accent);font-weight:600}
+.studio-press-value,.studio-press-settings .ed-ref{min-width:0}
+.studio-start-position{grid-column:1/-1}
+.workbench-open .studio-object-form .studio-field span{font-size:.94em;font-weight:500}
+.workbench-open .studio-property-fields{gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr))}
+.studio-error-copy{min-width:0;display:grid;gap:3px;flex:1 1 150px}
+.studio-error-copy p{color:#ffd6ce;font-size:1em}
+.ed-block.ed-block-error{outline:2px solid #f38c80;outline-offset:0;border-inline-start-color:#f38c80}
+.ed-inline-error{padding:5px 7px;background:#563332;color:#ffe2dc;font-size:.92em;line-height:1.35;border-top:1px solid #f38c80;border-radius:0 0 4px 4px}
+.studio-object.studio-object-error{outline:2px solid #f38c80;outline-offset:2px}
