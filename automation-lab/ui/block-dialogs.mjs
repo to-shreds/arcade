@@ -2,6 +2,7 @@ import { blocks, candidates, categories, createBlock, triggers } from '../core/r
 import { makeWorkflow, reidentify, validName } from '../core/model.mjs';
 import { copy, identifier, initialValue } from '../core/values.mjs';
 import { dialog } from './dom.mjs';
+import { openPalette } from './palette.mjs';
 import { applyDraft, checkDraft, draftRecord, rememberOnLeave } from './block-draft.mjs';
 import { action, choice, expressionField, field, formDialog, nameInput, node, referenceControl } from './value-editor.mjs';
 import { describeBlock, findBlock, findGroup, formatExpression, insertBlock, moveBlock, projectGroups, referencesTo } from './editor-tree.mjs';
@@ -137,55 +138,18 @@ export function blockDialog(api,type,{group,before=null,id=null,recovered=null})
 }
 
 export function library(api,group,before=null) {
-  const loopDepth = findGroup(api.project,group).loopDepth;
-  dialog('Add a block',(body,close)=>{
-    const search = document.createElement('input');search.type='search';search.placeholder='Search blocks';
-    search.autofocus=Boolean(document.activeElement?.matches(':focus-visible'));
-    const results = node('div','ed-library');
-    const recent=api.ui.recentBlocks || [];
-    let selectedGroup='all';
-    const filters=[['all','All categories'],...Object.keys(categories).map(g=>[g,g])];
-    if(recent.length)filters.splice(1,0,['recent','Recently used']);
-    const category=choice(filters,selectedGroup,'Block category',v=>{selectedGroup=v;paint();});
-    body.append(node('div','ed-library-filters',field('Search blocks',search),field('Category',category)));
-    const error=node('p','ed-error');error.setAttribute('role','alert');body.append(error);
-    if(api.ui.clipboard)body.append(action('Paste block',()=>{
-      try {const b=reidentify(api.ui.clipboard);commitEdit(api,p=>insertBlock(p,group,before,b));close();focusBlock(b.id);}
-      catch (problem){error.textContent=problem.message;}
-    }));
-    body.append(results);
-    const openGroups = new Set(['Output']);
-    function paint() {
-      results.replaceChildren();
-      const query=search.value.trim().toLocaleLowerCase();
-      const groups=new Map();
-      const defs=selectedGroup==='recent'?recent.map(t=>blocks[t]).filter(Boolean):Object.values(blocks);
-      for(const def of defs) {
-        if(selectedGroup!=='all'&&selectedGroup!=='recent'&&def.group!==selectedGroup)continue;
-        if((def.id==='break'||def.id==='continue')&&!loopDepth)continue;
-        if(query&&!(def.label+' '+def.group+' '+def.description).toLocaleLowerCase().includes(query))continue;
-        if(!groups.has(def.group))groups.set(def.group,[]);
-        groups.get(def.group).push(def);
-      }
-      if(!groups.size)results.append(node('p','ed-note','No matching blocks. Try a shorter search.'));
-      for(const [groupName,defs] of groups) {
-        const details=node('details','ed-library-group');
-        details.dataset.category=groupName;
-        const summary=node('summary','',categories[groupName]+'  '+groupName);
-        details.open=Boolean(query)||selectedGroup!=='all'||openGroups.has(groupName);
-        details.addEventListener('toggle',()=>{if(!query&&selectedGroup==='all'){if(details.open)openGroups.add(groupName);else openGroups.delete(groupName);}});
-        details.append(summary);
-        for(const def of defs) {
-          const option=action('',()=>{close();blockDialog(api,def.id,{group,before});},'ed-library-option');
-          option.setAttribute('aria-label',def.label);option.dataset.libraryBlock=def.id;
-          option.append(node('strong','',def.label),node('small','',def.description));
-          details.append(option);
-        }
-        results.append(details);
-      }
-    }
-    search.addEventListener('input',paint);paint();
-  });
+  const loopDepth=findGroup(api.project,group).loopDepth;
+  const recent=api.ui.recentBlocks||[];
+  const common=new Set(['display','set','change','if','repeat','wait','call','send']);
+  const available=Object.values(blocks).filter(d=>!['break','continue'].includes(d.id)||loopDepth);
+  const items=available.map(d=>({id:d.id,label:d.label,detail:d.description,group:d.group,color:d.group,block:true,recent:recent.includes(d.id),common:common.has(d.id)}));
+  const cats=[{id:'common',label:'Popular'},...(recent.length?[{id:'recent',label:'Recent'}]:[]),...Object.keys(categories).map(id=>({id,label:categories[id]+' '+id}))];
+  openPalette({title:'Add a block',searchLabel:'Search blocks',categories:cats,items,initial:'common',categoryLabel:'Block category',
+    onChoose(item){blockDialog(api,item.id,{group,before});},
+    extras:api.ui.clipboard?(body,close)=>{const error=node('p','ed-error');error.setAttribute('role','alert');body.append(action('Paste block',()=>{
+      try{const b=reidentify(api.ui.clipboard);commitEdit(api,p=>insertBlock(p,group,before,b));close();focusBlock(b.id);}
+      catch(problem){error.textContent=problem.message;}
+    }),error);}:null});
 }
 
 export function moveDialog(api,id) {

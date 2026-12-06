@@ -19,3 +19,12 @@ Export a project for another device. A browser can download a JSON file or displ
 Serve the repository root over HTTP and open the Arcade home page. A direct link to this activity opens its entry page. The production interpreter, local assets and learning library run offline after Arcade refreshes its offline snapshot.
 
 See the [project format](../docs/automation-lab/schema.md), [engine semantics](../docs/automation-lab/engine.md), [block catalog](../docs/automation-lab/blocks.md), [content and testing guide](../docs/automation-lab/development.md), and [verification report](../docs/automation-lab/verification.md).
+
+
+## Working with more than one workflow
+
+Use **Flows** (Tracks) to edit workflows side by side. Each column has its own trigger, instructions and add controls. Swipe sideways on a narrow phone, or use landscape. Connections marked “May trigger” are possible relationships, not predictions. All columns edit the same saved project.
+
+Use **Timeline** to compare execution on a shared time axis. Live records actual instruction order, waits, calls and event origins. Numbered markers group nearby instructions; tap them for exact times and order. Drag the playhead to inspect earlier execution, or tap Follow to return to the live position. Preview runs a separate copy for at most 30 seconds or 2,000 turns, with seeded randomness and no external taps or answers. It does not affect the playground, saved variables, or audio. The last 600 timeline entries are retained; older entries are explicitly reported as omitted. A call arrow shows entry to the called workflow; an event arrow shows the source of an observed trigger. The timeline is not an editor for dragging actions to arbitrary times: use Wait and other instructions to change behavior.
+
+**Add block** now starts with a small popular-actions grid; choose a category or search across the entire library. **Change** next to a value opens a shared categorized value picker (Basic, Variables, Math, Compare, Logic, Date & time, Objects, This run, Text tools and Lists as applicable). Ordinary text and numeric inputs remain directly editable and Insert variable still allows creating a variable while editing.

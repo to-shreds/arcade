@@ -19,7 +19,7 @@ import {
 } from './values.mjs';
 
 export class Runtime {
-  constructor(project, { clock = new VirtualClock(), random = randomSource(1), input, observe, wallNow } = {}) {
+  constructor(project, { clock = new VirtualClock(), random = randomSource(1), input, observe, wallNow, timeline } = {}) {
     // Keep a private program snapshot for the entire run.
     this.project = copy(validateProject(project));
     this.clock = clock;
@@ -28,6 +28,7 @@ export class Runtime {
     this.random = random;
     this.input = input;
     this.trace = new Trace(observe);
+    this.timeline = timeline;
     this.scheduler = new Scheduler(clock);
     this.epoch = 0;
     this.vars = new Map(this.project.variables.map((x) => [x.id, x]));
@@ -39,6 +40,7 @@ export class Runtime {
     this.stop();
     this.clock.reset();
     this.trace.clear();
+    this.timelineTask = 0;
     this.error = null;
     this.location = null;
     this.status = 'idle';
@@ -97,6 +99,10 @@ export class Runtime {
       ...details
     };
     this.trace.add(entry);
+    if(this.timeline)this.timeline({...entry,taskId:task?.timelineId??null,origin:kind==='start'?task?.event.origin:null});
+  }
+  origin(task) {
+    return this.timeline&&task?{time:this.clock.now,workflowId:currentCall(task)?.id??task.root,blockId:task.blockId,taskId:task.timelineId}:undefined;
   }
   fail(error, task) {
     const info = {
@@ -134,7 +140,7 @@ export class Runtime {
     ensure(v, 'That variable no longer exists.');
     valueOf(v.type, value);
     const changed = !same(this.state.variables[id], value);
-    if (changed) this.enqueue('variable', id, value, task?.cause);
+    if (changed) this.enqueue('variable', id, value, task?.cause, this.origin(task));
     this.state.variables[id] = copy(value);
     this.record('variable', v.name + ' is now ' + display(value), task, {
       target: id,
@@ -150,7 +156,7 @@ export class Runtime {
     validProps(o.type, next);
     const changed = !same(props[key], value);
     if (changed && ((o.type === 'slider' && key === 'value') || (o.type === 'switch' && key === 'on')))
-      this.enqueue(o.type, id, value, task?.cause);
+      this.enqueue(o.type, id, value, task?.cause, this.origin(task));
     this.state.objects[id] = next;
     this.record('property', o.name + ' ' + key + ' = ' + display(value), task, {
       target: id,
@@ -175,6 +181,7 @@ export class Runtime {
     const elapsed = this.elapsed(id);
     if (action === 'start') {
       const startingElapsed = t.state === 'paused' ? elapsed : 0;
+      if(this.timeline)t.timelineOrigin=this.origin(task);
       const seconds = this.property(id, 'duration');
       if (seconds > 0) {
         const length = Math.max(1, Math.round(seconds * 1000));
@@ -201,9 +208,9 @@ export class Runtime {
     }
     this.enabled.set(id, on);
   }
-  enqueue(type, source = '', value = true, cause = { steps: 0 }) {
+  enqueue(type, source = '', value = true, cause = { steps: 0 }, origin) {
     if (!this.armed) return;
-    this.scheduler.later(this.clock.now, 'event', { type, source, value: copy(value), cause });
+    this.scheduler.later(this.clock.now, 'event', { type, source, value: copy(value), cause, ...(origin?{origin}:{}) });
   }
   emit(type, source = '', value = true) {
     if (this.status !== 'running') return;
@@ -314,6 +321,7 @@ export class Runtime {
       return;
     }
     const task = newTask(w, event, event.cause);
+    if(this.timeline)task.timelineId=++this.timelineTask;
     this.active.set(w.id, task);
     this.scheduler.ready.push(task);
     this.record('start', w.name + ' started', task, { trigger: w.trigger.type });
@@ -337,7 +345,7 @@ export class Runtime {
         t = this.timers.get(id);
       t.elapsed = this.elapsed(id);
       t.state = 'finished';
-      this.dispatch({ type: 'timer', source: id, value: t.elapsed / 1000, cause: { steps: 0 } });
+      this.dispatch({ type: 'timer', source: id, value: t.elapsed / 1000, cause: { steps: 0 }, ...(t.timelineOrigin?{origin:t.timelineOrigin}:{}) });
       return;
     }
     this.dispatch(entry.data);
@@ -351,6 +359,7 @@ export class Runtime {
     }
   }
   finish(task) {
+    if(this.timeline)this.timeline({kind:'finish',time:this.clock.now,workflowId:task.root,taskId:task.timelineId,blockId:null,message:'Finished'});
     this.active.delete(task.root);
     const queue = this.pending.get(task.root);
     if (queue?.length) {

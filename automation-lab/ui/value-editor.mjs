@@ -1,4 +1,5 @@
 import { dialog, button } from './dom.mjs';
+import { openPalette } from './palette.mjs';
 import { copy, identifier, initialValue, kinds, limits } from '../core/values.mjs';
 import { expressions } from '../core/expressions.mjs';
 import { objectLabels, objectTypes, properties } from '../core/playground.mjs';
@@ -236,7 +237,7 @@ export function expressionField(project, value, expected, label, update, context
     if(key==='quick'){quickMode=true;paint();box.querySelector('.ed-quick-input')?.focus();return;}
     quickMode=false;
     // Switching from the shorthand view back to the matching visual source is not a value change.
-    if(key===source(current)){paint();box.querySelector('select')?.focus({preventScroll:true});return;}
+    if(key===source(current)){paint();box.querySelector('.ed-value-source')?.focus({preventScroll:true});return;}
     if (key.startsWith('literal/')) write(initialValue(key.slice(8)));
     else if (key === 'variable') write({var:project.variables.find(v=>accepts(v.type))?.id || ''});
     else if (key === 'object') {
@@ -248,27 +249,42 @@ export function expressionField(project, value, expected, label, update, context
       const op = expressions[key.slice(3)];
       write({op:op.id,args:op.inputs.map(defaultArgument)});
     }
-    paint(); box.querySelector('select')?.focus({preventScroll:true});
+    paint(); box.querySelector('.ed-value-source')?.focus({preventScroll:true});
   }
   function paint() {
     const key = quickMode?'quick':source(current);
-    const options = [];
-    for (const k of kinds) if (accepts(k) || key === 'literal/'+k) options.push(['literal/'+k,k==='text'?'Text / %variable':k==='number'?'Number / %variable':typeName[k]]);
-    options.push(['quick','Type %variable'],['variable','Choose variable'],['object','Object property']);
-    for (const [special,title] of Object.entries(specialNames)) {
-      if (context[special] === false && key !== 'special/'+special) continue;
-      if (accepts(globalType(special)||(['iteration','clock'].includes(special) ? 'number' : 'any')) || key === 'special/'+special) options.push(['special/'+special,title]);
+    const basic=[
+      ['text','Text','Words or a message'],['number','Number','A number'],['boolean','True or false','Yes / no'],['list','List','Several values']
+    ];
+    const items=[];
+    const add=(id,label,detail,group,extra={})=>items.push({id,label,detail,group,...extra});
+    for(const [type,name,detail] of basic)if(accepts(type)||key==='literal/'+type)add('literal/'+type,name,detail,'basic');
+    add('quick','Type a value','Type text or %Name','basic');
+    add('variable','Choose variable','Select or create a variable','variables');
+    for(const variable of project.variables.filter(v=>accepts(v.type)||expected==='text'))add('var/'+variable.id,quickNotation(variable.name),typeName[variable.type],'variables');
+    add('object','Object property','Read a display, switch or other object','objects');
+    for(const [special,title] of Object.entries(specialNames)){
+      if(context[special]===false&&key!=='special/'+special)continue;
+      const type=globalType(special)||(['iteration','clock'].includes(special)?'number':'any');
+      if(accepts(type)||expected==='text'&&globalType(special)||key==='special/'+special)add('special/'+special,title.split(' · ')[0],title.includes(' · ')?title.split(' · ').slice(1).join(' · '):'Value from this run',globalType(special)?'device':'context');
     }
-    const selector = choice(options, key, label + ' source', selectSource);
-    const groups = new Map();
-    for (const op of Object.values(expressions)) {
-      if ((!accepts(op.result) || depth >= limits.depth) && key !== 'op/'+op.id) continue;
-      if (!groups.has(op.group)) {
-        const group = node('optgroup'); group.label = op.group; groups.set(op.group, group); selector.append(group);
+    const groups={Mathematics:'math',Comparisons:'compare',Logic:'logic',Text:'text-tools',Lists:'lists'};
+    for(const op of Object.values(expressions))if((accepts(op.result)&&depth<limits.depth)||key==='op/'+op.id)add('op/'+op.id,op.label,typeName[op.result]||'Value',groups[op.group]||'other');
+    const categories=[['basic','Basic'],['variables','Variables'],['math','Math'],['compare','Compare'],['logic','Logic'],['device','Date & time'],['objects','Objects'],['context','This run'],['text-tools','Text tools'],['lists','Lists'],['other','Other']].filter(([id])=>items.some(item=>item.group===id)).map(([id,label])=>({id,label}));
+    const currentName=key==='quick'?(current?.var?'Variable':current?.special?'Built-in value':current?.op?'Text with variables':'Typed value'):items.find(item=>item.id===key)?.label||'Choose value';
+    const selector=action('',()=>openPalette({title:'Choose '+label.toLowerCase(),searchLabel:'Search values',categories,items,initial:items.find(item=>item.id===key)?.group||'basic',categoryLabel:'Value category',onChoose(item){
+      if(item.id.startsWith('var/')){
+        const variable=project.variables.find(v=>v.id===item.id.slice(4));
+        const ref={var:variable.id};write(expected==='text'&&variable.type!=='text'?{op:'join',args:['',ref]}:ref);
+        quickMode=quickExpressionText(current,project.variables)!==null;paint();return;
       }
-      groups.get(op.group).append(new Option(op.label,'op/'+op.id));
-    }
-    selector.value = key;
+      if(item.id.startsWith('special/')&&expected==='text'&&globalType(item.id.slice(8))==='number'){
+        write({op:'join',args:['',{special:item.id.slice(8)}]});quickMode=true;paint();return;
+      }
+      selectSource(item.id);
+    }}),'ed-value-source');
+    selector.setAttribute('aria-label',label+' source');selector.dataset.valueSource=key;
+    selector.append(node('span','ed-source-name',currentName),node('span','ed-source-change','Change ▾'));
     box.replaceChildren(node('legend','',label),selector);
     if(key==='quick'||key==='literal/text'||key==='literal/number'){
       const mode=key==='literal/number'||expected==='number'||(key==='quick'&&expected==='any'&&typeof current==='number')?'number':
@@ -284,8 +300,7 @@ export function expressionField(project, value, expected, label, update, context
       const hint=node('p','ed-quick-hint');
       const compatible=project.variables.filter(v=>expected==='any'||expected==='text'||expected===v.type);
       const sample=compatible[0]?quickNotation(compatible[0].name):'%Count';
-      hint.textContent=mode==='text'?'Type '+sample+' or use Insert variable. Names ignore capitalization. Ordinary percentages like 100% stay unchanged.':
-        'Enter '+(mode==='number'?'a number or ':'')+sample+'. Use %{My score} for names with spaces.';
+      hint.textContent=mode==='text'?'Type a message, or insert a variable.':mode==='number'?'Type a number or '+sample+'.':'Choose or type a variable.';
       const error=node('p','ed-quick-error');error.setAttribute('aria-live','polite');
       const wrapper=field(label,input);wrapper.querySelector('label').classList.add('ed-vhidden');
       hint.id=identifier('hint');error.id=identifier('error');input.setAttribute('aria-describedby',hint.id+' '+error.id);

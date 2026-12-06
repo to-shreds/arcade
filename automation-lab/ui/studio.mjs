@@ -2,14 +2,16 @@ import { createRuntime } from '../core/runtime.mjs';
 import { display, randomSource } from '../core/values.mjs';
 import { validName } from '../core/model.mjs';
 import { button, dialog, el } from './dom.mjs';
-import { renderWorkflow, renderVariables } from './editor.mjs';
+import { renderWorkflow, renderVariables, renderTracks } from './editor.mjs';
+import { TimelineLog } from '../core/timeline.mjs';
+import { createTimeline } from './timeline.mjs';
 import { describeBlock, findBlock } from './editor-tree.mjs';
 import { createPlayground } from './playground.mjs';
 import { createDebugger } from './debugger.mjs';
 import { EditHistory, RuntimeDriver, speeds } from './session.mjs';
 import { StudioAudio } from './audio.mjs';
 
-const panelNames=['Workflow','Playground','Variables','Debugger'];
+const panelNames=['Workflow','Playground','Variables','Debugger','Tracks','Timeline'];
 let nextStudioId=0;
 function briefValue(value) {return Array.isArray(value)?'['+display(value)+']':display(value);}
 function text(node,value){if(node.textContent!==value)node.textContent=value;}
@@ -21,7 +23,8 @@ export function openStudio(container,options) {
   const owner='studio-'+(++nextStudioId),prefs=options.prefs??{}, activity=options.activity;
   const viewPrefs={layout:prefs.layout==='top'?'top':'side',density:prefs.density==='comfortable'?'comfortable':'compact',fontSize:['small','medium','large'].includes(prefs.fontSize)?prefs.fontSize:'small'};
   const ui={recentBlocks:Array.isArray(prefs.recentBlocks)?[...prefs.recentBlocks]:[]};
-  let flowId=history.project.workflows[0].id,tab='workflow',runtime,driver,board,debuggerView;
+  let flowId=history.project.workflows[0].id,tab='workflow',runtime,driver,board,debuggerView,timelineView;
+  let timelineLog=new TimelineLog();
   let disposed=false,wasArmed=false,checkSerial=0,revision=0,activePrompt='',highlight=null,lastDebugPaint=0,lastFollowed=null,lastStepKey=null,recentSignature=JSON.stringify(ui.recentBlocks);
   let currentSpeed=speeds.some(s=>s.id===prefs.speed)?prefs.speed:'normal';
   const root=el('section',{class:'automation-studio','aria-label':'Automation Lab workbench'});
@@ -102,9 +105,9 @@ export function openStudio(container,options) {
   const run=action('Run',()=>start(),{class:'studio-primary','data-run':true});
   const pause=action('Pause',()=>{audio.stop();driver.pause();});
   const resume=action('Resume',()=>{audio.prepare();driver.resume();});
-  const step=action('Step',()=>{if(runtime.status==='error')driver.reset();if(runtime.status==='running')audio.stop();audio.prepare();driver.step();});
+  const step=action('Step',()=>{if(runtime.status==='error')driver.reset();if(['idle','stopped'].includes(runtime.status)){timelineLog.clear();timelineView?.reset();}if(runtime.status==='running')audio.stop();audio.prepare();driver.step();});
   const stop=action('Stop',()=>{driver.stop();audio.stop();},{class:'studio-stop','data-stop':true});
-  const reset=action('Reset',()=>{driver.reset();audio.stop();audioCaption.hidden=true;});
+  const reset=action('Reset',()=>{timelineLog.clear();timelineView?.reset();driver.reset();audio.stop();audioCaption.hidden=true;});
   const speed=el('select',{'aria-label':'Execution speed'},...speeds.map(s=>el('option',{value:s.id,title:s.name},({slow:'Slow',normal:'Normal',fast:'Fast 4×'})[s.id])));speed.value=currentSpeed;
   speed.addEventListener('change',()=>{currentSpeed=speed.value;driver.setSpeed(currentSpeed);options.onPrefs?.({speed:currentSpeed});});
   const speedField=el('label',{class:'studio-inline-speed'},el('span',{},'Speed'),speed);
@@ -118,12 +121,13 @@ export function openStudio(container,options) {
     const tabButton=action(label,()=>selectTab(id),{role:'tab',id:owner+'-tab-'+id,'aria-controls':owner+'-panel-'+id});
     tabButton.addEventListener('keydown',event=>{
       const order=panelNames.map(n=>n.toLowerCase()),index=order.indexOf(id);
-      const next={ArrowLeft:order[(index+3)%4],ArrowUp:order[(index+3)%4],ArrowRight:order[(index+1)%4],ArrowDown:order[(index+1)%4],Home:order[0],End:order[3]}[event.key];
+      const previous=order[(index+order.length-1)%order.length],following=order[(index+1)%order.length];
+      const next={ArrowLeft:previous,ArrowUp:previous,ArrowRight:following,ArrowDown:following,Home:order[0],End:order.at(-1)}[event.key];
       if(next){event.preventDefault();selectTab(next);tabButtons[next].focus();}
     });
     const panel=el('section',{class:'studio-panel studio-'+id,role:'tabpanel',id:owner+'-panel-'+id,
       'aria-labelledby':tabButton.id,'data-panel':id});
-    tabButton.dataset.shortLabel=({workflow:'Blocks',playground:'Play',variables:'Vars',debugger:'Debug'})[id];
+    tabButton.dataset.shortLabel=({workflow:'Blocks',playground:'Play',variables:'Vars',debugger:'Debug',tracks:'Flows',timeline:'Time'})[id];
     tabs.append(tabButton);deck.append(panel);panels[id]=panel;tabButtons[id]=tabButton;
   }
   const promptArea=el('section',{class:'studio-prompt','data-prompt':true,hidden:true});
@@ -162,9 +166,14 @@ export function openStudio(container,options) {
   const commandObserver=typeof ResizeObserver==='function'?new ResizeObserver(measureCommands):null;
   commandObserver?.observe(commandBar);
   applyLayout();
+  function visualTimelineClock(){
+    if(runtime?.status==='running'&&driver&&!runtime.scheduler.ready.length&&Number.isFinite(runtime.scheduler.nextTime()))
+      return Math.max(runtime.clock.now,Math.min(runtime.scheduler.nextTime(),Math.floor(driver.target()/100)*100));
+    return runtime?.clock.now??0;
+  }
   function api(){
     return {project:history.project,workflowId:flowId,selectWorkflow(id){flowId=id;refreshEditor();},edit,
-      ui,running:runtime?.armed??false,location:runtime?.location??null,runtime,refresh:refreshEditor,notify};
+      ui,running:runtime?.armed??false,location:runtime?.location??null,runtime,timeline:timelineLog,timelineClock:visualTimelineClock(),refresh:refreshEditor,notify};
   }
   function rememberPalette(){
     if(!Array.isArray(ui.recentBlocks))return;
@@ -173,11 +182,13 @@ export function openStudio(container,options) {
   }
   function replaceRuntime(){
     driver?.dispose();audio.stop();audioFeedback.clear();audioCaption.hidden=true;
-    runtime=createRuntime(history.project,{wallNow:()=>Date.now(),random:randomSource(crypto.getRandomValues(new Uint32Array(1))[0]),
+    timelineLog=new TimelineLog();timelineView?.reset();
+    runtime=createRuntime(history.project,{timeline:e=>timelineLog.record(e),wallNow:()=>Date.now(),random:randomSource(crypto.getRandomValues(new Uint32Array(1))[0]),
       observe(e){if(e.kind==='audio')audio.play(e.action,e.value);}});
     driver=new RuntimeDriver(runtime,update,{speed:currentSpeed});activePrompt='';wasArmed=false;highlight=null;lastFollowed=null;lastStepKey=null;lastStep.hidden=true;
   }
   function start(){
+    timelineLog.clear();timelineView?.reset();
     if(!wide.matches && tab==='workflow')selectTab('playground');
     audioFeedback.clear();audioCaption.hidden=true;audio.prepare();feedback.hidden=true;
     driver.run();
@@ -189,7 +200,9 @@ export function openStudio(container,options) {
   function refreshEditor(){
     if(disposed)return;
     if(!history.project.workflows.some(w=>w.id===flowId))flowId=history.project.workflows[0].id;
-    renderWorkflow(panels.workflow,api());renderVariables(panels.variables,api());
+    if(tab==='tracks'){panels.workflow.replaceChildren();renderTracks(panels.tracks,api());}
+    else{panels.tracks.replaceChildren();renderWorkflow(panels.workflow,api());}
+    renderVariables(panels.variables,api());
     rememberPalette();highlight=null;highlightLocation();
   }
   function definitionChanged(){
@@ -222,7 +235,7 @@ export function openStudio(container,options) {
       panels[id].hidden=!(selected||paired);tabButtons[id].setAttribute('aria-selected',String(selected));tabButtons[id].tabIndex=selected?0:-1;
     }
   }
-  function selectTab(id,reveal=true){const changed=tab!==id;tab=id;visibility();update(true);if(changed&&reveal&&!wide.matches)revealOnPhone(runtime.prompts.length?promptArea:panels[id],true);}
+  function selectTab(id,reveal=true){const changed=tab!==id,needsEditor=changed&&(tab==='tracks'||id==='tracks');tab=id;visibility();if(needsEditor)refreshEditor();update(true);if(changed&&reveal&&!wide.matches)revealOnPhone(runtime.prompts.length?promptArea:panels[id],true);}
   function jump(entry){
     if(!entry.blockId)return;
     flowId=entry.workflowId??flowId;ui.revealBlock=entry.blockId;
@@ -234,8 +247,8 @@ export function openStudio(container,options) {
   function highlightLocation(){
     const location=runtime?.location;
     if(highlight && highlight.dataset.blockId!==location?.blockId){highlight.classList.remove('is-current');highlight.removeAttribute('aria-current');highlight=null;}
-    if(!location||highlight||flowId!==location.workflowId)return;
-    highlight=panels.workflow.querySelector('[data-block-id="'+CSS.escape(location.blockId)+'"]');
+    if(!location||highlight||(tab!=='tracks'&&flowId!==location.workflowId))return;
+    highlight=(tab==='tracks'?panels.tracks:panels.workflow).querySelector('[data-block-id="'+CSS.escape(location.blockId)+'"]');
     if(highlight){highlight.classList.add('is-current');highlight.setAttribute('aria-current','step');}
   }
   function revealOnPhone(node,force=false){
@@ -248,17 +261,19 @@ export function openStudio(container,options) {
   }
   function followStep(){
     const location=runtime.location;
-    if(!runtime.armed||!location||panels.workflow.hidden||(runtime.status!=='paused'&&currentSpeed!=='slow'))return;
+    const pane=tab==='tracks'?panels.tracks:panels.workflow;
+    if(!runtime.armed||!location||pane.hidden||(runtime.status!=='paused'&&currentSpeed!=='slow'))return;
     const key=location.workflowId+'/'+location.blockId;
     if(lastFollowed===key)return;
     lastFollowed=key;
     const selector='[data-block-id="'+CSS.escape(location.blockId)+'"]';
-    if(flowId!==location.workflowId||!panels.workflow.querySelector(selector)){
+    if((tab!=='tracks'&&flowId!==location.workflowId)||!pane.querySelector(selector)){
       flowId=location.workflowId;ui.revealBlock=location.blockId;
-      renderWorkflow(panels.workflow,api());highlight=null;
+      if(tab==='tracks')renderTracks(pane,api());else renderWorkflow(pane,api());highlight=null;
     }
-    const block=panels.workflow.querySelector(selector);
-    if(block&&!wide.matches)revealOnPhone(block);
+    const block=pane.querySelector(selector);
+    if(block&&tab==='tracks')block.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    else if(block&&!wide.matches)revealOnPhone(block);
   }
   function showPrompt(){
     const p=runtime.prompts[0];
@@ -315,6 +330,11 @@ export function openStudio(container,options) {
     }
     if(!panels.playground.hidden)board?.update();
     followStep();highlightLocation();showPrompt();
+    if(tab==='tracks'){
+      const running=new Set([...runtime.active.values()].map(t=>t.stack.findLast(f=>f.kind==='call')?.workflow.id||t.root));
+      for(const lane of panels.tracks.querySelectorAll('[data-workflow-track]'))lane.dataset.active=String(running.has(lane.dataset.workflowTrack));
+    }
+    if(!panels.timeline.hidden)timelineView?.update(force);
     if(runtime.error){
       if(problem.hidden||problem.dataset.message!==runtime.error.message){
         problem.replaceChildren(el('strong',{},runtime.error.message));problem.dataset.message=runtime.error.message;
@@ -346,18 +366,20 @@ export function openStudio(container,options) {
   replaceRuntime();visibility();refreshEditor();
   board=createPlayground(panels.playground,api,(id,value)=>driver.input(()=>runtime.interact(id,value)));
   debuggerView=createDebugger(panels.debugger,jump,()=>{runtime.clearHistory();update(true);});
+  timelineView=createTimeline(panels.timeline,jump,api);
+  const timelineTicker=setInterval(()=>{if(!disposed&&!panels.timeline.hidden&&runtime.status==='running'&&timelineView.isLive())timelineView.update();},150);
   update(true);
   document.addEventListener('keydown',onKey);document.addEventListener('visibilitychange',onVisibility);
   window.addEventListener('pagehide',onHide);window.addEventListener('arcadepause',onPause);
-  document.addEventListener('arcadepause',onPause);wide.addEventListener('change',onResize);
+  document.addEventListener('arcadepause',onPause);wide.addEventListener('change',onResize);window.addEventListener('resize',onResize);
   return {
     getProject:()=>structuredClone(history.project),
     dispose(){
       if(disposed)return;
-      disposed=true;checkSerial++;driver.dispose();audio.dispose();
+      disposed=true;checkSerial++;clearInterval(timelineTicker);driver.dispose();audio.dispose();
       document.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVisibility);
       window.removeEventListener('pagehide',onHide);window.removeEventListener('arcadepause',onPause);
-      document.removeEventListener('arcadepause',onPause);wide.removeEventListener('change',onResize);
+      document.removeEventListener('arcadepause',onPause);wide.removeEventListener('change',onResize);window.removeEventListener('resize',onResize);
       commandObserver?.disconnect();document.documentElement.style.removeProperty('--lab-command-height');delete document.body.dataset.labDensity;delete document.body.dataset.labFont;root.remove();
     }
   };

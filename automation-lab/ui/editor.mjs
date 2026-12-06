@@ -1,5 +1,5 @@
 import { blocks, categories } from '../core/registry.mjs';
-import { reidentify } from '../core/model.mjs';
+import { reidentify, walk } from '../core/model.mjs';
 import { copy, display, kinds } from '../core/values.mjs';
 import { dialog } from './dom.mjs';
 import { forgetDraft, localDrafts } from './block-draft.mjs';
@@ -176,6 +176,44 @@ export function renderWorkflow(container,api) {
   }
   editor.append(triggerLine,renderGroup(api,flow.blocks,rootGroup(flow.id),0,expanded,flow.name));
   container.replaceChildren(editor);
+}
+
+// Reuse the real block editor for each track; edits share one undo/save history.
+export function renderTracks(container,api) {
+  const project=api.project;
+  if(!(api.ui.collapsedBlocks instanceof Set))api.ui.collapsedBlocks=new Set();
+  const prior=container.querySelector('.ed-tracks-scroll')?.scrollLeft??0;
+  const root=node('div','ed-tracks'),head=node('div','ed-tracks-header');
+  head.append(node('p','','All workflows · edit any column. Swipe sideways for more.'));
+  if(!api.running)head.append(action('+ Workflow',()=>workflowDialog(api,null),'ed-primary'));
+  root.append(head);
+  const scroll=node('div','ed-tracks-scroll'),grid=node('div','ed-track-grid');
+  scroll.tabIndex=0;scroll.setAttribute('aria-label','Workflow tracks');
+  const expanded=new Set();
+  const reveal=api.ui.revealBlock||api.location?.blockId;
+  if(reveal)try{for(const id of findBlock(project,reveal).ancestors)expanded.add(id);}catch{}
+  for(const flow of project.workflows){
+    const column=node('section','ed-track-column');column.dataset.workflowTrack=flow.id;
+    const header=node('header','',node('h3','',flow.name));
+    if(!api.running){const opts=action('⋯',()=>workflowOptions(api,flow));opts.setAttribute('aria-label','Options for '+flow.name);header.append(opts);}
+    const prefix=['manual','interval'].includes(flow.trigger.type)?'':'When ';
+    const trigger=node('div','ed-trigger',node('span','ed-trigger-text',prefix+triggerDescription(flow.trigger,project)));
+    if(!api.running){const edit=action('Edit',()=>workflowDialog(api,flow));edit.setAttribute('aria-label','Edit trigger for '+flow.name);trigger.append(edit);}
+    const connections=new Set();
+    walk(flow.blocks,b=>{
+      const a=b.args;
+      if(b.type==='call'){const w=project.workflows.find(w=>w.id===a.workflow);if(w)connections.add('Calls '+w.name);}
+      if(b.type==='send')for(const w of project.workflows)if(w.trigger.type==='custom'&&w.trigger.name===a.name)connections.add('Event '+a.name+' → '+w.name);
+      if(a.variable&&['set','change','resetVar','ask','listAdd','listClear','listReplace','listRemove'].includes(b.type)){
+        const v=project.variables.find(v=>v.id===a.variable);
+        if(v)for(const w of project.workflows)if(w.trigger.type==='variable'&&w.trigger.source===v.id)connections.add('%'+v.name+' changes → '+w.name);
+      }
+    });
+    column.append(header,trigger);
+    if(connections.size)column.append(node('div','ed-connection','May trigger: '+[...connections].join(' · ')));
+    column.append(renderGroup(api,flow.blocks,rootGroup(flow.id),0,expanded,flow.name));grid.append(column);
+  }
+  scroll.append(grid);root.append(scroll);container.replaceChildren(root);scroll.scrollLeft=prior;
 }
 
 export function renderVariables(container,api) {

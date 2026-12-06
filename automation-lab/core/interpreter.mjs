@@ -124,7 +124,7 @@ function context(run, task) {
       task.stack.length = task.stack.findLastIndex((f) => f.kind === 'call');
     },
     send(name, value) {
-      run.enqueue('custom', name, value, task.cause);
+      run.enqueue('custom', name, value, task.cause, run.origin(task));
       run.record('broadcast', 'Sent ' + name, task, { name, value });
     },
     enable: (id, on) => run.enable(id, on),
