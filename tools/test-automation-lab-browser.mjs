@@ -317,7 +317,7 @@ try {
   for(const [width,height] of sizes)await runCase('viewport-'+width+'x'+height,{width,height},page=>sweep(page,width,height,width<1024));
   await runCase('mobile-workbench',{width:390,height:750},mobileWorkbench);
   await runCase('global-variables',{width:390,height:750},globalVariableJourney);
-  await runCase('compact-workbench',{width:390,height:750},compactWorkbench);
+  await runCase('compact-workbench',{width:390,height:750},page=>compactWorkbench(page,capture));
   await runCase('first-project',{width:390,height:844},page=>projectJourney(page,capture));
   await runCase('build-programs',{width:1280,height:800},page=>buildPrograms(page,capture));
   await runCase('debug-and-examples',{width:768,height:1024},page=>debugAndExamples(page,capture));
