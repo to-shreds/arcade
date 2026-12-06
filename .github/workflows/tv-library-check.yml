@@ -22,6 +22,14 @@ jobs:
       - name: Test real browser storage and UI
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          export ARCADE_CHROMIUM="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$ARCADE_CHROMIUM" ]; then npx playwright install chromium; fi
           node tools/test-retro-library-browser.mjs
           node tools/test-tv-favorite-browser.mjs
+      - name: Probe live Worker pairing without credentials or writes
+        continue-on-error: true
+        run: |
+          code=$(curl -sS --max-time 8 -o /tmp/pair-response -w '%{http_code}' -H 'Origin: https://to-shreds.github.io' -H 'Content-Type: application/json' --data '{"secret":"invalid"}' 'https://r2-webdav.jonathanjablon.workers.dev/__arcade_library/v1/pair-claim')
+          printf 'Pairing malformed-proof response: %s\n' "$code"
+          test "$code" = 400
+          grep -q 'Invalid pairing proof' /tmp/pair-response
