@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab.7",
-  "generatedAt": "2026-12-06T00:25:00.000Z",
+  "version": "2.15.0-seamless-ai-fallback.1",
+  "generatedAt": "2026-12-06T00:42:02.440Z",
   "fileCount": 659,
-  "totalBytes": 37449851,
+  "totalBytes": 37449703,
   "files": [
     {
       "path": "adventure/game.json",
@@ -32,13 +32,13 @@
     },
     {
       "path": "arcade-ai-client.js",
-      "bytes": 8430,
-      "sha256": "5aa404f5bff6d8636c3a17e3328df3adab72fa64899ace77bc165fffd946bc49"
+      "bytes": 8323,
+      "sha256": "4251657a5fb6198abbd4b46af9588cbb0d20f6819fa157498c274a78670357fc"
     },
     {
       "path": "arcade-ai.js",
-      "bytes": 8594,
-      "sha256": "378e0b3041c2770c94ab18c1b0dd3a61bd9e1fdca8dcb3bfff86234a06aaf47b"
+      "bytes": 8589,
+      "sha256": "9e35ae6e52717eecbea4f98f381b00cac37ad1deb2d1ddebb7843fbbe0e0120a"
     },
     {
       "path": "arcade-save.js",
@@ -472,8 +472,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 118183,
-      "sha256": "42c1d86a8cdde87e0489c884e444b4631db42d9a904033d09addba50cb525818"
+      "bytes": 118377,
+      "sha256": "22d5c339713af01d26b863c68cc5f01cdf24d768b6a4e4877cbeaa420ef36526"
     },
     {
       "path": "checkers/game.json",
@@ -862,8 +862,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 146432,
-      "sha256": "5a838d5e73584021d641793c6b00453ad87bfdfa6e7dc9467411f51a2f06db27"
+      "bytes": 146427,
+      "sha256": "95a37cdc4595436ca58c2469b193a8d08a883252886dfef1fcfe49888d51401a"
     },
     {
       "path": "memory/online-model.js",
@@ -2547,8 +2547,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 80890,
-      "sha256": "15b9a5ecd9b2628187f5113c24194ee4499473f0871c90852d01b0b09ed47a94"
+      "bytes": 80683,
+      "sha256": "b80c1f0098daf80c20b8e8461c05c150596a1f0bb2d35500b4a24fba036fbb35"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2587,8 +2587,8 @@
     },
     {
       "path": "retro/index.html",
-      "bytes": 18769,
-      "sha256": "b90d08aa00eb6822687e682fd575ca815f48b7f68ef0678996833e454b1e985f"
+      "bytes": 18753,
+      "sha256": "b6001ce9285ae0823b7bd37e271902e16e9b851a1116c4fd983db3f0c2f041ba"
     },
     {
       "path": "retro/library-view.mjs",
@@ -2897,8 +2897,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 34744,
-      "sha256": "6fd81c51eb85ae3b5881833db7bb01acd85eba2167b007d3a60ce422eb27475c"
+      "bytes": 34742,
+      "sha256": "1a3a7e16e6b0c4c7a59af16c3c1dfb34c2b8b24ddc0e7668fa439c39e45e8ee3"
     },
     {
       "path": "tanks/battle-view.css",

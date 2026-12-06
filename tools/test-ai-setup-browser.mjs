@@ -14,13 +14,16 @@ const memory = {
 let proposals = 0;
 let mock = memory;
 let serviceUnavailable = false;
+let holdReply = null;
 const requests = [];
 await page.route('https://jon-apps-ai.vercel.app/api/arcade-setup', async route => {
   proposals++;
   requests.push(route.request().postDataJSON());
+  assert.equal(requests.at(-1).routingVersion,2,'Fallback-consented client contract');
+  if(holdReply)await holdReply;
   assert.equal(route.request().headers().authorization,undefined,'No client credential is sent');
   if(serviceUnavailable){await route.fulfill({status:429,json:{error:'Free game setup has reached its request limit. Use the regular settings or try later.'}});return;}
-  await route.fulfill({json:{provider:'Browser fixture',result:mock}});
+  await route.fulfill({json:{provider:'1min.AI',result:mock,usage:{total_tokens:999}}});
 });
 const read = () => page.evaluate(() => window.MemoryGame.autosave.capture());
 async function generate(instruction) {
@@ -54,7 +57,16 @@ try {
   await page.getByRole('status').filter({hasText:'request limit'}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Start this game'}).isEnabled(),false);
   serviceUnavailable=false;
+  let release;holdReply=new Promise(resolve=>release=resolve);
+  const before=proposals;
   await generate(request);
+  await page.getByRole('status').filter({hasText:'Preparing settings'}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Generate',exact:true}).isEnabled(),false);
+  assert.equal(await page.getByRole('button',{name:'Start this game'}).isEnabled(),false);
+  release();holdReply=null;
+  await page.getByRole('status').filter({hasText:'Review the proposal'}).waitFor();
+  assert.doesNotMatch(await page.locator('#personal-ai-dialog [role=status]').textContent(),/1min|OpenRouter|tokens|fallback/i);
+  assert.equal(proposals,before+1,'One browser request for server fallback');
   await page.getByRole('button',{name:'Start this game'}).click();
   assert.equal(requests[0].instruction,request);
   let state = await read();

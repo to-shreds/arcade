@@ -206,13 +206,12 @@ async function requestRecommendations(event){
  if(!window.PersonalAI?.request)throw Error('The shared AI client is unavailable. Update the Arcade.');
  const generation=++recommendGeneration,controller=new AbortController();recommendAbort=controller;
  $('recommendSubmit').disabled=true;$('recommendResults').replaceChildren();
- status('Finding games with OpenRouter Free…',false,'recommendStatus');
+ status('Finding games…',false,'recommendStatus');
  try{
   const data=await window.PersonalAI.request({task:'arcade-recommendations',instruction:prompt,context:catalog.context,consent:true,signal:controller.signal});
   if(generation!==recommendGeneration||$('recommendationsOverlay').hidden||!internetAllowed())return;
-  const result=resolveRecommendations(data.result,catalog),provider=data.provider==='OpenRouter'?'OpenRouter Free':'AI';
-  const count=Number.isFinite(data.usage?.total_tokens)?' · '+data.usage.total_tokens+' tokens':'';
-  status(provider+count+' · '+(result.recommendations.length?result.recommendations.length+' recommendations':'No suitable matches'),false,'recommendStatus');
+  const result=resolveRecommendations(data.result,catalog);
+  status(result.recommendations.length?result.recommendations.length+' recommendations':'No suitable matches',false,'recommendStatus');
   const list=$('recommendResults');if(result.summary)list.append(el('p',result.summary,{class:'muted'}));
   for(const rec of result.recommendations){
    const button=el('button',null,{type:'button',class:'recommend-result','aria-label':'Open '+rec.row.title});

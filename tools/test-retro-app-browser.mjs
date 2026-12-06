@@ -223,10 +223,10 @@ try{
       calls++;
       assert.equal(route.request().headers().authorization,undefined);
       const body=route.request().postDataJSON(),source=JSON.parse(body.context);
-      assert.equal(body.task,'arcade-recommendations');assert.equal(body.consent,true);assert.equal(source.console,'Nintendo');assert.equal(source.entries.length,1047);
+      assert.equal(body.task,'arcade-recommendations');assert.equal(body.consent,true);assert.equal(body.routingVersion,2);assert.equal(source.console,'Nintendo');assert.equal(source.entries.length,1047);
       assert.ok(!body.context.includes('ROMS/'));assert.ok(!body.context.includes('fixture-r2-key'));
       if(unavailable)return route.fulfill({status:502,headers:cors,contentType:'application/json',body:JSON.stringify({error:'Free AI temporarily unavailable.'})});
-      return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({provider:'OpenRouter',result:{summary:'Try this title',recommendations:[{id:1,reason:'Fixture recommendation'}]},usage:{total_tokens:22}})});
+      return route.fulfill({status:200,headers:cors,contentType:'application/json',body:JSON.stringify({provider:'1min.AI',result:{summary:'Try this title',recommendations:[{id:1,reason:'Fixture recommendation'}]},usage:{total_tokens:22}})});
     });
     const page=await context.newPage();page.on('pageerror',error=>errors.push('large private list: '+error.message));
     await page.goto(fixture.base+'/retro/');
@@ -245,7 +245,7 @@ try{
     await page.locator('#recommendConsent').check();await page.locator('#recommendSubmit').click();
     await page.waitForFunction(()=>document.querySelector('#recommendStatus').textContent.includes('temporarily unavailable'));assert.equal(await page.locator('#recommendResults .recommend-result').count(),0);
     unavailable=false;await page.locator('#recommendConsent').check();await page.locator('#recommendSubmit').click();
-    await page.waitForFunction(()=>document.querySelector('#recommendResults .recommend-result'));assert.match(await page.locator('#recommendStatus').textContent(),/OpenRouter Free/);
+    await page.waitForFunction(()=>document.querySelector('#recommendResults .recommend-result'));assert.equal(await page.locator('#recommendStatus').textContent(),'1 recommendations');
     assert.equal(calls,2);assert.equal(await page.locator('#recommendResults strong').textContent(),'NES Game 1');
     await page.locator('[data-close="recommendationsOverlay"]').click();assert.equal(await page.locator('#recommendToken').count(),0);
     await page.locator('#gameGrid .game-card').click();await page.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='NES Game 1047');await page.locator('#startGame').click();
