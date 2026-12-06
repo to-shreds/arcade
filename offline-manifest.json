@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab-compact.2",
-  "generatedAt": "2026-12-06T01:03:00.000Z",
-  "fileCount": 660,
-  "totalBytes": 37465628,
+  "version": "2.15.0-automation-lab-learning.1",
+  "generatedAt": "2026-12-06T01:36:00.000Z",
+  "fileCount": 664,
+  "totalBytes": 37498415,
   "files": [
     {
       "path": "adventure/game.json",
@@ -192,8 +192,8 @@
     },
     {
       "path": "automation-lab/core/interpreter.mjs",
-      "bytes": 7138,
-      "sha256": "0bd508bcff9ac1f6f84d599806e7aefe822995d3a98efad068028b42280f394c"
+      "bytes": 7156,
+      "sha256": "274daafe684875603250f400b20c556d03f51db21ab4c1157fe3267113f47446"
     },
     {
       "path": "automation-lab/core/model.mjs",
@@ -212,13 +212,18 @@
     },
     {
       "path": "automation-lab/core/runtime.mjs",
-      "bytes": 14683,
-      "sha256": "9eec5929865bb0a152910d81c91fa003a2a3bd8e71fd9a66018302da7b01720f"
+      "bytes": 15436,
+      "sha256": "9c5c7a8f8a0f64fb7fae82b6bd0e3779d4b68d73a28c4b15225da4809377c9b4"
     },
     {
       "path": "automation-lab/core/scheduler.mjs",
       "bytes": 1900,
       "sha256": "04a12697948820481d5381a31792e828b998b2b22cce3c0daacbad1c698f7638"
+    },
+    {
+      "path": "automation-lab/core/timeline.mjs",
+      "bytes": 3391,
+      "sha256": "de1802b35dcf271d4a31733d884661c3947878bfd36fb5dd64d994a75c8cf765"
     },
     {
       "path": "automation-lab/core/values.mjs",
@@ -237,13 +242,13 @@
     },
     {
       "path": "automation-lab/index.html",
-      "bytes": 981,
-      "sha256": "efa8fedc1cc90869ee061c35e5b2f583dce697306f52877cdbcd5c02ca5ee799"
+      "bytes": 1027,
+      "sha256": "72400056f1525c0e1e458d3fd73a8b4827d1092586136084425eda312d190dd2"
     },
     {
       "path": "automation-lab/README.md",
-      "bytes": 4341,
-      "sha256": "a57deafdc8f97941107cd21e2ae97e4f9d22fe87de68adf4baf3a2eb80a32c15"
+      "bytes": 5911,
+      "sha256": "13061c55b25162aef104dfa9b090d438161f5037e72d51b26c0e497e8e6e5bfc"
     },
     {
       "path": "automation-lab/storage.mjs",
@@ -262,8 +267,8 @@
     },
     {
       "path": "automation-lab/ui/block-dialogs.mjs",
-      "bytes": 15434,
-      "sha256": "e4c0f53d602cc5a8de19481927b57dd3c0dc1fe7f2b9772bf2aa1384493d6cbc"
+      "bytes": 13721,
+      "sha256": "3bf190ce53eb5127f3abfe85c78331a6a9a3aa47a09814187d02113e4db625a1"
     },
     {
       "path": "automation-lab/ui/block-draft.mjs",
@@ -307,8 +312,8 @@
     },
     {
       "path": "automation-lab/ui/editor.mjs",
-      "bytes": 13009,
-      "sha256": "98162ff8ddbdf299376f85670241fa7542b6da171a6a95dee587274b65497e28"
+      "bytes": 15727,
+      "sha256": "ef1f397e3ad2895b48003d11a3fd6e69bd072a7e633e24b08d4bab38a9366a40"
     },
     {
       "path": "automation-lab/ui/file-transfer.mjs",
@@ -319,6 +324,16 @@
       "path": "automation-lab/ui/gates.mjs",
       "bytes": 5363,
       "sha256": "e94f265f77a9283a113d5ec1e44931e4b60cc63cdf6f30d8ef038fee851d8b0e"
+    },
+    {
+      "path": "automation-lab/ui/learning.css",
+      "bytes": 7704,
+      "sha256": "95973e30184eb4c85459b0871925ea4f4936fad896b1454216a751e2244e2ace"
+    },
+    {
+      "path": "automation-lab/ui/palette.mjs",
+      "bytes": 2946,
+      "sha256": "c42b971f9d85019c9d9d18b6768fd6961d763344522fa0969f655cb8c767977e"
     },
     {
       "path": "automation-lab/ui/playground.mjs",
@@ -347,13 +362,18 @@
     },
     {
       "path": "automation-lab/ui/studio.mjs",
-      "bytes": 23200,
-      "sha256": "bf44d0c10979cb8f0eea0b5f98d184597ce70ada3f869e3abb36e71d64edc44e"
+      "bytes": 25205,
+      "sha256": "99d1a76eaebab0d9418777b287ac64fa517e363319adca1ea26d7e20ec05c2c5"
+    },
+    {
+      "path": "automation-lab/ui/timeline.mjs",
+      "bytes": 11352,
+      "sha256": "8c425c5b5bedfb49f4d89d7d1d6c376858322296c8db1a28ee173c7c26d99276"
     },
     {
       "path": "automation-lab/ui/value-editor.mjs",
-      "bytes": 21640,
-      "sha256": "99cf4d8077cfd4711f19fd897e177a65f08e61f5137ceca0eab9b2db2cbbe02a"
+      "bytes": 23637,
+      "sha256": "7105c4098a6b3a681c02faa43ca8e71545c08b88861217c4c26dfca27b83b6ed"
     },
     {
       "path": "balloons/game.json",

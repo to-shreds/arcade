@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { chooseValueSource } from './test-automation-lab-learning.mjs';
 import { readFile } from 'node:fs/promises';
 import { blocks } from '../automation-lab/core/registry.mjs';
 import { parseProject } from '../automation-lab/core/model.mjs';
@@ -148,12 +149,12 @@ export async function buildPrograms(page,capture) {
     await form.getByLabel('Amount',{exact:true}).fill('1');
   },inner);
   await addBlock(page,'display',async form=>{
-    await form.getByLabel('Value source',{exact:true}).selectOption('variable');
+    await chooseValueSource(page,form,"Value","variable");
     await form.getByLabel('Value variable',{exact:true}).selectOption({label:'Count'});
   },inner);
   await addBlock(page,'if',async form=>{
-    await form.getByLabel('Condition source',{exact:true}).selectOption('op/ge');
-    await form.getByLabel('First value source',{exact:true}).selectOption('variable');
+    await chooseValueSource(page,form,"Condition","op/ge");
+    await chooseValueSource(page,form,"First value","variable");
     await form.getByLabel('First value variable',{exact:true}).selectOption({label:'Count'});
     await form.getByLabel('Second value',{exact:true}).fill('10');
   });
@@ -360,11 +361,11 @@ export async function keyboardTree(page,capture) {
   await board(page).locator('[data-object-value]').filter({hasText:/^Playground event$/}).waitFor();
   await button(page,'Stop').click();await tab(page,'Workflow');
   await addBlock(page,'if',async edit=>{
-    await edit.getByLabel('Condition source',{exact:true}).selectOption('op/OR');
-    await edit.getByLabel('First input source',{exact:true}).selectOption('op/NOT');
+    await chooseValueSource(page,edit,"Condition","op/OR");
+    await chooseValueSource(page,edit,"First input","op/NOT");
     await edit.getByLabel('Input',{exact:true}).selectOption('false');
     await button(edit,'Add Otherwise if').click();
-    await edit.getByLabel('Otherwise if 1 source',{exact:true}).selectOption('op/ge');
+    await chooseValueSource(page,edit,"Otherwise if 1","op/ge");
     const fields=edit.locator('.ed-branch-list');
     await fields.getByLabel('First value',{exact:true}).fill('3');
     await fields.getByLabel('Second value',{exact:true}).fill('4');
@@ -373,7 +374,7 @@ export async function keyboardTree(page,capture) {
     await capture(page,'nested-expression-phone');
   });
   await button(page,'Add block').click();
-  await modal(page).getByLabel('Block category').selectOption('recent');
+  await modal(page).locator('[data-palette-category="recent"]').click();
   assert(await modal(page).locator('[data-library-block="if"]').isVisible());
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('dialog[open]').count(),0);

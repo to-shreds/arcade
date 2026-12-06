@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { learningJourney, chooseValueSource } from './test-automation-lab-learning.mjs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium, browserLaunchOptions } from './browser-runtime.mjs';
@@ -140,7 +141,7 @@ async function mobileWorkbench(page) {
   await waitBlock.click();
   waitForm=page.getByRole('dialog');
   assert.equal(await waitForm.getByLabel('Seconds',{exact:true}).inputValue(),'%Count');
-  await waitForm.getByLabel('Seconds source',{exact:true}).selectOption('variable');
+  await chooseValueSource(page,waitForm,"Seconds","variable");
   assert.equal(await waitForm.getByLabel('Seconds variable',{exact:true}).locator('option:checked').innerText(),'Count');
   await button(waitForm,'Save block').click();
   await waitBlock.getByText(/Wait %Count seconds/).waitFor();
@@ -318,6 +319,7 @@ try {
   await runCase('mobile-workbench',{width:390,height:750},mobileWorkbench);
   await runCase('global-variables',{width:390,height:750},globalVariableJourney);
   await runCase('compact-workbench',{width:390,height:750},page=>compactWorkbench(page,capture));
+  await runCase('learning-views',{width:390,height:750},page=>learningJourney(page,capture));
   await runCase('first-project',{width:390,height:844},page=>projectJourney(page,capture));
   await runCase('build-programs',{width:1280,height:800},page=>buildPrograms(page,capture));
   await runCase('debug-and-examples',{width:768,height:1024},page=>debugAndExamples(page,capture));
