@@ -25,7 +25,7 @@ async function request({task,instruction,context='',consent=false,signal}){
  const limit=1000;
  if(!instruction.trim()||instruction.length>limit)throw Error('Enter an instruction of 1 to '+limit+' characters.');
  if(context.length>MAX_SOURCE)throw Error('The selected source exceeds 100,000 characters. Select a smaller portion.');
- const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,instruction,context,consent,routingVersion:2}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal});
+ const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,instruction,context,consent,routingVersion:3}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal});
  let data;try{data=await response.json()}catch(_){throw Error('Could not finish that request. Try again.');}
  if(!response.ok)throw Error(typeof data.error==='string'?data.error:'AI request failed ('+response.status+').');
  if(!data||!data.result||typeof data.result!=='object')throw Error('The AI service returned an invalid result.');
@@ -55,7 +55,7 @@ function open(options){
   source.addEventListener('input',update);update();
  }
  const consent=el('input',undefined,{type:'checkbox',id:'personal-ai-consent'});
- const check=el('label',' I approve sending this game setup instruction to OpenRouter or 1min.AI. Do not include private information.',{for:'personal-ai-consent',style:'display:block;margin:10px 0;line-height:1.45;'});
+ const check=el('label',' I approve sending this game setup instruction to OpenRouter, 1min.AI, or OpenAI. Do not include private information.',{for:'personal-ai-consent',style:'display:block;margin:10px 0;line-height:1.45;'});
  check.prepend(consent);dlg.append(check);
  const row=block('div',undefined,{style:'display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;'});
  const generate=el('button','Generate',{type:'button',style:btnStyle+'background:#245f72;'}),apply=el('button',options.applyLabel||'Apply settings',{type:'button',style:btnStyle}),copy=el('button','Copy result',{type:'button',style:btnStyle}),close=el('button','Close',{type:'button',style:btnStyle});
