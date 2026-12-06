@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-native-engine-preview.1",
-  "generatedAt": "2026-12-06T16:00:00.000Z",
+  "version": "2.15.0-native-engine-preview.2",
+  "generatedAt": "2026-12-06T16:25:00.000Z",
   "fileCount": 665,
-  "totalBytes": 37506621,
+  "totalBytes": 37506738,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2572,8 +2572,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 85725,
-      "sha256": "c8cb142e0645860bbbbb21ba371484db319c4e7d035d10dc95e442cb394f9bf3"
+      "bytes": 85842,
+      "sha256": "a1ac054d65e37d81bed75f0ba64fd59a8848d83cf2a21cba56f871da5e68496b"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",

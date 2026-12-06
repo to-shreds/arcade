@@ -43,7 +43,8 @@ function renderEnginePicker(game){
   select.addEventListener('change',()=>{library.setPreference('engine:'+game.id,select.value);renderSelected();});
   const label=el('label','Emulation engine ');label.append(select);box.append(label);
   const mode=selectEngine({mode:engineMode(game),game,connection});
-  const note=mode==='native'?'Native Mupen64Plus-Next • separate local saves':!supportedNativeGame(game)?'This game uses the browser engine.':mode==='unavailable'?'Native unavailable. Install Arcade Native Engine or choose Browser.':'Browser engine • install Arcade Native Engine via APK Shelf for native play.';
+  const nativeReady=selectEngine({mode:'auto',game,connection})==='native';
+  const note=mode==='native'?'Native Mupen64Plus-Next • separate local saves':!supportedNativeGame(game)?'This game uses the browser engine.':mode==='unavailable'?'Native engine unavailable on this device. Choose Browser.':nativeReady?'Browser engine • choose Automatic or Native N64 for native play.':'Browser engine • native playback is unavailable on this device.';
   box.append(el('small',note,{class:'muted'}));
 }
 function renderDefaultEngine(){let box=$('defaultNativeEngine');const connection=nativeBridge();if(!connection){if(box)box.hidden=true;return;}
@@ -284,7 +285,7 @@ async function startGame(forceBrowser=false){
   if(playing){closeMenu();return;}if(!selected||loading||pendingNative)return;
   const game={...selected,core:$('coreSelect').value||selected.core},system=getSystem(game.system),bootLegacy=settings.legacy;
   const mode=engineMode(game),connection=nativeBridge(),engine=selectEngine({mode,game,connection,forceBrowser:forceBrowser===true,room:Boolean(room.room||pendingRoomAction||shellNearby)});
-  if(engine==='unavailable'&&supportedNativeGame(game))throw Error('Native N64 engine unavailable. Install Arcade Native Engine or choose Browser.');
+  if(engine==='unavailable'&&supportedNativeGame(game))throw Error('Native N64 engine unavailable on this device. Choose Browser.');
   const checkBrowser=()=>{const capability=coreCapability(game.system,game.core,{crossOriginIsolated,webgl2:!!document.createElement('canvas').getContext('webgl2')});if(!capability.supported)throw Error(capability.reason);};
   if(engine!=='native')checkBrowser();
   const gen=++loadGeneration,controller=downloadAbort=new AbortController();loading=true;renderSelected();$('libraryScreen').hidden=true;$('playScreen').hidden=false;$('emulatorMount').hidden=false;$('remoteVideo').hidden=true;$('playTitle').textContent=game.title;$('playLoading').hidden=false;presentation.enter();
