@@ -50,7 +50,7 @@ function renderEnginePicker(game){
   const label=el('label','Emulation engine ');label.append(select);box.append(label);
   const mode=selectEngine({mode:engineMode(game),game,connection});
   const nativeReady=selectEngine({mode:'auto',game,connection})==='native';
-  const note=mode==='native'?'Native Mupen64Plus-Next • separate local saves':!supportedNativeGame(game)?'This game uses the browser engine.':mode==='unavailable'?'Native engine unavailable on this device. Choose Browser.':nativeReady?'Browser engine • choose Automatic or Native N64 for native play.':'Browser engine • native playback is unavailable on this device.';
+  const note=mode==='native'?'Native Mupen64Plus-Next (built into APK). Browser core below is for fallback and online rooms only. Native saves are separate.':!supportedNativeGame(game)?'This game uses the browser engine.':mode==='unavailable'?'Native engine unavailable on this device. Choose Browser.':nativeReady?'Browser engine • choose Automatic or Native N64 for native play.':'Browser engine • native playback is unavailable on this device.';
   box.append(el('small',note,{class:'muted'}));
 }
 function renderDefaultEngine(){let box=$('defaultNativeEngine');const connection=nativeBridge();if(!connection){if(box)box.hidden=true;return;}

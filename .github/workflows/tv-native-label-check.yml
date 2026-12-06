@@ -1,0 +1,19 @@
+name: TV native engine labeling verification
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tv-native-label-check.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check retro/app.mjs
+          node --test retro/native-launch.test.mjs retro/storage-upgrade.test.mjs
+          node tools/test-offline-runtime.mjs

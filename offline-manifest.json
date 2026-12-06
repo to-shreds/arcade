@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-family-login.1",
-  "generatedAt": "2026-12-06T17:53:00.000Z",
+  "version": "2.15.0-family-login.2",
+  "generatedAt": "2026-12-06T18:10:00.000Z",
   "fileCount": 670,
-  "totalBytes": 37531887,
+  "totalBytes": 37531973,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2572,8 +2572,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 90820,
-      "sha256": "8650d79d1b7cffe80a272818234d78af9318477c28d30da83de7f11466160bd3"
+      "bytes": 90898,
+      "sha256": "18d378e8e694f4b98aba22c8be996fe05ad53c5eee65d3edb5e18aaa4700f373"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2617,8 +2617,8 @@
     },
     {
       "path": "retro/index.html",
-      "bytes": 18762,
-      "sha256": "753c82b850feb682c0c930b2974874590ed94a52537255b68cc233daa88a179c"
+      "bytes": 18770,
+      "sha256": "aa0dd5fdbb01a30c6b5bdbe8ba7ef245434ca895e19db73fe6148a1e4322e9f8"
     },
     {
       "path": "retro/library-view.mjs",
