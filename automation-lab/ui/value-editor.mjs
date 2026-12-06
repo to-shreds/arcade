@@ -312,7 +312,23 @@ export function expressionField(project, value, expected, label, update, context
           const search=node('input','ed-variable-search');
           search.type='search';search.placeholder='Find a variable';search.setAttribute('aria-label','Find a variable');
           const list=node('div','ed-variable-menu');
-          body.append(search,list);
+          function insertName(name){
+            const following=input.value.slice(end,end+1);
+            const token=quickNotation(name,mode==='text'&&/[A-Za-z0-9_]/.test(following));
+            input.setRangeText(token,start,end,'end');validate();chosen=true;close();input.focus();
+          }
+          const create=action('+ New variable',()=>{
+            const types=mode==='number'?['number']:expected==='any'||expected==='text'?kinds:[expected];
+            variableForm(project,null,types,variable=>{
+              if(project.variables.length>=limits.variables)throw new Error('This project has too many variables.');
+              project.variables.push(variable);
+              // The new declaration belongs to this staged block edit. Saving the block commits both.
+              queueMicrotask(()=>insertName(variable.name));
+            });
+          },'ed-new-variable');
+          create.disabled=project.variables.length>=limits.variables;
+          create.setAttribute('aria-label','New variable');
+          body.append(node('div','ed-variable-picker-tools',search,create),list);
           function paintMenu(){
             list.replaceChildren();
             const filter=search.value.trim().replace(/^%/,'').toLowerCase();
@@ -322,11 +338,9 @@ export function expressionField(project, value, expected, label, update, context
               list.append(node('h3','',group.label));
               for(const v of entries){
                 const label=quickNotation(v.name)+' · '+v.label;
-                const item=action(label,()=>{
-                  const following=input.value.slice(end,end+1);
-                  const token=quickNotation(v.name,mode==='text'&&/[A-Za-z0-9_]/.test(following));
-                  input.setRangeText(token,start,end,'end');validate();chosen=true;close();input.focus();
-                },'ed-variable-choice');
+                const item=action(label,()=>insertName(v.name),'ed-variable-choice');
+                item.setAttribute('aria-label',label);
+                item.replaceChildren(node('span','ed-picker-name',quickNotation(v.name)),node('small','ed-picker-detail',v.label));
                 item.disabled=Boolean(v.disabled);
                 if(v.disabled)item.append(node('small','','Rename this variable or use the visual variable picker.'));
                 list.append(item);

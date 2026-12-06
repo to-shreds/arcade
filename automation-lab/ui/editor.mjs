@@ -152,14 +152,14 @@ export function renderWorkflow(container,api) {
   const selector=choice(project.workflows.map(w=>[w.id,w.name]),flow.id,'Workflow',id=>api.selectWorkflow(id));
   const header=node('div','ed-toolbar',selector);
   if(!api.running){
-    const create=action('+ Workflow',()=>workflowDialog(api,null));create.setAttribute('aria-label','New workflow');
+    const create=action('+ Flow',()=>workflowDialog(api,null));create.setAttribute('aria-label','New workflow');
     const manage=action('Options',()=>workflowOptions(api,flow));manage.setAttribute('aria-label','Workflow options');
     header.append(create,manage);
   }
   const triggerLine=node('div','ed-trigger');
   const prefix=flow.trigger.type==='interval'||flow.trigger.type==='manual'?'':'When ';
   triggerLine.append(node('span','ed-trigger-text',prefix+triggerDescription(flow.trigger,project)));
-  if(!api.running)triggerLine.append(action('Edit trigger',()=>workflowDialog(api,flow)));
+  if(!api.running){const triggerEdit=action('Edit',()=>workflowDialog(api,flow));triggerEdit.setAttribute('aria-label','Edit trigger');triggerLine.append(triggerEdit);}
   const expanded=new Set();
   const reveal=api.ui.revealBlock || (api.running?api.location?.blockId:null);
   if(reveal)try {for(const id of findBlock(project,reveal).ancestors)expanded.add(id);}catch{}

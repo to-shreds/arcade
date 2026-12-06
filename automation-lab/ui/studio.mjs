@@ -19,6 +19,7 @@ function note(error){return error instanceof Error?error.message:String(error);}
 export function openStudio(container,options) {
   const history=new EditHistory(options.project);
   const owner='studio-'+(++nextStudioId),prefs=options.prefs??{}, activity=options.activity;
+  const viewPrefs={layout:prefs.layout==='top'?'top':'side',density:prefs.density==='comfortable'?'comfortable':'compact',fontSize:['small','medium','large'].includes(prefs.fontSize)?prefs.fontSize:'small'};
   const ui={recentBlocks:Array.isArray(prefs.recentBlocks)?[...prefs.recentBlocks]:[]};
   let flowId=history.project.workflows[0].id,tab='workflow',runtime,driver,board,debuggerView;
   let disposed=false,wasArmed=false,checkSerial=0,revision=0,activePrompt='',highlight=null,lastDebugPaint=0,lastFollowed=null,lastStepKey=null,recentSignature=JSON.stringify(ui.recentBlocks);
@@ -117,26 +118,50 @@ export function openStudio(container,options) {
     const tabButton=action(label,()=>selectTab(id),{role:'tab',id:owner+'-tab-'+id,'aria-controls':owner+'-panel-'+id});
     tabButton.addEventListener('keydown',event=>{
       const order=panelNames.map(n=>n.toLowerCase()),index=order.indexOf(id);
-      const next={ArrowLeft:order[(index+3)%4],ArrowRight:order[(index+1)%4],Home:order[0],End:order[3]}[event.key];
+      const next={ArrowLeft:order[(index+3)%4],ArrowUp:order[(index+3)%4],ArrowRight:order[(index+1)%4],ArrowDown:order[(index+1)%4],Home:order[0],End:order[3]}[event.key];
       if(next){event.preventDefault();selectTab(next);tabButtons[next].focus();}
     });
     const panel=el('section',{class:'studio-panel studio-'+id,role:'tabpanel',id:owner+'-panel-'+id,
       'aria-labelledby':tabButton.id,'data-panel':id});
+    tabButton.dataset.shortLabel=({workflow:'Blocks',playground:'Play',variables:'Vars',debugger:'Debug'})[id];
     tabs.append(tabButton);deck.append(panel);panels[id]=panel;tabButtons[id]=tabButton;
   }
   const promptArea=el('section',{class:'studio-prompt','data-prompt':true,hidden:true});
   const problem=el('section',{class:'studio-problem',role:'alert',hidden:true});
-  const commandBar=el('div',{class:'studio-commandbar'},controls,lastStep,tabs);
-  root.append(meta,brief,commandBar,feedback,problem,promptArea,audioCaption,deck);
+  const layoutButton=action('Layout settings',()=>showLayout(),{class:'studio-layout-button'});text(layoutButton,'Layout');
+  const commandBar=el('div',{class:'studio-commandbar'},controls,tabs,layoutButton);
+  const content=el('div',{class:'studio-content'},brief,feedback,problem,promptArea,audioCaption,lastStep,deck);
+  root.append(meta,commandBar,content);
   container.replaceChildren(root);
   const wide=matchMedia('(min-width: 1000px)');
+  function applyLayout(){
+    root.dataset.layout=viewPrefs.layout;
+    document.body.dataset.labDensity=viewPrefs.density;document.body.dataset.labFont=viewPrefs.fontSize;
+    for(const button of Object.values(tabButtons))text(button,viewPrefs.layout==='side'?button.dataset.shortLabel:button.getAttribute('aria-label'));
+    tabs.setAttribute('aria-orientation',viewPrefs.layout==='side'?'vertical':'horizontal');
+    measureCommands();
+  }
+  function showLayout(){
+    dialog('Layout settings',(body,close)=>{
+      const draft={...viewPrefs};
+      function setting(key,label,choices){
+        const input=el('select',{'aria-label':label},...choices.map(([value,name])=>el('option',{value},name)));input.value=draft[key];
+        input.onchange=()=>draft[key]=input.value;
+        body.append(el('label',{class:'studio-field'},el('span',{},label),input));
+      }
+      setting('layout','Controls',[['side','Left rail'],['top','Top toolbar']]);
+      setting('density','Spacing',[['compact','Compact'],['comfortable','Comfortable']]);
+      setting('fontSize','Text size',[['small','Small'],['medium','Medium'],['large','Large']]);
+      body.append(action('Apply layout',()=>{Object.assign(viewPrefs,draft);options.onPrefs?.({...draft});applyLayout();close();},{class:'studio-primary'}));
+    });
+  }
   function measureCommands(){
-    const height=getComputedStyle(commandBar).position==='sticky'?Math.ceil(commandBar.getBoundingClientRect().height):0;
+    const height=viewPrefs.layout==='top'&&getComputedStyle(commandBar).position==='sticky'?Math.ceil(commandBar.getBoundingClientRect().height):0;
     document.documentElement.style.setProperty('--lab-command-height',(height+8)+'px');
   }
   const commandObserver=typeof ResizeObserver==='function'?new ResizeObserver(measureCommands):null;
   commandObserver?.observe(commandBar);
-  measureCommands();
+  applyLayout();
   function api(){
     return {project:history.project,workflowId:flowId,selectWorkflow(id){flowId=id;refreshEditor();},edit,
       ui,running:runtime?.armed??false,location:runtime?.location??null,runtime,refresh:refreshEditor,notify};
@@ -215,8 +240,9 @@ export function openStudio(container,options) {
   }
   function revealOnPhone(node,force=false){
     if(wide.matches)return;
-    const rect=node.getBoundingClientRect(),toolbar=getComputedStyle(commandBar).position==='sticky'?commandBar.getBoundingClientRect().bottom:0;
-    if(force||rect.top<toolbar||rect.bottom>innerHeight){
+    const rect=node.getBoundingClientRect(),toolbar=viewPrefs.layout==='top'&&getComputedStyle(commandBar).position==='sticky'?commandBar.getBoundingClientRect().bottom:0;
+    const outside=rect.top<toolbar+2||rect.top>innerHeight-48;
+    if(outside||(!force&&rect.height<innerHeight-toolbar&&rect.bottom>innerHeight)){
       measureCommands();node.scrollIntoView({block:'start',behavior:'instant'});
     }
   }
@@ -332,7 +358,7 @@ export function openStudio(container,options) {
       document.removeEventListener('keydown',onKey);document.removeEventListener('visibilitychange',onVisibility);
       window.removeEventListener('pagehide',onHide);window.removeEventListener('arcadepause',onPause);
       document.removeEventListener('arcadepause',onPause);wide.removeEventListener('change',onResize);
-      commandObserver?.disconnect();document.documentElement.style.removeProperty('--lab-command-height');root.remove();
+      commandObserver?.disconnect();document.documentElement.style.removeProperty('--lab-command-height');delete document.body.dataset.labDensity;delete document.body.dataset.labFont;root.remove();
     }
   };
 }
