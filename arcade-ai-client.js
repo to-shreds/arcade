@@ -1,4 +1,4 @@
-/* All Arcade AI requests use the dedicated free-only route. No client credentials. */
+/* Arcade AI uses one dedicated route with automatic server-side fallback. No client credentials. */
 (function(root){
 'use strict';
 const ENDPOINT='https://jon-apps-ai.vercel.app/api/arcade-setup';
@@ -25,8 +25,8 @@ async function request({task,instruction,context='',consent=false,signal}){
  const limit=1000;
  if(!instruction.trim()||instruction.length>limit)throw Error('Enter an instruction of 1 to '+limit+' characters.');
  if(context.length>MAX_SOURCE)throw Error('The selected source exceeds 100,000 characters. Select a smaller portion.');
- const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,instruction,context,consent}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal});
- let data;try{data=await response.json()}catch(_){throw Error('The AI service returned an unreadable response.');}
+ const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task,instruction,context,consent,routingVersion:2}),credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer',signal});
+ let data;try{data=await response.json()}catch(_){throw Error('Could not finish that request. Try again.');}
  if(!response.ok)throw Error(typeof data.error==='string'?data.error:'AI request failed ('+response.status+').');
  if(!data||!data.result||typeof data.result!=='object')throw Error('The AI service returned an invalid result.');
  return data;
@@ -55,7 +55,7 @@ function open(options){
   source.addEventListener('input',update);update();
  }
  const consent=el('input',undefined,{type:'checkbox',id:'personal-ai-consent'});
- const check=el('label',' I approve sending this game setup instruction to free AI. Do not include private information.',{for:'personal-ai-consent',style:'display:block;margin:10px 0;line-height:1.45;'});
+ const check=el('label',' I approve sending this game setup instruction to OpenRouter or 1min.AI. Do not include private information.',{for:'personal-ai-consent',style:'display:block;margin:10px 0;line-height:1.45;'});
  check.prepend(consent);dlg.append(check);
  const row=block('div',undefined,{style:'display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;'});
  const generate=el('button','Generate',{type:'button',style:btnStyle+'background:#245f72;'}),apply=el('button',options.applyLabel||'Apply settings',{type:'button',style:btnStyle}),copy=el('button','Copy result',{type:'button',style:btnStyle}),close=el('button','Close',{type:'button',style:btnStyle});
@@ -78,7 +78,7 @@ function open(options){
   let context='';
   try{context=source?source.value:typeof options.context==='function'?String(options.context()||''):String(options.context||'');}
   catch(e){status.textContent=e.message;return;}
-  valid=null;apply.disabled=true;copy.disabled=true;generate.disabled=true;status.textContent='Requesting settings…';output.textContent='';
+  valid=null;apply.disabled=true;copy.disabled=true;generate.disabled=true;status.textContent='Preparing settings…';output.textContent='';
   const seq=++serial,controller=new AbortController();pending=controller;
   try{
    const data=await request({task:options.task,instruction:instruction.value,context,consent:consent.checked,signal:controller.signal});
@@ -86,8 +86,7 @@ function open(options){
    const result=options.validate?options.validate(data.result):data.result;
    if(!result)throw Error('The returned settings were invalid for this app.');
    valid=result;output.textContent=options.format?options.format(result):typeof result.answer==='string'?result.answer:JSON.stringify(result,null,2);
-   const count=Number.isFinite(data.usage?.total_tokens)?' · '+data.usage.total_tokens+' tokens':'';
-   status.textContent='From '+(data.provider||'AI')+count+'. '+(options.apply?'Review the proposal, then apply.':'Result ready.');
+   status.textContent=options.apply?'Review the proposal, then apply.':'Result ready.';
    apply.disabled=!options.apply||(options.canApply&&!options.canApply(result));copy.disabled=false;
   }catch(e){if(seq===serial&&dlg.isConnected)status.textContent=e.name==='AbortError'?'Request cancelled.':e.message||'AI service unavailable.';}
   finally{if(seq===serial){pending=null;generate.disabled=false;}}
