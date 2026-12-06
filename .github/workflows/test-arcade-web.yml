@@ -1,0 +1,177 @@
+name: Test Arcade Web
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arcade-web-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out Arcade
+        uses: actions/checkout@v6
+
+      - name: Use Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: cloudflare/chess-worker/package-lock.json
+
+      - name: Install locked test dependencies
+        working-directory: cloudflare/chess-worker
+        run: npm ci
+
+      - name: Test Worker, authority models, and browser clients
+        working-directory: cloudflare/chess-worker
+        run: npm test
+
+      - name: Test shared multiplayer shell and Nearby transport
+        run: node --test multiplayer/test/*.test.mjs
+
+      - name: Test turn-based game clients
+        run: |
+          node --test sorry/test.cjs checkers/online.test.mjs dots/online.test.mjs
+          node memory/test-online.cjs
+          node memory/online.browser.test.mjs
+          node tic-tac-toe/test-online.cjs
+          node tic-tac-toe/online.browser.test.mjs
+
+      - name: Test Adventure stories and TV client
+        run: node --test adventure/story.test.mjs adventure/save.test.mjs tv/core.test.mjs
+
+      - name: Test Tank Tactics engine and weapon rules
+        run: node --test tanks/*.test.mjs
+
+      - name: Test train, trolley, circuit and offline movie engines
+        run: npm run test:new-games:models
+
+      - name: Test Upwords rules, dictionary, and client recovery
+        run: npm run test:upwords
+
+      - name: Validate packaged Arcade runtime
+        run: |
+          node tools/test-native-keyboard.mjs
+          node tools/test-shell-navigation.mjs
+          node tools/test-android-wrapper.mjs
+          node tools/test-offline-runtime.mjs
+
+      - name: Validate the approved reference collection and search index
+        run: |
+          node tools/build-reference.mjs --check
+          node --test reference/search.test.mjs
+          node tools/test-reference-corpus.mjs
+
+      - name: Install Chromium browser checks
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Check out the Arcade snapshot preceding Automation Lab
+        uses: actions/checkout@v6
+        with:
+          ref: 5a39fae46f5b9a3de67f95d82cf53fc7efe66a78
+          path: .automation-lab-prior
+          persist-credentials: false
+
+      - name: Exercise Automation Lab models, curriculum, editing and offline use
+        env:
+          AUTOMATION_LAB_PREVIOUS_ROOT: .automation-lab-prior
+        run: |
+          npm run test:automation-lab
+          npm run test:automation-lab:browser
+          npm run test:automation-lab:package
+
+      - name: Verify the reference activities and Mouse Lab
+        run: |
+          node tools/test-legacy-android-upgrade.mjs
+          node tools/test-reference-browser.mjs
+          node tools/test-reference-offline-update.mjs
+          node tools/test-mouse-lab-browser.mjs
+          node tools/test-mouse-lab-offline.mjs
+          node tools/test-mouse-compat-browser.mjs
+
+      - name: Verify Arcade exits, clock geometry and young kid Trivia
+        run: npm run test:arcade-fixes
+
+      - name: Verify Typing controls and Face Lab size button
+        run: npm run test:activity-tools
+
+      - name: Verify TV quality, status, caching and source recovery
+        run: node tools/test-tv-startup-browser.mjs
+
+      - name: Verify Train Trouble and Robot Workshop in actual browsers
+        run: npm run test:new-games:browser
+
+      - name: Verify Picnic Heist controls, saves and shared play
+        run: npm run test:bug-heist
+
+      - name: Verify visible Chess history browsing
+        run: npm run test:chess-history
+
+      - name: Verify short-screen menu scrolling
+        run: npm run test:short-menus
+
+      - name: Stress every enabled activity and its saves
+        run: npm run test:project-stress
+
+      - name: Exercise desktop and mobile browsers against actual rooms
+        run: npm run test:browser
+
+      - name: Verify multiplayer menus in all shared activities
+        run: npm run test:menus
+
+      - name: Verify Tank Tactics local saves and competitive rooms
+        run: npm run test:tanks:browser
+
+      - name: Verify Upwords saves, private racks, and competitive rooms
+        run: npm run test:upwords:browser
+
+      - name: Retain browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-browser-checks
+          path: test-results/
+          retention-days: 7
+
+  nearby:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out Arcade
+        uses: actions/checkout@v6
+
+      - name: Use Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install Chromium browser checks
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Verify local WebRTC without Internet signaling
+        run: npm run test:nearby-browser
+
+      - name: Retain Nearby browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nearby-browser-checks
+          path: test-results/nearby-browser/
+          retention-days: 7

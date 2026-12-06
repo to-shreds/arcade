@@ -1,0 +1,1559 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "title": "Make 10",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 10,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 4,
+      "categories": [
+        "math",
+        "puzzle"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "make-10",
+      "launchPath": "make-10/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Balloons",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 20,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "arcade",
+        "reaction"
+      ],
+      "tags": [
+        "touch",
+        "quick",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "balloons",
+      "launchPath": "balloons/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Backyard Baseball",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 25,
+      "enabled": false,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "sports",
+        "arcade"
+      ],
+      "tags": [
+        "timing",
+        "touch",
+        "quick"
+      ],
+      "orientation": "any",
+      "folder": "baseball",
+      "launchPath": "baseball/index.html"
+    },
+    {
+      "title": "Blackjack",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 30,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 3,
+      "categories": [
+        "strategy",
+        "board"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "blackjack",
+      "launchPath": "blackjack/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Checkers",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 40,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "strategy",
+        "board"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "checkers",
+      "launchPath": "checkers/index.html",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 2
+    },
+    {
+      "title": "Chess",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 50,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "strategy",
+        "board"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "same-device",
+        "online",
+        "cpu",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "chess",
+      "launchPath": "chess/index.html",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 2
+    },
+    {
+      "title": "Arcade Chat",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 55,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 32,
+      "categories": [
+        "social",
+        "creative"
+      ],
+      "tags": [
+        "online",
+        "chat",
+        "keyboard",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "chat-room",
+      "launchPath": "chat-room/index.html",
+      "onlineMode": "chat",
+      "onlinePlayersMax": 32
+    },
+    {
+      "title": "Time",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 60,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "educational"
+      ],
+      "tags": [
+        "touch",
+        "calm",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "time",
+      "launchPath": "time/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Dots",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 70,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 2,
+      "playersMax": 4,
+      "categories": [
+        "strategy",
+        "board"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "dots",
+      "launchPath": "dots/index.html",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 4
+    },
+    {
+      "title": "Hangman",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 80,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "word",
+        "puzzle"
+      ],
+      "tags": [
+        "keyboard",
+        "turn-based",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "hangman",
+      "launchPath": "hangman/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Solitaire Parlor",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 82,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "cards",
+        "puzzle",
+        "strategy"
+      ],
+      "tags": [
+        "touch",
+        "klondike",
+        "spider",
+        "freecell",
+        "pyramid",
+        "autosave",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "solitaire",
+      "launchPath": "solitaire/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Guess Who",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 85,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 2,
+      "playersMax": 2,
+      "categories": [
+        "board",
+        "strategy",
+        "social"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "guess-who",
+      "launchPath": "guess-who/index.html",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 2
+    },
+    {
+      "title": "Tank Tactics",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 87,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "action",
+        "strategy"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "online",
+        "nearby",
+        "cpu",
+        "tanks"
+      ],
+      "orientation": "any",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 2,
+      "folder": "tanks",
+      "launchPath": "tanks/index.html"
+    },
+    {
+      "title": "Upwords",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 88,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "word",
+        "strategy"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "online",
+        "nearby",
+        "cpu",
+        "upwords",
+        "stacking"
+      ],
+      "orientation": "any",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 2,
+      "folder": "upwords",
+      "launchPath": "upwords/index.html"
+    },
+    {
+      "title": "Insultinator",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 90,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "word",
+        "creative"
+      ],
+      "tags": [
+        "keyboard",
+        "speech",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "insultinator",
+      "launchPath": "insultinator/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Build My Joke",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 95,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "creative",
+        "word"
+      ],
+      "tags": [
+        "silly",
+        "speech",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "build-my-joke",
+      "launchPath": "build-my-joke/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Emoji Jigsaw",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 100,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "puzzle"
+      ],
+      "tags": [
+        "touch",
+        "calm",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "jigsaw",
+      "launchPath": "jigsaw/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Robot Codebreaker",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 105,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "puzzle",
+        "strategy"
+      ],
+      "tags": [
+        "logic",
+        "symbols",
+        "touch",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "codebreaking",
+      "launchPath": "codebreaking/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Math",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 110,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "math",
+        "educational"
+      ],
+      "tags": [
+        "touch",
+        "quick",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "math",
+      "launchPath": "math/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Picture Spelling",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 115,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "word",
+        "educational"
+      ],
+      "tags": [
+        "keyboard",
+        "picture",
+        "calm",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "spelling",
+      "launchPath": "spelling/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Maze",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 120,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "puzzle"
+      ],
+      "tags": [
+        "touch",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "maze",
+      "launchPath": "maze/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Memory",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 130,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 8,
+      "categories": [
+        "memory",
+        "puzzle"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "memory",
+      "launchPath": "memory/index.html",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 4
+    },
+    {
+      "title": "Minesweeper",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 140,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "puzzle",
+        "strategy"
+      ],
+      "tags": [
+        "touch",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "minesweeper",
+      "launchPath": "minesweeper/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Mini Golf",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 150,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "sports",
+        "puzzle"
+      ],
+      "tags": [
+        "touch",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "mini-golf",
+      "launchPath": "mini-golf/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Orb Slicer",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 160,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "arcade",
+        "reaction"
+      ],
+      "tags": [
+        "touch",
+        "quick",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "orb-slicer",
+      "launchPath": "orb-slicer/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Two Truths & a Lie",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 165,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "trivia",
+        "educational"
+      ],
+      "tags": [
+        "facts",
+        "choices",
+        "quick",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "two-truths",
+      "launchPath": "two-truths/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Paint Lab",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 170,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "creative"
+      ],
+      "tags": [
+        "touch",
+        "calm",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "paint-lab",
+      "launchPath": "paint-lab/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Patterns",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 180,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "puzzle",
+        "educational"
+      ],
+      "tags": [
+        "touch",
+        "calm",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "patterns",
+      "launchPath": "patterns/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Bounce Boxes",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 190,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "arcade",
+        "strategy"
+      ],
+      "tags": [
+        "touch",
+        "quick",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "bounce-boxes",
+      "launchPath": "bounce-boxes/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Shuffleboard",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 200,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 4,
+      "categories": [
+        "sports",
+        "strategy"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "landscape",
+      "folder": "shuffleboard",
+      "launchPath": "shuffleboard/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Simon Says",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 210,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "memory",
+        "reaction"
+      ],
+      "tags": [
+        "touch",
+        "quick",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "simon",
+      "launchPath": "simon/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Regex Lab",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 214,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "learning",
+        "puzzle",
+        "word"
+      ],
+      "tags": [
+        "regex",
+        "coding",
+        "patterns",
+        "procedural",
+        "touch",
+        "autosave",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "regex-lab",
+      "launchPath": "regex-lab/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Automation Lab",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 215,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "learning",
+        "puzzle"
+      ],
+      "tags": [
+        "coding",
+        "automation",
+        "logic",
+        "programming",
+        "touch",
+        "offline",
+        "autosave"
+      ],
+      "orientation": "any",
+      "folder": "automation-lab",
+      "launchPath": "automation-lab/index.html"
+    },
+    {
+      "title": "Tic Tac Toe",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 220,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "strategy",
+        "board"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "tic-tac-toe",
+      "launchPath": "tic-tac-toe/index.html",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 2
+    },
+    {
+      "title": "Trail",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 230,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "creative"
+      ],
+      "tags": [
+        "touch",
+        "calm",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "trail",
+      "launchPath": "trail/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Trivia",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 240,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 4,
+      "categories": [
+        "educational",
+        "word"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "trivia",
+      "launchPath": "trivia/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Typing",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 250,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "educational"
+      ],
+      "tags": [
+        "keyboard",
+        "calm",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "typing",
+      "launchPath": "typing/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Contraption Maker",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 260,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "creative",
+        "educational"
+      ],
+      "tags": [
+        "touch",
+        "calm",
+        "online",
+        "nearby"
+      ],
+      "orientation": "landscape",
+      "folder": "contraption-maker",
+      "launchPath": "contraption-maker/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Mad Libs",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 270,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "word",
+        "creative",
+        "educational"
+      ],
+      "tags": [
+        "keyboard",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "mad-libs",
+      "launchPath": "mad-libs/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Logan and Jenkins",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 272,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "word",
+        "creative",
+        "family"
+      ],
+      "tags": [
+        "reading",
+        "story",
+        "offline"
+      ],
+      "orientation": "any",
+      "folder": "adventure",
+      "launchPath": "adventure/index.html"
+    },
+    {
+      "title": "Silly Face Lab",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 280,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "creative"
+      ],
+      "tags": [
+        "touch",
+        "calm",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "silly-face-lab",
+      "launchPath": "silly-face-lab/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "TV",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 282,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "media",
+        "family"
+      ],
+      "tags": [
+        "shows",
+        "movies",
+        "torbox",
+        "internet-required"
+      ],
+      "orientation": "any",
+      "folder": "tv",
+      "launchPath": "tv/index.html"
+    },
+    {
+      "title": "Sorry! Fire & Ice",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 290,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 2,
+      "playersMax": 4,
+      "categories": [
+        "strategy",
+        "board"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "same-device",
+        "online",
+        "cross-device",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "sorry",
+      "launchPath": "sorry/index.html",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 4
+    },
+    {
+      "title": "Bug Squish",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 300,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "arcade",
+        "reaction"
+      ],
+      "tags": [
+        "touch",
+        "quick",
+        "cooperative",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "landscape",
+      "folder": "bug-squish",
+      "launchPath": "bug-squish/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Firefighter Frenzy",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 310,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "arcade",
+        "reaction"
+      ],
+      "tags": [
+        "touch",
+        "cooperative",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "landscape",
+      "folder": "firefighter-frenzy",
+      "launchPath": "firefighter-frenzy/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Monster Dentist",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 320,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "creative",
+        "reaction"
+      ],
+      "tags": [
+        "touch",
+        "cooperative",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "landscape",
+      "folder": "monster-dentist",
+      "launchPath": "monster-dentist/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Music Maker",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 330,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "music",
+        "creative"
+      ],
+      "tags": [
+        "touch",
+        "multitouch",
+        "voice",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "music-maker",
+      "launchPath": "music-maker/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Neon Bowling",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 340,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 4,
+      "categories": [
+        "sports",
+        "arcade"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "folder": "bowling",
+      "launchPath": "bowling/index.html",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8
+    },
+    {
+      "title": "Monopoly",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 350,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 2,
+      "playersMax": 6,
+      "categories": [
+        "strategy",
+        "board"
+      ],
+      "tags": [
+        "touch",
+        "turn-based",
+        "same-device",
+        "online",
+        "saveable",
+        "nearby"
+      ],
+      "orientation": "landscape",
+      "folder": "monopoly",
+      "launchPath": "monopoly/index.html",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 6
+    },
+    {
+      "title": "Train Trouble",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 310,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "arcade",
+        "puzzle"
+      ],
+      "tags": [
+        "touch",
+        "trains",
+        "logic",
+        "choices",
+        "same-device",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8,
+      "folder": "train-trouble",
+      "launchPath": "train-trouble/index.html"
+    },
+    {
+      "title": "Robot Workshop",
+      "entry": "index.html",
+      "icon": "icon.png",
+      "order": 301,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 2,
+      "categories": [
+        "puzzle",
+        "learning"
+      ],
+      "tags": [
+        "logic",
+        "circuits",
+        "touch",
+        "cooperative",
+        "online",
+        "nearby"
+      ],
+      "orientation": "any",
+      "onlineMode": "shared",
+      "onlinePlayersMax": 8,
+      "folder": "robot-workshop",
+      "launchPath": "robot-workshop/index.html"
+    },
+    {
+      "title": "Retro Vault",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 500,
+      "enabled": true,
+      "type": "game",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "arcade",
+        "puzzle"
+      ],
+      "tags": [
+        "touch",
+        "keyboard",
+        "gamepad",
+        "offline",
+        "classic"
+      ],
+      "orientation": "any",
+      "folder": "retro-vault",
+      "launchPath": "retro-vault/index.html"
+    },
+    {
+      "title": "Monster Forge",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 285,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "creative"
+      ],
+      "tags": [
+        "touch",
+        "drawing",
+        "monsters",
+        "offline",
+        "saveable"
+      ],
+      "orientation": "any",
+      "folder": "monster-forge",
+      "launchPath": "monster-forge/index.html"
+    },
+    {
+      "title": "Comic Library",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 410,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "reading",
+        "creative"
+      ],
+      "tags": [
+        "touch",
+        "comics",
+        "cbz",
+        "pdf",
+        "offline",
+        "books"
+      ],
+      "orientation": "any",
+      "folder": "comic-reader",
+      "launchPath": "comic-reader/index.html"
+    },
+    {
+      "title": "Mouse Lab",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 415,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "learning",
+        "reaction"
+      ],
+      "tags": [
+        "mouse",
+        "touch",
+        "keyboard",
+        "offline"
+      ],
+      "orientation": "any",
+      "folder": "mouse-lab",
+      "launchPath": "mouse-lab/index.html"
+    },
+    {
+      "title": "Encyclopedia",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 420,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "reading",
+        "learning"
+      ],
+      "tags": [
+        "reference",
+        "science",
+        "history",
+        "offline",
+        "mouse",
+        "touch"
+      ],
+      "orientation": "any",
+      "folder": "encyclopedia",
+      "launchPath": "encyclopedia/index.html"
+    },
+    {
+      "title": "Dictionary",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 421,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": false,
+      "playersMin": 1,
+      "playersMax": 1,
+      "categories": [
+        "reading",
+        "learning"
+      ],
+      "tags": [
+        "reference",
+        "words",
+        "spelling",
+        "offline",
+        "mouse",
+        "touch"
+      ],
+      "orientation": "any",
+      "folder": "dictionary",
+      "launchPath": "dictionary/index.html"
+    },
+    {
+      "title": "Emulator City!",
+      "entry": "index.html",
+      "icon": "icon.svg",
+      "order": 430,
+      "enabled": true,
+      "type": "activity",
+      "multiplayer": true,
+      "playersMin": 1,
+      "playersMax": 4,
+      "categories": [
+        "arcade",
+        "retro"
+      ],
+      "tags": [
+        "touch",
+        "controllers",
+        "emulator",
+        "N64",
+        "ROMs",
+        "private-rooms",
+        "online"
+      ],
+      "orientation": "any",
+      "onlineMode": "competitive",
+      "onlinePlayersMax": 4,
+      "folder": "retro",
+      "launchPath": "retro/index.html"
+    }
+  ],
+  "categories": [
+    "arcade",
+    "board",
+    "cards",
+    "creative",
+    "educational",
+    "family",
+    "learning",
+    "math",
+    "media",
+    "memory",
+    "music",
+    "puzzle",
+    "reaction",
+    "retro",
+    "social",
+    "sports",
+    "strategy",
+    "trivia",
+    "word"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Maze",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "order": 120,
+  "enabled": true,
+  "type": "game",
+  "multiplayer": false,
+  "playersMin": 1,
+  "playersMax": 1,
+  "categories": [
+    "puzzle"
+  ],
+  "tags": [
+    "touch",
+    "online",
+    "nearby"
+  ],
+  "orientation": "any",
+  "onlineMode": "shared",
+  "onlinePlayersMax": 8
+}

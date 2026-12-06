@@ -1,0 +1,204 @@
+/* Keep the Arcade palette, but give the battlefield priority in wide view. */
+.arcade-top{grid-template-columns:auto minmax(0,1fr) auto}
+#landscape{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}
+#landscape svg{width:17px;height:17px;flex:none}
+#landscape[aria-pressed=true]{border-color:var(--arcade-cyan);color:var(--arcade-cyan)}
+#viewNotice{position:fixed;z-index:105;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:88vw;background:#102842;border:1px solid var(--arcade-cyan);border-radius:12px;padding:12px 16px;box-shadow:0 8px 36px #0009;font-size:13px;text-align:center;pointer-events:none}
+.weapon-card svg{width:56px;height:56px}
+.weapon-stats{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.weapon-stats span{font:700 10px/1.4 system-ui;color:#d5eaff;background:#20314b;border-radius:4px;padding:2px 5px}
+.weapon-card.selected{box-shadow:inset 3px 0 var(--weapon-color)}
+.tanks-wide .arcade-app{width:100%;max-width:none}
+@media(max-width:540px){.arcade-top{gap:6px}.arcade-title{font-size:clamp(17px,5.1vw,25px)}#landscape{padding:5px 9px}#landscape span{display:none}.arcade-actions{gap:3px}}
+@media(orientation:landscape) and (max-height:600px){
+ .arcade-app{padding:5px max(9px,env(safe-area-inset-right)) 5px max(9px,env(safe-area-inset-left));gap:4px}
+ .arcade-top{min-height:29px}.arcade-title{font-size:21px}.arcade-top .arcade-btn{min-height:29px;padding:4px 8px}
+ #controls{padding:7px 9px;grid-template-columns:minmax(130px,1.3fr) minmax(88px,1fr) minmax(88px,1fr) minmax(155px,.85fr) 72px;gap:10px}
+ #weaponIcon svg{width:38px;height:38px}#weapon{height:48px}#fire{height:48px}
+ #moveControl{grid-template-columns:minmax(0,1fr) 65px}#moveAmount{font-size:9px}
+ #arena{min-height:90px;flex:1}#roomBar{min-height:25px}#roomBar .arcade-btn{min-height:25px;padding:3px 7px}
+ .tanks-wide .score-card{padding:3px 9px}.tanks-wide .score-card svg{height:21px}.tanks-wide .score-value{font-size:23px}
+ .tanks-wide #statusBar{min-height:23px;padding:3px 9px}
+ .tanks-wide .match-meta{line-height:1.1}.tanks-wide .match-meta br,.tanks-wide #terrainLabel{display:none}
+ .modal{width:min(850px,96vw);max-height:94dvh}.weapon-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(orientation:portrait){.tanks-wide #arena{flex:1;aspect-ratio:auto;min-height:160px}.tanks-wide #battlefield{object-fit:contain}}
+@media(max-width:740px) and (orientation:landscape) and (max-height:600px){
+ #controls{grid-template-columns:minmax(94px,1.2fr) minmax(72px,.8fr) minmax(72px,.8fr) 156px 54px;gap:6px}
+ .control-head{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){#landscape,.weapon-card{transition:none}}
+
+/* 2.13.1 Battlefield HUD: every panel floats over a single uninterrupted
+ * stage. The Canvas is always proportionally fitted and never cropped on X. */
+.arcade-app{
+  position:relative;display:block;isolation:isolate;
+  width:100%;max-width:none;height:100dvh;min-height:0;overflow:hidden;
+  padding:0;margin:0;
+}
+#arena{
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;max-height:none;
+  overflow:hidden;border:0;border-radius:0;display:block;
+  background:
+    radial-gradient(ellipse at 50% 25%,rgba(66,130,166,.19),transparent 65%),
+    linear-gradient(180deg,#071426 0%,#173450 43%,#35483c 75%,#19312d 100%);
+}
+#battlefield{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  flex:none;display:block;max-width:none;max-height:none;object-fit:fill;
+  box-shadow:0 0 0 1px #a8c9c620,0 0 32px #020b1529;
+  touch-action:none;
+}
+.arcade-top{
+  position:absolute;z-index:12;
+  top:max(5px,env(safe-area-inset-top));left:max(7px,env(safe-area-inset-left));right:max(7px,env(safe-area-inset-right));
+  min-height:38px;padding:3px 8px;gap:6px;
+  background:#091b36aa;border:1px solid #aecbeb38;border-radius:12px;
+  backdrop-filter:blur(8px);box-shadow:0 4px 18px #06102033;
+}
+.arcade-title{font-size:clamp(16px,3vmin,24px)}
+.arcade-top .arcade-btn{min-height:32px;padding:5px 8px;font-size:11px}
+.scores{
+  position:absolute;z-index:11;
+  top:calc(max(5px,env(safe-area-inset-top)) + 47px);
+  left:50%;transform:translateX(-50%);
+  width:min(480px,calc(100% - 18px));gap:7px;
+}
+.score-card{
+  padding:5px 8px;border-radius:10px;min-height:40px;
+  background:#0a1c34c7;backdrop-filter:blur(7px);
+}
+.score-card svg{width:34px;height:23px}
+.score-name{font-size:11px}
+.score-meta{font-size:9px}
+.score-value{font-size:21px}
+.match-meta{font-size:9px;color:#eaf3ff}
+.match-meta strong{font-size:12px}
+#statusBar{
+  position:absolute;z-index:11;
+  top:calc(max(5px,env(safe-area-inset-top)) + 100px);
+  left:50%;transform:translateX(-50%);
+  width:min(360px,calc(100% - 26px));min-height:27px;
+  padding:4px 8px;gap:5px;
+  border:1px solid #aecbeb30;background:#091b36bf;
+  box-shadow:none;backdrop-filter:blur(6px);border-radius:9px;
+}
+#headline{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.battle-note{grid-column:2;min-width:0;display:block;color:#c7d5ec;font-size:10px;line-height:1.25}
+#statusBar{display:grid;grid-template-columns:auto minmax(0,1fr);height:auto}
+.save-warning{color:#ffda99}
+#lobby,#result{overflow:auto}
+.lobby-card,.result-card{max-height:100%;overflow:auto}
+.lobby-exits,.result-exits{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:9px}
+#resultFeedback{color:#ffda99}
+.weapon-entry{min-width:0;border:1px solid var(--arcade-line);border-radius:12px;background:#0c1530}
+.weapon-entry:has(.selected){border-color:var(--weapon-color)}
+.weapon-entry .weapon-card{width:100%;min-width:0;border:0;border-radius:11px;background:transparent;padding:7px 9px;min-height:52px}
+.weapon-entry .weapon-card svg{width:34px;height:34px}
+.weapon-entry .weapon-card small{margin-top:2px}
+.weapon-entry details{padding:0 9px 6px}
+.weapon-entry summary{cursor:pointer;font-size:11px;color:#bce7fb;width:max-content;max-width:100%}
+.weapon-search-feedback{display:flex;align-items:center;gap:8px;min-height:30px;margin:5px 0}
+.weapon-search-feedback button{min-height:28px}
+.move-buttons .arcade-btn{min-width:0;white-space:nowrap;font-size:11px;min-height:36px;padding:4px 5px}
+#moveNote{color:#ffce81}
+#roomBar{
+  position:absolute;z-index:12;
+  top:calc(max(5px,env(safe-area-inset-top)) + 134px);
+  left:50%;transform:translateX(-50%);
+  width:min(480px,calc(100% - 18px));
+  background:#081c36cf;border:1px solid #adc7e242;
+  border-radius:8px;padding:3px 7px;
+}
+#roomBar .arcade-btn{min-height:26px}
+#message{
+  position:absolute;z-index:13;top:calc(max(5px,env(safe-area-inset-top)) + 172px);
+  left:50%;transform:translateX(-50%);
+  width:max-content;max-width:calc(100% - 20px);
+  pointer-events:none;box-shadow:0 4px 14px #050d2070;
+}
+#controls{
+  position:absolute;z-index:12;
+  left:50%;bottom:max(7px,env(safe-area-inset-bottom));
+  transform:translateX(-50%);
+  width:min(1180px,calc(100% - 14px));min-height:0;
+  margin:0;padding:8px 10px;border-radius:15px;gap:7px;
+  background:#08172bd4;border-color:#acc8e65c;
+  box-shadow:0 6px 26px #03091566;backdrop-filter:blur(10px);
+}
+#lobby,#result{position:fixed;inset:0;z-index:35}
+#lobby{background:#030d20e9}
+#result{background:#030d20d9}
+@media(orientation:portrait) and (max-width:600px){
+  #arena{height:100%;aspect-ratio:auto;min-height:0}
+  #battlefield{max-height:none;max-width:none;width:auto;height:auto}
+  #controls{padding:7px 8px}
+}
+@media(orientation:landscape) and (max-height:600px){
+  .arcade-top{min-height:29px;padding:2px 6px}
+  .arcade-title{font-size:16px}
+  .scores{
+    top:calc(max(5px,env(safe-area-inset-top)) + 37px);
+    width:min(385px,calc(100% - 130px));
+    gap:5px
+  }
+  .score-card{min-height:31px;padding:3px 6px}
+  .score-card svg{display:none}
+  .score-meta{display:block;font-size:8px;white-space:nowrap}
+  .score-value{font-size:18px}
+  .match-meta{line-height:1.1}
+  .match-meta br,#terrainLabel{display:none}
+  #statusBar{top:calc(max(5px,env(safe-area-inset-top)) + 73px);width:min(430px,calc(100% - 28px));min-height:20px;padding:2px 7px}
+  #headline,.battle-note{font-size:9px}
+  #roomBar{top:calc(max(5px,env(safe-area-inset-top)) + 74px);min-height:26px}
+  #message{top:calc(max(5px,env(safe-area-inset-top)) + 100px)}
+  #controls{padding:5px 7px;gap:5px;bottom:max(4px,env(safe-area-inset-bottom))}
+  #weapon{height:41px;min-height:41px}
+  #fire{height:41px}
+  #controls>div{min-width:0}
+  #moveControl{display:grid;grid-template-columns:minmax(72px,1fr) 79px;column-gap:4px}
+  #moveControl>.control-head{grid-column:1/-1;line-height:1}
+  #moveAmount{font-size:9px}
+  #moveControl>.precision-slider{grid-column:1;margin:0;min-width:0}
+  #moveControl>.precision-slider .precision-step{flex-basis:25px;width:25px}
+  #moveControl>.move-buttons{grid-column:2;gap:3px;margin:0}
+  #moveControl>.move-buttons button{min-height:35px;padding:3px 2px;font-size:10px}
+  #movesLeft{display:none}
+  #moveControl>#moveNote{display:block;font-size:8px;line-height:1.1}
+  .lobby-card,.result-card{padding:10px 14px}
+  .lobby-members,.lobby-config,.result-tanks{margin:6px 0}
+}
+@media(max-width:540px) and (orientation:portrait){
+  .arcade-title{font-size:16px}
+  .arcade-top{min-height:37px}
+  .score-card{min-height:42px;padding:5px 6px}
+  .score-value{font-size:20px}
+  .score-card svg{display:none}
+  #statusBar{top:calc(max(5px,env(safe-area-inset-top)) + 99px)}
+  #moveControl{grid-template-columns:minmax(0,1fr) minmax(78px,1fr) 104px}
+  #moveControl>.control-head{gap:3px;flex-wrap:wrap;white-space:normal}
+  #moveControl>.move-buttons{width:100%;gap:4px}
+  #moveControl>.move-buttons button{font-size:10px;padding:4px 3px}
+}
+@media(prefers-reduced-motion:reduce){
+  .arcade-top,.score-card,#controls{backdrop-filter:none}
+}
+
+/* Floating point values use the entire screen, not the letterboxed world. */
+#damageFloats{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.damage-number{
+  position:absolute;white-space:nowrap;pointer-events:none;
+  font:900 clamp(18px,3vmin,30px)/1 system-ui,sans-serif;
+  color:#ffe58c;-webkit-text-stroke:1.3px #08182c;
+  text-shadow:0 2px 2px #050e1c,0 0 13px #0009;
+  transform:translate(-50%,-50%);
+  animation:tank-damage-rise 8400ms cubic-bezier(.12,.35,.2,1) forwards
+}
+@keyframes tank-damage-rise{
+  0%{transform:translate(-50%,-50%);opacity:1}
+  74%{opacity:1}
+  100%{transform:translate(-50%,calc(-50% - var(--rise,120px)));opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+  .damage-number.reduced{animation:none!important}
+}

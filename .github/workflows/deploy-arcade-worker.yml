@@ -1,0 +1,95 @@
+name: Deploy Arcade Worker
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/chess-worker/**"
+      - "multiplayer/models/**"
+      - "tanks/engine.js"
+      - "tanks/terrain-rules.js"
+      - "tanks/weapons.js"
+      - "tanks/fun-weapons.js"
+      - "upwords/engine.js"
+      - "upwords/dictionary.js"
+      - ".github/workflows/deploy-arcade-worker.yml"
+      - "tools/setup-retro-relay.mjs"
+      - "tools/test-retro-live.mjs"
+      - "tools/test-retro-live.test.mjs"
+      - "tools/test-retro-sync-live.mjs"
+      - "tools/test-retro-sync-live.test.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: arcade-worker-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out Arcade
+        uses: actions/checkout@v6
+
+      - name: Use Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Test and validate Worker
+        working-directory: cloudflare/chess-worker
+        run: npm ci && npm test
+
+      - name: Verify bounded deployment probe retries
+        run: node --test tools/test-retro-live.test.mjs
+
+      - name: Verify synchronized deployment probe cleanup
+        run: node --test tools/test-retro-sync-live.test.mjs
+
+      - name: Configure optional Retro relay using existing permissions
+        id: retro-relay
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/setup-retro-relay.mjs
+
+      - name: Deploy Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: cloudflare/chess-worker
+          command: deploy
+
+      - name: Verify production Retro room lifecycle
+        run: node tools/test-retro-live.mjs
+
+      - name: Verify production synchronized room lifecycle
+        run: node tools/test-retro-sync-live.mjs
+
+      - name: Install browser for configured relay verification
+        if: steps.retro-relay.outputs.relay_setup == 'installed' || steps.retro-relay.outputs.relay_setup == 'existing'
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Verify actual relayed video and controller delivery
+        if: steps.retro-relay.outputs.relay_setup == 'installed' || steps.retro-relay.outputs.relay_setup == 'existing'
+        env:
+          RETRO_LIVE_BASE: https://arcade-chess.jonathanjablon.workers.dev
+          RETRO_REQUIRE_RELAY: '1'
+        run: node tools/test-retro-rooms-browser.mjs
+
+      - name: Retain live verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: retro-live-worker-verification
+          path: test-results/retro/
+          if-no-files-found: ignore
+          retention-days: 14

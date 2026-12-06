@@ -1,0 +1,24 @@
+{
+  "title": "Arcade Chat",
+  "entry": "index.html",
+  "icon": "icon.png",
+  "order": 55,
+  "enabled": true,
+  "type": "activity",
+  "multiplayer": true,
+  "playersMin": 1,
+  "playersMax": 32,
+  "categories": [
+    "social",
+    "creative"
+  ],
+  "tags": [
+    "online",
+    "chat",
+    "keyboard",
+    "nearby"
+  ],
+  "orientation": "any",
+  "onlineMode": "chat",
+  "onlinePlayersMax": 32
+}

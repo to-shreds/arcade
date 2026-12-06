@@ -1,0 +1,36 @@
+{
+  "name": "family-arcade-web",
+  "version": "2.15.0",
+  "private": true,
+  "scripts": {
+    "test:browser": "npm run test:mad-libs && npm run test:narration && npm run test:family-browser && node tools/test-catalog-browser.mjs && node tools/test-shell-browser.mjs && node tools/test-local-ui-browser.mjs && node tools/test-chat-browser.mjs && node tools/test-shared-adapters.mjs && node tools/test-shared-recovery.mjs && node tools/test-shared-lobby.mjs && node tools/test-online-browser.mjs && node tools/test-shared-simulation.mjs",
+    "test:nearby-browser": "node tools/test-nearby-browser.mjs",
+    "test:family": "npm run test:family-models && npm run test:family-browser",
+    "test:family-models": "node --test adventure/story.test.mjs adventure/save.test.mjs tv/core.test.mjs",
+    "test:family-browser": "node adventure/browser.test.mjs && node adventure/save.browser.test.mjs && node tools/test-family-activities.mjs",
+    "test:mad-libs": "node tools/test-mad-libs-case.mjs && node tools/test-mad-libs.mjs && node tools/test-mad-libs-browser.mjs",
+    "test:narration": "node tools/test-narration-browser.mjs",
+    "test:tanks": "node --test tanks/*.test.mjs",
+    "test:tanks:browser": "node tools/test-tanks-browser.mjs && node tools/test-tanks-polish-browser.mjs && node tools/test-tanks-terrain-browser.mjs && node tools/test-tanks-impact-browser.mjs && node tools/test-tanks-solo-browser.mjs",
+    "test:upwords": "node --test upwords/*.test.mjs",
+    "test:upwords:browser": "node tools/test-upwords-browser.mjs",
+    "test:menus": "node tools/test-multiplayer-menus.mjs",
+    "test:arcade-fixes": "node tools/test-arcade-menu-home.mjs && node tools/test-menu-home-browser.mjs && node tools/test-clock-browser.mjs && node tools/test-trivia-kids-browser.mjs",
+    "test:activity-tools": "node tools/test-typing-tools-browser.mjs && node tools/test-face-size-browser.mjs && node tools/test-ai-setup-browser.mjs",
+    "test:tv": "node --test tv/core.test.mjs && node tools/test-tv-startup-browser.mjs && node tools/test-family-activities.mjs --tv-only",
+    "test:bug-heist": "node --test bug-squish/heist.test.mjs && node tools/test-bug-heist-browser.mjs",
+    "test:project-stress": "node tools/test-activity-save-contract.mjs && node tools/test-project-stress-browser.mjs",
+    "test:chess-history": "node tools/test-chess-history-browser.mjs",
+    "test:short-menus": "node tools/test-short-menu-scroll-browser.mjs",
+    "test:new-games:models": "node --test train-trouble/*.test.mjs robot-workshop/*.test.mjs tools/static-response.test.mjs tools/test-cached-movie-range.mjs",
+    "test:new-games:browser": "node tools/test-robot-workshop-browser.mjs && node tools/test-train-trouble-browser.mjs && node tools/test-new-games-browser.mjs",
+    "test:retro": "node tools/test-retro-library.mjs && node tools/test-retro-input-cheats.mjs && node tools/test-retro-emulator.mjs && node --test retro/rooms.test.mjs retro/netplay.test.mjs",
+    "test:retro:browser": "node tools/test-retro-library-browser.mjs && node tools/test-retro-runtime-browser.mjs && node tools/test-retro-app-browser.mjs && node tools/test-retro-netplay-driver-browser.mjs && node tools/test-retro-emulator.mjs --browser && node tools/test-retro-rooms-browser.mjs",
+    "test:automation-lab": "node --test automation-lab/tests/*.test.mjs",
+    "test:automation-lab:browser": "node tools/test-automation-lab-browser.mjs && node tools/test-automation-lab-storage-browser.mjs && node tools/test-automation-lab-library.mjs",
+    "test:automation-lab:package": "node tools/test-automation-lab-package.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}
