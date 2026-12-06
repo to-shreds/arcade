@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-tv-library.2",
-  "generatedAt": "2026-12-06T17:30:00.000Z",
+  "version": "2.15.0-automation-lab-buttons.1",
+  "generatedAt": "2026-12-06T17:45:00.000Z",
   "fileCount": 670,
-  "totalBytes": 37522080,
+  "totalBytes": 37525320,
   "files": [
     {
       "path": "adventure/game.json",
@@ -157,8 +157,8 @@
     },
     {
       "path": "automation-lab/content/second-events.mjs",
-      "bytes": 5888,
-      "sha256": "36320cc8477ad0a333634706c2f54b35afa75e9949a4d9e3d9fb1a066712ae3e"
+      "bytes": 6213,
+      "sha256": "a38cc556ac6d5ef880843c6ed2d0ddb294c81ebc3cc98260b1997ef6e28a5191"
     },
     {
       "path": "automation-lab/content/second-loops.mjs",
@@ -192,13 +192,13 @@
     },
     {
       "path": "automation-lab/core/interpreter.mjs",
-      "bytes": 7156,
-      "sha256": "274daafe684875603250f400b20c556d03f51db21ab4c1157fe3267113f47446"
+      "bytes": 6765,
+      "sha256": "6fa87956e0285466d265722c56184887f57c61dfbaacb81d4bc8d45db6ed5dbf"
     },
     {
       "path": "automation-lab/core/model.mjs",
-      "bytes": 9513,
-      "sha256": "0fbd31f6418efc45d96698084f3d1dcfd1a93b30008173917aecbb31be9e1a36"
+      "bytes": 10364,
+      "sha256": "411962b982e0d80bfa798b4eb63bb59068c64f1cd1e3778a662cf2e16749d33f"
     },
     {
       "path": "automation-lab/core/playground.mjs",
@@ -207,13 +207,13 @@
     },
     {
       "path": "automation-lab/core/registry.mjs",
-      "bytes": 10138,
-      "sha256": "c7e089deddd7cbac34a8f7cbf1a7b32af796b834dd1e114a02220ff2f3083988"
+      "bytes": 10327,
+      "sha256": "57b679c146893e19734da43bafeb4777172b2217d78e7b9694674134ce5509e0"
     },
     {
       "path": "automation-lab/core/runtime.mjs",
-      "bytes": 15436,
-      "sha256": "9c5c7a8f8a0f64fb7fae82b6bd0e3779d4b68d73a28c4b15225da4809377c9b4"
+      "bytes": 17162,
+      "sha256": "c0029d84e1a7a647415d9ccaa92f6fb68a6a85dc77a44db47f3ab438fddb341b"
     },
     {
       "path": "automation-lab/core/scheduler.mjs",
@@ -267,8 +267,8 @@
     },
     {
       "path": "automation-lab/ui/block-dialogs.mjs",
-      "bytes": 13721,
-      "sha256": "3bf190ce53eb5127f3abfe85c78331a6a9a3aa47a09814187d02113e4db625a1"
+      "bytes": 13992,
+      "sha256": "c527a8066741a9b1c2cb41edde12dad1e156f6353a9f422585d5af9d94ea9b5b"
     },
     {
       "path": "automation-lab/ui/block-draft.mjs",
@@ -302,8 +302,8 @@
     },
     {
       "path": "automation-lab/ui/editor-tree.mjs",
-      "bytes": 7619,
-      "sha256": "ad61f41b5886028d7a6ce75b27d32459684a1c92b4346ef265e5dbc9fdb0ad79"
+      "bytes": 7888,
+      "sha256": "9654b4b663daf815bbc1519c537b08a14377a5b2ae4c41ae435255076219cf2f"
     },
     {
       "path": "automation-lab/ui/editor.css",

@@ -55,7 +55,7 @@ const watch = challenge(33,'A three-button stopwatch',
 const directions=[['left','Left',-1,0],['right','Right',1,0],['up','Up',0,-1],['down','Down',0,1]];
 const rover = challenge(34,'Drive the rover',
   'Use Left, Right, Up, and Down to move Rover one grid space per press. Keep Rover inside the playground.',
-  'Left and right change the column. Up and down change the row.',
+  'Edit each button on the Playground. Choose Move object under When pressed, select Rover and the direction. Or use Move by blocks; they keep Rover inside the grid.',
   ()=>project('Rover controller',[],[
     ...directions.map(([id,label],i)=>button(id,label,{x:i,y:0})),['rover','Rover','character',{x:1,y:3,image:'rover'}]
   ],directions.map(([id,label,x,y])=>onPress(id,'Move '+label.toLowerCase(),[b('move',{target:'rover',x,y})]))),[t=>{
@@ -64,7 +64,9 @@ const rover = challenge(34,'Drive the rover',
       const [,,dx,dy]=directions.find(d=>d[0]===name);x=Math.min(3,Math.max(0,x+dx));y=Math.min(11,Math.max(0,y+dy));
       s.press(name);t.equal([s.read('rover','x'),s.read('rover','y')],[x,y],'Check the column and row after '+name+'.');
     }
-  }]);
+  }],()=>project('Rover controller',[],[
+    ...directions.map(([id,label],i)=>button(id,label,{x:i,y:0})),['rover','Rover','character',{x:1,y:3,image:'rover'}]
+  ],[flow('rover-control','Rover controls',{type:'anyButton'},[])]));
 
 const mail = challenge(35,'Send a delivery event',
   'Press Send to broadcast a custom event named Delivery. In another workflow, count each Delivery on Parcels. Start the count at zero.',

@@ -2,7 +2,6 @@ import { blocks } from './registry.mjs';
 import { evaluate } from './expressions.mjs';
 import { globalType } from './globals.mjs';
 import { ensure, copy, display, list, number, truth, limits } from './values.mjs';
-import { gridPosition } from './playground.mjs';
 
 const seq = (blocks) => ({ kind: 'sequence', blocks, index: 0 });
 function invocation(task, workflow) {
@@ -31,18 +30,7 @@ function context(run, task) {
     set: (id, v) => run.setVar(id, v, task),
     put: (id, key, v) => run.setProperty(id, key, v, task),
     output: (id, v) => run.output(id, v, task),
-    move(id, x, y, delta) {
-      const props = run.state.objects[id];
-      const next = {
-        x: gridPosition('x', x + (delta ? props.x : 0)),
-        y: gridPosition('y', y + (delta ? props.y : 0))
-      };
-      Object.assign(props, next);
-      run.record('move', 'Moved ' + run.objects.get(id).name + ' to ' + next.x + ', ' + next.y, task, {
-        target: id,
-        ...next
-      });
-    },
+    move: (id,x,y,delta) => run.moveObject(id,x,y,delta,task),
     e: (expr) =>
       evaluate(expr, {
         random: run.random,

@@ -56,7 +56,7 @@ export function blockDialog(api,type,{group,before=null,id=null,recovered=null})
   const def = blocks[type];
   const ancestors=findGroup(staged,group).ancestors;
   const loops=ancestors.map(id=>findBlock(staged,id).block.type).filter(t=>blocks[t].group==='Loops');
-  const context={iteration:loops.length>0,item:loops.at(-1)==='each'};
+  const context={iteration:loops.length>0,item:loops.at(-1)==='each',anyButton:staged.workflows.find(w=>w.id===group.workflowId)?.trigger.type==='anyButton'};
   const args = block.args;
   let valueEdited = Boolean(id || recovered);
   function fitTarget() {
@@ -206,6 +206,7 @@ export function workflowDialog(api,existing) {
       if(d.object)params.append(referenceControl(staged,'object',d.object==='any'?[]:[d.object],t.source,'Trigger object',id=>t.source=id));
       if(d.variable)params.append(referenceControl(staged,'variable',[],t.source,'Trigger variable',id=>t.source=id));
       if(d.name)params.append(nameInput('Event name',t.name,v=>t.name=v));
+      if(t.type==='anyButton')params.append(node('p','ed-note','Runs on every button press. Choose Pressed button name (This run) in a block to find out which button was pressed.'));
       if(d.seconds){
         const input=document.createElement('input');input.type='number';input.min='.001';input.max='86400';input.step='.001';input.required=true;input.value=t.seconds;
         input.addEventListener('input',()=>{t.seconds=input.valueAsNumber;});params.append(field('Interval in seconds',input));

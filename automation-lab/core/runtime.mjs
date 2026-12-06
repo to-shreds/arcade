@@ -1,8 +1,9 @@
 import { validateProject } from './model.mjs';
-import { globalValue } from './globals.mjs';
+import { globalValue, globalType } from './globals.mjs';
+import { evaluate } from './expressions.mjs';
 import { VirtualClock, Scheduler, Trace } from './scheduler.mjs';
 import { newTask, currentCall, executeOne } from './interpreter.mjs';
-import { validProps, propertyValue } from './playground.mjs';
+import { validProps, propertyValue, gridPosition } from './playground.mjs';
 import {
   copy,
   display,
@@ -15,7 +16,8 @@ import {
   truth,
   valueOf,
   list,
-  randomSource
+  randomSource,
+  initialValue
 } from './values.mjs';
 
 export class Runtime {
@@ -104,11 +106,12 @@ export class Runtime {
   origin(task) {
     return this.timeline&&task?{time:this.clock.now,workflowId:currentCall(task)?.id??task.root,blockId:task.blockId,taskId:task.timelineId}:undefined;
   }
-  fail(error, task) {
+  fail(error, task, objectId) {
     const info = {
       message: error.message,
       blockId: task?.blockId ?? null,
-      workflowId: task ? (currentCall(task)?.id ?? task.root) : null
+      workflowId: task ? (currentCall(task)?.id ?? task.root) : null,
+      ...(objectId?{objectId}:{})
     };
     // A trace observer can itself report an error. It must never prevent cancellation.
     try {
@@ -164,6 +167,31 @@ export class Runtime {
       value,
       changed
     });
+  }
+  moveObject(id,x,y,delta,task){
+    const props=this.state.objects[id];
+    ensure(props,'That playground object no longer exists.');
+    const next={x:gridPosition('x',x+(delta?props.x:0)),y:gridPosition('y',y+(delta?props.y:0))};
+    // A new property record also keeps live rendering and change detection consistent.
+    this.state.objects[id]={...props,...next};
+    this.record('move','Moved '+this.objects.get(id).name+' to '+next.x+', '+next.y,task,{target:id,...next});
+  }
+  pressAction(o){
+    const a=o.onPress;if(!a)return;
+    if(a.type==='move'){
+      const [x,y]={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[a.direction];
+      this.moveObject(a.target,x,y,true,null);return;
+    }
+    const v=this.vars.get(a.variable);
+    const value=a.type==='clear'?initialValue(v.type):evaluate(a.value,{
+      random:this.random,variable:id=>this.variable(id),property:(id,key)=>this.property(id,key),
+      special:key=>{
+        if(globalType(key))return this.global(key);
+        if(key==='clock')return this.clock.now/1000;
+        throw new Error('This value is available only inside a workflow.');
+      }
+    });
+    this.setVar(v.id,value,null);
   }
   output(id, value, task) {
     const o = this.objects.get(id);
@@ -230,13 +258,19 @@ export class Runtime {
       const o = this.objects.get(id);
       ensure(o, 'That object no longer exists.');
       if (!this.property(id, 'visible')) return;
+      // Apply the optional shortcut once, before listeners run. Identical writes still obey
+      // the original variable-change semantics; the any-button event fires for every press.
+      if(o.type==='button')this.pressAction(o);
       this.enqueue('touch', id, true);
-      if (o.type === 'button') this.enqueue('button', id, true);
+      if (o.type === 'button') {
+        this.enqueue('button', id, true);
+        if([...this.flows.values()].some(w=>w.trigger.type==='anyButton'&&this.enabled.get(w.id)))this.enqueue('anyButton','',o.name);
+      }
       if (o.type === 'switch')
         this.setProperty(id, 'on', value === undefined ? !this.property(id, 'on') : truth(value));
       if (o.type === 'slider') this.setProperty(id, 'value', number(value));
     } catch (e) {
-      this.fail(e);
+      this.fail(e,null,this.objects.has(id)?id:undefined);
     }
   }
   ask(task, args, evaluate) {
