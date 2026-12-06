@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-native-engine-preview.2",
-  "generatedAt": "2026-12-06T16:25:00.000Z",
+  "version": "2.15.0-all-ai-providers.1",
+  "generatedAt": "2026-12-06T16:30:00.000Z",
   "fileCount": 665,
-  "totalBytes": 37506738,
+  "totalBytes": 37506775,
   "files": [
     {
       "path": "adventure/game.json",
@@ -32,8 +32,8 @@
     },
     {
       "path": "arcade-ai-client.js",
-      "bytes": 8323,
-      "sha256": "4251657a5fb6198abbd4b46af9588cbb0d20f6819fa157498c274a78670357fc"
+      "bytes": 8332,
+      "sha256": "3e6902bbb595ce770d3a9ba663881919a25801ba1d62e709696760a450402814"
     },
     {
       "path": "arcade-ai.js",
@@ -497,8 +497,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 118377,
-      "sha256": "22d5c339713af01d26b863c68cc5f01cdf24d768b6a4e4877cbeaa420ef36526"
+      "bytes": 118396,
+      "sha256": "c5ce785a85a180be8d5f65259a83d11f677e801ed727f0f5214b821557f17f01"
     },
     {
       "path": "checkers/game.json",
@@ -2612,8 +2612,8 @@
     },
     {
       "path": "retro/index.html",
-      "bytes": 18753,
-      "sha256": "b6001ce9285ae0823b7bd37e271902e16e9b851a1116c4fd983db3f0c2f041ba"
+      "bytes": 18762,
+      "sha256": "753c82b850feb682c0c930b2974874590ed94a52537255b68cc233daa88a179c"
     },
     {
       "path": "retro/library-view.mjs",
