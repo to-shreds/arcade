@@ -41,6 +41,12 @@ async function clickFirst(page,selector,index=0){
 async function act(page,game,record){
  if(['tanks','upwords'].includes(game))await page.locator('#mode').selectOption('hotseat');
  if(starts[game])assert(await clickFirst(page,starts[game]),'Start control is usable');
+ if(game==='automation-lab'){
+  await page.getByRole('button',{name:'Free Build',exact:true}).click();
+  await page.getByRole('button',{name:'Add Display',exact:true}).first().click();
+  await page.getByRole('button',{name:'Run',exact:true}).click();
+  await page.getByRole('button',{name:'Stop',exact:true}).click();record.actions+=4;
+ }
  if(game==='train-trouble')assert(await clickFirst(page,'#job-0'),'First dispatch job is usable');
  if(game==='upwords')await clickFirst(page,'#showRack');
  if(game==='guess-who'){

@@ -24,6 +24,8 @@ paths.update(['offline-manifest.json', 'README.md', 'CHANGELOG.md', 'HANDOFF.md'
 paths.update(['docs/arcade-netplay-fallback.md', 'docs/arcade-usability-review.md'])
 paths.update(str(path.relative_to(root)) for path in (root / 'licenses').rglob('*') if path.is_file())
 paths.update(str(path.relative_to(root)) for path in (root / 'docs').glob('arcade-stress-test-*.md'))
+paths.update(str(path.relative_to(root)) for path in (root / 'docs' / 'automation-lab').glob('*.md'))
+paths.update(str(path.relative_to(root)) for path in (root / 'docs' / 'automation-lab' / 'evidence').glob('*.png'))
 args.output.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(args.output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
     for name in sorted(paths):

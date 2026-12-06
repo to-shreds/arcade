@@ -17,6 +17,12 @@ folder with its entry page, icon, and `game.json` metadata. `catalog.json`
 powers the central menu, and the generated offline manifest describes the
 complete web release.
 
+## Automation Lab
+
+Open Automation Lab on Arcade Home to build a small program with blocks, run it on a playground, and inspect each step. Start with **Free Build → Add Display**, or try one of the 15 Learn experiments. Your saved projects, 50 challenges, 15 debugging exercises and 12 examples are available in the activity.
+
+See the [activity guide](automation-lab/README.md) and [verification report](docs/automation-lab/verification.md).
+
 ## Release 2.15.0
 
 **Emulator City!** adds browser emulation, a game library built from

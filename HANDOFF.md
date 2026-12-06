@@ -1,3 +1,7 @@
+# Automation Lab production integration (2026-12-05)
+
+Owner authorized publication after the mobile review and requested case-insensitive variables, literal percentages and a searchable Tasker-style variable insertion menu. Integrate on main 5a39fae46f5b9a3de67f95d82cf53fc7efe66a78, preserving later AI, Chat push, foreground alerts and launcher work. Overlay reviewed candidate 540ea9ab4b1866dd9e53212dfc2beb6bf3df0acd, including scoped atomic snapshot isolation, but not the review-only workflow. Original PR 31 is superseded by this integration branch once release is verified. Physical device and Logan independent acceptance remain open.
+
 # Arcade Chat foreground alerts (2026-12-05)
 
 [PR 35](https://github.com/to-shreds/arcade/pull/35) merged at `80716ce64e2bf5af9e84360039d2fe8c897ff936`, preserving PR 34's credential-free AI changes. Snapshot `2.15.0-chat-in-app-alerts.4` (603 files, 37,101,861 bytes). [Focused CI](https://github.com/to-shreds/arcade/actions/runs/47584853038) passed 73 focused tests, 274 Worker tests, offline verification, existing Chat browser tests, and the new launcher/game/Chat integration test with real Miniflare Worker. [Pages](https://github.com/to-shreds/arcade/actions/runs/47585018315) and [Worker deployment](https://github.com/to-shreds/arcade/actions/runs/47585019083) completed successfully; production Retro and synchronized room lifecycle probes passed. Optional relay probes skipped.

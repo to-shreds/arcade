@@ -17,6 +17,7 @@ const unavailableBrowserFeature = /type\s*=\s*["']file|\.(?:showDirectoryPicker|
 const safePath = /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)*$/;
 const activities = [];
 const files = new Set(child.commonAssets);
+const browserOnly = new Set(child.browserOnlyAssets);
 const editorial = /(?:^|\/)(?:sources?|provenance|inventory|editorial|reviews?|issues?)(?:\/|[-.])/i;
 
 for (const id of child.activities) {
@@ -34,7 +35,7 @@ for (const id of child.activities) {
   files.add(activity.icon);
   for (const file of archived.keys()) {
     if (file.startsWith(`${id}/`) && approvedExtensions.test(file) &&
-        !editorial.test(file) && !file.endsWith("/game.json")) files.add(file);
+        !editorial.test(file) && !browserOnly.has(file) && !file.endsWith("/game.json")) files.add(file);
   }
 }
 
