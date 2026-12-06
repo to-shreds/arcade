@@ -1,5 +1,6 @@
 import { blocks } from './registry.mjs';
 import { evaluate } from './expressions.mjs';
+import { globalType } from './globals.mjs';
 import { ensure, copy, display, list, number, truth, limits } from './values.mjs';
 import { gridPosition } from './playground.mjs';
 
@@ -48,6 +49,7 @@ function context(run, task) {
         variable: ctx.v,
         property: ctx.get,
         special(key) {
+          if(globalType(key))return run.global(key);
           if (key === 'event') return copy(task.event.value);
           if (key === 'clock') return run.clock.now / 1000;
           if (key === 'iteration') {

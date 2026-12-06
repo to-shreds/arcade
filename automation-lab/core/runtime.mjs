@@ -1,4 +1,5 @@
 import { validateProject } from './model.mjs';
+import { globalValue } from './globals.mjs';
 import { VirtualClock, Scheduler, Trace } from './scheduler.mjs';
 import { newTask, currentCall, executeOne } from './interpreter.mjs';
 import { validProps, propertyValue } from './playground.mjs';
@@ -18,10 +19,12 @@ import {
 } from './values.mjs';
 
 export class Runtime {
-  constructor(project, { clock = new VirtualClock(), random = randomSource(1), input, observe } = {}) {
+  constructor(project, { clock = new VirtualClock(), random = randomSource(1), input, observe, wallNow } = {}) {
     // Keep a private program snapshot for the entire run.
     this.project = copy(validateProject(project));
     this.clock = clock;
+    // Tests and challenge simulations use a fixed epoch plus virtual time. Studio injects the device clock.
+    this.wallNow = wallNow ?? (() => Date.UTC(2000,0,1)+this.clock.now);
     this.random = random;
     this.input = input;
     this.trace = new Trace(observe);
@@ -109,6 +112,7 @@ export class Runtime {
     this.status = 'error';
     this.error = info;
   }
+  global(key) {return globalValue(key,this.wallNow(),this.clock.now);}
   variable(id) {
     ensure(this.vars.has(id), 'That variable no longer exists.');
     return copy(this.state.variables[id]);

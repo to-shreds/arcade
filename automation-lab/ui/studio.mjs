@@ -148,7 +148,7 @@ export function openStudio(container,options) {
   }
   function replaceRuntime(){
     driver?.dispose();audio.stop();audioFeedback.clear();audioCaption.hidden=true;
-    runtime=createRuntime(history.project,{random:randomSource(crypto.getRandomValues(new Uint32Array(1))[0]),
+    runtime=createRuntime(history.project,{wallNow:()=>Date.now(),random:randomSource(crypto.getRandomValues(new Uint32Array(1))[0]),
       observe(e){if(e.kind==='audio')audio.play(e.action,e.value);}});
     driver=new RuntimeDriver(runtime,update,{speed:currentSpeed});activePrompt='';wasArmed=false;highlight=null;lastFollowed=null;lastStepKey=null;lastStep.hidden=true;
   }

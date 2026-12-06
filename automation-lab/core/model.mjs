@@ -13,6 +13,7 @@ import {
 } from './values.mjs';
 import { blocks, candidates, triggers } from './registry.mjs';
 import { expressions } from './expressions.mjs';
+import { globalType } from './globals.mjs';
 import { defaultProps, objectTypes, properties, validProps } from './playground.mjs';
 
 export const makeVariable = (name, type = 'number', initial = initialValue(type), id = identifier('v')) => ({
@@ -180,6 +181,8 @@ export function validateProject(p) {
     }
     if (own(e, 'special')) {
       keys(e, ['special']);
+      const builtin=globalType(e.special);
+      if(builtin)return builtin;
       ensure(['event', 'item', 'iteration', 'clock'].includes(e.special), 'Unknown special value.');
       return ['clock', 'iteration'].includes(e.special) ? 'number' : 'any';
     }

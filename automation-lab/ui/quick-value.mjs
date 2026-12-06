@@ -1,26 +1,48 @@
-// Editor-only shorthand. Compile to the existing portable AST; no runtime or schema changes.
+// Compile typed shorthand to portable stable-ID references and existing expression nodes.
+import { globalVariable, globalType, globalVariables } from '../core/globals.mjs';
+
 export function quickNotation(name,braced=false) {
   return !braced&&/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)
     ? '%'+name : '%{'+name.replace(/\\/g,'\\\\').replace(/}/g,'\\}')+'}';
 }
-
-export function literalNotation(value) { return value.replace(/%(?=[%{A-Za-z_])/g,'%%'); }
-
+const fold=name=>name.toLowerCase();
+const tokenStart=c=>Boolean(c&&/[{A-Za-z_]/.test(c));
+export function literalNotation(value) {
+  // Ordinary percent signs (even repeated ones) are literal. Only escape actual token starts.
+  return value.replace(/\\/g,'\\\\').replace(/%(?=[{A-Za-z_])/g,'\\%');
+}
+export function checkVariableName(variables,name,id) {
+  if(globalVariable(name))throw new Error('%'+name+' is a built-in variable. Choose another name.');
+  if(variables.some(v=>v.id!==id&&fold(v.name)===fold(name)))throw new Error('A variable with this name already exists. Capital letters do not make a new variable.');
+}
 function lookupVariable(variables,name) {
-  const exact=variables.filter(v=>v.name===name);
-  const matches=exact.length?exact:variables.filter(v=>v.name.toLowerCase()===name.toLowerCase());
+  const builtin=globalVariable(name);
+  if(builtin)return {special:builtin.name};
+  const matches=variables.filter(v=>fold(v.name)===fold(name));
   if(matches.length>1)throw new Error('More than one variable is named '+name+'. Choose it from the variable list or rename it.');
   if(!matches.length)throw new Error('No variable named '+name+'. Create it in Variables or check the spelling.');
-  return matches[0];
+  return {var:matches[0].id};
 }
-
+function variableType(ref,variables) {
+  return ref.special?globalType(ref.special):variables.find(v=>v.id===ref.var)?.type;
+}
+export function variableChoices(variables,expected='any',mode='text') {
+  const compatible=type=>mode==='number'?type==='number':expected==='any'||expected==='text'||expected===type;
+  const custom=variables.filter(v=>compatible(v.type)).map(v=>({
+    name:v.name,type:v.type,label:v.type,
+    disabled:Boolean(globalVariable(v.name)||variables.filter(x=>fold(x.name)===fold(v.name)).length!==1)
+  }));
+  return [{label:'Project variables',items:custom},{label:'Built-in variables (read-only)',items:globalVariables.filter(v=>compatible(v.type))}];
+}
 export function parseQuickValue(source,variables,expected='any',literal='text') {
   const parts=[];let buffer='';
   const flush=()=>{if(buffer){parts.push(buffer);buffer='';}};
   for(let i=0;i<source.length;){
+    if(source[i]==='\\'&&(source[i+1]==='\\'||(source[i+1]==='%'&&tokenStart(source[i+2])))){
+      buffer+=source[i+1];i+=2;continue;
+    }
     if(source[i]!=='%'){buffer+=source[i++];continue;}
     const next=source[i+1];
-    if(next==='%'){buffer+='%';i+=2;continue;}
     let name;
     if(next==='{'){
       let j=i+2;name='';
@@ -35,16 +57,18 @@ export function parseQuickValue(source,variables,expected='any',literal='text') 
       if(!match){buffer+='%';i++;continue;}
       name=match[0];i+=name.length+1;
     }
-    const variable=lookupVariable(variables,name);
-    flush();parts.push({var:variable.id});
+    const ref=lookupVariable(variables,name);
+    flush();parts.push(ref);
   }
   flush();
   const refs=parts.filter(p=>typeof p==='object');
   if(refs.length===1&&parts.length===1){
-    const ref=refs[0],type=variables.find(v=>v.id===ref.var).type;
-    if(expected==='any'||expected===type)return ref;
-    if(expected==='text')return {op:'join',args:['',ref]};
-    throw new Error('This field needs a '+expected+' variable. '+variables.find(v=>v.id===ref.var).name+' contains '+type+'.');
+    const ref=refs[0],type=variableType(ref,variables);
+    const need=literal==='number'?'number':expected;
+    if(need==='any'||need===type)return ref;
+    if(need==='text')return {op:'join',args:['',ref]};
+    const name=ref.special||variables.find(v=>v.id===ref.var)?.name;
+    throw new Error('This field needs a '+need+' variable. '+name+' contains '+type+'.');
   }
   if(refs.length){
     if(expected!=='text'&&expected!=='any'||literal==='number'||literal==='reference')throw new Error('Use a single %variable in this field, without extra text.');
@@ -59,20 +83,22 @@ export function parseQuickValue(source,variables,expected='any',literal='text') 
   }
   return value;
 }
-
 export function quickExpressionText(value,variables) {
-  function format(v,template=false){
-    // In a template, escape every percent: a trailing literal % can meet a following token.
-    if(typeof v==='string')return template?v.replace(/%/g,'%%'):literalNotation(v);
-    if(!v||typeof v!=='object'||Array.isArray(v))return null;
+  const parts=[];
+  function flatten(v){
+    if(typeof v==='string'){
+      if(typeof parts.at(-1)==='string')parts[parts.length-1]+=v;else parts.push(v);
+      return true;
+    }
+    if(!v||typeof v!=='object'||Array.isArray(v))return false;
     if(v.var){
       const variable=variables.find(item=>item.id===v.var);
-      if(!variable||variables.filter(item=>item.name===variable.name).length!==1)return null;
-      return quickNotation(variable.name,template);
+      if(!variable||globalVariable(variable.name)||variables.filter(item=>fold(item.name)===fold(variable.name)).length!==1)return false;
+      parts.push({name:variable.name});return true;
     }
-    if(v.op!=='join'||v.args.length!==2)return null;
-    const a=format(v.args[0],true),b=format(v.args[1],true);
-    return a===null||b===null?null:a+b;
+    if(v.special&&globalType(v.special)){parts.push({name:v.special});return true;}
+    return v.op==='join'&&v.args.length===2&&flatten(v.args[0])&&flatten(v.args[1]);
   }
-  return format(value);
+  if(!flatten(value))return null;
+  return parts.map(part=>typeof part==='string'?literalNotation(part):quickNotation(part.name,Boolean(value?.op==='join'))).join('');
 }

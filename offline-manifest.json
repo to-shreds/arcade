@@ -2,8 +2,8 @@
   "schema": 1,
   "version": "2.15.0-automation-lab.7",
   "generatedAt": "2026-12-06T00:25:00.000Z",
-  "fileCount": 658,
-  "totalBytes": 37440906,
+  "fileCount": 659,
+  "totalBytes": 37445062,
   "files": [
     {
       "path": "adventure/game.json",
@@ -186,14 +186,19 @@
       "sha256": "4f7ddbd82d690fceb81e609d4347f0fe331ebe3919410cf3a00a46ca0aaa49fe"
     },
     {
+      "path": "automation-lab/core/globals.mjs",
+      "bytes": 2007,
+      "sha256": "b32961065f330228a29db272031f6b4f97938dbc8579696b4cf95c657633305f"
+    },
+    {
       "path": "automation-lab/core/interpreter.mjs",
-      "bytes": 7041,
-      "sha256": "8d1332fbf2b679aaf9bed3483c67adfb44f3f3f1d56cabef630e40a7866b670a"
+      "bytes": 7138,
+      "sha256": "0bd508bcff9ac1f6f84d599806e7aefe822995d3a98efad068028b42280f394c"
     },
     {
       "path": "automation-lab/core/model.mjs",
-      "bytes": 9393,
-      "sha256": "4be0dbc826a79d6f01a7ee62157a588735004b3a29881b3a55270bc296dc2c59"
+      "bytes": 9513,
+      "sha256": "0fbd31f6418efc45d96698084f3d1dcfd1a93b30008173917aecbb31be9e1a36"
     },
     {
       "path": "automation-lab/core/playground.mjs",
@@ -207,8 +212,8 @@
     },
     {
       "path": "automation-lab/core/runtime.mjs",
-      "bytes": 14376,
-      "sha256": "06981f2e91eb883fc11bd87c79b7d99659f4c8970c0e47bceae8fe1cec12920d"
+      "bytes": 14683,
+      "sha256": "9eec5929865bb0a152910d81c91fa003a2a3bd8e71fd9a66018302da7b01720f"
     },
     {
       "path": "automation-lab/core/scheduler.mjs",
@@ -322,8 +327,8 @@
     },
     {
       "path": "automation-lab/ui/quick-value.mjs",
-      "bytes": 3666,
-      "sha256": "82bfb11ce14394cdd767903aa6cb2186384c25edb4acf21d7e83202d5f8ceb09"
+      "bytes": 5268,
+      "sha256": "f8c74dbe86b6bd24097779db68e9fec969afafd292e700ff549082dd88613ec0"
     },
     {
       "path": "automation-lab/ui/session.mjs",
@@ -337,8 +342,8 @@
     },
     {
       "path": "automation-lab/ui/studio.mjs",
-      "bytes": 21083,
-      "sha256": "418b5f5a1d6a631a53759862fa04ad07c141dcdd63881e66ef9f3387ccd26aec"
+      "bytes": 21106,
+      "sha256": "84c75f360c8d8b8bed8566faaa372dfce261c0702a4edc988ab64a0b30211eb1"
     },
     {
       "path": "automation-lab/ui/value-editor.mjs",
