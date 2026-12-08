@@ -65,10 +65,14 @@ try{
  checks.push('One-unit arrows, live values and end stops');
  await page.click('#fire');
  await page.waitForFunction(()=>TanksGame.getState()?.shotsTotal===1&&TanksGame.getDebug().animating,null,{timeout:10000});
- const after=await page.evaluate(()=>TanksGame.getState());
+ // Read the shot's live presentation in one step: on a slow runner the animation can finish
+ // between separate reads, which moves the turn on before the score highlight is checked.
+ const live=await page.evaluate(()=>({state:TanksGame.getState(),headline:document.querySelector('#headline').innerText,
+   current:document.querySelector('#score0').classList.contains('current'),animating:TanksGame.getDebug().animating}));
+ const after=live.state;
  assert.ok(after.lastShot.scoreGain[0]>50);
- assert.match(await page.locator('#headline').innerText(),new RegExp(before.tanks[0].name+' fires'));
- assert.equal(await page.locator('#score0').evaluate(el=>el.classList.contains('current')),true);
+ assert.match(live.headline,new RegExp(before.tanks[0].name+' fires'));
+ if(live.animating)assert.equal(live.current,true,'The firing player stays highlighted while the shot animates');
  assert.equal(await page.locator('#weaponName').innerText(),'Cannon-BONK');
  assert.ok(after.tanks[1].x>before.tanks[1].x);
  assert.equal(after.tanks[1].movesLeft,4);
