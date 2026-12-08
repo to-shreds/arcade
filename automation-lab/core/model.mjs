@@ -124,7 +124,7 @@ export function validateProject(p) {
     ['workflows', limits.workflows]
   ])
     ensure(Array.isArray(p[key]) && p[key].length <= max, 'Too many or missing ' + key + '.');
-  ensure(p.workflows.length > 0, 'Keep at least one workflow.');
+  ensure(p.workflows.length > 0, 'Keep at least one script.');
   for (const v of p.variables) {
     keys(v, ['id', 'name', 'type', 'initial'], ['role']);
     record(v, 'variable');
@@ -184,7 +184,7 @@ export function validateProject(p) {
       const builtin=globalType(e.special);
       if(builtin)return builtin;
       ensure(['event', 'item', 'iteration', 'clock'].includes(e.special), 'Unknown special value.');
-      if(buttonValue)ensure(e.special==='clock','This value is available only inside a workflow.');
+      if(buttonValue)ensure(e.special==='clock','This value is available only inside a script.');
       return ['clock', 'iteration'].includes(e.special) ? 'number' : 'any';
     }
     keys(e, ['op', 'args']);

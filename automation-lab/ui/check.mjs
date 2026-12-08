@@ -5,7 +5,7 @@ export function checkProject(definition,project,signal){
     let worker;
     try{worker=new Worker(new URL('./check-worker.mjs',import.meta.url),{type:'module'});}
     catch{return resolve(verifyAsync(definition,project,{signal}));}
-    const timer=setTimeout(()=>finish({pass:false,message:'This check took too long. Inspect repeating workflows and try again.'}),15000);
+    const timer=setTimeout(()=>finish({pass:false,message:'This check took too long. Look at scripts that repeat and try again.'}),15000);
     const cancel=()=>finish({pass:false,message:'Check cancelled.'});
     function finish(result){clearTimeout(timer);signal.removeEventListener('abort',cancel);worker.terminate();resolve(result);}
     signal.addEventListener('abort',cancel,{once:true});

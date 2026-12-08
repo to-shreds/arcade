@@ -27,7 +27,7 @@
     "test:retro": "node tools/test-retro-library.mjs && node tools/test-retro-input-cheats.mjs && node tools/test-retro-emulator.mjs && node --test retro/rooms.test.mjs retro/netplay.test.mjs",
     "test:retro:browser": "node tools/test-retro-library-browser.mjs && node tools/test-retro-runtime-browser.mjs && node tools/test-retro-app-browser.mjs && node tools/test-retro-netplay-driver-browser.mjs && node tools/test-retro-emulator.mjs --browser && node tools/test-retro-rooms-browser.mjs",
     "test:automation-lab": "node --test automation-lab/tests/*.test.mjs",
-    "test:automation-lab:browser": "node tools/test-automation-lab-browser.mjs && node tools/test-automation-lab-storage-browser.mjs && node tools/test-automation-lab-library.mjs",
+    "test:automation-lab:browser": "node tools/test-automation-lab-browser.mjs && node tools/test-automation-lab-kid.mjs && node tools/test-automation-lab-storage-browser.mjs && node tools/test-automation-lab-library.mjs",
     "test:automation-lab:package": "node tools/test-automation-lab-package.mjs"
   },
   "devDependencies": {

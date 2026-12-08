@@ -38,7 +38,7 @@ export async function projectJourney(page,capture) {
   await button(page,'Run').tap();
   await board(page).getByText('First message',{exact:true}).waitFor();
   await button(page,'Stop').tap();
-  await tab(page,'Workflow');
+  await tab(page,'Scripts');
   await button(page,'Add Display').tap();
   await changeDisplay(page,1,'Second message');
   await kind(page,'display').nth(1).locator('[data-block-actions]').first().click();
@@ -56,7 +56,7 @@ export async function projectJourney(page,capture) {
   assert.equal(await input.inputValue(),'Rotated message','rotating mid-edit retains the draft');
   await button(edit,'Save block').click();
   await button(page,'Save').click();
-  await button(page,'Saved projects').click();
+  await button(page,'My Lab').click();
   await button(page,'Open My project').click();
   await kind(page,'display').first().getByText(/Rotated message/).first().waitFor();
   assert.equal(await kind(page,'display').count(),2);
@@ -77,10 +77,10 @@ export async function projectJourney(page,capture) {
   await tab(page,'Debugger');
   await page.locator('[data-debug-history]').getByText('Displayed Recovered draft',{exact:true}).waitFor();
   await button(page,'Stop').click();
-  await tab(page,'Workflow');
+  await tab(page,'Scripts');
   await button(page,'Save').click();
   await capture(page,'reopened-project');
-  await button(page,'Saved projects').click();
+  await button(page,'My Lab').click();
   await exportAndImport(page);
 }
 
@@ -111,7 +111,7 @@ async function exportAndImport(page) {
   await modal(page).getByLabel('Project name').fill('Imported copy');
   await button(modal(page),'Apply name').click();
   await button(page,'Save').click();
-  await button(page,'Saved projects').click();
+  await button(page,'My Lab').click();
   await button(page,'Open Imported copy').waitFor();
   await button(page,'Open My project').click();
   await kind(page,'display').first().getByText(/Recovered draft/).first().waitFor();
@@ -139,7 +139,7 @@ export async function buildPrograms(page,capture) {
   assert.equal(await light.locator('..').getAttribute('data-column'),'2');
   assert.equal(await light.locator('..').getAttribute('data-row'),'1');
 
-  await tab(page,'Workflow');
+  await tab(page,'Scripts');
   await addBlock(page,'repeat',form=>form.getByLabel('Times',{exact:true}).fill('2'));
   const outer=await kind(page,'repeat').first().getAttribute('data-block-id');
   await addBlock(page,'repeat',form=>form.getByLabel('Times',{exact:true}).fill('5'),outer);
@@ -189,7 +189,7 @@ export async function buildPrograms(page,capture) {
 }
 
 export async function debugAndExamples(page,capture) {
-  await button(page,'Fix It').click();
+  await button(page,'Bug Hunt').click();
   await button(page,'The starting count').click();
   await button(page,'Check project').click();
   const result=page.locator('[data-check-result]');
@@ -197,7 +197,7 @@ export async function debugAndExamples(page,capture) {
   await button(page,'Step').click();
   await tab(page,'Debugger');
   await page.locator('[data-debug-history]').getByText(/Count is now 5/).first().waitFor();
-  await button(page,'Stop').click();await tab(page,'Workflow');
+  await button(page,'Stop').click();await tab(page,'Scripts');
   await kind(page,'set').first().locator('[data-edit-block]').first().click();
   const edit=modal(page);
   await edit.getByLabel('Value',{exact:true}).fill('0');
@@ -212,8 +212,8 @@ export async function debugAndExamples(page,capture) {
   await button(page,'Check project').click();
   await page.locator('[data-check-result][data-pass="true"]').waitFor();
   await button(page,'Restart exercise').click();
-  await button(page,'Saved projects').click();
-  await button(page,'Fix It').click();
+  await button(page,'My Lab').click();
+  await button(page,'Bug Hunt').click();
   await button(page,'The starting count').getByText('✓ Completed',{exact:true}).waitFor();
   await button(page,'← Back to Lab').click();
   await button(page,'Examples').click();
@@ -233,7 +233,7 @@ export async function debugAndExamples(page,capture) {
   await press('Reset');
   assert.equal(parseFloat(await watch.textContent()),0);
   await capture(page,'stopwatch');
-  await button(page,'Saved projects').click();
+  await button(page,'My Lab').click();
   await button(page,'Learn').click();
   await page.getByRole('button',{name:/logic gates|gate laboratory/i}).click();
   const gate=page.getByLabel('Gate type');
@@ -251,7 +251,7 @@ export async function debugAndExamples(page,capture) {
 }
 
 export async function runawayLoop(page) {
-  await button(page,'Fix It').click();
+  await button(page,'Bug Hunt').click();
   await button(page,'A loop with no pause').click();
   const status=page.locator('[data-runtime-status]');
   for(let cycle=0;cycle<4;cycle++){
@@ -271,7 +271,7 @@ export async function runawayLoop(page) {
   assert(await highlighted.evaluate(node=>node.contains(document.activeElement)),'runtime error focuses the instruction that exhausted the budget');
   await button(page,'Reset').click();
   await status.filter({hasText:/^Ready$/}).waitFor();
-  await button(page,'Saved projects').click();
+  await button(page,'My Lab').click();
   await button(page,'Free Build').waitFor();
 }
 
@@ -334,32 +334,32 @@ export async function keyboardTree(page,capture) {
   await button(modal(page),'Move out of group').click();
   assert.equal(await original.locator('[data-block-type="display"]').count(),0);
 
-  await button(page,'New workflow').click();
+  await button(page,'New script').click();
   const form=modal(page);
-  await form.getByLabel('Workflow name').fill('Press and display');
+  await form.getByLabel('Script name').fill('Press and display');
   await form.getByLabel('Trigger',{exact:true}).selectOption('button');
   await button(form,'New object').click();
   const create=modal(page);
   await create.getByLabel('Object name').fill('Trigger key');
   await button(create,'Create object').click();
   assert.equal(await form.getByLabel('Trigger object').locator('option:checked').innerText(),'Trigger key');
-  await button(form,'Save workflow').click();
+  await button(form,'Save script').click();
   await button(page,'Add Display').click();
   await changeDisplay(page,0,'Button event');
-  await button(page,'Workflow options').click();
-  await button(modal(page),'Duplicate workflow').click();
-  assert.equal(await page.getByLabel('Workflow',{exact:true}).locator('option').count(),3);
+  await button(page,'Script options').click();
+  await button(modal(page),'Duplicate script').click();
+  assert.equal(await page.getByLabel('Script',{exact:true}).locator('option').count(),3);
   await button(page,'Edit trigger').click();
-  await modal(page).getByLabel('Workflow name').fill('Tap and display');
+  await modal(page).getByLabel('Script name').fill('Tap and display');
   await modal(page).getByLabel('Trigger',{exact:true}).selectOption('tap');
-  await button(modal(page),'Save workflow').click();
+  await button(modal(page),'Save script').click();
   await changeDisplay(page,0,'Playground event');
   await button(page,'Run').click();await tab(page,'Playground');
   await board(page).locator('[data-object-name="Trigger key"] [data-object-control]').click();
   await board(page).locator('[data-object-value]').filter({hasText:/^Button event$/}).waitFor();
   await button(page,'Tap playground').click();
   await board(page).locator('[data-object-value]').filter({hasText:/^Playground event$/}).waitFor();
-  await button(page,'Stop').click();await tab(page,'Workflow');
+  await button(page,'Stop').click();await tab(page,'Scripts');
   await addBlock(page,'if',async edit=>{
     await chooseValueSource(page,edit,"Condition","op/OR");
     await chooseValueSource(page,edit,"First input","op/NOT");

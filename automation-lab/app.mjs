@@ -6,15 +6,30 @@ import { groups } from './content/kit.mjs';
 import { el,button,dialog } from './ui/dom.mjs';
 import { showImport,showExport } from './ui/projects.mjs';
 import { openStudio } from './ui/studio.mjs';
-import { gateLab } from './ui/gates.mjs';
 import { checkProject } from './ui/check.mjs';
+import { kidText } from './content/kid-text.mjs';
+import { friendlyCheck,holdButton,kidStarter,mergeFeatures,usedFeatures } from './ui/kid.mjs';
 
 const host=document.querySelector('#lab'),notice=document.querySelector('#lab-notice'),store=new ProjectStore();
 const catalogs={Learn:lessons,Challenges:challenges,'Fix It':fixes,Examples:examples};
-const icons={Learn:'◇',Challenges:'▦','Fix It':'⌕',Examples:'▤'};
-const descriptions={Learn:'Change a working example and see what happens.',Challenges:'Build a workflow and test its behavior.','Fix It':'Trace a broken workflow and repair it.',Examples:'Open a working project and make it your own.'};
+const icons={Learn:'🧪',Challenges:'🏆','Fix It':'🐞',Examples:'📂'};
+const labels={Learn:'Learn',Challenges:'Challenges','Fix It':'Bug Hunt',Examples:'Examples'};
+const descriptions={Learn:'Change a working example and see what happens.',Challenges:'Build scripts and check that they work.','Fix It':'Find the bug and fix it.',Examples:'Open a finished project and make it your own.'};
+// Challenge groups go from easier to harder; stars tell a child where they are.
+const starsFor=group=>'★'.repeat(groups.indexOf(group)<3?1:groups.indexOf(group)<7?2:3);
+const HOLD_MS=2000;
 let active=null,studio=null,screen='home',library=[],prefs={},completed=new Set(),durable=null,loadSerial=0,noticeTimer;
 const memory=new Map();
+const advanced=()=>prefs.advanced===true;
+const nextChallenge=(after=0)=>challenges.find(c=>c.number>after&&!completed.has(key({mode:'Challenges',id:c.id})))??challenges.find(c=>!completed.has(key({mode:'Challenges',id:c.id})));
+function needsFor(meta,d){
+  if(!d)return null;
+  const parts=[];
+  for(const make of [d.solution,d.starter])if(typeof make==='function'){try{parts.push(usedFeatures(make()));}catch{}}
+  // Bug Hunt and the debugging lesson are about watching one block at a time.
+  if(meta.mode==='Fix It'||(meta.mode==='Learn'&&d.id==='debug'))parts.push({tools:['step']});
+  return mergeFeatures(...parts);
+}
 function notify(message,sticky=false){
   clearTimeout(noticeTimer);notice.textContent=String(message);notice.hidden=false;
   if(!sticky)noticeTimer=setTimeout(()=>{notice.hidden=true;},4500);
@@ -36,13 +51,13 @@ function startSession(project,meta={},revision=0,needsSave=true){
 function save(s,manual=false){
   if(!s)return Promise.resolve(true);
   async function persist(){
-    if(!s.dirty&&!s.error){if(manual)notify('Saved “'+s.project.name+'” in this browser. Open Saved projects to find it.');return true;}
+    if(!s.dirty&&!s.error){if(manual)notify('Saved “'+s.project.name+'” in this browser. Open My projects to find it.');return true;}
     const snapshot=copy(s.project),edit=s.edits;
     try{
       const row=await store.put(snapshot,s.revision,s.meta);
       s.revision=row.revision;s.error=null;s.dirty=s.edits!==edit;
       if(!s.dirty)memory.delete(snapshot.id);
-      if(active===s){durable={id:snapshot.id,name:snapshot.name};if(manual)notify('Saved “'+s.project.name+'” in this browser. Open Saved projects to find it.');window.ArcadeSave?.touch(150);}
+      if(active===s){durable={id:snapshot.id,name:snapshot.name};if(manual)notify('Saved “'+s.project.name+'” in this browser. Open My projects to find it.');window.ArcadeSave?.touch(150);}
       return true;
     }catch(error){
       s.error=error;s.dirty=true;memory.set(snapshot.id,s);
@@ -76,8 +91,9 @@ function showSession(s,needsSave){
   const d=definition(s.meta);
   const judged=['Challenges','Fix It'].includes(s.meta.mode)&&d;
   const actions={
-    project:s.project,prefs,notify,activity:d?{title:d.title,objective:d.objective,hint:d.hint,moreHint:d.moreHint}:null,
-    onChange(project){s.project=copy(project);s.dirty=true;s.edits++;memory.set(project.id,s);save(s);},
+    project:s.project,prefs,notify,kid:!advanced(),needs:needsFor(s.meta,d),
+    activity:d?{title:d.title,objective:d.objective,kidText:kidText(s.meta.mode,d.id),hint:d.hint,moreHint:d.moreHint}:null,
+    onChange(project){s.project=copy(project);s.dirty=true;s.edits++;memory.set(project.id,s);return save(s);},
     onSave:()=>save(s,true),
     onBack:async()=>{await save(s);if(active===s){leaveStudio();await home(true);}},
     onExport:()=>showExport(s.project,notify),
@@ -87,7 +103,7 @@ function showSession(s,needsSave){
   if(judged){
     actions.onCheck=async(project)=>{
       s.checking?.abort();const checking=new AbortController();s.checking=checking;const submitted=s.edits;
-      const result=await checkProject(d,project??s.project,checking.signal);
+      const result=friendlyCheck(await checkProject(d,project??s.project,checking.signal));
       if(checking.signal.aborted||s.edits!==submitted)return {pass:false,message:'The project changed. Check the current version.'};
       if(result.pass){
         const id=key(s.meta);completed.add(id);
@@ -96,6 +112,17 @@ function showSession(s,needsSave){
       return result;
     };
     actions.onRestart=()=>{const restored=d.starter();restored.id=s.project.id;restored.name=s.project.name;return restored;};
+    if(typeof d.solution==='function')actions.onSolution=async()=>{
+      await save(s);
+      const p=d.solution();p.id=identifier('p');p.name=availableName('Solution: '+d.title.slice(0,80));
+      startSession(p,{mode:'Free Build'});
+      notify('This is one finished solution. Your own project is still saved.');
+    };
+    if(s.meta.mode==='Challenges')actions.onNext=async()=>{
+      await save(s);
+      const next=nextChallenge(d.number);
+      if(next&&next.id!==d.id)startActivity('Challenges',next);else{leaveStudio();await home();}
+    };
   }
   studio=openStudio(host,actions);window.scrollTo(0,0);if(needsSave)save(s);else if(s.revision>0&&!s.dirty&&!s.error)durable={id:s.project.id,name:s.project.name};
 }
@@ -109,26 +136,36 @@ async function openSaved(id){
   startSession(row.project,row.meta,row.revision,false);
 }
 function startActivity(mode,d){
-  if(mode==='Learn'&&d.id==='gates'){screen='gates';gateLab(host,()=>browse('Learn'),p=>startSession(p,{mode:'Free Build'}));window.scrollTo(0,0);return;}
+  if(mode==='Learn'&&d.id==='gates'){
+    screen='gates';const token=++loadSerial;
+    guarded(async()=>{
+      const {gateLab}=await import('./ui/gates.mjs');
+      if(token!==loadSerial||screen!=='gates')return;
+      leaveStudio();gateLab(host,()=>browse('Learn'),p=>startSession(p,{mode:'Free Build'}));window.scrollTo(0,0);
+    });
+    return;
+  }
   const existing=[...memory.values()].find(s=>s.meta.mode===mode&&s.meta.id===d.id)?.project.id??library.find(r=>r.meta.mode===mode&&r.meta.id===d.id)?.id;
   if(existing&&(mode==='Challenges'||mode==='Fix It')){guarded(()=>openSaved(existing));return;}
   const project=d.starter();project.name=d.title;startSession(project,{mode,id:d.id});
 }
 function browse(mode){
   screen=mode;host.replaceChildren();window.scrollTo(0,0);
-  const list=el('div',{class:'course-list'}),search=el('input',{type:'search',placeholder:'Find an activity','aria-label':'Search '+mode});
-  const section=el('section',{class:'library-screen'},button('← Back to Lab',home),el('h1',{},mode),el('p',{},descriptions[mode]));
-  const group=el('select',{'aria-label':'Challenge category'},el('option',{value:''},'All categories'),...groups.map(g=>el('option',{value:g},g)));
+  const list=el('div',{class:'course-list'}),search=el('input',{type:'search',placeholder:'Find an activity','aria-label':'Search '+labels[mode]});
+  const section=el('section',{class:'library-screen'},button('← Back to Lab',home),el('h1',{},labels[mode]),el('p',{},descriptions[mode]));
+  const group=el('select',{'aria-label':'Challenge category'},el('option',{value:''},'All categories'),...groups.map(g=>el('option',{value:g},g+' '+starsFor(g))));
   section.append(el('div',{class:'library-filters'},search,...(mode==='Challenges'?[group]:[])),list);host.append(section);
   function draw(){
     list.replaceChildren();let lastGroup;
     const visible=catalogs[mode].filter(d=>(mode!=='Challenges'||!group.value||group.value===d.group)&&
-      (d.title+' '+(d.group??'')+' '+d.objective).toLowerCase().includes(search.value.trim().toLowerCase()));
+      (d.title+' '+(d.group??'')+' '+d.objective+' '+(kidText(mode,d.id)??'')).toLowerCase().includes(search.value.trim().toLowerCase()));
     for(const d of visible){
-      if(mode==='Challenges'&&lastGroup!==d.group){list.append(el('h2',{},d.group));lastGroup=d.group;}
+      if(mode==='Challenges'&&lastGroup!==d.group){
+        list.append(el('h2',{},d.group+' ',el('span',{class:'course-stars','aria-label':starsFor(d.group).length+' star'+(starsFor(d.group).length>1?'s':'')},starsFor(d.group))));lastGroup=d.group;
+      }
       const done=completed.has(key({mode,id:d.id}));
-      const item=button('',()=>startActivity(mode,d),{class:'course-card','aria-label':d.title});
-      item.append(el('strong',{},d.title),el('span',{},d.objective));
+      const item=button('',()=>startActivity(mode,d),{class:'course-card','aria-label':d.title,'data-done':done});
+      item.append(el('strong',{},d.title),el('span',{},kidText(mode,d.id)??d.objective));
       if(done)item.append(el('small',{},'✓ Completed'));
       list.append(item);
     }
@@ -169,28 +206,55 @@ async function trash(){
     }
   });
 }
+function moreMenu(){
+  dialog('More',(body,close)=>{
+    const on=advanced();
+    body.append(
+      button('Import project',()=>{close();showImport(p=>startSession(p,{mode:'Free Build'}),notify);}),
+      button('Deleted projects',()=>{close();guarded(trash);}),
+      el('h3',{class:'lab-more-heading'},'Grown-up tools'),
+      el('p',{class:'lab-more-note'},on?'Grown-up tools are on: every block, the Debugger, the Timeline and layout settings.':'Turn on every block, the Debugger, the Timeline and layout settings.'),
+      holdButton(on?'Hold to turn off':'Hold to turn on',HOLD_MS,()=>{
+        close();prefs.advanced=!on;
+        guarded(()=>store.setPrefs({advanced:!on}));
+        home();
+      },{'aria-label':on?'Hold to turn off Grown-up tools':'Hold to turn on Grown-up tools','data-grown-up-toggle':on?'on':'off'}));
+  });
+}
 function drawRecent(container){
-  container.replaceChildren(el('div',{class:'section-title'},el('h2',{},'Saved projects'),
-    button('Import project',()=>showImport(p=>startSession(p,{mode:'Free Build'}),notify))));
+  const title=el('div',{class:'section-title'},el('h2',{},'My projects'));
+  if(advanced())title.append(button('Import project',()=>showImport(p=>startSession(p,{mode:'Free Build'}),notify)));
+  title.append(button('More',moreMenu,{'aria-label':'More options',class:'lab-more-button'}));
+  container.replaceChildren(title);
   const all=new Map(library.map(row=>[row.id,row]));
   for(const s of memory.values())all.set(s.project.id,{id:s.project.id,name:s.project.name,revision:s.revision,meta:s.meta,updatedAt:Date.now(),unsaved:true});
   for(const row of [...all.values()].sort((a,b)=>b.updatedAt-a.updatedAt)){
     container.append(el('div',{class:'project-row'},button(row.name,()=>guarded(()=>openSaved(row.id)),{'aria-label':'Open '+row.name,class:'project-open'}),
-      el('small',{},row.unsaved?'In this window':row.meta.mode||'Free Build'),button('Options',()=>projectDialog(row),{'aria-label':'Options for '+row.name})));
+      el('small',{},row.unsaved?'In this window':labels[row.meta.mode]||'Free Build'),button('Options',()=>projectDialog(row),{'aria-label':'Options for '+row.name})));
   }
-  if(!all.size)container.append(el('p',{class:'empty-note'},'Projects save automatically in this browser. Choose Free Build to create one.'));
-  container.append(button('Deleted projects',()=>guarded(trash),{class:'quiet'}));
+  if(!all.size)container.append(el('p',{class:'empty-note'},'Your projects save by themselves. Choose Free Build to make one.'));
+  if(advanced())container.append(button('Deleted projects',()=>guarded(trash),{class:'quiet'}));
 }
 async function home(focusProjects=false){
   screen='home';const token=++loadSerial;host.replaceChildren();window.scrollTo(0,0);
-  const newButton=button('Free Build',()=>startSession(newProject(availableName('My project')),{mode:'Free Build'}),{class:'primary-action'});
-  const hero=el('section',{class:'home-hero'},el('div',{},el('h1',{},'Automation Lab'),el('p',{},'Build a workflow. Run it on your playground.'),newButton),el('img',{src:'icon.svg',alt:'',width:112,height:112}));
+  const kid=!advanced(),next=nextChallenge();
+  const newButton=button('Free Build',()=>{const name=availableName('My project');startSession(kid?kidStarter(name):newProject(name),{mode:'Free Build'});},{class:next?'secondary-action':'primary-action'});
+  const start=el('div',{class:'home-actions'});
+  if(next){
+    const go=button('',()=>startActivity('Challenges',next),{class:'primary-action next-challenge','aria-label':'Next challenge: '+next.title,'data-next-challenge':next.id});
+    go.append(el('span',{class:'next-label'},'▶ Next challenge'),el('span',{class:'next-title'},next.title+' '+starsFor(next.group)));
+    start.append(go);
+  }else start.append(el('p',{class:'all-done'},'🎉 You finished every challenge!'));
+  start.append(newButton);
+  const hero=el('section',{class:'home-hero'},el('div',{},el('h1',{},'Automation Lab'),el('p',{},'Build scripts. Run them on your playground.'),start),el('img',{src:'icon.svg',alt:'',width:112,height:112}));
   const menu=el('nav',{class:'home-sections','aria-label':'Explore Automation Lab'});
   for(const mode of Object.keys(catalogs)){
-    const name=button('',()=>browse(mode),{'aria-label':mode,class:'section-card'});
-    name.append(el('span',{class:'section-icon','aria-hidden':true},icons[mode]),el('span',{},el('strong',{},mode),el('small',{},mode==='Challenges'?challenges.filter(c=>completed.has(key({mode,id:c.id}))).length+' of '+challenges.length+' complete':descriptions[mode])));menu.append(name);
+    if(mode==='Examples'&&kid)continue;
+    const name=button('',()=>browse(mode),{'aria-label':labels[mode],class:'section-card'});
+    name.append(el('span',{class:'section-icon','aria-hidden':true},icons[mode]),el('span',{},el('strong',{},labels[mode]),el('small',{},mode==='Challenges'?challenges.filter(c=>completed.has(key({mode,id:c.id}))).length+' of '+challenges.length+' complete':descriptions[mode])));menu.append(name);
   }
   const recent=el('section',{class:'recent-projects'});host.append(el('div',{class:'home-grid'},hero,recent,menu));drawRecent(recent);
+  if(!kid)host.append(el('p',{class:'grown-up-note'},'Grown-up tools are on. Turn them off in More.'));
   await readLibrary();if(token===loadSerial&&screen==='home'){
     drawRecent(recent);
     if(focusProjects===true){const title=recent.querySelector('h2');title.tabIndex=-1;title.focus();title.scrollIntoView({block:'start'});}

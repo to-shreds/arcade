@@ -5,6 +5,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { chromium, browserLaunchOptions } from './browser-runtime.mjs';
 import { startStaticFixture } from './static-fixture.mjs';
+import { enableGrownUpTools } from './automation-lab-grown-up.mjs';
 import { offlineJourney } from './test-automation-lab-offline.mjs';
 import { studioLifecycle, studioObjects } from './test-automation-lab-studio.mjs';
 import { buildPrograms, debugAndExamples, keyboardTree, projectJourney, runawayLoop, unavailableAudio } from './test-automation-lab-editing.mjs';
@@ -82,7 +83,7 @@ async function mobileWorkbench(page) {
   await create.getByLabel('Starting value',{exact:true}).fill('7');
   await button(create,'Create variable').tap();
   await page.getByText('%Count',{exact:true}).waitFor();
-  await tab('Workflow').tap();
+  await tab('Scripts').tap();
   const display=button(page,'Add Display');
   for(let i=0;i<18;i++)await display.tap();
   assert.equal(await page.locator('[data-block-type="display"]').count(),18);
@@ -121,7 +122,7 @@ async function mobileWorkbench(page) {
   await page.getByRole('button',{name:'Show last executed block'}).filter({hasText:/Score:/}).waitFor();
   await reachable(button(page,'Stop'),'Stop during long workflow');
   await button(page,'Stop').tap();
-  await tab('Workflow').tap();
+  await tab('Scripts').tap();
   await page.setViewportSize({width:568,height:320});
   await fits(page,'long workflow landscape');
   await reachable(button(page,'Add block'),'Add block landscape');
@@ -166,7 +167,7 @@ async function globalVariableJourney(page) {
   await button(create,'Create variable').tap();
   await create.getByRole('alert').filter({hasText:/built-in/}).waitFor();
   await button(create,'Cancel').tap();
-  await tab('Workflow').tap();
+  await tab('Scripts').tap();
   await button(page,'Add Display').tap();
   await page.locator('[data-edit-block]').first().tap();
   const form=page.locator('dialog[open]').last(),value=form.getByLabel('Value',{exact:true});
@@ -187,7 +188,7 @@ async function globalVariableJourney(page) {
   const after=await page.evaluate(()=>Math.floor(Date.now()/1000));
   assert(actual>=before&&actual<=after,'built-ins use the device wall clock');
   await button(page,'Stop').tap();
-  await tab('Workflow').tap();
+  await tab('Scripts').tap();
   await page.locator('[data-edit-block]').first().tap();
   assert.match(await page.locator('dialog[open]').last().getByLabel('Value',{exact:true}).inputValue(),/%\{TIME\}/);
   await button(page.locator('dialog[open]').last(),'Save block').tap();
@@ -246,7 +247,7 @@ async function compactWorkbench(page,capture) {
   await button(page,'Run').click();
   await page.locator('[data-object-value]').filter({hasText:'Score: 42'}).waitFor();
   await button(page,'Stop').click();
-  await tab('Workflow').click();
+  await tab('Scripts').click();
   await blocks.last().locator('[data-edit-block]').click();
   form=page.locator('dialog[open]').last();value=form.getByLabel('Value',{exact:true});
   await value.fill('Temporary: ');
@@ -264,7 +265,7 @@ async function compactWorkbench(page,capture) {
   assert.equal(await page.getByText('%Score',{exact:true}).count(),1);
   assert.equal(await page.getByText('%Temp',{exact:true}).count(),0);
   // Settings persist across projects, and the alternate layout remains usable.
-  await tab('Workflow').click();
+  await tab('Scripts').click();
   await button(page,'Layout settings').click();
   const settings=page.locator('dialog[open]').last();
   await settings.getByLabel('Controls',{exact:true}).selectOption('top');
@@ -277,7 +278,7 @@ async function compactWorkbench(page,capture) {
   await page.setViewportSize({width:320,height:568});await fits(page,'Large comfortable top layout');
   await reachable(button(page,'Run'),'Alternate layout Run');
   await capture(page,'compact-alternate-layout');
-  await button(page,'Saved projects').click();
+  await button(page,'My Lab').click();
   await button(page,'Free Build').click();
   assert.equal(await root.getAttribute('data-layout'),'top');
   assert.equal(await page.locator('body').getAttribute('data-lab-font'),'large');
@@ -285,9 +286,10 @@ async function compactWorkbench(page,capture) {
 
 async function runCase(name,initialViewport,test,options={}) {
   if(selected.length && !selected.includes(name) && !(name.startsWith('viewport-') && selected.includes('viewports')))return;
+  const {kid,...contextOptions}=options;
   const context=await browser.newContext({
     viewport:initialViewport,hasTouch:initialViewport.width<1024,acceptDownloads:true,
-    reducedMotion:'reduce',...options
+    reducedMotion:'reduce',...contextOptions
   });
   const errors=[];
   const missing=[];
@@ -297,6 +299,7 @@ async function runCase(name,initialViewport,test,options={}) {
   page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(fixture.base+'/automation-lab/'))missing.push(r.status()+' '+r.url());});
   try{
     await page.goto(fixture.base+'/automation-lab/index.html');
+    if(!options.kid)await enableGrownUpTools(page);
     await test(page,context);
     assert.deepEqual(errors,[],'Uncaught browser errors');
     assert.deepEqual(missing,[],'Missing application assets');

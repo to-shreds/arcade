@@ -42,10 +42,13 @@ async function act(page,game,record){
  if(['tanks','upwords'].includes(game))await page.locator('#mode').selectOption('hotseat');
  if(starts[game])assert(await clickFirst(page,starts[game]),'Start control is usable');
  if(game==='automation-lab'){
+  // Kid mode is the default: add a Show message block from the palette.
   await page.getByRole('button',{name:'Free Build',exact:true}).click();
-  await page.getByRole('button',{name:'Add Display',exact:true}).first().click();
+  await page.getByRole('button',{name:'Add block',exact:true}).first().click();
+  await page.locator('[data-palette-choice="display"]').click();
+  await page.locator('dialog[open]').getByRole('button',{name:'Save block',exact:true}).click();
   await page.getByRole('button',{name:'Run',exact:true}).click();
-  await page.getByRole('button',{name:'Stop',exact:true}).click();record.actions+=4;
+  await page.getByRole('button',{name:'Stop',exact:true}).click();record.actions+=6;
  }
  if(game==='train-trouble')assert(await clickFirst(page,'#job-0'),'First dispatch job is usable');
  if(game==='upwords')await clickFirst(page,'#showRack');
