@@ -188,7 +188,7 @@ export class Runtime {
       special:key=>{
         if(globalType(key))return this.global(key);
         if(key==='clock')return this.clock.now/1000;
-        throw new Error('This value is available only inside a workflow.');
+        throw new Error('This value is available only inside a script.');
       }
     });
     this.setVar(v.id,value,null);
@@ -347,7 +347,7 @@ export class Runtime {
     if (this.active.has(w.id)) {
       ensure(
         this.pendingCount < limits.queue,
-        'Too many triggers are waiting. Check for a workflow sending events to itself.'
+        'Too many triggers are waiting. Check for a script sending events to itself.'
       );
       if (!this.pending.has(w.id)) this.pending.set(w.id, []);
       this.pending.get(w.id).push(event);

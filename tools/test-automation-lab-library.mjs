@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { enableGrownUpTools } from './automation-lab-grown-up.mjs';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {chromium,browserLaunchOptions} from './browser-runtime.mjs';
@@ -38,9 +39,10 @@ async function readProject(page) {
 async function openFresh(page,base) {
   await page.goto(base+'/automation-lab/index.html');
   await button(page,'Free Build').waitFor();
+  await enableGrownUpTools(page);
 }
 async function libraryHome(page) {
-  await button(page,'Saved projects').click();
+  await button(page,'My Lab').click();
   await button(page,'Free Build').waitFor();
 }
 async function browseHome(page) {
@@ -49,7 +51,7 @@ async function browseHome(page) {
 }
 async function positiveSave(page) {
   await button(page,'Save').click();
-  await notice(page).filter({hasText:'in this browser. Open Saved projects'}).waitFor();
+  await notice(page).filter({hasText:'in this browser. Open My projects'}).waitFor();
 }
 async function exportDownload(page,form) {
   const [download]=await Promise.all([page.waitForEvent('download'),button(form,'Download JSON file').click()]);
@@ -57,7 +59,7 @@ async function exportDownload(page,form) {
 }
 async function browseAll(page) {
   await page.screenshot({path:output+'home.png',animations:'disabled',fullPage:true});
-  for(const [name,count] of [['Learn',15],['Fix It',15],['Examples',12],['Challenges',50]]){
+  for(const [name,count] of [['Learn',15],['Bug Hunt',15],['Examples',12],['Challenges',50]]){
     await button(page,name).click();
     const cards=page.locator('.course-card');
     await cards.first().waitFor();
@@ -126,12 +128,12 @@ async function gates(page) {
   await second.screenshot({path:output+'gate-circuit.png',animations:'disabled'});
   for(const viewport of [{width:320,height:568},{width:568,height:320}]){
     await page.setViewportSize(viewport);
-    const open=button(page,'Open as workflow');await open.scrollIntoViewIfNeeded();
+    const open=button(page,'Open as script');await open.scrollIntoViewIfNeeded();
     const bounds=await open.boundingBox();
     assert.ok(bounds.x>=0&&bounds.x+bounds.width<=viewport.width&&bounds.height>=44,'Circuit controls fit '+viewport.width+' pixels.');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Gate lab fits the page horizontally.');
   }
-  await button(page,'Open as workflow').click();
+  await button(page,'Open as script').click();
   await page.getByRole('heading',{name:'Gate circuit'}).waitFor();
   await button(page,'Run').click();
   await page.getByRole('tab',{name:'Playground',exact:true}).click();
@@ -187,7 +189,7 @@ async function progress(page) {
   await button(page,'Challenges').getByText('1 of 50 complete').waitFor();
   await button(page,'Challenges').click();await button(page,'First message').getByText(/Completed/).waitFor();
   await browseHome(page);
-  await button(page,'Fix It').click();await button(page,'The starting count').click();
+  await button(page,'Bug Hunt').click();await button(page,'The starting count').click();
   await button(page,'Check project').click();await page.locator('[data-check-result][data-pass="false"]').waitFor();
   await page.getByText('Hint',{exact:true}).click();await page.getByText('More help',{exact:true}).click();
   const set=page.locator('[data-block-type="set"]').first();
@@ -202,7 +204,7 @@ async function progress(page) {
   const fresh=page.locator('.arcade-save-fresh');
   await page.waitForFunction(()=>Boolean(window.ArcadeSave?.getAdapter()));
   if(await fresh.isVisible())await fresh.click();
-  await button(page,'Fix It').click();await button(page,'The starting count').getByText(/Completed/).waitFor();
+  await button(page,'Bug Hunt').click();await button(page,'The starting count').getByText(/Completed/).waitFor();
 }
 
 async function examplesStayOriginal(page) {
@@ -255,7 +257,7 @@ async function denied(page) {
   await button(page,'Free Build').click();await addDisplay(page,'Recover this edit');
   await button(page,'Save').click();
   const recovery=modal(page);await recovery.getByRole('heading',{name:'Keep your edits'}).waitFor();
-  assert.doesNotMatch(await notice(page).textContent(),/in this browser. Open Saved projects/i);
+  assert.doesNotMatch(await notice(page).textContent(),/in this browser. Open My projects/i);
   await button(recovery,'Export project').click();
   const form=modal(page),json=JSON.parse(await form.getByLabel('Project JSON').inputValue());
   assert.equal(json.workflows[0].blocks[0].args.value,'Recover this edit');

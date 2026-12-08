@@ -1,7 +1,8 @@
 import { makeObject, validName } from '../core/model.mjs';
 import { colors, images, shapes, objectLabels, validProps } from '../core/playground.mjs';
-import { copy, identifier, initialValue } from '../core/values.mjs';
-import { expressionField, referenceControl } from './value-editor.mjs';
+import { copy, identifier, initialValue, kinds, display } from '../core/values.mjs';
+import { expressionField, referenceControl, variableForm } from './value-editor.mjs';
+import { objectText } from './kid.mjs';
 import { formatExpression } from './editor-tree.mjs';
 import { referencesTo } from './editor-tree.mjs';
 import { button, dialog, el } from './dom.mjs';
@@ -33,12 +34,21 @@ function text(node,value){const result=String(value);if(node.textContent!==resul
 /** All changes in this dialog form a single undoable project edit. */
 export function configureObject(api, existing=null) {
   if(api.running)return;
-  const project=api.project,staged=copy(project);
+  const project=api.project,staged=copy(project),kid=api.kid,offered=api.features?.objects;
   const slot=vacant(project);
   dialog(existing?'Edit '+existing.name:'Add object',(body,close)=>{
     const form=el('form',{class:'studio-object-form'});
     const nameInput=el('input',{type:'text',required:true,maxlength:100});
-    const typeInput=select(Object.keys(objectLabels),existing?.type??'button',objectLabels);
+    const typeChoices=Object.keys(objectLabels).filter(type=>!offered||offered.has(type)||type===existing?.type);
+    const typeInput=select(typeChoices,existing?.type??'button',objectLabels);
+    // Kid mode chooses the type from pictures; the select stays as the single source of truth.
+    const typeTiles=kid&&!existing?el('div',{class:'studio-type-tiles',role:'group','aria-label':'Object type'}):null;
+    if(typeTiles)for(const type of typeChoices){
+      const tile=button('',()=>{typeInput.value=type;typeInput.dispatchEvent(new Event('change'));},{class:'studio-type-tile','data-object-type-choice':type,'aria-label':objectText[type].label});
+      tile.append(el('span',{class:'studio-type-icon','aria-hidden':'true'},objectText[type].icon),el('span',{},objectText[type].short??objectText[type].label));
+      typeTiles.append(tile);
+    }
+    const markType=()=>{if(typeTiles)for(const tile of typeTiles.children)tile.setAttribute('aria-pressed',String(tile.dataset.objectTypeChoice===typeInput.value));};
     const formFields=el('div',{class:'studio-property-fields'});
     const pressFields=el('section',{class:'studio-press-settings',hidden:true});
     const error=el('p',{class:'studio-form-error',role:'alert',hidden:true});
@@ -55,7 +65,7 @@ export function configureObject(api, existing=null) {
         paintPress();
       });
       pressFields.append(el('h3',{},'When pressed'),label('Button action',selector));
-      if(!press){pressFields.append(el('p',{class:'ed-note'},'Choose an action, or use a workflow with a button trigger.'));return;}
+      if(!press){pressFields.append(el('p',{class:'ed-note'},'Choose an action, or use a script that starts when this button is pressed.'));return;}
       if(press.type==='move'){
         pressFields.append(referenceControl(staged,'object',[],press.target,'Move object',id=>press.target=id));
         const direction=select(['left','right','up','down'],press.direction);
@@ -67,7 +77,7 @@ export function configureObject(api, existing=null) {
           valueHost.replaceChildren();
           const v=staged.variables.find(v=>v.id===press.variable);
           if(!v)return;
-          if(press.type==='set')valueHost.append(expressionField(staged,press.value,v.type,'Value',value=>press.value=value,{event:false,item:false,iteration:false}));
+          if(press.type==='set')valueHost.append(expressionField(staged,press.value,v.type,'Value',value=>press.value=value,{event:false,item:false,iteration:false,kid,features:api.features,booleans:kid?['Yes','No']:null}));
           else valueHost.append(el('p',{class:'ed-note'},'Clears to '+formatExpression(initialValue(v.type),staged)+'.'));
         }
         pressFields.append(referenceControl(staged,'variable',[],press.variable,'Variable',id=>{
@@ -76,19 +86,20 @@ export function configureObject(api, existing=null) {
           paintValue();
         }),valueHost);paintValue();
       }
-      pressFields.append(el('p',{class:'ed-note'},'Runs once per press, in addition to any workflows triggered by the button.'));
+      pressFields.append(el('p',{class:'ed-note'},'Runs once per press, as well as any scripts that start when this button is pressed.'));
     }
     function populate(){
       const type=typeInput.value;
       const def=existing ?? makeObject(uniqueName(project,objectLabels[type]),type,slot);
-      nameInput.value=def.name;inputs={};formFields.replaceChildren();
+      nameInput.value=def.name;inputs={};formFields.replaceChildren();markType();
       if(type!=='button')press=null;paintPress();
       const props=def.props;
-      function inputFor(key,title,input) {
+      const more=kid?el('details',{class:'studio-more-settings'},el('summary',{},'More')):null;
+      function inputFor(key,title,input,host=formFields) {
         inputs[key]=input;
         if(input.type==='checkbox')input.checked=props[key];
         else input.value=String(props[key]);
-        formFields.append(label(title,input));
+        if(host)host.append(label(title,input));
       }
       if(Object.hasOwn(props,'text'))inputFor('text',type==='button'?'Button label':'Starting text',el('textarea',{rows:2,maxlength:4096}));
       if(Object.hasOwn(props,'on'))inputFor('on','On at start',el('input',{type:'checkbox'}));
@@ -98,6 +109,36 @@ export function configureObject(api, existing=null) {
       }
       if(Object.hasOwn(props,'image'))inputFor('image','Picture',select(images,props.image));
       if(Object.hasOwn(props,'shape'))inputFor('shape','Shape',select(shapes,props.shape));
+      if(kid){
+        const color=select(colors,props.color);inputs.color=color;
+        const swatches=el('div',{class:'studio-swatches',role:'group','aria-label':'Color'});
+        const markColor=()=>{for(const swatch of swatches.children)swatch.setAttribute('aria-pressed',String(swatch.dataset.color===color.value));};
+        for(const name of colors){
+          const swatch=button('',()=>{color.value=name;markColor();},{class:'studio-swatch','data-color':name,'aria-label':capitalize(name)});
+          swatch.style.setProperty('--swatch',palette[name]);swatches.append(swatch);
+        }
+        markColor();formFields.append(el('div',{class:'studio-field'},el('span',{},'Color'),swatches));
+        // Tap a square instead of typing a column and row.
+        inputFor('x','Column',el('input',{type:'number',min:0,max:3,step:1,required:true}),null);
+        inputFor('y','Row',el('input',{type:'number',min:0,max:11,step:1,required:true}),null);
+        const rows=Math.min(12,Math.max(3,...project.objects.map(o=>o.props.y+2),props.y+2));
+        const grid=el('div',{class:'studio-place-grid',role:'group','aria-label':'Starting square'});
+        grid.style.setProperty('--rows',rows);
+        const markSquare=()=>{for(const cell of grid.children)cell.setAttribute('aria-pressed',String(Number(cell.dataset.x)===inputs.x.valueAsNumber&&Number(cell.dataset.y)===inputs.y.valueAsNumber));};
+        for(let y=0;y<rows;y++)for(let x=0;x<4;x++){
+          const here=project.objects.filter(o=>o.id!==existing?.id&&o.props.x===x&&o.props.y===y);
+          const cell=button(here.map(o=>objectText[o.type]?.icon??'•').join(''),()=>{inputs.x.value=String(x);inputs.y.value=String(y);markSquare();},
+            {class:'studio-place-cell','data-x':x,'data-y':y,'aria-label':'Column '+(x+1)+', row '+(y+1)+(here.length?' (has '+here.map(o=>o.name).join(', ')+')':'')});
+          grid.append(cell);
+        }
+        markSquare();
+        formFields.append(el('div',{class:'studio-field studio-place'},el('span',{},'Where does it start? Tap a square.'),grid));
+        formFields.append(more);
+        inputFor('size','Size (%)',el('input',{type:'number',min:50,max:150,step:'any',required:true}),more);
+        inputFor('rotation','Turn (degrees)',el('input',{type:'number',step:'any',required:true}),more);
+        inputFor('visible','Visible at start',el('input',{type:'checkbox'}),more);
+        return;
+      }
       inputFor('color','Color',select(colors,props.color));
       formFields.append(el('p',{class:'studio-start-position ed-note'},'Starting position · use Move by or Set position blocks to move during a run.'));
       inputFor('x','Column (0–3)',el('input',{type:'number',min:0,max:3,step:1,required:true}));
@@ -143,7 +184,9 @@ export function configureObject(api, existing=null) {
         },{throwOnError:true})!==false)close();
       }catch(err){showError(err.message);}
     });
-    form.append(label('Object type',typeInput),label('Object name',nameInput),pressFields,formFields,error,actions);
+    if(typeTiles)form.append(el('div',{class:'studio-field'},el('span',{},'What kind?'),typeTiles),label('Name',nameInput),pressFields,formFields,error,actions);
+    else if(kid)form.append(el('p',{class:'ed-note'},objectText[existing.type].icon+' '+objectText[existing.type].label),label('Name',nameInput),pressFields,formFields,error,actions);
+    else form.append(label('Object type',typeInput),label('Object name',nameInput),pressFields,formFields,error,actions);
     body.append(form);
   });
 }
@@ -213,7 +256,7 @@ function addTile(board,o,apiProvider,interact) {
     if(o.type==='shape')graphic.dataset.shape=p.shape;
     const type=o.type;
     let shown='';
-    if(type==='light'||type==='switch'){shown=p.on?'On':'Off';if(type==='light')shown+=' · '+capitalize(p.color);}
+    if(type==='light'||type==='switch'){shown=p.on?'On':'Off';if(type==='light'&&!api.kid)shown+=' · '+capitalize(p.color);}
     else if(type==='timer'){
       const seconds=rt?.property(o.id,'elapsed')??0;
       const elapsed=p.duration>0?Math.max(0,p.duration-seconds):seconds;
@@ -224,8 +267,10 @@ function addTile(board,o,apiProvider,interact) {
     }else if(Object.hasOwn(p,'text'))shown=p.text;
     else if(Object.hasOwn(p,'value'))shown=String(p.value);
     else if(type==='shape')shown=capitalize(p.shape);
-    else shown=capitalize(p.image);
+    else shown=o.name;
     text(value,shown);
+    // Show the name once: a button labelled with its own name, or a character, needs no second caption.
+    name.hidden=shown===o.name;
     tile.dataset.on=String(Boolean(p.on));
     control.setAttribute('aria-label',live?(type==='button'?(p.text && p.text!==o.name?o.name+' · '+p.text:o.name):o.name+' · '+shown):'Edit '+o.name);
     if(!live&&o.onPress){const a=o.onPress;const target=a.type==='move'?api.project.objects.find(x=>x.id===a.target)?.name:api.project.variables.find(x=>x.id===a.variable)?.name;control.title='When pressed: '+(a.type==='move'?'Move '+target+' '+a.direction:a.type==='clear'?'Clear '+target:'Set '+target+' to '+formatExpression(a.value,api.project));}else control.removeAttribute('title');
@@ -248,6 +293,7 @@ export function createPlayground(container, apiProvider, interact) {
   const bar=el('div',{class:'studio-panel-heading'},el('h2',{},'Playground'));
   const tools=el('div',{class:'studio-panel-tools'});
   const add=button('Add object',()=>configureObject(apiProvider()),{class:'studio-secondary'});
+  if(apiProvider().kid){add.textContent='+ Add object';add.setAttribute('aria-label','Add object');}
   const objects=button('Objects',()=>objectList(apiProvider()));
   const tap=button('Tap playground',()=>interact(null));
   tools.append(add,objects,tap);bar.append(tools);
@@ -270,8 +316,33 @@ export function createPlayground(container, apiProvider, interact) {
     const y=exact?.row??Math.min(11,Math.max(0,Math.floor((e.clientY-rect.top)/rect.height*visibleRows)));
     api.edit(project=>{const o=project.objects.find(o=>o.id===id);o.props.x=x;o.props.y=y;});
   });
-  container.replaceChildren(bar,scroll,empty);
-  let definition=null,tiles=new Map(),groups=new Map(),layoutKey='';
+  // Kid mode shows variables as live boxes under the playground instead of a separate tab.
+  const monitors=el('section',{class:'studio-monitors','aria-label':'Variables',hidden:true});
+  container.replaceChildren(bar,scroll,empty,monitors);
+  let definition=null,tiles=new Map(),groups=new Map(),layoutKey='',monitorKey='',values=new Map();
+  function paintMonitors(api){
+    const project=api.project,key=JSON.stringify([api.running,project.variables.map(v=>[v.id,v.name])]);
+    if(key===monitorKey)return;
+    monitorKey=key;values=new Map();monitors.replaceChildren(el('h3',{class:'studio-monitors-title'},'📦 Variables'));
+    const list=el('div',{class:'studio-monitor-list'});
+    for(const v of project.variables){
+      const value=el('output',{class:'studio-monitor-value','data-monitor-value':v.id});values.set(v.id,value);
+      const chip=button('',()=>{
+        const now=apiProvider();if(now.running)return;
+        variableForm(now.project,v,kinds,updated=>now.edit(p=>{p.variables[p.variables.findIndex(item=>item.id===v.id)]=copy(updated);}),[]);
+      },{class:'studio-monitor','data-monitor':v.id,'aria-label':v.name,disabled:api.running});
+      chip.append(el('span',{class:'studio-monitor-name'},v.name),value);list.append(chip);
+    }
+    if(!api.running){
+      const create=button('+ Variable',()=>{
+        const now=apiProvider();
+        variableForm(now.project,null,kinds,variable=>now.edit(p=>{p.variables.push(copy(variable));}));
+      },{class:'studio-monitor-add','aria-label':'New variable'});
+      list.append(create);
+    }
+    if(!project.variables.length&&api.running)list.append(el('p',{class:'ed-note'},'No variables yet.'));
+    monitors.append(list);
+  }
   function update(){
     const api=apiProvider(),project=api.project,rt=api.runtime;
     if(project!==definition){
@@ -309,6 +380,14 @@ export function createPlayground(container, apiProvider, interact) {
       for(const [slot,group] of groups){if(!occupied.has(slot)){group.remove();groups.delete(slot);}}
     }
     empty.hidden=project.objects.length>0;
+    monitors.hidden=!api.kid;
+    if(api.kid){
+      paintMonitors(api);
+      for(const v of project.variables){
+        const live=rt?.state?.variables,shown=live&&Object.hasOwn(live,v.id)?live[v.id]:v.initial;
+        const node=values.get(v.id);if(node)text(node,Array.isArray(shown)?'['+display(shown)+']':display(shown));
+      }
+    }
     add.hidden=api.running;objects.hidden=api.running;
     tap.hidden=rt?.status!=='running'||!project.workflows.some(w=>w.trigger.type==='tap');
     scroll.dataset.live=String(api.running);

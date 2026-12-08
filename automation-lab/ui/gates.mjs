@@ -57,7 +57,7 @@ export function gateLab(host,onBack,onBuild){
     const tools=el('div',{class:'actions'});
     if(chain.length<6)tools.append(button('Add a gate',()=>{chain.push({gate:'NOT',left:'Gate '+chain.length,right:'B'});render('gate-'+(chain.length-1));}));
     if(chain.length>1)tools.append(button('Remove last gate',()=>{chain.pop();render();}));
-    tools.append(button('Open as workflow',()=>{
+    tools.append(button('Open as script',()=>{
       const outputs=[block('light',{target:'lamp',value:expressions['Gate '+chain.length]})];
       const flows=[flow('main','Start',{type:'start'},[block('call',{workflow:'check'})]),
         ...['a','b'].map(id=>flow('flip-'+id,'Switch '+id.toUpperCase(),{type:'switch',source:id},[block('call',{workflow:'check'})])),

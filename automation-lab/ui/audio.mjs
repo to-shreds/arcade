@@ -21,15 +21,15 @@ export class StudioAudio {
       if (this.context.state === 'suspended') this.context.resume().catch(() => {});
     } catch { /* The action itself supplies the caption if playback is unavailable. */ }
   }
-  play(action, value) {
+  play(action, value, quiet = false) {
     if (action === 'silence') { this.stop(); this.report('Sound stopped.'); return; }
     if (action === 'speak') { this.speak(value); return; }
     const ctx = this.context;
     if (!ctx || ctx.state !== 'running') {
-      this.report('Sound unavailable on this device · ' + value);
+      if (!quiet) this.report('Sound unavailable on this device · ' + value);
       return;
     }
-    this.report('Sound · ' + value);
+    if (!quiet) this.report('Sound · ' + value);
     // Schedule sequences in program order. Constrain a program that emits audio faster than playback.
     if (this.nodes.size >= 24 || this.end > ctx.currentTime + 2) return;
     try {
@@ -51,7 +51,7 @@ export class StudioAudio {
         from += length + .02;
       }
       this.end = from;
-    } catch { this.report('Sound unavailable on this device · ' + value); }
+    } catch { if (!quiet) this.report('Sound unavailable on this device · ' + value); }
   }
   speak(text) {
     // The Android bridge does not attest that its voice is local. Only use an identified installed voice.

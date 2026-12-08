@@ -24,7 +24,7 @@ export class Scheduler {
   later(time, kind, data, key = null) {
     ensure(
       this.events.length < limits.queue,
-      'Too many events are waiting. Check workflows that send events to one another.'
+      'Too many events are waiting. Check scripts that send events to one another.'
     );
     const event = { time, kind, data, key, order: ++this.serial };
     let i = this.events.length;

@@ -114,7 +114,7 @@ add(
   'wait',
   'Wait',
   'Timing',
-  'Let other workflows run for this many seconds.',
+  'Let other scripts run for this many seconds.',
   [expr('seconds', 'Seconds', 'number', 1)],
   (c, a) => c.wait(c.e(a.seconds))
 );
@@ -242,20 +242,20 @@ for (const [id, label, replace] of [
   );
 add(
   'call',
-  'Call workflow',
+  'Call script',
   'Workflows',
-  'Run another workflow and wait for its return.',
-  [ref('workflow', 'Workflow', 'workflow')],
+  'Run another script and wait for it to finish.',
+  [ref('workflow', 'Script', 'workflow')],
   (c, a) => c.call(a.workflow)
 );
-add('return', 'Return', 'Workflows', 'Return to the calling workflow, or finish this one.', [], (c) =>
+add('return', 'Return', 'Workflows', 'Return to the calling script, or finish this one.', [], (c) =>
   c.endCall()
 );
 add(
   'send',
   'Send event',
   'Workflows',
-  'Queue this named event for all listening workflows.',
+  'Queue this named event for all listening scripts.',
   [{ key: 'name', kind: 'name', label: 'Event name', initial: 'Signal' }, value('any', '')],
   (c, a) => c.send(a.name, c.e(a.value))
 );
@@ -263,22 +263,22 @@ add(
   'enable',
   'Enable or disable trigger',
   'Workflows',
-  'Choose whether a workflow accepts new events.',
-  [ref('workflow', 'Workflow', 'workflow'), value('boolean', true)],
+  'Choose whether a script accepts new events.',
+  [ref('workflow', 'Script', 'workflow'), value('boolean', true)],
   (c, a) => c.enable(a.workflow, truth(c.e(a.value)))
 );
 add(
   'stop',
-  'Stop workflow',
+  'Stop script',
   'Workflows',
-  'End this execution or stop the whole project.',
+  'End this run of the script, or stop the whole project.',
   [menu('scope', 'Stop', ['this workflow', 'all workflows'])],
   (c, a) => c.stop(a.scope)
 );
-add('restart', 'Restart workflow', 'Workflows', 'Start the current workflow body again.', [], (c) => c.restart());
+add('restart', 'Restart script', 'Workflows', 'Start the current script from the top again.', [], (c) => c.restart());
 export const blocks = Object.freeze(items);
 export const triggers = {
-  start: { label: 'Start is pressed' },
+  start: { label: 'Run is pressed' },
   button: { label: 'Button is pressed', object: 'button' },
   anyButton: { label: 'Any button is pressed' },
   switch: { label: 'Switch changes', object: 'switch' },
@@ -289,7 +289,7 @@ export const triggers = {
   interval: { label: 'Every interval', seconds: true },
   variable: { label: 'Variable changes', variable: true },
   custom: { label: 'Custom event arrives', name: true },
-  manual: { label: 'Called by another workflow' }
+  manual: { label: 'Called by another script' }
 };
 export function candidates(field, p) {
   const values = { object: p.objects, variable: p.variables, workflow: p.workflows }[field.kind] || [];

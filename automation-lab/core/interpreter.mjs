@@ -102,7 +102,7 @@ function context(run, task) {
     call(id) {
       ensure(
         task.stack.filter((f) => f.kind === 'call').length < limits.calls,
-        'Too many nested calls. Check whether a workflow calls itself.'
+        'Too many nested calls. Check whether a script calls itself.'
       );
       const w = run.flows.get(id);
       run.record('call', 'Called ' + w.name, task, { target: id });
@@ -147,7 +147,7 @@ export function executeOne(run, task) {
     }
     ensure(
       ++task.cause.steps <= limits.immediate,
-      'This workflow keeps running without waiting. Check its loops and events.'
+      'This script keeps running without waiting. Check its loops and events.'
     );
     if (frame.kind === 'loop') {
       let again = true;

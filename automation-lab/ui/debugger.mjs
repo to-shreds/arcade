@@ -17,7 +17,7 @@ export function createDebugger(container, jump, clear) {
   const variables=el('dl',{class:'studio-live-variables'});
   const heading=el('div',{class:'studio-panel-heading'},el('h2',{},'Debugger'),current);
   const history=el('ol',{class:'studio-history','data-debug-history':true,'aria-label':'Execution history, most recent first'});
-  const empty=el('p',{class:'studio-muted'},'Run or step through a workflow to see its history.');
+  const empty=el('p',{class:'studio-muted'},'Run or step through a script to see its history.');
   container.replaceChildren(heading,place,activity,el('h3',{},'Live variables'),variables,
     el('div',{class:'studio-panel-heading'},el('h3',{},'Execution history'),clearButton),empty,history);
   let project=null,byBlock=new Map(),varNodes=new Map(),rows=new Map(),lastLocation=null,lastActivity='';
@@ -50,7 +50,7 @@ export function createDebugger(container, jump, clear) {
     const active=[];
     for(const task of r?.active.values()??[]){
       const call=task.stack.findLast(f=>f.kind==='call');
-      const parts=[call?.workflow.name??project.workflows.find(w=>w.id===task.root)?.name??'Workflow'];
+      const parts=[call?.workflow.name??project.workflows.find(w=>w.id===task.root)?.name??'Script'];
       for(const f of task.stack)if(f.kind==='loop'&&f.iteration)parts.push('iteration '+f.iteration+(f.total===undefined?'':' of '+f.total));
       if(task.waiting)parts.push(r.prompts.some(p=>p.task===task)?'waiting for an answer':'waiting');
       active.push(parts.join(' · '));

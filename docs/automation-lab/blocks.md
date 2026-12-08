@@ -4,7 +4,7 @@ The editor offers 40 instruction types and 35 expression operators. Parameters c
 
 ## Triggers
 
-- `start` — Start is pressed
+- `start` — Run is pressed
 - `button` — Button is pressed
 - `switch` — Switch changes
 - `slider` — Slider changes
@@ -14,7 +14,7 @@ The editor offers 40 instruction types and 35 expression operators. Parameters c
 - `interval` — Every interval
 - `variable` — Variable changes
 - `custom` — Custom event arrives
-- `manual` — Called by another workflow
+- `manual` — Called by another script
 
 ## Output
 
@@ -99,12 +99,12 @@ The editor offers 40 instruction types and 35 expression operators. Parameters c
 
 | Instruction | Type | Fields | Behavior |
 | --- | --- | --- | --- |
-| Call workflow | `call` | Workflow | Run another workflow and wait for its return. |
+| Call script | `call` | Script | Run another script and wait for it to finish. |
 | Return | `return` | — | Return to the calling workflow, or finish this one. |
 | Send event | `send` | Event name, Value | Queue this named event for all listening workflows. |
 | Enable or disable trigger | `enable` | Workflow, Value | Choose whether a workflow accepts new events. |
-| Stop workflow | `stop` | Stop | End this execution or stop the whole project. |
-| Restart workflow | `restart` | — | Start the current workflow body again. |
+| Stop script | `stop` | Stop | End this run of the script, or stop the whole project. |
+| Restart script | `restart` | — | Start the current script from the top again. |
 
 ## Expression operators
 

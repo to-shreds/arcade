@@ -34,17 +34,17 @@ export async function learningJourney(page,capture){
   await d.getByLabel('Value source',{exact:true}).click();let picker=modal(page);assert.equal(await picker.locator('select').count(),0);await capture(page,'learning-value-palette');
   await picker.locator('[data-palette-category="math"]').click();await picker.locator('[data-palette-choice="op/add"]').click();d=modal(page);
   await d.getByLabel('First value',{exact:true}).fill('2');await d.getByLabel('Second value',{exact:true}).fill('3');await button(d,'Save block').click();
-  await button(page,'New workflow').click();d=modal(page);await d.getByLabel('Workflow name',{exact:true}).fill('Other');await button(d,'Save workflow').click();
+  await button(page,'New script').click();d=modal(page);await d.getByLabel('Script name',{exact:true}).fill('Other');await button(d,'Save script').click();
   await addWait(page,2);await display(page,'B');await addWait(page,2);await display(page,'C');
-  await tab(page,'Tracks');assert.equal(await page.locator('[data-workflow-track]').count(),2);
+  await tab(page,'All scripts');assert.equal(await page.locator('[data-workflow-track]').count(),2);
   await page.setViewportSize({width:832,height:384});await page.evaluate(()=>window.scrollTo(0,0));await fit(page);await capture(page,'learning-tracks-landscape');
   const lanes=page.locator('[data-workflow-track]');assert((await lanes.last().boundingBox()).x>(await lanes.first().boundingBox()).x);
   await lanes.last().locator('[data-edit-block]').last().click();d=modal(page);await d.getByLabel('Value',{exact:true}).fill('C changed');await button(d,'Save block').click();await lanes.last().getByText(/C changed/).waitFor();
   await tab(page,'Timeline');await button(page,'Preview').click();assert.equal(await page.locator('[data-timeline-lane]').count(),2);assert.deepEqual(await outputs(page),[[2000,'B'],[3000,'5'],[4000,'C changed']]);await fit(page);await capture(page,'learning-timeline-preview');
   const originalWidth=await page.locator('.timeline-canvas').evaluate(n=>n.offsetWidth);await button(page,'Zoom in').click();assert((await page.locator('.timeline-canvas').evaluate(n=>n.offsetWidth))>originalWidth);await fit(page);await button(page,'Fit timeline').click();
   await page.getByLabel('Timeline playhead',{exact:true}).evaluate(n=>{n.value=2000;n.dispatchEvent(new Event('input',{bubbles:true}));});assert.equal(await page.getByLabel('Selected time',{exact:true}).textContent(),'2s');
-  const row=page.locator('[data-timeline-seq]').filter({hasText:'Displayed B'});await row.getByRole('button').click();await page.getByRole('tab',{name:'Workflow',exact:true}).getAttribute('aria-selected').then(v=>assert.equal(v,'true'));
+  const row=page.locator('[data-timeline-seq]').filter({hasText:'Displayed B'});await row.getByRole('button').click();await page.getByRole('tab',{name:'Scripts',exact:true}).getAttribute('aria-selected').then(v=>assert.equal(v,'true'));
   await tab(page,'Timeline');await page.getByLabel('Execution speed',{exact:true}).selectOption('fast');await button(page,'Run').click();await page.locator('[data-timeline-seq]').filter({hasText:'Displayed C changed'}).waitFor();assert.deepEqual(await outputs(page),[[2000,'B'],[3000,'5'],[4000,'C changed']]);await button(page,'Stop').click();
-  await page.setViewportSize({width:320,height:568});await page.waitForFunction(()=>document.querySelector('.timeline-canvas').offsetWidth<=document.querySelector('.timeline-scroll').clientWidth+1);await fit(page);await capture(page,'learning-timeline-phone');await tab(page,'Tracks');await fit(page);await capture(page,'learning-tracks-phone');
-  await tab(page,'Workflow');await button(page,'Add block').click();d=modal(page);await d.locator('[data-palette-category="recent"]').click();assert(await d.locator('[data-library-block]').count()>0);await button(d,'Close Add a block').click();
+  await page.setViewportSize({width:320,height:568});await page.waitForFunction(()=>document.querySelector('.timeline-canvas').offsetWidth<=document.querySelector('.timeline-scroll').clientWidth+1);await fit(page);await capture(page,'learning-timeline-phone');await tab(page,'All scripts');await fit(page);await capture(page,'learning-tracks-phone');
+  await tab(page,'Scripts');await button(page,'Add block').click();d=modal(page);await d.locator('[data-palette-category="recent"]').click();assert(await d.locator('[data-library-block]').count()>0);await button(d,'Close Add a block').click();
 }

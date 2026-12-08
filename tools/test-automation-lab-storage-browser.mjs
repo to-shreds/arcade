@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { chromium, browserLaunchOptions } from './browser-runtime.mjs';
 import { startStaticFixture } from './static-fixture.mjs';
+import { enableGrownUpTools } from './automation-lab-grown-up.mjs';
 
 const fixture = await startStaticFixture();
 let browser;
@@ -308,9 +309,10 @@ try {
       const page = await recoveryContext.newPage();
       page.on('pageerror', error => pageErrors.push(error.message));
       await page.goto(fixture.base + '/automation-lab/');
+      await enableGrownUpTools(page);
       await page.getByRole('button', { name: 'Free Build', exact: true }).click();
       await page.getByRole('button', { name: 'Add Display', exact: true }).click();
-      await page.getByRole('button', { name: 'Saved projects' }).click();
+      await page.getByRole('button', { name: 'My Lab' }).click();
       await page.getByText('In this window', { exact: true }).waitFor();
       await page.evaluate(() => { window.storageUnavailable = false; });
       await page.getByRole('button', { name: 'Options for My project' }).click();
@@ -339,9 +341,10 @@ try {
       const page = await deniedContext.newPage();
       page.on('pageerror', error => pageErrors.push(error.message));
       await page.goto(fixture.base + '/automation-lab/');
+      await enableGrownUpTools(page);
       await page.getByRole('button', { name: 'Free Build', exact: true }).click();
       await page.getByRole('button', { name: 'Add Display', exact: true }).click();
-      await page.getByRole('button', { name: 'Saved projects' }).click();
+      await page.getByRole('button', { name: 'My Lab' }).click();
       await page.getByText('In this window', { exact: true }).waitFor();
       await page.getByRole('button', { name: 'Back to Arcade' }).click();
       const leave = page.getByRole('dialog', { name: 'Leave Automation Lab?' });

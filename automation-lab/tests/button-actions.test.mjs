@@ -53,7 +53,7 @@ test('typed clear, expressions, invalid references and portable round trip',()=>
   assert.deepEqual(parseProject(exportProject(p)),p);assert(referencesTo(p,'variable','count').some(x=>x.includes('When pressed')));
   const r=createRuntime(p).run().advance(0);r.interact('left');r.advance(0);assert.equal(r.variable('count'),8);
   r.interact('right');r.advance(0);assert.equal(r.variable('count'),0);
-  const bad=structuredClone(p);bad.objects[0].onPress.value={special:'event'};assert.throws(()=>validateProject(bad),/only inside a workflow/);
+  const bad=structuredClone(p);bad.objects[0].onPress.value={special:'event'};assert.throws(()=>validateProject(bad),/only inside a script/);
   bad.objects[0].onPress.value='wrong';assert.throws(()=>validateProject(bad),/needs number/);
   bad.objects[0].onPress.value=0;bad.objects[0].onPress.variable='missing';assert.throws(()=>validateProject(bad),/no longer exists/);
   bad.objects[0].onPress={type:'move',target:'rover',direction:'up'};assert(referencesTo(bad,'object','rover').some(x=>x.includes('When pressed')));

@@ -29,7 +29,9 @@ try {
   await page.locator('[data-arcade-folder="automation-lab"]').click();
   const lab=page.frameLocator('#shellGameFrame');
   await lab.getByRole('button',{name:'Free Build',exact:true}).click();
-  await lab.getByRole('button',{name:'Add Display',exact:true}).first().click();
+  await lab.getByRole('button',{name:'Add block',exact:true}).first().click();
+  await lab.locator('[data-palette-choice="display"]').click();
+  await lab.getByRole('dialog').getByRole('button',{name:'Save block',exact:true}).click();
   await lab.getByRole('button',{name:'Run',exact:true}).click();
   await lab.locator('[data-object-value]').filter({hasText:'Hello'}).first().waitFor();
   await lab.getByRole('button',{name:'Back to Arcade',exact:true}).click();

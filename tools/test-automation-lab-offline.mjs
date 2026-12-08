@@ -161,13 +161,16 @@ export async function offlineJourney(browser, capture) {
     const tile = shell.locator('[data-arcade-folder="automation-lab"]');
     await tile.click();
     const lab = shell.frameLocator('#shellGameFrame');
+    // The default kid-mode workbench: add a Show message block from the palette and run it.
     await lab.getByRole('button',{name:'Free Build',exact:true}).click();
-    await lab.getByRole('button',{name:'Add Display',exact:true}).click();
+    await lab.getByRole('button',{name:'Add block',exact:true}).click();
+    await lab.locator('[data-palette-choice="display"]').click();
+    await lab.getByRole('dialog').getByRole('button',{name:'Save block',exact:true}).click();
     await lab.getByRole('button',{name:'Run',exact:true}).click();
     const result = lab.locator('[data-object-type="text"] [data-object-value]');
     await result.filter({hasText:'Hello'}).waitFor();
     await lab.getByRole('button',{name:'Stop',exact:true}).click();
-    await lab.getByRole('button',{name:'Save',exact:true}).click();
+    await lab.locator('[data-saved-state="saved"]').waitFor();
     await capture(shell,'offline-project');
     const link = lab.locator('a.arcade-home-link');
     if (await link.count()) await link.click();

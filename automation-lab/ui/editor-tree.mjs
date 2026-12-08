@@ -3,6 +3,7 @@ import { expressions } from '../core/expressions.mjs';
 import { ensure } from '../core/values.mjs';
 import { quickNotation, quickExpressionText } from './quick-value.mjs';
 import { globalVariables, globalType } from '../core/globals.mjs';
+import { readMove } from './kid.mjs';
 
 export const rootGroup = workflowId => ({ workflowId, ownerId: null, slot: 'blocks' });
 
@@ -35,7 +36,7 @@ export function findBlock(project, id) {
     const index = entry.list.findIndex(b => b.id === id);
     if (index !== -1) return { ...entry, index, block: entry.list[index] };
   }
-  throw new Error('That block was removed. Open the workflow again.');
+  throw new Error('That block was removed. Open the script again.');
 }
 
 export function findGroup(project, group) {
@@ -101,42 +102,78 @@ const infix = {
   AND: 'AND', OR: 'OR', XOR: 'XOR', NAND: 'NAND', NOR: 'NOR', contains: 'contains'
 };
 function compact(text) { return text.length > 52 ? text.slice(0, 49) + '…' : text; }
-export function formatExpression(value, project, depth = 0) {
+const kidProperties = {x:'column',y:'row',on:'is on',value:'number',text:'text',visible:'is showing',color:'color',size:'size',rotation:'turn',elapsed:'seconds',running:'is running',min:'smallest',max:'largest',duration:'length',shape:'shape',image:'picture'};
+const plainNames = text => text.replace(/%\{((?:\\.|[^}\\])*)\}|%([A-Za-z_][A-Za-z0-9_]*)/g, (_, braced, plain) => braced ?? plain);
+export function formatExpression(value, project, depth = 0, options = {}) {
+  const kid = options.kid === true;
   if (typeof value === 'string') return '“' + compact(value) + '”';
-  if (Array.isArray(value)) return '[' + value.slice(0, 4).map(x => formatExpression(x, project)).join(', ') + (value.length > 4 ? ', …' : '') + ']';
+  if (Array.isArray(value)) return '[' + value.slice(0, 4).map(x => formatExpression(x, project, 0, options)).join(', ') + (value.length > 4 ? ', …' : '') + ']';
+  if (kid && typeof value === 'boolean') return value ? 'yes' : 'no';
   if (value === null || typeof value !== 'object') return String(value);
-  if (value.var) {const variable=project.variables.find(v=>v.id===value.var);return variable?quickNotation(variable.name):'Missing variable';}
-  if (value.object) return (project.objects.find(o => o.id === value.object)?.name || 'Missing object') + ' · ' + value.property;
-  if (value.special) return globalType(value.special)?'%'+value.special:specialNames[value.special];
-  if(value.op==='join'){const template=quickExpressionText(value,project.variables);if(template!==null)return '“'+compact(template)+'”';}
+  if (value.var) {const variable=project.variables.find(v=>v.id===value.var);return variable?(kid?variable.name:quickNotation(variable.name)):'Missing variable';}
+  if (value.object) return (project.objects.find(o => o.id === value.object)?.name || 'Missing object') + (kid ? ' ' + (kidProperties[value.property] ?? value.property) : ' · ' + value.property);
+  if (value.special) return globalType(value.special)?(kid?value.special:'%'+value.special):specialNames[value.special];
+  if(value.op==='join'){const template=quickExpressionText(value,project.variables);if(template!==null)return '“'+compact(kid?plainNames(template):template)+'”';}
   if (depth >= 4) return expressions[value.op]?.label + ' (…)';
-  const args = value.args.map(v => formatExpression(v, project, depth + 1));
+  const args = value.args.map(v => formatExpression(v, project, depth + 1, options));
   if (infix[value.op]) return '(' + args.join(' ' + infix[value.op] + ' ') + ')';
   if (value.op === 'NOT') return 'NOT (' + args[0] + ')';
   return expressions[value.op].label + ' (' + args.join(', ') + ')';
 }
-export function describeBlock(block, project) {
+
+const soundNames = { low:'the low beep', middle:'the middle beep', high:'the high beep', chime:'a chime', pop:'a pop', bell:'a bell' };
+const squares = (value, fmt) => typeof value === 'number' ? value + (Math.abs(value) === 1 ? ' square' : ' squares') : fmt(value) + ' squares';
+/** A readable sentence for a block. Kid mode uses plain words and drops the % in variable names. */
+export function describeBlock(block, project, { kid = false } = {}) {
   const d = blocks[block.type], a = block.args;
-  const fmt = v => formatExpression(v, project);
-  const name = id => [...project.objects, ...project.variables, ...project.workflows].find(x => x.id === id)?.name || 'Choose a target';
+  const fmt = v => formatExpression(v, project, 0, { kid });
+  const name = id => [...project.objects, ...project.variables, ...project.workflows].find(x => x.id === id)?.name || (kid ? 'something' : 'Choose a target');
+  const variable = id => { const v = project.variables.find(x => x.id === id); return v ? (kid ? v.name : quickNotation(v.name)) : name(id); };
   switch (block.type) {
-    case 'display': return 'Display ' + fmt(a.value) + ' on ' + name(a.target);
-    case 'append': return 'Append ' + fmt(a.value) + ' to ' + name(a.target);
+    case 'display': return (kid ? 'Show ' : 'Display ') + fmt(a.value) + ' on ' + name(a.target);
+    case 'append': return (kid ? 'Add ' + fmt(a.value) + ' to the end of ' : 'Append ' + fmt(a.value) + ' to ') + name(a.target);
+    case 'clear': return 'Clear ' + name(a.target);
     case 'set': return 'Set ' + name(a.variable) + ' to ' + fmt(a.value);
-    case 'change': return 'Change ' + name(a.variable) + ' by ' + fmt(a.amount);
+    case 'change':
+      if (kid && typeof a.amount === 'number') return a.amount < 0 ? 'Take ' + (-a.amount) + ' away from ' + variable(a.variable) : 'Add ' + a.amount + ' to ' + variable(a.variable);
+      return 'Change ' + name(a.variable) + ' by ' + fmt(a.amount);
+    case 'resetVar': return 'Reset ' + variable(a.variable) + ' to its starting value';
     case 'if': return 'If ' + fmt(a.condition);
     case 'repeat': return 'Repeat ' + fmt(a.count) + ' times';
     case 'while': case 'until': return d.label + ' ' + fmt(a.condition);
     case 'each': return 'For each item in ' + fmt(a.list);
+    case 'break': return kid ? 'Stop the loop' : 'Exit loop';
+    case 'continue': return kid ? 'Skip to the next turn' : 'Next iteration';
     case 'wait': return 'Wait ' + fmt(a.seconds) + (a.seconds === 1 ? ' second' : ' seconds');
     case 'timer': return a.action[0].toUpperCase() + a.action.slice(1) + ' ' + name(a.target);
     case 'light': return 'Set ' + name(a.target) + ' to ' + (a.value === true ? 'on' : a.value === false ? 'off' : fmt(a.value));
     case 'color': return 'Change ' + name(a.target) + ' to ' + a.color;
-    case 'ask': return 'Ask ' + fmt(a.question) + ' → ' + name(a.variable);
-    case 'call': return 'Call ' + name(a.workflow);
-    case 'send': return 'Send event “' + a.name + '”';
-    case 'sound': return 'Play ' + a.sound;
-    case 'stop': return 'Stop ' + a.scope;
+    case 'visible': return a.value === true ? 'Show ' + name(a.target) : a.value === false ? 'Hide ' + name(a.target) : 'Show or hide ' + name(a.target) + ': ' + fmt(a.value);
+    case 'move': {
+      const simple = readMove(a);
+      if (simple) return 'Move ' + name(a.target) + ' ' + squares(simple.steps, fmt) + ' ' + simple.direction;
+      return 'Move ' + name(a.target) + ' across ' + fmt(a.x) + ' and down ' + fmt(a.y);
+    }
+    case 'position': return 'Put ' + name(a.target) + ' at column ' + fmt(a.x) + ', row ' + fmt(a.y);
+    case 'size': return 'Set ' + name(a.target) + ' size to ' + fmt(a.value) + '%';
+    case 'rotate': return 'Turn ' + name(a.target) + ' to ' + fmt(a.value) + ' degrees';
+    case 'label': return 'Change ' + name(a.target) + ' text to ' + fmt(a.value);
+    case 'setValue': return 'Set ' + name(a.target) + ' to ' + fmt(a.value);
+    case 'setSwitch': return a.value === true ? 'Turn ' + name(a.target) + ' on' : a.value === false ? 'Turn ' + name(a.target) + ' off' : 'Set ' + name(a.target) + ' to ' + fmt(a.value);
+    case 'ask': return kid ? 'Ask ' + fmt(a.question) + ' and save the answer in ' + variable(a.variable) : 'Ask ' + fmt(a.question) + ' → ' + name(a.variable);
+    case 'speak': return 'Say ' + fmt(a.value);
+    case 'sound': return 'Play ' + (kid ? soundNames[a.sound] ?? a.sound : a.sound);
+    case 'silence': return 'Stop all sounds';
+    case 'listAdd': return 'Add ' + fmt(a.value) + ' to ' + variable(a.variable);
+    case 'listClear': return 'Empty ' + variable(a.variable);
+    case 'listRemove': return 'Remove item ' + fmt(a.index) + ' from ' + variable(a.variable);
+    case 'listReplace': return 'Replace item ' + fmt(a.index) + ' in ' + variable(a.variable) + ' with ' + fmt(a.value);
+    case 'call': return (kid ? 'Run script ' : 'Call ') + name(a.workflow);
+    case 'return': return kid ? 'Finish this script' : 'Return';
+    case 'send': return (kid ? 'Send message “' : 'Send event “') + a.name + '”';
+    case 'enable': return a.value === true ? 'Turn on script ' + name(a.workflow) : a.value === false ? 'Turn off script ' + name(a.workflow) : 'Turn script ' + name(a.workflow) + ' on or off: ' + fmt(a.value);
+    case 'stop': return a.scope === 'all workflows' ? (kid ? 'Stop everything' : 'Stop all scripts') : 'Stop this script';
+    case 'restart': return 'Start this script again';
     default: {
       const args = d.fields.map(f => {
         const v = a[f.key];

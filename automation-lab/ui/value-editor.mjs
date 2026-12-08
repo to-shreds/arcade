@@ -72,9 +72,9 @@ export function formDialog(title, submitLabel, build, submit) {
 
 const typeName = { number: 'Number', text: 'Text', boolean: 'True or false', list: 'List' };
 const literalType = value => Array.isArray(value) ? 'list' : typeof value === 'string' ? 'text' : typeof value;
-function scalarControl(type, value, label, set) {
+function scalarControl(type, value, label, set, names = null) {
   if (type === 'boolean') {
-    return choice([['true','True'],['false','False']], String(value), label, v => set(v === 'true'));
+    return choice([['true',names?.[0]??'True'],['false',names?.[1]??'False']], String(value), label, v => set(v === 'true'));
   }
   if (type === 'number') {
     const input = document.createElement('input');
@@ -88,8 +88,8 @@ function scalarControl(type, value, label, set) {
   input.addEventListener('input', () => set(input.value));
   return input;
 }
-function startingValue(type, value, label, set) {
-  if (type !== 'list') return field(label, scalarControl(type, value, label, set));
+function startingValue(type, value, label, set, names = null) {
+  if (type !== 'list') return field(label, scalarControl(type, value, label, set, names));
   const values = [...value];
   const box = node('fieldset', 'ed-list-field');
   const emit = () => set([...values]);
@@ -139,8 +139,10 @@ export function variableForm(project, existing, typeChoices, done, dependencies 
     if(!existing||existing.name!==variable.name)checkVariableName(project.variables,variable.name,variable.id);
     done(variable); close(); });
 }
-function objectForm(project, types, done) {
-  const choices = types.length ? types : Object.keys(objectTypes);
+function objectForm(project, types, done, offered = null) {
+  const all = types.length ? types : Object.keys(objectTypes);
+  const choices = offered ? all.filter(type => offered.has(type)) : all;
+  if (!choices.length) choices.push(...all);
   let type = choices[0];
   let name = objectLabels[type] + ' ' + (project.objects.length + 1);
   formDialog('Create object', 'Create object', host => {
@@ -160,27 +162,28 @@ function objectForm(project, types, done) {
   });
 }
 function reusableForm(project, done) {
-  let name = 'Workflow ' + (project.workflows.length + 1);
-  formDialog('Create reusable workflow', 'Create workflow', host => {
-    host.append(nameInput('Workflow name', name, v => name = v));
+  let name = 'Script ' + (project.workflows.length + 1);
+  formDialog('Create reusable script', 'Create script', host => {
+    host.append(nameInput('Script name', name, v => name = v));
   }, close => { done(makeWorkflow(validName(name.trim()), {type:'manual'})); close(); });
 }
 
-export function referenceControl(project, kind, types, value, label, set) {
+const kindNames = { variable:'variable', object:'object', workflow:'script' };
+export function referenceControl(project, kind, types, value, label, set, options = {}) {
   const all = { variable:project.variables, object:project.objects, workflow:project.workflows }[kind];
   let selected = value;
   const row = node('div', 'ed-ref');
   function paint() {
     const available = all.filter(x => !types.length || types.includes(x.type));
-    const options = [['', 'Choose ' + (kind === 'object' ? 'an ' : 'a ') + kind], ...available.map(e => [e.id,e.name])];
+    const options = [['', 'Choose ' + (kind === 'object' ? 'an ' : 'a ') + kindNames[kind]], ...available.map(e => [e.id,e.name])];
     const select = choice(options, selected, label, v => { selected=v; set(v); });
     select.required = true;
     function add(entity) {
       all.push(entity); selected = entity.id; set(entity.id); paint();
       queueMicrotask(() => row.querySelector('select')?.focus({preventScroll:true}));
     }
-    const addButton = action('New ' + kind, () => {
-      if (kind === 'object') objectForm(project, types, add);
+    const addButton = action('New ' + kindNames[kind], () => {
+      if (kind === 'object') objectForm(project, types, add, options.features?.objects);
       if (kind === 'variable') variableForm(project, null, types.length ? types : kinds, add);
       if (kind === 'workflow') reusableForm(project, add);
     }, 'ed-small');
@@ -251,29 +254,38 @@ export function expressionField(project, value, expected, label, update, context
     }
     paint(); box.querySelector('.ed-value-source')?.focus({preventScroll:true});
   }
+  // Kid mode offers the everyday sources; anything this challenge needs or already uses stays available.
+  const offered=context.features??null;
   function paint() {
-    const key = quickMode?'quick':source(current);
-    const basic=[
+    const keyNow = quickMode?'quick':source(current);
+    const kidOffers=(kind,id,currentKey)=>!offered||offered[kind].has(id)||keyNow===currentKey;
+    const basic=offered?[
+      ['text','Words','A word or a message'],['number','Number','A number'],['boolean','Yes / No','Yes or no, on or off'],['list','List','Several values']
+    ]:[
       ['text','Text','Words or a message'],['number','Number','A number'],['boolean','True or false','Yes / no'],['list','List','Several values']
     ];
     const items=[];
     const add=(id,label,detail,group,extra={})=>items.push({id,label,detail,group,...extra});
-    for(const [type,name,detail] of basic)if(accepts(type)||key==='literal/'+type)add('literal/'+type,name,detail,'basic');
-    add('quick','Type a value','Type text or %Name','basic');
+    for(const [type,name,detail] of basic){
+      if(offered&&type==='list'&&!offered.lists&&expected!=='list'&&keyNow!=='literal/list')continue;
+      if(accepts(type)||keyNow==='literal/'+type)add('literal/'+type,name,detail,'basic');
+    }
+    add('quick',offered?'Type it':'Type a value',offered?'Type words or a number':'Type text or %Name','basic');
     add('variable','Choose variable','Select or create a variable','variables');
-    for(const variable of project.variables.filter(v=>accepts(v.type)||expected==='text'))add('var/'+variable.id,quickNotation(variable.name),typeName[variable.type],'variables');
-    add('object','Object property','Read a display, switch or other object','objects');
+    for(const variable of project.variables.filter(v=>accepts(v.type)||expected==='text'))add('var/'+variable.id,offered?'📦 '+variable.name:quickNotation(variable.name),typeName[variable.type],'variables');
+    add('object',offered?'Read an object':'Object property','Read a display, switch or other object','objects');
     for(const [special,originalTitle] of Object.entries(specialNames)){
       const title=special==='event'&&context.anyButton?'Pressed button name':originalTitle;
-      if(context[special]===false&&key!=='special/'+special)continue;
+      if(context[special]===false&&keyNow!=='special/'+special)continue;
+      if(offered&&!(special==='event'&&context.anyButton)&&!kidOffers('specials',special,'special/'+special))continue;
       const type=globalType(special)||(['iteration','clock'].includes(special)?'number':'any');
-      if(accepts(type)||expected==='text'&&globalType(special)||key==='special/'+special)add('special/'+special,title.split(' · ')[0],title.includes(' · ')?title.split(' · ').slice(1).join(' · '):'Value from this run',globalType(special)?'device':'context');
+      if(accepts(type)||expected==='text'&&globalType(special)||keyNow==='special/'+special)add('special/'+special,title.split(' · ')[0],title.includes(' · ')?title.split(' · ').slice(1).join(' · '):'Value from this run',globalType(special)?'device':'context');
     }
     const groups={Mathematics:'math',Comparisons:'compare',Logic:'logic',Text:'text-tools',Lists:'lists'};
-    for(const op of Object.values(expressions))if((accepts(op.result)&&depth<limits.depth)||key==='op/'+op.id)add('op/'+op.id,op.label,typeName[op.result]||'Value',groups[op.group]||'other');
+    for(const op of Object.values(expressions))if(((accepts(op.result)&&depth<limits.depth)||keyNow==='op/'+op.id)&&kidOffers('ops',op.id,'op/'+op.id))add('op/'+op.id,op.label,typeName[op.result]||'Value',groups[op.group]||'other');
     const categories=[['basic','Basic'],['variables','Variables'],['math','Math'],['compare','Compare'],['logic','Logic'],['device','Date & time'],['objects','Objects'],['context','This run'],['text-tools','Text tools'],['lists','Lists'],['other','Other']].filter(([id])=>items.some(item=>item.group===id)).map(([id,label])=>({id,label}));
-    const currentName=key==='quick'?(current?.var?'Variable':current?.special?'Built-in value':current?.op?'Text with variables':'Typed value'):items.find(item=>item.id===key)?.label||'Choose value';
-    const selector=action('',()=>openPalette({title:'Choose '+label.toLowerCase(),searchLabel:'Search values',categories,items,initial:items.find(item=>item.id===key)?.group||'basic',categoryLabel:'Value category',onChoose(item){
+    const currentName=keyNow==='quick'?(current?.var?'Variable':current?.special?'Built-in value':current?.op?'Text with variables':'Typed value'):items.find(item=>item.id===keyNow)?.label||'Choose value';
+    const selector=action('',()=>openPalette({title:'Choose '+label.toLowerCase(),searchLabel:'Search values',categories,items,initial:items.find(item=>item.id===keyNow)?.group||'basic',categoryLabel:'Value category',onChoose(item){
       if(item.id.startsWith('var/')){
         const variable=project.variables.find(v=>v.id===item.id.slice(4));
         const ref={var:variable.id};write(expected==='text'&&variable.type!=='text'?{op:'join',args:['',ref]}:ref);
@@ -284,12 +296,12 @@ export function expressionField(project, value, expected, label, update, context
       }
       selectSource(item.id);
     }}),'ed-value-source');
-    selector.setAttribute('aria-label',label+' source');selector.dataset.valueSource=key;
-    selector.append(node('span','ed-source-name',currentName),node('span','ed-source-change','Change ▾'));
+    selector.setAttribute('aria-label',label+' source');selector.dataset.valueSource=keyNow;
+    selector.append(node('span','ed-source-name',currentName),node('span','ed-source-change',offered?'Change':'Change ▾'));
     box.replaceChildren(node('legend','',label),selector);
-    if(key==='quick'||key==='literal/text'||key==='literal/number'){
-      const mode=key==='literal/number'||expected==='number'||(key==='quick'&&expected==='any'&&typeof current==='number')?'number':
-        key==='quick'&&['boolean','list'].includes(expected)?'reference':'text';
+    if(keyNow==='quick'||keyNow==='literal/text'||keyNow==='literal/number'){
+      const mode=keyNow==='literal/number'||expected==='number'||(keyNow==='quick'&&expected==='any'&&typeof current==='number')?'number':
+        keyNow==='quick'&&['boolean','list'].includes(expected)?'reference':'text';
       const input=document.createElement(mode==='text'?'textarea':'input');
       input.className='ed-quick-input';
       if(mode==='text'){input.rows=2;input.maxLength=limits.text;}
@@ -301,7 +313,8 @@ export function expressionField(project, value, expected, label, update, context
       const hint=node('p','ed-quick-hint');
       const compatible=project.variables.filter(v=>expected==='any'||expected==='text'||expected===v.type);
       const sample=compatible[0]?quickNotation(compatible[0].name):'%Count';
-      hint.textContent=mode==='text'?'Type a message, or insert a variable.':mode==='number'?'Type a number or '+sample+'.':'Choose or type a variable.';
+      hint.textContent=offered?(mode==='text'?'Type a message, or tap Insert variable.':mode==='number'?'Type a number, or tap Insert variable.':'Tap Insert variable to choose one.'):
+        mode==='text'?'Type a message, or insert a variable.':mode==='number'?'Type a number or '+sample+'.':'Choose or type a variable.';
       const error=node('p','ed-quick-error');error.setAttribute('aria-live','polite');
       const wrapper=field(label,input);wrapper.querySelector('label').classList.add('ed-vhidden');
       hint.id=identifier('hint');error.id=identifier('error');input.setAttribute('aria-describedby',hint.id+' '+error.id);
@@ -369,14 +382,14 @@ export function expressionField(project, value, expected, label, update, context
         menu.addEventListener('close',()=>{if(chosen&&input.isConnected)input.focus({preventScroll:true});},{once:true});
       },'ed-insert-variable');
       box.append(wrapper,insert,hint,error);
-    } else if (key.startsWith('literal/')) {
-      const type = key.slice(8);
-      const control = startingValue(type, current, label, write);
+    } else if (keyNow.startsWith('literal/')) {
+      const type = keyNow.slice(8);
+      const control = startingValue(type, current, label, write, context.booleans);
       if(type!=='list')control.querySelector('label').classList.add('ed-vhidden');
       box.append(control);
-    } else if (key === 'variable') {
+    } else if (keyNow === 'variable') {
       box.append(referenceControl(project,'variable',expected==='any'?[]:[expected],current.var,label+' variable',id=>write({var:id})));
-    } else if (key === 'object') {
+    } else if (keyNow === 'object') {
       const valueBox = node('div');
       const paintProps = () => {
         const obj = project.objects.find(o=>o.id===current.object);
@@ -387,7 +400,7 @@ export function expressionField(project, value, expected, label, update, context
         const prop = choice(choices,current.property,label+' property',p=>write({object:current.object,property:p}));
         prop.required=true; valueBox.replaceChildren(field('Property',prop));
       };
-      box.append(referenceControl(project,'object',[],current.object,label+' object',id=>{write({object:id,property:''});paintProps();}),valueBox);
+      box.append(referenceControl(project,'object',[],current.object,label+' object',id=>{write({object:id,property:''});paintProps();},{features:offered}),valueBox);
       paintProps();
     } else if (current.op) {
       const op = expressions[current.op];

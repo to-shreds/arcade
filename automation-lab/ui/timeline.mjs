@@ -46,7 +46,7 @@ export function createTimeline(container,jump,api){
     const notices=[warning];
     if(data.limited)notices.push('Preview limit reached (30 seconds or 2,000 turns).');
     if(data.pendingInput)notices.push('Waiting for '+data.pendingInput+' answer'+(data.pendingInput===1?'':'s')+'.');
-    if(data.waitingEvents)notices.push('Some workflows listen for events.');
+    if(data.waitingEvents)notices.push('Some scripts listen for events.');
     if(data.omitted)notices.push(data.omitted+' older entries omitted.');
     if(data.reason)notices.push(data.reason);
     if(!entries.length)notices.push('Press Run or Preview to see the tracks.');
@@ -108,7 +108,7 @@ export function createTimeline(container,jump,api){
     canvas.append(linkLayer,el('div',{class:'timeline-playhead',style:{left:(labelWidth+x(selectedTime))+'px',height:height+'px'}}));
     // The selected cluster can contain several simultaneous instructions. The list is exact.
     const picked=selection?.orders?entries.filter(e=>selection.orders.includes(e.order)):selection?entries.filter(e=>e.time<=selectedTime).slice(-24):entries.slice(-24);
-    const flowName=id=>project.workflows.find(w=>w.id===id)?.name||'Workflow';
+    const flowName=id=>project.workflows.find(w=>w.id===id)?.name||'Script';
     detailsHeading.textContent=selection?'Selected execution order':'Recent execution order';
     clearSelection.hidden=!selection;
     detail.replaceChildren();

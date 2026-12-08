@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-family-login.2",
-  "generatedAt": "2026-12-06T18:10:00.000Z",
-  "fileCount": 670,
-  "totalBytes": 37531973,
+  "version": "2.15.0-automation-lab-kid.1",
+  "generatedAt": "2026-12-08T06:40:56.351Z",
+  "fileCount": 673,
+  "totalBytes": 37595399,
   "files": [
     {
       "path": "adventure/game.json",
@@ -72,8 +72,8 @@
     },
     {
       "path": "automation-lab/app.mjs",
-      "bytes": 14830,
-      "sha256": "92f10662203547f4a677a4606783c0e0786a07f188170e1c1d8069f63ab1caa9"
+      "bytes": 18692,
+      "sha256": "b029b484a35b6a388e397ea9c4c515cc30a0805d1b74dce5301e77210d4805f6"
     },
     {
       "path": "automation-lab/assets/rocket.png",
@@ -136,6 +136,11 @@
       "sha256": "e07222cb1b9f773d18022e1ee24649e6a98d1df9ba7a821636cd6f2dfb53134b"
     },
     {
+      "path": "automation-lab/content/kid-text.mjs",
+      "bytes": 6465,
+      "sha256": "99541c7ba2871d455342d516b8404cd868b2054174b6bb20f438cddfbe6d91b0"
+    },
+    {
       "path": "automation-lab/content/kit.mjs",
       "bytes": 5226,
       "sha256": "39b601413de569cd5f15b51b0822540ca3972e691104b2aa1bf1dd7dd456d1b9"
@@ -192,13 +197,13 @@
     },
     {
       "path": "automation-lab/core/interpreter.mjs",
-      "bytes": 6765,
-      "sha256": "6fa87956e0285466d265722c56184887f57c61dfbaacb81d4bc8d45db6ed5dbf"
+      "bytes": 6761,
+      "sha256": "bf1afab7db63cbf40400c1aad375288bb6b573dfe841a3969a83cb8ed83a829c"
     },
     {
       "path": "automation-lab/core/model.mjs",
-      "bytes": 10364,
-      "sha256": "411962b982e0d80bfa798b4eb63bb59068c64f1cd1e3778a662cf2e16749d33f"
+      "bytes": 10360,
+      "sha256": "b444824a7f5d4e180f6d8971c731cbeffc56b00271090194ee73d7fda7a56f4e"
     },
     {
       "path": "automation-lab/core/playground.mjs",
@@ -207,18 +212,18 @@
     },
     {
       "path": "automation-lab/core/registry.mjs",
-      "bytes": 10327,
-      "sha256": "57b679c146893e19734da43bafeb4777172b2217d78e7b9694674134ce5509e0"
+      "bytes": 10320,
+      "sha256": "e03010a8549fd1060236411cb024fe6f8f6c664d3c1c0bc8993ad0b265828623"
     },
     {
       "path": "automation-lab/core/runtime.mjs",
-      "bytes": 17162,
-      "sha256": "c0029d84e1a7a647415d9ccaa92f6fb68a6a85dc77a44db47f3ab438fddb341b"
+      "bytes": 17158,
+      "sha256": "6217a323c2e3c83412d22f10a524e131a7b9df55f8d318de9c6d77007fbc60dc"
     },
     {
       "path": "automation-lab/core/scheduler.mjs",
-      "bytes": 1900,
-      "sha256": "04a12697948820481d5381a31792e828b998b2b22cce3c0daacbad1c698f7638"
+      "bytes": 1898,
+      "sha256": "f3619c0042e9570f36f561dbf365efe1ddca67a2d3b92c9687a86880295f93b3"
     },
     {
       "path": "automation-lab/core/timeline.mjs",
@@ -242,13 +247,13 @@
     },
     {
       "path": "automation-lab/index.html",
-      "bytes": 1027,
-      "sha256": "72400056f1525c0e1e458d3fd73a8b4827d1092586136084425eda312d190dd2"
+      "bytes": 3511,
+      "sha256": "20a8a8826546acd67dc04c216a78e0b994e5619230496a93e9af490b5cf3a7ec"
     },
     {
       "path": "automation-lab/README.md",
-      "bytes": 6728,
-      "sha256": "77231a7c9534c54410a46f7da21b773c7159622ad9cce122cca86433cc3ec798"
+      "bytes": 8692,
+      "sha256": "fc6a62d3ead33425dee7a0b3dc6388427fab871c59d73a0c4487b6134e2ce4c6"
     },
     {
       "path": "automation-lab/storage.mjs",
@@ -262,13 +267,13 @@
     },
     {
       "path": "automation-lab/ui/audio.mjs",
-      "bytes": 3706,
-      "sha256": "095631d3fe4549567dc20481585e454204b0a6b45afaa5625b558d1dc926aefb"
+      "bytes": 3757,
+      "sha256": "99790b5b4260e1e6281a3ee1204fade7cca36f3450891e57e85a4b19f73a7548"
     },
     {
       "path": "automation-lab/ui/block-dialogs.mjs",
-      "bytes": 13992,
-      "sha256": "c527a8066741a9b1c2cb41edde12dad1e156f6353a9f422585d5af9d94ea9b5b"
+      "bytes": 21489,
+      "sha256": "dad7fa58823933ca97c9894bf462ddc842f447dadf4eb0d230f028729134627b"
     },
     {
       "path": "automation-lab/ui/block-draft.mjs",
@@ -283,7 +288,7 @@
     {
       "path": "automation-lab/ui/check.mjs",
       "bytes": 1114,
-      "sha256": "f92787bdc3793d647e87063386008d2a6790cdd48333b1e265576b7be6974c57"
+      "sha256": "3c6f8c3c48bf7ad4b5dcc31a71dfdd20dba459580dcdde4a3a65acf20a80f1e3"
     },
     {
       "path": "automation-lab/ui/compact.css",
@@ -292,8 +297,8 @@
     },
     {
       "path": "automation-lab/ui/debugger.mjs",
-      "bytes": 4624,
-      "sha256": "a38627b6282ed74c4a786ae8884016b9e32c788ad71b4a869fbb0789d06fbae0"
+      "bytes": 4620,
+      "sha256": "1ab6a262c13129ce0a12164c5062efefdcef4aba8d0e3f91e8698db3569508fb"
     },
     {
       "path": "automation-lab/ui/dom.mjs",
@@ -302,8 +307,8 @@
     },
     {
       "path": "automation-lab/ui/editor-tree.mjs",
-      "bytes": 7888,
-      "sha256": "9654b4b663daf815bbc1519c537b08a14377a5b2ae4c41ae435255076219cf2f"
+      "bytes": 11811,
+      "sha256": "fde2bf2cb58694b5e998731802a3ee531a73f72051497c140654abc98852f9c1"
     },
     {
       "path": "automation-lab/ui/editor.css",
@@ -312,8 +317,8 @@
     },
     {
       "path": "automation-lab/ui/editor.mjs",
-      "bytes": 15914,
-      "sha256": "05035f3418693940c99a927e03d3c4dafc675096bfb188ca34214e12c8975292"
+      "bytes": 19087,
+      "sha256": "5be014cd01af89ab9e48fd1b51b3c1b1fbb73442177399e6ea45d92416f65ec3"
     },
     {
       "path": "automation-lab/ui/file-transfer.mjs",
@@ -322,8 +327,18 @@
     },
     {
       "path": "automation-lab/ui/gates.mjs",
-      "bytes": 5363,
-      "sha256": "e94f265f77a9283a113d5ec1e44931e4b60cc63cdf6f30d8ef038fee851d8b0e"
+      "bytes": 5361,
+      "sha256": "7cb10e972902f60673930b7c807cd24b4d1c3008efc7954eeb93eef01a5d070c"
+    },
+    {
+      "path": "automation-lab/ui/kid.css",
+      "bytes": 7933,
+      "sha256": "07c2449f631258cc7139add045a86ba2c0f9a03fea94f2d9364fe2a86c2eb53f"
+    },
+    {
+      "path": "automation-lab/ui/kid.mjs",
+      "bytes": 13214,
+      "sha256": "fe320085b6c118a425de0e5cf6484c194f11e2e5633866bfb881dbd59c9f5c17"
     },
     {
       "path": "automation-lab/ui/learning.css",
@@ -337,8 +352,8 @@
     },
     {
       "path": "automation-lab/ui/playground.mjs",
-      "bytes": 18700,
-      "sha256": "aadd93bdc7a336e6e2abf9a4d6979040a4dedd225cf4560d7d9bda603d21835c"
+      "bytes": 24885,
+      "sha256": "64a7f19ac2897ede328462b1f9c3c7b6f1fbdcce7c664574fa46595f53df8554"
     },
     {
       "path": "automation-lab/ui/projects.mjs",
@@ -362,18 +377,18 @@
     },
     {
       "path": "automation-lab/ui/studio.mjs",
-      "bytes": 26497,
-      "sha256": "2481e464ba2645f2c0f5e5c6b88e5634e07023017d785a6dfeb40daa2344064b"
+      "bytes": 31808,
+      "sha256": "e849cfce39ddbbe8c21707469962375c70165c916061a29311cb74ee23669ed6"
     },
     {
       "path": "automation-lab/ui/timeline.mjs",
-      "bytes": 11731,
-      "sha256": "beec55d847a28338d173c8163c7a42488a3610e3bff73c18a1f5cd65cb665ced"
+      "bytes": 11727,
+      "sha256": "f61d231d5f340d54f2a00bcca67d8107f761607c7ab8f4de151785a53a73b142"
     },
     {
       "path": "automation-lab/ui/value-editor.mjs",
-      "bytes": 23737,
-      "sha256": "4ee8e64708bd86bfc531f11cfeb1c31e308b20db0f0e0fe754c51094ca2ee71d"
+      "bytes": 25132,
+      "sha256": "9e562b71da9422d884f1fcb80e2ee746f1d4e79ffcf9900e705c950be7e68dfc"
     },
     {
       "path": "balloons/game.json",

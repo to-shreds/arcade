@@ -7,35 +7,41 @@ import { action, choice, node, variableForm } from './value-editor.mjs';
 import { quickNotation } from './quick-value.mjs';
 import { globalVariables } from '../core/globals.mjs';
 import { childGroups, describeBlock, findBlock, formatExpression, insertBlock, moveBlock, referencesTo, rootGroup } from './editor-tree.mjs';
-import { blockDialog, commitEdit, focusBlock, library, moveDialog, quickDisplay, triggerDescription, workflowDialog, workflowOptions } from './block-dialogs.mjs';
+import { blockDialog, commitEdit, focusBlock, library, moveDialog, quickDisplay, scriptDialog, triggerDescription, workflowDialog, workflowOptions } from './block-dialogs.mjs';
+import { blockText, kidTriggerSentence, triggerText } from './kid.mjs';
 
 function actionsDialog(api,id) {
   const found=findBlock(api.project,id),{block,index,list,group}=found;
   const after=list[index+1]?.id || null;
-  dialog('Block actions',(body,close)=>{
+  const kid=api.kid;
+  dialog(kid?'Block options':'Block actions',(body,close)=>{
     const menu=node('div','ed-menu');
-    body.append(node('p','ed-note',describeBlock(block,api.project)),menu);
+    body.append(node('p','ed-note',describeBlock(block,api.project,{kid})),menu);
     const error=node('p','ed-error');error.setAttribute('role','alert');body.append(error);
-    function command(label,run,enabled=true) {
+    // Kid mode keeps the few commands a child needs, each with a picture.
+    function command(label,run,enabled=true,icon='') {
       const item=action(label,()=>{ try {run();} catch(problem){error.textContent=problem.message;} });
+      if(kid&&icon){item.replaceChildren(node('span','ed-menu-icon',icon),node('span','',label));item.setAttribute('aria-label',label);}
       item.disabled=!enabled;menu.append(item);
     }
     function relocate(dest,before) {commitEdit(api,p=>moveBlock(p,id,dest,before));close();focusBlock(id);}
-    command('Move up',()=>relocate(group,list[index-1].id),index>0);
-    command('Move down',()=>relocate(group,list[index+2]?.id||null),index<list.length-1);
+    command('Move up',()=>relocate(group,list[index-1].id),index>0,'⬆️');
+    command('Move down',()=>relocate(group,list[index+2]?.id||null),index<list.length-1,'⬇️');
     const previous=list[index-1];
-    if(previous?.body)command('Move inside previous block',()=>relocate({workflowId:group.workflowId,ownerId:previous.id,slot:'body'},null));
-    if(group.ownerId)command('Move out of group',()=>{
+    if(previous?.body)command(kid?'Put inside the block above':'Move inside previous block',()=>relocate({workflowId:group.workflowId,ownerId:previous.id,slot:'body'},null),true,'📥');
+    if(group.ownerId)command(kid?'Take out of this group':'Move out of group',()=>{
       const parent=findBlock(api.project,group.ownerId);relocate(parent.group,parent.list[parent.index+1]?.id||null);
-    });
-    command('Move to…',()=>{close();moveDialog(api,id);});
-    command('Insert before',()=>{close();library(api,group,id);});
-    command('Insert after',()=>{close();library(api,group,after);});
+    },true,'📤');
+    if(!kid){
+      command('Move to…',()=>{close();moveDialog(api,id);});
+      command('Insert before',()=>{close();library(api,group,id);});
+      command('Insert after',()=>{close();library(api,group,after);});
+    }
     command('Duplicate block',()=>{
       const clone=reidentify(block);
       commitEdit(api,p=>insertBlock(p,group,after,clone));close();focusBlock(clone.id);
-    });
-    command('Copy block',()=>{
+    },true,'📄');
+    if(!kid)command('Copy block',()=>{
       api.ui.clipboard=copy(block);close();api.refresh();api.notify('Copied '+blocks[block.type].label+'. Choose an insertion point to paste.');focusBlock(id);
     });
     command('Delete block',()=>{
@@ -43,7 +49,7 @@ function actionsDialog(api,id) {
       close();
       const next=after||list[index-1]?.id||group.ownerId;
       if(next)focusBlock(next);else queueMicrotask(()=>document.querySelector('[data-add-root]')?.focus({preventScroll:true}));
-    });
+    },true,'🗑️');
   });
 }
 function dropTarget(element,api,group,before) {
@@ -66,9 +72,10 @@ function dropTarget(element,api,group,before) {
 function renderGroup(api,list,group,depth,expanded,groupLabel) {
   const section=node('div','ed-group');
   if(depth>=4)section.classList.add('ed-deep');
-  const folded=api.ui.collapsedBlocks;
+  const folded=api.ui.collapsedBlocks,kid=api.kid;
+  if(kid&&depth===0&&!list.length&&!api.running)section.append(node('p','ed-tip','Tap + Add block to tell the computer what to do.'));
   for(const [index,b] of list.entries()){
-    const d=blocks[b.type],summary=describeBlock(b,api.project);
+    const d=blocks[b.type],summary=describeBlock(b,api.project,{kid});
     const item=node('div','ed-block');
     item.dataset.blockId=b.id;item.dataset.blockType=b.type;item.dataset.category=d.group;
     if(api.location?.blockId===b.id){item.classList.add('is-current');item.setAttribute('aria-current','step');}
@@ -83,7 +90,7 @@ function renderGroup(api,list,group,depth,expanded,groupLabel) {
     edit.dataset.editBlock=b.id;edit.setAttribute('aria-label',summary);
     const sequenceNumber=node('span','ed-sequence-number',String(index+1));
     sequenceNumber.setAttribute('aria-hidden','true');
-    const icon=node('span','ed-block-icon',categories[d.group]);icon.setAttribute('aria-hidden','true');
+    const icon=node('span','ed-block-icon',kid?blockText[b.type]?.icon??categories[d.group]:categories[d.group]);icon.setAttribute('aria-hidden','true');
     edit.append(sequenceNumber,icon,node('span','ed-summary',summary));
     bar.append(edit);
     const collapsed=Boolean(b.body&&folded.has(b.id)&&!expanded.has(b.id));
@@ -127,16 +134,17 @@ function renderGroup(api,list,group,depth,expanded,groupLabel) {
   }
   if(!api.running){
     const tail=node('div',depth===0?'ed-tail ed-root-tail':'ed-tail');
-    if(depth===0) {
+    if(depth===0&&!kid) {
       const quick=action('Add Display',()=>{try{quickDisplay(api,group);}catch(error){api.notify(error.message);}},'ed-quick');
       quick.dataset.addDisplay='';tail.append(quick);
     }
-    const add=action('Add block',()=>library(api,group),'ed-add-block');
+    const add=action(kid?'+ Add block':'Add block',()=>library(api,group),'ed-add-block');
+    if(kid)add.setAttribute('aria-label','Add block');
     if(group.ownerId){add.dataset.addTo=group.ownerId;add.dataset.branch=group.slot;}
     else add.dataset.addRoot='';
     if(depth>0)add.setAttribute('aria-label','Add block to '+groupLabel);
     tail.append(add);
-    if(api.ui.clipboard){
+    if(api.ui.clipboard&&!kid){
       const paste=action('Paste',()=>{
         try{const clone=reidentify(api.ui.clipboard);commitEdit(api,p=>insertBlock(p,group,null,clone));focusBlock(clone.id);}
         catch(error){api.notify(error.message);}
@@ -153,11 +161,11 @@ export function renderWorkflow(container,api) {
   const flow=project.workflows.find(w=>w.id===api.workflowId)||project.workflows[0];
   if(!(api.ui.collapsedBlocks instanceof Set))api.ui.collapsedBlocks=new Set();
   const editor=node('div','ed-workflow');
-  const selector=choice(project.workflows.map(w=>[w.id,w.name]),flow.id,'Workflow',id=>api.selectWorkflow(id));
+  const selector=choice(project.workflows.map(w=>[w.id,w.name]),flow.id,'Script',id=>api.selectWorkflow(id));
   const header=node('div','ed-toolbar',selector);
   if(!api.running){
-    const create=action('+ Flow',()=>workflowDialog(api,null));create.setAttribute('aria-label','New workflow');
-    const manage=action('Options',()=>workflowOptions(api,flow));manage.setAttribute('aria-label','Workflow options');
+    const create=action('+ Script',()=>workflowDialog(api,null));create.setAttribute('aria-label','New script');
+    const manage=action('Options',()=>workflowOptions(api,flow));manage.setAttribute('aria-label','Script options');
     header.append(create,manage);
   }
   const triggerLine=node('div','ed-trigger');
@@ -188,11 +196,11 @@ export function renderTracks(container,api) {
   if(!(api.ui.collapsedBlocks instanceof Set))api.ui.collapsedBlocks=new Set();
   const prior=container.querySelector('.ed-tracks-scroll')?.scrollLeft??0;
   const root=node('div','ed-tracks'),head=node('div','ed-tracks-header');
-  head.append(node('p','','All workflows · edit any column. Swipe sideways for more.'));
-  if(!api.running)head.append(action('+ Workflow',()=>workflowDialog(api,null),'ed-primary'));
+  head.append(node('p','','All scripts · edit any column. Swipe sideways for more.'));
+  if(!api.running){const create=action('+ Script',()=>workflowDialog(api,null),'ed-primary');create.setAttribute('aria-label','New script');head.append(create);}
   root.append(head);
   const scroll=node('div','ed-tracks-scroll'),grid=node('div','ed-track-grid');
-  scroll.tabIndex=0;scroll.setAttribute('aria-label','Workflow tracks');
+  scroll.tabIndex=0;scroll.setAttribute('aria-label','Script tracks');
   const expanded=new Set();
   const reveal=api.ui.revealBlock||api.location?.blockId;
   if(reveal)try{for(const id of findBlock(project,reveal).ancestors)expanded.add(id);}catch{}
@@ -207,7 +215,7 @@ export function renderTracks(container,api) {
     walk(flow.blocks,b=>{
       const a=b.args;
       if(b.type==='call'){const w=project.workflows.find(w=>w.id===a.workflow);if(w)connections.add('Calls '+w.name);}
-      if(b.type==='send')for(const w of project.workflows)if(w.trigger.type==='custom'&&w.trigger.name===a.name)connections.add('Event '+a.name+' → '+w.name);
+      if(b.type==='send')for(const w of project.workflows)if(w.trigger.type==='custom'&&w.trigger.name===a.name)connections.add('Message '+a.name+' → '+w.name);
       if(a.variable&&['set','change','resetVar','ask','listAdd','listClear','listReplace','listRemove'].includes(b.type)){
         const v=project.variables.find(v=>v.id===a.variable);
         if(v)for(const w of project.workflows)if(w.trigger.type==='variable'&&w.trigger.source===v.id)connections.add('%'+v.name+' changes → '+w.name);
@@ -218,6 +226,41 @@ export function renderTracks(container,api) {
     column.append(renderGroup(api,flow.blocks,rootGroup(flow.id),0,expanded,flow.name));grid.append(column);
   }
   scroll.append(grid);root.append(scroll);container.replaceChildren(root);scroll.scrollLeft=prior;
+}
+
+// Kid mode: every script as a card that starts with its own “When”, top to bottom.
+export function renderScripts(container,api) {
+  const project=api.project;
+  if(!(api.ui.collapsedBlocks instanceof Set))api.ui.collapsedBlocks=new Set();
+  const root=node('div','ed-scripts');
+  const expanded=new Set();
+  const reveal=api.ui.revealBlock||api.location?.blockId;
+  if(reveal)try{for(const id of findBlock(project,reveal).ancestors)expanded.add(id);}catch{}
+  if(!api.running)for(const record of localDrafts(project.id)){
+    const title=blocks[record.block.type]?.label || 'block';
+    const resume=action('Resume edit',()=>{
+      try{blockDialog(api,record.block.type,{group:record.group,id:record.id,before:record.before,recovered:record});}
+      catch(error){api.notify(error.message);}
+    });
+    const discard=action('Discard edit',()=>{forgetDraft(project.id,record.block.id);api.refresh();});
+    root.append(node('div','ed-draft',node('span','','Unfinished '+title+' edit'),resume,discard));
+  }
+  for(const flow of project.workflows){
+    const card=node('section','ed-script-card');card.dataset.workflowTrack=flow.id;
+    const sentence=kidTriggerSentence(flow.trigger,project);
+    const hat=action('',()=>{if(!api.running)scriptDialog(api,flow);},'ed-script-hat');
+    hat.append(node('span','ed-hat-icon',triggerText[flow.trigger.type]?.icon||'▶️'),node('span','ed-hat-text',sentence));
+    hat.setAttribute('aria-label',api.running?sentence:'Change when: '+sentence);hat.disabled=api.running;
+    const head=node('header','ed-script-head',hat);
+    if(!api.running){const options=action('⋯',()=>workflowOptions(api,flow),'ed-more');options.setAttribute('aria-label','Options for '+flow.name);head.append(options);}
+    card.append(head);
+    // A custom name helps; “Main”, “Start” or a repeat of the sentence does not.
+    if(![sentence.toLowerCase(),'main','start'].includes(flow.name.trim().toLowerCase()))card.append(node('p','ed-script-name',flow.name));
+    card.append(renderGroup(api,flow.blocks,rootGroup(flow.id),0,expanded,flow.name));
+    root.append(card);
+  }
+  if(!api.running){const add=action('+ New script',()=>scriptDialog(api,null),'ed-new-script');add.setAttribute('aria-label','New script');root.append(add);}
+  container.replaceChildren(root);
 }
 
 export function renderVariables(container,api) {
