@@ -172,13 +172,18 @@ try{
  assert.ok(second&&second.y<first.y-1,'Each scored value still rises toward the screen ceiling');
  await page.waitForTimeout(1900);
  assert.ok(await number.count(),'The slow number persists past the previous 2.1-second lifetime');
- await page.screenshot({path:path.join(out,'damage-floating-to-screen-top.png')});
+ // Check the reanchor while the number is still alive (it lasts 8.5 s); a slow screenshot
+ // first could let it expire and turn this into a 30-second wait for nothing.
  await page.setViewportSize({width:320,height:568});
  await page.waitForFunction(()=>{
    const r=document.querySelector('#damageFloats .damage-number')?.getBoundingClientRect();
    return !!r&&r.left>0&&r.right<innerWidth;
+ },null,{timeout:5000}).catch(async error=>{
+   const age=await page.evaluate(()=>TanksGame.getDebug().damageNumbers.map(n=>Math.round(n.ageMs)));
+   throw new Error('Damage number did not reanchor on screen at 320x568 (live ages ms: '+JSON.stringify(age)+')',{cause:error});
  });
  assert.ok((await number.boundingBox()).x<second.x-100,'A live number reanchors when the battlefield rotates');
+ await page.screenshot({path:path.join(out,'damage-floating-to-screen-top.png')});
  checks.push('Readable damage number rises toward the whole screen ceiling');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]]){
    await page.setViewportSize({width,height});await page.waitForTimeout(180);
