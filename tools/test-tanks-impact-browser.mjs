@@ -68,15 +68,18 @@ try{
  // Read the shot's live presentation in one step: on a slow runner the animation can finish
  // between separate reads, which moves the turn on before the score highlight is checked.
  const live=await page.evaluate(()=>({state:TanksGame.getState(),headline:document.querySelector('#headline').innerText,
-   current:document.querySelector('#score0').classList.contains('current'),animating:TanksGame.getDebug().animating}));
+   current:document.querySelector('#score0').classList.contains('current'),weapon:document.querySelector('#weaponName').innerText,
+   locked:document.querySelector('#anglePlus').disabled,animating:TanksGame.getDebug().animating}));
  const after=live.state;
  assert.ok(after.lastShot.scoreGain[0]>50);
  assert.match(live.headline,new RegExp(before.tanks[0].name+' fires'));
- if(live.animating)assert.equal(live.current,true,'The firing player stays highlighted while the shot animates');
- assert.equal(await page.locator('#weaponName').innerText(),'Cannon-BONK');
+ if(live.animating){
+  assert.equal(live.current,true,'The firing player stays highlighted while the shot animates');
+  assert.equal(live.locked,true,'Steppers locked during a shot');
+ }
+ assert.equal(live.weapon,'Cannon-BONK');
  assert.ok(after.tanks[1].x>before.tanks[1].x);
  assert.equal(after.tanks[1].movesLeft,4);
- assert.equal(await page.locator('#anglePlus').isDisabled(),true,'Steppers locked during a shot');
  const replay=await page.evaluate(async(b)=>{
   const {tankImpactAtTick,drawBattle}=await import('./graphics.js');
   const a=TanksGame.getState(),event=a.lastShot.effects.find(e=>e.pushes?.some(p=>p[0]===1));
