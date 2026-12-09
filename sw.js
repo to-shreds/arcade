@@ -1,4 +1,4 @@
-const WORKER_VERSION = '2026-12-05-seamless-ai-fallback-v1';
+const WORKER_VERSION = '2026-12-09-family-auth-recovery-v1';
 const SNAPSHOT_PREFIX = 'family-arcade-snapshot-';
 // Keep new snapshots outside the prefix swept by older worker generations.
 const SCOPED_SNAPSHOT_PREFIX = 'family-arcade-offline-v2-' + encodeURIComponent(self.registration.scope) + '|';
@@ -673,6 +673,20 @@ async function handleFetch(event) {
     return cacheFirst(request, true);
   }
   if (request.method === 'GET' && url.origin === self.location.origin && url.pathname.startsWith(SCOPE_PATH)) {
+    // Approval is an online operation. Old cached pairing pages must not strand
+    // an already-issued TV code on an obsolete login form or protocol warning.
+    if (url.pathname === SCOPE_PATH + 'retro/pair.html' || url.pathname === SCOPE_PATH + 'retro/pair-page.mjs') {
+      try {
+        const response = await timeoutFetch(request, { cache: 'no-store' }, 6500);
+        if (response.ok) return response;
+      } catch (_) {}
+      return new Response(request.mode === 'navigate'
+        ? '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Connect Arcade</title><body style="font:18px system-ui;background:#101a2b;color:#eaf1ff;padding:2rem"><h1>Connection page unavailable</h1><p>Check the internet connection and reopen this QR link to approve the device.</p></body>'
+        : 'The connection page needs an online connection.', {
+        status: 503,
+        headers: { 'content-type': request.mode === 'navigate' ? 'text/html; charset=utf-8' : 'text/plain; charset=utf-8', 'cache-control': 'no-store' }
+      });
+    }
     return cacheFirst(request, false);
   }
   return fetch(request);

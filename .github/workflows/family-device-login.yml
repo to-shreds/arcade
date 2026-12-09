@@ -1,7 +1,10 @@
 name: Family device login verification
 on:
   push:
-    branches: [work/family-device-login]
+    branches: [main, work/family-device-login, work/emulator-login-recovery]
+    paths: ['retro/r2-library.mjs', 'retro/storage-pairing.mjs', 'retro/pair.html', 'retro/pair-page.mjs', 'retro/storage-pairing.test.mjs', 'retro/storage-upgrade.test.mjs', 'tools/test-family-login-browser.mjs', 'tools/test-approval-cache.mjs', 'sw.js', '.github/workflows/family-device-login.yml']
+  pull_request:
+    paths: ['retro/r2-library.mjs', 'retro/storage-pairing.mjs', 'retro/pair.html', 'retro/pair-page.mjs', 'retro/storage-pairing.test.mjs', 'retro/storage-upgrade.test.mjs', 'tools/test-family-login-browser.mjs', 'tools/test-approval-cache.mjs', 'sw.js', '.github/workflows/family-device-login.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +20,11 @@ jobs:
         run: |
           node --check retro/r2-library.mjs
           node --check retro/app.mjs
-          node --test retro/storage-upgrade.test.mjs retro/native-launch.test.mjs tools/test-r2-library.mjs
+          node --test retro/storage-pairing.test.mjs tools/test-approval-cache.mjs retro/storage-upgrade.test.mjs retro/native-launch.test.mjs tools/test-r2-library.mjs
           npm run test:retro
           node tools/test-offline-runtime.mjs
+      - name: Verify phone return, cancellation, saved data, and legacy approval in Chromium
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          node tools/test-family-login-browser.mjs
