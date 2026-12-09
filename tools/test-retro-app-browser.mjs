@@ -85,7 +85,17 @@ try{
     await page.locator('[data-tab="cheats"]').click();await page.locator('#cheatPicker').setInputFiles(cheatFile);await page.waitForFunction(()=>document.querySelectorAll('#cheatsList .cheat-row').length===3);
     assert.equal(await page.locator('#cheatsList input:checked').count(),0);assert(await page.getByRole('checkbox',{name:'Enable Choose item'}).isDisabled());assert(await page.getByRole('checkbox',{name:'Enable Memory search'}).isDisabled());
     await page.locator('#browseCheats').click();await page.locator('#databaseResults button').waitFor();await page.locator('#databaseResults button').click();await page.waitForFunction(()=>document.querySelectorAll('#cheatsList .cheat-row').length===4);assert.equal(await page.locator('#cheatsList input:checked').count(),0);
-    await page.locator('[data-tab="game"]').click();await page.locator('#startGame').click();await page.locator('#menuOverlay').waitFor({state:'hidden'});assert(await page.locator('#playScreen').isVisible());
+    await page.locator('[data-tab="game"]').click();
+    if(viewport.width===740){
+      // Favoriting above downloads the ROM and shows a success toast. Settle
+      // that earlier action before attributing any toast to fullscreen launch.
+      await page.waitForFunction(()=>!document.querySelector('#startGame').disabled);
+      const previousToast=await page.locator('#toast').evaluate(node=>({visible:!node.hidden,text:node.textContent}));
+      assert.ok(!previousToast.visible||previousToast.text==='Family Fixture downloaded.',`unexpected pre-launch notification: ${previousToast.text}`);
+      if(previousToast.visible)console.log('Settling the earlier favorite-download success notice before testing fullscreen failure.');
+      await page.locator('#toast').waitFor({state:'hidden'});
+    }
+    await page.locator('#startGame').click();await page.locator('#menuOverlay').waitFor({state:'hidden'});assert(await page.locator('#playScreen').isVisible());
     assert(await page.locator('#dpad').isVisible(),'N64 D-pad is available at every viewport');
     assert(await page.locator('#stick').isVisible(),'N64 retains its separate analog stick');
     assert(await page.evaluate(()=>document.documentElement.classList.contains('retro-expanded')),'launch automatically expands the game');
@@ -93,7 +103,8 @@ try{
     if(viewport.width===740){
       assert.equal(await page.evaluate(()=>__fullscreenRequests),1);
       const stage=await page.locator('#gameStage').boundingBox();assert.ok(stage.width>=viewport.width-1&&stage.height>=viewport.height-1,'landscape fallback fills viewport');
-      assert.ok(!(await page.locator('#toast').isVisible()),'unsupported native API is not a game error');
+      const launchToast=await page.locator('#toast').evaluate(node=>({visible:!node.hidden,text:node.textContent}));
+      assert.ok(!launchToast.visible,`unsupported native API is not a game error: ${launchToast.text}`);
     }
     const pressDirection=async index=>{
       const button=page.locator('#dpad [data-input="'+index+'"]'),box=await button.boundingBox();
