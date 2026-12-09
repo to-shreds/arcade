@@ -113,6 +113,20 @@ export async function downloadObject(config,item,options={}){
   if(blob.size!==item.size)throw Error('Incomplete private download. Please retry.');
   return blob;
 }
+// Native WebViews deliberately block external document navigation. Sign in
+// directly to the existing family portal over HTTPS, without ambient cookies,
+// a portal session, or transmitting the device's private claim proof.
+export async function approveFamilyDevice(pairing,password,{signal,fetchImpl=fetch}={}){
+ if(!pairing||!(/^[a-f0-9]{64}$/).test(pairing.challenge||'')||Date.now()>=pairing.expiresAt)throw Error('Approval expired. Select Connect again.');
+ if(typeof password!=='string'||!password||password.length>1024)throw Error('Enter your usual /all password.');
+ const response=await fetchImpl(FAMILY_PORTAL+'/api/arcade-device-approve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({challenge:pairing.challenge,name:pairing.name,password}),signal,mode:'cors',credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
+ if(response.status===401)throw Error('Incorrect password. Try again.');
+ if(!response.ok)throw Error('Could not approve this device. Try again or copy the approval link.');
+ const result=await response.json();if(result?.approved!==true)throw Error('Could not verify approval. Try again.');
+}
+function nativeStorageViewer(){
+ try{return Boolean(window.ArcadeNative||window.top?.ArcadeNative)||/ArcadePlatform\//.test(navigator.userAgent);}catch{return /ArcadePlatform\//.test(navigator.userAgent);}
+}
 export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=storageInternetAllowed}={}){
  if(!container||container.dataset.r2Mounted)return;
  container.dataset.r2Mounted='1';
@@ -120,9 +134,15 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
  const details=node('details');details.style.margin='0.5rem 0';
  const summary=node('summary','Family game library');details.append(summary);
  const box=node('section');box.style.cssText='display:grid;gap:9px;padding:8px 0;';details.append(box);container.append(details);
+ const native=nativeStorageViewer(),inline=location.origin==='https://to-shreds.github.io'&&!tvDevice();
  const status=node('p');status.setAttribute('role','status');status.style.margin='0';
  const start=node('button','Connect with family login');start.type='button';start.id='connectStoragePhone';
  const disconnect=node('button','Disconnect this device');disconnect.type='button';
+ const login=node('form');login.hidden=true;login.autocomplete='off';login.style.margin='0';
+ const passwordLabel=node('label','Family login password');
+ const passwordInput=node('input');passwordInput.type='password';passwordInput.autocomplete='off';passwordInput.required=true;passwordInput.maxLength=1024;passwordInput.setAttribute('aria-label','Family login password');passwordInput.style.cssText='display:block;width:100%;box-sizing:border-box;margin:6px 0 9px;';passwordLabel.append(passwordInput);
+ const signIn=node('button','Sign in and connect');signIn.type='submit';signIn.style.width='100%';
+ const loginMessage=node('p');loginMessage.setAttribute('aria-live','polite');loginMessage.style.margin='6px 0 0';login.append(passwordLabel,signIn,loginMessage);
  const qr=node('canvas');qr.hidden=true;qr.style.cssText='max-width:240px;width:100%;height:auto;background:white;justify-self:center';
  const approve=node('a','Open approval page');approve.target='_blank';approve.rel='noopener noreferrer';approve.hidden=true;
  const copy=node('button','Copy approval link');copy.type='button';copy.hidden=true;
@@ -130,10 +150,10 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
  const code=node('small');code.hidden=true;
  const check=node('button','Check connection now');check.type='button';check.hidden=true;
  const cancel=node('button','Cancel connection');cancel.type='button';cancel.hidden=true;
- const manage=node('a','Manage authorized devices');manage.href=FAMILY_PORTAL+'/devices';manage.target='_blank';manage.rel='noopener noreferrer';
+ const manage=node('a','Manage authorized devices');manage.href=FAMILY_PORTAL+'/devices';manage.target='_blank';manage.rel='noopener noreferrer';manage.hidden=native||tvDevice();
  const hint=node('small','Use the same password as your /all portal. No Cloudflare or storage key is needed.');
- box.append(status,start,qr,code,approve,copy,approvalUrl,check,cancel,disconnect,hint,manage);
- let current=null,pairing=null,timer=null,controller=null,starting=false,restoring=false,suspended=false,generation=0;
+ box.append(status,start,login,qr,code,approve,copy,approvalUrl,check,cancel,disconnect,hint,manage);
+ let current=null,pairing=null,timer=null,controller=null,approvalController=null,starting=false,restoring=false,suspended=false,generation=0;
  function sync(){
   current=readConfig();const authorized=Boolean(current);
   if(!pairing&&!starting&&!restoring){status.textContent=authorized?'Library connected. It will reconnect automatically.':'Connect once to see your private games and books.';}
@@ -143,13 +163,13 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
   else hint.textContent='Use your usual /all login. No separate storage key.';
  }
  function clearPair(){
-  forgetPairing(pairing);generation++;clearTimeout(timer);timer=null;controller?.abort();controller=null;pairing=null;starting=false;restoring=false;qr.hidden=true;approve.hidden=true;approve.removeAttribute('href');copy.hidden=true;approvalUrl.hidden=true;approvalUrl.value='';code.hidden=true;check.hidden=true;cancel.hidden=true;start.disabled=false;
+  forgetPairing(pairing);generation++;clearTimeout(timer);timer=null;controller?.abort();controller=null;approvalController?.abort();approvalController=null;pairing=null;starting=false;restoring=false;qr.hidden=true;approve.hidden=true;approve.removeAttribute('href');copy.hidden=true;approvalUrl.hidden=true;approvalUrl.value='';code.hidden=true;check.hidden=true;cancel.hidden=true;start.disabled=false;login.hidden=true;passwordInput.value='';signIn.disabled=false;loginMessage.textContent='';
  }
- function schedule(delay=3500){clearTimeout(timer);if(pairing&&!suspended)timer=setTimeout(()=>claim(),delay);}
+ function schedule(delay=3500){clearTimeout(timer);if(pairing&&!suspended&&!approvalController)timer=setTimeout(()=>claim(),delay);}
  async function showPair(device,g){
-  approve.href=device.link;approve.hidden=false;copy.hidden=false;approvalUrl.value=device.link;code.textContent='Match this code: '+device.challenge.slice(0,8).toUpperCase();code.hidden=false;check.hidden=false;cancel.hidden=false;
-  status.textContent=tvDevice()?'Scan with your phone, sign in to /all if needed, and approve. The TV connects automatically.':'Open the approval page and use your /all login, then return here to finish connecting.';
-  try{const {renderQrToCanvas}=await import('../multiplayer/qr.mjs');await renderQrToCanvas(device.link,qr,{size:240,errorCorrection:'M'});if(g===generation)qr.hidden=false;}catch{}
+  approve.href=device.link;approve.hidden=native||tvDevice();copy.hidden=false;approvalUrl.value=device.link;code.textContent='Match this code: '+device.challenge.slice(0,8).toUpperCase();code.hidden=inline&&native;check.hidden=false;cancel.hidden=false;login.hidden=!inline;
+  status.textContent=tvDevice()?'Scan with your phone, sign in to /all if needed, and approve. The TV connects automatically.':inline?'Enter your usual /all password to connect this device.':native?'Copy the approval link, open it in your browser, then return here.':'Open the approval page and use your /all login, then return here to finish connecting.';
+  if(!(inline&&native))try{const {renderQrToCanvas}=await import('../multiplayer/qr.mjs');await renderQrToCanvas(device.link,qr,{size:240,errorCorrection:'M'});if(g===generation)qr.hidden=false;}catch{}
   if(g===generation)schedule(100);
  }
  async function resumePair(){
@@ -158,7 +178,7 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
   finally{if(g===generation){restoring=false;start.disabled=false;sync();}}
  }
  async function claim(){
-  if(!pairing||controller||suspended)return;
+  if(!pairing||controller||approvalController||suspended)return;
   if(Date.now()>=pairing.expiresAt){clearPair();sync();status.textContent='Approval expired. Select Connect again.';return;}
   if(!canUseInternet()||document.hidden){schedule(5000);return;}
   const active=pairing,g=generation,c=controller=new AbortController();check.disabled=true;
@@ -170,7 +190,7 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
   }catch(error){
    if(g!==generation||c.signal.aborted)return;
    if(error.status===401||error.status===403||error.status===410||error.status===409){clearPair();sync();status.textContent='Approval expired or was revoked. Connect again.';return;}
-   status.textContent=error.status===404?'Waiting for approval. Scan the code or open the approval page.':error.message;
+   status.textContent=error.status===404?(inline?'Enter your usual /all password to connect this device.':native&&!tvDevice()?'Waiting for approval. Copy the approval link to your browser.':'Waiting for approval. Scan the code or open the approval page.'):error.message;
    schedule(error.status===404?3500:8000);
   }finally{if(controller===c)controller=null;check.disabled=false;}
  }
@@ -182,6 +202,21 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
    if(g!==generation||suspended)return;pairing=device;rememberPairing(device);await showPair(device,g);
   }catch(error){if(g===generation){clearPair();sync();status.textContent=error.message||'Unable to create device connection.';}}
   finally{if(g===generation){starting=false;start.disabled=false;}}
+ });
+ login.addEventListener('submit',async event=>{
+  event.preventDefault();if(!inline||!pairing||approvalController||suspended)return;
+  if(!canUseInternet()){passwordInput.value='';loginMessage.textContent='Go online to connect your library.';return;}
+  if(Date.now()>=pairing.expiresAt){clearPair();sync();status.textContent='Approval expired. Select Connect again.';return;}
+  const active=pairing,g=generation,c=approvalController=new AbortController();
+  clearTimeout(timer);controller?.abort();controller=null;signIn.disabled=true;check.disabled=true;loginMessage.textContent='Connecting…';
+  const value=passwordInput.value;passwordInput.value='';
+  const timeout=setTimeout(()=>c.abort(),15000);
+  let approved=false;
+  try{await approveFamilyDevice(active,value,{signal:c.signal});approved=true;}
+  catch(error){if(g===generation&&approvalController===c)loginMessage.textContent=c.signal.aborted?'Connection timed out. Try again.':error instanceof TypeError?'Could not reach the family login service. Try again or copy the approval link.':error.message;}
+  finally{clearTimeout(timeout);if(approvalController===c){approvalController=null;signIn.disabled=false;check.disabled=false;}}
+  if(g!==generation||pairing!==active||suspended)return;
+  if(approved){loginMessage.textContent='Approved. Connecting…';await claim();}else schedule(3500);
  });
  check.addEventListener('click',()=>{clearTimeout(timer);claim();});
  copy.addEventListener('click',async()=>{
@@ -202,7 +237,7 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
  window.addEventListener('storage',event=>{if(event.key===KEY||event.key===null)sync();});
  window.addEventListener('focus',()=>{if(pairing)schedule(100);});
  document.addEventListener('visibilitychange',()=>{if(pairing&&!document.hidden)schedule(100);});
- window.addEventListener('pagehide',()=>{suspended=true;generation++;clearTimeout(timer);timer=null;controller?.abort();controller=null;starting=false;restoring=false;});
+ window.addEventListener('pagehide',()=>{suspended=true;generation++;clearTimeout(timer);timer=null;controller?.abort();controller=null;approvalController?.abort();approvalController=null;passwordInput.value='';signIn.disabled=false;loginMessage.textContent='';starting=false;restoring=false;});
  window.addEventListener('pageshow',()=>{suspended=false;if(pairing)schedule(100);else resumePair();});
  sync();resumePair();
 }

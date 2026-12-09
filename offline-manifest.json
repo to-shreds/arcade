@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-family-auth-recovery.1",
-  "generatedAt": "2026-12-09T22:42:17.369Z",
+  "version": "2.15.0-family-inline-login.1",
+  "generatedAt": "2026-12-09T23:17:28.499Z",
   "fileCount": 673,
-  "totalBytes": 37600598,
+  "totalBytes": 37604945,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2687,8 +2687,8 @@
     },
     {
       "path": "retro/r2-library.mjs",
-      "bytes": 16063,
-      "sha256": "fa2e3931edfac1c5577b87eb2437579fdca2dc7ce23c6b46ac5789d67c9b8179"
+      "bytes": 20411,
+      "sha256": "6c1edf082ac1baa815e8bd625936b8c56671147e7017160593a222c0948b2692"
     },
     {
       "path": "retro/README.md",
@@ -2967,8 +2967,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 35818,
-      "sha256": "87df28fde8c95d40c6442deedce72459e437ea5bb97857795ddea759538358e6"
+      "bytes": 35817,
+      "sha256": "3ce17d8ebded59f31ec6cf42e389d94728e0a92135ec49f8839f69d6c889330d"
     },
     {
       "path": "tanks/battle-view.css",
