@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-automation-lab-kid.1",
-  "generatedAt": "2026-12-08T06:40:56.351Z",
+  "version": "2.15.0-family-auth-recovery.1",
+  "generatedAt": "2026-12-09T22:42:17.369Z",
   "fileCount": 673,
-  "totalBytes": 37595399,
+  "totalBytes": 37600598,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2662,13 +2662,13 @@
     },
     {
       "path": "retro/pair-page.mjs",
-      "bytes": 469,
-      "sha256": "ee8a75c74f1ab1ac0c262ca2b21b3f389f3b891281cb0c3652cf9d1e2bed99fe"
+      "bytes": 929,
+      "sha256": "69603338c430f42b67d98de9b2d4091eca1d8303aec5996cbeab2f8d4563a374"
     },
     {
       "path": "retro/pair.html",
-      "bytes": 695,
-      "sha256": "dbdb82c280845300f3ab0be70d05c0a3d1bb353becfedea675e0ca2cb4a5db93"
+      "bytes": 658,
+      "sha256": "bc044f5fd7b158ce6cf2a2820a2d8aa5d20297965323fc8a3a0a0f6480f132d0"
     },
     {
       "path": "retro/play-presentation.mjs",
@@ -2687,8 +2687,8 @@
     },
     {
       "path": "retro/r2-library.mjs",
-      "bytes": 14224,
-      "sha256": "1c98f87d02d426d34d3b5a175e80dd6c0097f15975ddb06851888840e35343f7"
+      "bytes": 16063,
+      "sha256": "fa2e3931edfac1c5577b87eb2437579fdca2dc7ce23c6b46ac5789d67c9b8179"
     },
     {
       "path": "retro/README.md",
@@ -2717,8 +2717,8 @@
     },
     {
       "path": "retro/storage-pairing.mjs",
-      "bytes": 2679,
-      "sha256": "87c8e22f3f0e873d1a01fe22e641a1bbe5615a41893d778625092ceddcaa1501"
+      "bytes": 4540,
+      "sha256": "5aff84d46949e2f1025e31acccf5b762ae194866cd637ea27e02a39ae8da48b8"
     },
     {
       "path": "retro/systems.mjs",
@@ -2967,8 +2967,8 @@
     },
     {
       "path": "sw.js",
-      "bytes": 34742,
-      "sha256": "1a3a7e16e6b0c4c7a59af16c3c1dfb34c2b8b24ddc0e7668fa439c39e45e8ee3"
+      "bytes": 35818,
+      "sha256": "87df28fde8c95d40c6442deedce72459e437ea5bb97857795ddea759538358e6"
     },
     {
       "path": "tanks/battle-view.css",

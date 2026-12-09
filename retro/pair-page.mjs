@@ -1,5 +1,14 @@
-import {FAMILY_PORTAL} from './storage-pairing.mjs';
-// Legacy QR URLs contained a challenge for the old master-key flow. Do not
-// convert them into a new-protocol approval or request a storage password.
-document.getElementById('status').textContent='This connection code is from an older version. Refresh Arcade online, select Connect library, and scan the new code. Use only your normal /all login.';
-document.getElementById('portal').href=FAMILY_PORTAL+'/devices';
+// Keep this bridge independent of cached Arcade modules. An older TV can use
+// the same challenge proof to receive its own scoped device credential.
+const challenge=new URLSearchParams(location.hash.replace(/^#/, '')).get('challenge');
+const portal=new URL('https://jon-apps-index.vercel.app/devices');
+const link=document.getElementById('portal'),status=document.getElementById('status');
+if(/^[a-f0-9]{64}$/.test(challenge||'')){
+ portal.searchParams.set('challenge',challenge);portal.searchParams.set('name','Arcade device');
+ link.href=portal.href;link.textContent='Continue to family login';
+ status.textContent='Opening your family login. Approve this device, then return to Arcade and select Finish connection if it is shown.';
+ location.replace(portal.href);
+}else{
+ link.href=portal.href;
+ status.textContent='This connection code is missing or invalid. Start a fresh connection in Arcade, then scan the new code.';
+}

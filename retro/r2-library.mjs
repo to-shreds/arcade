@@ -1,6 +1,6 @@
 // Shared private R2 client for Arcade Home, Retro and Comics.
 import {getSystem,extensionOf} from './systems.mjs';
-import {DEFAULT_PRIVATE_ENDPOINT,FAMILY_PORTAL,DEVICE_TOKEN,tvDevice,makePairing,claimPairing} from './storage-pairing.mjs';
+import {DEFAULT_PRIVATE_ENDPOINT,FAMILY_PORTAL,DEVICE_TOKEN,tvDevice,makePairing,claimPairing,rememberPairing,restorePairing,forgetPairing} from './storage-pairing.mjs';
 
 const ROM_FOLDER_ALIASES = Object.freeze({
   nintendo64:'n64',nintendoentertainmentsystem:'nes',supernintendo:'snes',
@@ -125,27 +125,40 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
  const disconnect=node('button','Disconnect this device');disconnect.type='button';
  const qr=node('canvas');qr.hidden=true;qr.style.cssText='max-width:240px;width:100%;height:auto;background:white;justify-self:center';
  const approve=node('a','Open approval page');approve.target='_blank';approve.rel='noopener noreferrer';approve.hidden=true;
+ const copy=node('button','Copy approval link');copy.type='button';copy.hidden=true;
+ const approvalUrl=node('input');approvalUrl.type='url';approvalUrl.readOnly=true;approvalUrl.hidden=true;approvalUrl.setAttribute('aria-label','Approval link');
  const code=node('small');code.hidden=true;
  const check=node('button','Check connection now');check.type='button';check.hidden=true;
  const cancel=node('button','Cancel connection');cancel.type='button';cancel.hidden=true;
  const manage=node('a','Manage authorized devices');manage.href=FAMILY_PORTAL+'/devices';manage.target='_blank';manage.rel='noopener noreferrer';
  const hint=node('small','Use the same password as your /all portal. No Cloudflare or storage key is needed.');
- box.append(status,start,qr,code,approve,check,cancel,disconnect,hint,manage);
- let current=null,pairing=null,timer=null,controller=null,starting=false,generation=0;
+ box.append(status,start,qr,code,approve,copy,approvalUrl,check,cancel,disconnect,hint,manage);
+ let current=null,pairing=null,timer=null,controller=null,starting=false,restoring=false,suspended=false,generation=0;
  function sync(){
   current=readConfig();const authorized=Boolean(current);
-  if(!pairing&&!starting){status.textContent=authorized?'Library connected. It will reconnect automatically.':'Connect once to see your private games and books.';}
+  if(!pairing&&!starting&&!restoring){status.textContent=authorized?'Library connected. It will reconnect automatically.':'Connect once to see your private games and books.';}
   start.textContent=authorized?'Authorize with family login':'Connect with family login';
   disconnect.hidden=!authorized;
   if(authorized&&!DEVICE_TOKEN.test(current.token))hint.textContent='Your old connection still works. Authorize with family login to give this device its own revocable access.';
   else hint.textContent='Use your usual /all login. No separate storage key.';
  }
  function clearPair(){
-  generation++;clearTimeout(timer);timer=null;controller?.abort();controller=null;pairing=null;starting=false;qr.hidden=true;approve.hidden=true;approve.removeAttribute('href');code.hidden=true;check.hidden=true;cancel.hidden=true;start.disabled=false;
+  forgetPairing(pairing);generation++;clearTimeout(timer);timer=null;controller?.abort();controller=null;pairing=null;starting=false;restoring=false;qr.hidden=true;approve.hidden=true;approve.removeAttribute('href');copy.hidden=true;approvalUrl.hidden=true;approvalUrl.value='';code.hidden=true;check.hidden=true;cancel.hidden=true;start.disabled=false;
  }
- function schedule(delay=3500){clearTimeout(timer);if(pairing)timer=setTimeout(()=>claim(),delay);}
+ function schedule(delay=3500){clearTimeout(timer);if(pairing&&!suspended)timer=setTimeout(()=>claim(),delay);}
+ async function showPair(device,g){
+  approve.href=device.link;approve.hidden=false;copy.hidden=false;approvalUrl.value=device.link;code.textContent='Match this code: '+device.challenge.slice(0,8).toUpperCase();code.hidden=false;check.hidden=false;cancel.hidden=false;
+  status.textContent=tvDevice()?'Scan with your phone, sign in to /all if needed, and approve. The TV connects automatically.':'Open the approval page and use your /all login, then return here to finish connecting.';
+  try{const {renderQrToCanvas}=await import('../multiplayer/qr.mjs');await renderQrToCanvas(device.link,qr,{size:240,errorCorrection:'M'});if(g===generation)qr.hidden=false;}catch{}
+  if(g===generation)schedule(100);
+ }
+ async function resumePair(){
+  const g=generation;restoring=true;start.disabled=true;
+  try{const saved=await restorePairing();if(g!==generation||suspended)return;if(saved){pairing=saved;await showPair(saved,g);}}
+  finally{if(g===generation){restoring=false;start.disabled=false;sync();}}
+ }
  async function claim(){
-  if(!pairing||controller)return;
+  if(!pairing||controller||suspended)return;
   if(Date.now()>=pairing.expiresAt){clearPair();sync();status.textContent='Approval expired. Select Connect again.';return;}
   if(!canUseInternet()||document.hidden){schedule(5000);return;}
   const active=pairing,g=generation,c=controller=new AbortController();check.disabled=true;
@@ -156,7 +169,7 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
    clearPair();sync();status.textContent='Connected. Your library will load automatically.';onChange();
   }catch(error){
    if(g!==generation||c.signal.aborted)return;
-   if(error.status===410||error.status===409){clearPair();sync();status.textContent='Approval expired or was revoked. Connect again.';return;}
+   if(error.status===401||error.status===403||error.status===410||error.status===409){clearPair();sync();status.textContent='Approval expired or was revoked. Connect again.';return;}
    status.textContent=error.status===404?'Waiting for approval. Scan the code or open the approval page.':error.message;
    schedule(error.status===404?3500:8000);
   }finally{if(controller===c)controller=null;check.disabled=false;}
@@ -166,15 +179,22 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
   clearPair();const g=generation;starting=true;start.disabled=true;
   try{
    const device=await makePairing(tvDevice()?'Arcade TV':'Arcade browser / Android');
-   if(g!==generation)return;pairing=device;
-   approve.href=device.link;approve.hidden=false;code.textContent='Match this code: '+device.challenge.slice(0,8).toUpperCase();code.hidden=false;check.hidden=false;cancel.hidden=false;
-   status.textContent=tvDevice()?'Scan with your phone, sign in to /all if needed, and approve. The TV connects automatically.':'Open the approval page and use your /all login, or scan with another device.';
-   try{const {renderQrToCanvas}=await import('../multiplayer/qr.mjs');await renderQrToCanvas(device.link,qr,{size:240,errorCorrection:'M'});if(g===generation)qr.hidden=false;}catch{}
-   if(g===generation)schedule(1500);
+   if(g!==generation||suspended)return;pairing=device;rememberPairing(device);await showPair(device,g);
   }catch(error){if(g===generation){clearPair();sync();status.textContent=error.message||'Unable to create device connection.';}}
   finally{if(g===generation){starting=false;start.disabled=false;}}
  });
  check.addEventListener('click',()=>{clearTimeout(timer);claim();});
+ copy.addEventListener('click',async()=>{
+  if(!pairing)return;const active=pairing;
+  try{
+   if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');
+   await navigator.clipboard.writeText(active.link);
+   if(pairing===active)status.textContent='Approval link copied. Open it in your phone browser, approve, then return here.';
+  }catch{
+   if(pairing!==active)return;approvalUrl.hidden=false;approvalUrl.focus();approvalUrl.select();approvalUrl.setSelectionRange(0,approvalUrl.value.length);
+   status.textContent='Copy the selected link and open it in your phone browser, then return here after approval.';
+  }
+ });
  cancel.addEventListener('click',()=>{clearPair();sync();});
  disconnect.addEventListener('click',()=>{clearPair();try{removeConfig();sync();onChange();}catch{status.textContent='Could not disconnect this device.';}});
  details.addEventListener('toggle',()=>{if(details.open)sync();});
@@ -182,6 +202,7 @@ export function mountStorageSettings(container,{onChange=()=>{},canUseInternet=s
  window.addEventListener('storage',event=>{if(event.key===KEY||event.key===null)sync();});
  window.addEventListener('focus',()=>{if(pairing)schedule(100);});
  document.addEventListener('visibilitychange',()=>{if(pairing&&!document.hidden)schedule(100);});
- window.addEventListener('pagehide',clearPair);
- sync();
+ window.addEventListener('pagehide',()=>{suspended=true;generation++;clearTimeout(timer);timer=null;controller?.abort();controller=null;starting=false;restoring=false;});
+ window.addEventListener('pageshow',()=>{suspended=false;if(pairing)schedule(100);else resumePair();});
+ sync();resumePair();
 }
