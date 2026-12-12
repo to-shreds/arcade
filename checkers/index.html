@@ -2866,7 +2866,8 @@ const FeedbackSys = (function(){
                 if(!host) return;
                 host.querySelectorAll('.ck-pillbtn').forEach(b=>{
                     const d = parseInt(b.getAttribute('data-diff'),10);
-                    if(d===cpuDifficulty) b.classList.add('active'); else b.classList.remove('active');
+                    b.classList.toggle('active', d===cpuDifficulty);
+                    b.setAttribute('aria-pressed', String(d===cpuDifficulty));
                 });
             });
 
@@ -2993,6 +2994,7 @@ const FeedbackSys = (function(){
                     b.type='button';
                     b.className='ck-pillbtn';
                     b.setAttribute('data-diff', String(i));
+                    b.setAttribute('aria-label', 'CPU level ' + i);
                     b.textContent = String(i);
                     host.appendChild(b);
                 }
@@ -3173,7 +3175,7 @@ const FeedbackSys = (function(){
 
         function setEndTurnEnabled(on){
             if(!endTurnBtn) return;
-            const enabled = !!on && (mode !== 'online' || onlineCanAct());
+            const enabled = !!on && !(mode === 'cpu' && turn === -1) && (mode !== 'online' || onlineCanAct());
             endTurnBtn.disabled = !enabled;
             endTurnBtn.style.opacity = enabled ? "1" : "0.55";
         }
@@ -3214,28 +3216,28 @@ const FeedbackSys = (function(){
             return false;
         }
 
-        function movesFrom(r,c){
-            const v = board[r][c];
+        function movesFrom(r,c,b=board){
+            const v = b[r][c];
             if(v===0) return [];
             const out = [];
             for(const [dr,dc] of dirsFor(v)){
                 const r1=r+dr, c1=c+dc;
-                if(inside(r1,c1) && board[r1][c1]===0){
+                if(inside(r1,c1) && b[r1][c1]===0){
                     out.push({from:{r,c}, to:{r:r1,c:c1}, cap:null});
                 }
             }
             return out;
         }
 
-        function jumpsFrom(r,c){
-            const v = board[r][c];
+        function jumpsFrom(r,c,b=board){
+            const v = b[r][c];
             if(v===0) return [];
             const out = [];
             for(const [dr,dc] of dirsFor(v)){
                 const r1=r+dr, c1=c+dc;
                 const r2=r+dr*2, c2=c+dc*2;
                 if(!inside(r2,c2)) continue;
-                if(inside(r1,c1) && isOpp(board[r1][c1], Math.sign(v)) && board[r2][c2]===0){
+                if(inside(r1,c1) && isOpp(b[r1][c1], Math.sign(v)) && b[r2][c2]===0){
                     out.push({from:{r,c}, to:{r:r2,c:c2}, cap:{r:r1,c:c1}});
                 }
             }
@@ -3288,40 +3290,17 @@ const FeedbackSys = (function(){
                 selected = {r:to.r, c:to.c};
                 const more = jumpsFrom(to.r,to.c);
                 if(more.length){
+                    chainLock = true;
+                    legal = more;
                     if(mode==='cpu' && turn===-1){
-                        chainLock = false;
+                        // Resume from this piece even when saved between jumps.
                         setEndTurnEnabled(false);
                         subEl.textContent = baseSub;
-
-                        const chainers = more.filter(mm => {
-                            const b2 = board.map(row => row.slice());
-                            let pv = b2[mm.from.r][mm.from.c];
-                            b2[mm.from.r][mm.from.c] = 0;
-                            b2[mm.to.r][mm.to.c] = pv;
-                            b2[mm.cap.r][mm.cap.c] = 0;
-
-                            if(pv === -1 && mm.to.r === 7){ pv = -2; b2[mm.to.r][mm.to.c] = -2; }
-                            if(pv ===  1 && mm.to.r === 0){ pv =  2; b2[mm.to.r][mm.to.c] =  2; }
-
-                            const saved = board;
-                            board = b2;
-                            const more2 = jumpsFrom(mm.to.r, mm.to.c);
-                            board = saved;
-                            return more2.length > 0;
-                        });
-
-                        const pool = chainers.length ? chainers : more;
-                        const next = pool[Math.floor(Math.random() * pool.length)];
-                        selected = {r: next.from.r, c: next.from.c};
-                        legal = [next];
-                        draw();
+                        cpuTurn();
                         touchSave(120);
-                        scheduleCpuWork(() => { applyMove(next); draw(); }, 280);
                         return;
                     }
 
-                    chainLock = true;
-                    legal = more;
                     setEndTurnEnabled(true);
                     subEl.textContent = baseSub + " Double-jump available - continue jumping with this piece, or hit End Turn.";
                     draw();
@@ -3608,20 +3587,16 @@ const FeedbackSys = (function(){
         function listMovesFor(b, t){
             const moves = [];
             const caps = [];
-            const saved = board;
-            board = b;
             for(let r=0;r<8;r++){
                 for(let c=0;c<8;c++){
-                    const v = b[r][c];
-                    if(v===0 || Math.sign(v)!==t) continue;
-                    const js = jumpsFrom(r,c);
-                    const ms = movesFrom(r,c);
-                    js.forEach(m => caps.push(m));
-                    ms.forEach(m => moves.push(m));
+                    if(!isMine(b[r][c],t)) continue;
+                    caps.push(...jumpsFrom(r,c,b));
+                    moves.push(...movesFrom(r,c,b));
                 }
             }
-            board = saved;
-            return caps.length ? caps : moves;
+            // Jumping is optional. Search captures first for pruning, but
+            // keep quiet moves legal even when a capture is available.
+            return caps.concat(moves);
         }
 
         function countPieces(b){
@@ -3637,21 +3612,19 @@ const FeedbackSys = (function(){
             return { rMen, rKings, bMen, bKings };
         }
 
-        function evalBoard(b){
+        function evalBoard(b, t){
             const p = countPieces(b);
             const material = (p.bMen*1 + p.bKings*1.8) - (p.rMen*1 + p.rKings*1.8);
             let mobilityB = 0, mobilityR = 0;
-            const saved = board;
-            board = b;
             for(let r=0;r<8;r++){
                 for(let c=0;c<8;c++){
                     const v = b[r][c];
                     if(v===0) continue;
-                    if(v<0) mobilityB += movesFrom(r,c).length + jumpsFrom(r,c).length*1.2;
-                    else mobilityR += movesFrom(r,c).length + jumpsFrom(r,c).length*1.2;
+                    if(v<0) mobilityB += movesFrom(r,c,b).length + jumpsFrom(r,c,b).length*1.2;
+                    else mobilityR += movesFrom(r,c,b).length + jumpsFrom(r,c,b).length*1.2;
                 }
             }
-            board = saved;
+            if((t===-1 ? mobilityB : mobilityR)===0) return t * 100;
             const mobility = (mobilityB - mobilityR) * 0.06;
 
             let advance = 0;
@@ -3666,70 +3639,63 @@ const FeedbackSys = (function(){
             return material + mobility + advance;
         }
 
-        function minimax(b, t, depth, alpha, beta){
-            const moves = listMovesFor(b, t);
-            if(depth<=0 || !moves.length){
-                const score = evalBoard(b);
-                return { score, move: null };
-            }
+        function minimax(b, t, depth, alpha, beta, chain=null){
+            if(depth<=0) return {score:evalBoard(b,t), move:null};
+            const moves = chain ? jumpsFrom(chain.r,chain.c,b) : listMovesFor(b,t);
+            // A player can finish after any jump. A continuation is part
+            // of the same turn, so it uses no extra search depth.
+            if(chain) moves.push(null);
+            if(!moves.length) return {score:t * (100 + depth), move:null};
+            let best = t===-1 ? -Infinity : Infinity;
             let bestMove = null;
-            if(t===-1){
-                let best = -Infinity;
-                for(const mv of moves){
-                    const b2 = cloneBoard(b);
-                    applyMoveOn(b2, mv);
-                    const res = minimax(b2, 1, depth-1, alpha, beta);
-                    if(res.score > best){
-                        best = res.score;
-                        bestMove = mv;
-                    }
-                    alpha = Math.max(alpha, best);
-                    if(beta <= alpha) break;
+            for(const mv of moves){
+                const next = mv ? cloneBoard(b) : b;
+                if(mv) applyMoveOn(next, mv);
+                const result = mv && mv.cap
+                    ? minimax(next,t,depth,alpha,beta,mv.to)
+                    : minimax(next,-t,depth-1,alpha,beta);
+                if(t===-1 ? result.score>best : result.score<best){
+                    best = result.score;
+                    bestMove = mv;
                 }
-                return { score: best, move: bestMove };
-            } else {
-                let best = Infinity;
-                for(const mv of moves){
-                    const b2 = cloneBoard(b);
-                    applyMoveOn(b2, mv);
-                    const res = minimax(b2, -1, depth-1, alpha, beta);
-                    if(res.score < best){
-                        best = res.score;
-                        bestMove = mv;
-                    }
-                    beta = Math.min(beta, best);
-                    if(beta <= alpha) break;
-                }
-                return { score: best, move: bestMove };
+                if(t===-1) alpha = Math.max(alpha, best);
+                else beta = Math.min(beta, best);
+                if(beta<=alpha) break;
             }
+            return {score:best, move:bestMove};
+        }
+
+        // Cumulative chances of evaluating a move, checking the reply,
+        // and planning the next turn. The rest are free choices.
+        const CPU_SKILL = [
+            {notice:0.04, defend:0.00, plan:0.00},
+            {notice:0.27, defend:0.11, plan:0.02},
+            {notice:0.45, defend:0.21, plan:0.07},
+            {notice:0.62, defend:0.40, plan:0.22},
+            {notice:1.00, defend:1.00, plan:1.00}
+        ];
+
+        function chooseCpuMove(b, level, chain=null, random=Math.random){
+            const skill = CPU_SKILL[level-1] || CPU_SKILL[2];
+            const roll = random();
+            if(roll < skill.notice){
+                const depth = roll < skill.plan ? 3 : roll < skill.defend ? 2 : 1;
+                return minimax(b,-1,depth,-Infinity,Infinity,chain).move;
+            }
+            const moves = chain ? jumpsFrom(chain.r,chain.c,b) : listMovesFor(b,-1);
+            if(chain) moves.push(null);
+            return moves[Math.floor(random()*moves.length)] || null;
         }
 
         function cpuTurn(){
             if(currentGameId !== 'checkers') return;
             if(mode!=='cpu' || turn!==-1) return;
 
-            const b = cloneBoard(board);
-            const moves = listMovesFor(b, -1);
-            if(!moves.length){
-                showWin(1);
+            const pick = chooseCpuMove(board, cpuDifficulty, chainLock ? selected : null);
+            if(!pick){
+                if(chainLock) endTurn();
+                else showWin(1);
                 return;
-            }
-
-            let pick = null;
-
-            if(cpuDifficulty <= 1){
-                pick = moves[Math.floor(Math.random()*moves.length)];
-            } else if(cpuDifficulty === 2){
-                const caps = moves.filter(m => !!m.cap);
-                const pool = caps.length ? caps : moves;
-                pick = pool[Math.floor(Math.random()*pool.length)];
-            } else {
-                const depth = (cpuDifficulty===3) ? 1 : (cpuDifficulty===4 ? 2 : 3);
-                const res = minimax(b, -1, depth, -Infinity, Infinity);
-                pick = res.move || moves[Math.floor(Math.random()*moves.length)];
-                if(cpuDifficulty === 3 && Math.random() < 0.15){
-                    pick = moves[Math.floor(Math.random()*moves.length)];
-                }
             }
 
             selected = {r: pick.from.r, c: pick.from.c};
@@ -3875,7 +3841,7 @@ const FeedbackSys = (function(){
             board = restoredBoard;
             turn = saved.turn === -1 ? -1 : 1;
             mode = saved.mode === 'cpu' ? 'cpu' : (saved.mode === 'online' ? 'online' : 'pvp');
-            cpuDifficulty = Math.max(1, Math.min(5, Number(saved.cpuDifficulty) || cpuDifficulty));
+            cpuDifficulty = Math.max(1, Math.min(5, Math.floor(Number(saved.cpuDifficulty)) || cpuDifficulty));
             baseSub = typeof saved.baseSub === 'string' && saved.baseSub
                 ? saved.baseSub
                 : (mode === 'cpu'
@@ -3922,7 +3888,7 @@ const FeedbackSys = (function(){
                 winTitle.style.color = winner===1 ? '#ff3333' : '#00e5ff';
             }else{
                 winOv.style.display = 'none';
-                subEl.textContent = chainLock
+                subEl.textContent = chainLock && !(mode === 'cpu' && turn === -1)
                     ? baseSub + ' Double-jump available - continue jumping with this piece, or hit End Turn.'
                     : baseSub;
                 if(mode === 'cpu' && turn === -1) scheduleCpuWork(cpuTurn, 250);
@@ -4029,7 +3995,7 @@ const FeedbackSys = (function(){
                     return false;
                 }
                 restoreGameData(JSON.parse(raw));
-                subEl.textContent = chainLock
+                subEl.textContent = chainLock && !(mode === 'cpu' && turn === -1)
                     ? baseSub + ' Double-jump available - continue jumping with this piece, or hit End Turn.'
                     : 'Game loaded. Continue from the saved position.';
                 try{ if(window.ArcadeSave) ArcadeSave.saveNow(); }catch(_){ }
@@ -4069,7 +4035,7 @@ const FeedbackSys = (function(){
         }
 
         function endTurnBtnAction(){
-            if(!chainLock) return;
+            if(!chainLock || (mode === 'cpu' && turn === -1)) return;
             if(mode === 'online' && !onlineCanAct()) return;
             chainLock = false;
             setEndTurnEnabled(false);

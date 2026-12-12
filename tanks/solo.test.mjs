@@ -1,8 +1,43 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { applyAction, chooseCpuAction, createGame, previewFlight, validateGame } from './engine.js';
+import { applyAction, chooseCpuAction, cpuLevel, createGame, previewFlight, validateGame } from './engine.js';
 import { openingSuggestion, planSoloTurn } from './solo.js';
 import { CHALLENGES, challengeHit, firePractice, practiceField } from './practice.js';
+
+test('five solo levels take legal turns and increase in small steps on shared fields', () => {
+  const levels = ['easy','casual','normal','skilled','hard'];
+  assert.deepEqual([0,1,2].map(value => cpuLevel(value).id), ['easy','normal','hard']);
+  assert.equal(cpuLevel('unknown').id,'normal');
+  const totals = levels.map(() => 0);
+  for (const terrainType of ['flat','hilly','random']) {
+    // Include adjacent seeds and broadly spaced values across the game's 32-bit range.
+    for (const seed of [1,2,3,4,5,6,0x1161ba05,0x42d47a66,0x7261cdab,0x81c79510,0xb2236194,0xfa932102]) {
+      const game = createGame({seed,terrainType,starter:0});
+      const state = applyAction(game,openingSuggestion(game));
+      const checkpoint = JSON.stringify(state);
+      for (const [index,id] of levels.entries()) {
+        assert.equal(cpuLevel(id).id,id);
+        let next = applyAction(state,planSoloTurn(state,id));
+        if (next.turn === 1) {
+          assert.equal(next.tanks[1].movesLeft,3);
+          next = applyAction(next,planSoloTurn(validateGame(next),id));
+        }
+        assert.equal(next.turn,0);
+        assert.equal(next.shotsTotal,2);
+        assert.equal(next.tanks[1].inventory.length,9);
+        assert.equal(JSON.stringify(state),checkpoint);
+        totals[index] += next.tanks[1].score - state.tanks[1].score
+                       - (next.tanks[0].score - state.tanks[0].score);
+      }
+    }
+  }
+  // Compare aggregate gains. Individual fields can favor a different choice.
+  const span = totals.at(-1) - totals[0];
+  for (let i = 1; i < levels.length; i++) {
+    const step = totals[i] - totals[i-1];
+    assert.ok(step > .1 * span && step < .4 * span, `Uneven solo levels: ${totals}`);
+  }
+});
 
 test('aim difficulty separates from top to bottom on the same starting fields', () => {
   const totals = { easy:0, normal:0, hard:0 };

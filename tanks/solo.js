@@ -1,4 +1,4 @@
-import { applyAction, chooseCpuAction, groundAt, moveDestination, TANK_WIDTH, WIDTH } from './engine.js';
+import { applyAction, chooseCpuAction, cpuLevel, groundAt, moveDestination, TANK_WIDTH, WIDTH } from './engine.js';
 import { weaponById } from './weapons.js';
 
 const terrainKinds = new Set(['builder', 'carver', 'drill', 'tunnel']);
@@ -60,13 +60,14 @@ function considerSetup(game, direct, actor) {
 }
 
 export function planSoloTurn(game, difficulty) {
+  const level = cpuLevel(difficulty);
   const actor = game.turn, tank = game.tanks[actor];
   const direct = chooseCpuAction(game, difficulty);
   const before = netPoints(applyAction(game, direct).lastShot, actor);
   const movedThisTurn = game.lastMove?.actor === actor;
-  if (!movedThisTurn && tank.movesLeft && before < (difficulty === 'hard' ? 78 : 62)) {
+  if (!movedThisTurn && tank.movesLeft && before < level.moveBelow) {
     const toward = Math.sign(game.tanks[1 - actor].x - tank.x);
-    let bestValue = before + (difficulty === 'easy' ? 27 : difficulty === 'normal' ? 18 : 12);
+    let bestValue = before + level.moveGain;
     let best;
     for (const lengths of [2, 4, -3]) {
       const distance = lengths * toward * TANK_WIDTH;
@@ -79,5 +80,5 @@ export function planSoloTurn(game, difficulty) {
     }
     if (best) return best;
   }
-  return difficulty === 'hard' ? considerSetup(game, direct, actor) : direct;
+  return level.id === 'hard' ? considerSetup(game, direct, actor) : direct;
 }

@@ -1,4 +1,4 @@
-import { createGame, previewMove, applyAction, validateGame, validatePublicGame, chooseCpuAction } from './engine.js';
+import { createGame, previewMove, applyAction, validateGame, validatePublicGame, chooseCpuAction, cpuDifficulty } from './engine.js';
 import { installTileDrag } from './tile-drag.js';
 import { isWord, DICTIONARY_ID, DICTIONARY_INFO } from './dictionary.js';
 
@@ -67,7 +67,8 @@ function restore(data) {
   if (!data || data.schema !== 1 || !['cpu', 'hotseat'].includes(data.mode)) throw new Error('Invalid saved game.');
   if (session) throw new Error('Leave the multiplayer room before loading a local game.');
   const restored = validateGame(data.game);
-  cancelCpu(); localGame = restored; playMode = data.mode; difficulty = ['easy', 'normal', 'hard'].includes(data.difficulty) ? data.difficulty : 'normal';
+  cancelCpu(); localGame = restored; playMode = data.mode; difficulty = cpuDifficulty(data.difficulty);
+  $('difficulty').value = difficulty;
   placements = cleanDraft(data.placements, localGame); rackOrder = Array.isArray(data.rackOrder) ? data.rackOrder.slice(0, 7) : []; selected = Number.isInteger(data.selected) ? data.selected : null;
   handoffPending = playMode === 'hotseat' && !localGame.finished;
   $('setup').hidden = true; render(); scheduleCpu(); return true;

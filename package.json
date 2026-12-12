@@ -3,6 +3,8 @@
   "version": "2.15.0",
   "private": true,
   "scripts": {
+    "test:cpu": "node --test --test-concurrency=2 dots/difficulty.test.mjs checkers/cpu.test.mjs chess/difficulty.test.mjs sorry/cpu.test.mjs tic-tac-toe/cpu.test.mjs retro-vault/cpu.test.mjs tanks/*.test.mjs upwords/*.test.mjs",
+    "test:cpu:browser": "node tools/test-cpu-levels-browser.mjs",
     "test:browser": "npm run test:mad-libs && npm run test:narration && npm run test:family-browser && node tools/test-catalog-browser.mjs && node tools/test-shell-browser.mjs && node tools/test-local-ui-browser.mjs && node tools/test-chat-browser.mjs && node tools/test-shared-adapters.mjs && node tools/test-shared-recovery.mjs && node tools/test-shared-lobby.mjs && node tools/test-online-browser.mjs && node tools/test-shared-simulation.mjs",
     "test:nearby-browser": "node tools/test-nearby-browser.mjs",
     "test:family": "npm run test:family-models && npm run test:family-browser",

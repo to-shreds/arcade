@@ -66,8 +66,11 @@ Source: [ESDB at the pinned revision](https://github.com/en-wl/wordlist/tree/1e5
 
 `engine.js` owns deterministic placement, scoring, end conditions, validation
 and computer moves. `cpu-worker.js` performs the computer search away from the
-UI thread. CPU difficulty changes the bounded search, using the same legal-move
-validator as players. It considers horizontal/vertical plays and stacking.
+UI thread. All five computer levels check the same rules as players. Easy
+usually chooses a low-scoring play. Casual, Normal, and Advanced progressively
+favor higher-scoring plays. Hard searches farther and chooses the highest
+score it finds. Loading a save preserves the level and the computer’s choice
+for that turn. Older Easy, Normal, and Hard saves use levels 1, 3, and 5.
 
 Local saves include the full board stacks, bag, racks, scores, next turn,
 computer difficulty, rack display order and unsubmitted placements. The resolved

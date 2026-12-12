@@ -253,15 +253,37 @@ test('corrupt saves fail validation before they can replace a working game', () 
   assert.deepEqual(validateGame(game), game);
 });
 
+const cpuLevels = ['easy', 'casual', 'normal', 'advanced', 'hard'];
 test('CPU finds stacked plays, handles every difficulty, and returns only legal deterministic actions', () => {
   const game = withRack(cat(), ['B', 'Z', 'X', 'J', 'K', 'V', 'W']);
-  for (const difficulty of ['easy', 'normal', 'hard']) {
+  for (const difficulty of cpuLevels) {
     const action = chooseCpuAction(game, difficulty);
     assert.deepEqual(action, chooseCpuAction(game, difficulty));
+    assert.deepEqual(action, chooseCpuAction(publicGame(game, game.turn), difficulty));
     assert.equal(action.type, 'play');
     assert.equal(previewMove(game, action.placements).valid, true);
     validateGame(applyAction(game, action));
   }
+});
+
+test('five CPU levels earn gradually higher scores on the same racks and boards', context => {
+  const totals = cpuLevels.map(() => 0);
+  let game = createGame({ seed: 42 });
+  while (!game.finished && game.moveNumber < 150) {
+    const outcomes = cpuLevels.map(level => validateGame(applyAction(game, chooseCpuAction(game, level))));
+    const scores = outcomes.map(outcome => outcome.lastMove.score);
+    assert.deepEqual(scores, [...scores].sort((a, b) => a - b), `turn ${game.moveNumber}`);
+    scores.forEach((score, i) => { totals[i] += score; });
+    game = outcomes[2]; // Advance the same match for all five comparisons.
+  }
+  assert.ok(game.finished);
+  const span = totals.at(-1) - totals[0];
+  assert.ok(span > 0 && totals[0] < totals.at(-1) / 2, 'Easy leaves plenty of scoring chances');
+  for (let i = 1; i < totals.length; i++) {
+    const step = (totals[i] - totals[i - 1]) / span;
+    assert.ok(step >= 0.12 && step <= 0.38, `uneven score steps: ${totals}`);
+  }
+  context.diagnostic(JSON.stringify({ turns: game.moveNumber, totals }));
 });
 
 test('CPU spells QU as one tile while the dictionary keeps legitimate bare-Q words', () => {

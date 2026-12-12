@@ -717,6 +717,8 @@ body.reduce-motion.unicorn-mega #g-balloons, body.reduce-motion.unicorn-mega #g-
             background: #333; border: 1px solid #666; color: #fff;
             padding: 10px 14px; border-radius: 10px; cursor: pointer; font-weight: 800;
         }
+        #g-tictactoe .ttt-diff-btn { width:44px; min-height:44px!important; }
+        #g-tictactoe .ttt-diff-btn[aria-pressed="true"] { background:#2d7dff; border-color:#8df4ff; }
         #g-tictactoe .ttt-btn:active { transform: scale(0.98); }
         #g-tictactoe .ttt-sub { color: #aaa; font-size: 14px; text-align: center; max-width: 420px; }
 
@@ -1760,10 +1762,12 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
                 <div style="width:100%; max-width:520px; margin-top:-8px;">
                     <div style="font-size:12px;color:#aaa;font-weight:700;margin-bottom:8px;letter-spacing:0.5px; text-align:center;">CPU DIFFICULTY</div>
-                    <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
-                        <button class="ttt-btn ttt-diff-btn" id="tttDiffKid" onclick="TicTacToe.setCpuDifficulty('kid')">Kid</button>
-                        <button class="ttt-btn ttt-diff-btn" id="tttDiffNormal" onclick="TicTacToe.setCpuDifficulty('normal')">Normal</button>
-                        <button class="ttt-btn ttt-diff-btn" id="tttDiffMean" onclick="TicTacToe.setCpuDifficulty('mean')">Mean</button>
+                    <div style="display:flex; gap:6px; justify-content:center;" role="group" aria-label="CPU difficulty">
+                        <button class="ttt-btn ttt-diff-btn" id="tttDiffKid" data-difficulty="kid" aria-label="Level 1" onclick="TicTacToe.setCpuDifficulty('kid')">1</button>
+                        <button class="ttt-btn ttt-diff-btn" id="tttDiffEasy" data-difficulty="easy" aria-label="Level 2" onclick="TicTacToe.setCpuDifficulty('easy')">2</button>
+                        <button class="ttt-btn ttt-diff-btn" id="tttDiffNormal" data-difficulty="normal" aria-label="Level 3" onclick="TicTacToe.setCpuDifficulty('normal')">3</button>
+                        <button class="ttt-btn ttt-diff-btn" id="tttDiffHard" data-difficulty="hard" aria-label="Level 4" onclick="TicTacToe.setCpuDifficulty('hard')">4</button>
+                        <button class="ttt-btn ttt-diff-btn" id="tttDiffMean" data-difficulty="mean" aria-label="Level 5" onclick="TicTacToe.setCpuDifficulty('mean')">5</button>
                     </div>
                     
                 </div>
@@ -2378,28 +2382,29 @@ const FeedbackSys = (function(){
         ];
 
         
+        // The old Kid, Normal and Mean save keys still select levels 1, 3 and 5.
         const AI_PRESETS = {
-            kid:   { randomMoveChance: 0.25, missWinChance: 0.18, blockMistakeChance: 0.35, blunderChance: 0.55, blunderPool: 5 },
-            normal:{ randomMoveChance: 0.08, missWinChance: 0.05, blockMistakeChance: 0.15, blunderChance: 0.25, blunderPool: 3 },
-            mean:  { randomMoveChance: 0.00, missWinChance: 0.00, blockMistakeChance: 0.02, blunderChance: 0.05, blunderPool: 2 }
+            kid:    { win:0.06, block:0.02, plan:0.00 },
+            easy:   { win:0.30, block:0.26, plan:0.15 },
+            normal: { win:0.55, block:0.56, plan:0.41 },
+            hard:   { win:0.78, block:0.80, plan:0.70 },
+            mean:   { win:1.00, block:1.00, plan:1.00 }
         };
 
-        function ai(){
-            return AI_PRESETS[cpuDifficulty] || AI_PRESETS.normal;
+        function validCpuDifficulty(key){
+            return typeof key === 'string' && Object.prototype.hasOwnProperty.call(AI_PRESETS, key) ? key : 'normal';
         }
 
+        cpuDifficulty = validCpuDifficulty(cpuDifficulty);
+
         function syncCpuButtons(){
-            const kid = document.getElementById('tttDiffKid');
-            const norm = document.getElementById('tttDiffNormal');
-            const mean = document.getElementById('tttDiffMean');
-            if(kid)  kid.style.background  = (cpuDifficulty === 'kid') ? '#2d7dff' : '#444';
-            if(norm) norm.style.background = (cpuDifficulty === 'normal') ? '#2d7dff' : '#444';
-            if(mean) mean.style.background = (cpuDifficulty === 'mean') ? '#2d7dff' : '#444';
+            document.querySelectorAll('.ttt-diff-btn').forEach(button=>{
+                button.setAttribute('aria-pressed', String(button.dataset.difficulty === cpuDifficulty));
+            });
         }
 
         function setCpuDifficulty(d){
-            if(d !== 'kid' && d !== 'normal' && d !== 'mean') d = 'normal';
-            cpuDifficulty = d;
+            cpuDifficulty = validCpuDifficulty(d);
             try{ if(window.ArcadeStore) ArcadeStore.setStr('ttt_cpu_difficulty', cpuDifficulty); }catch(e){}
             syncCpuButtons();
         }
@@ -2979,42 +2984,32 @@ const FeedbackSys = (function(){
             updateHud();
         }
 
-        function bestMove(b){
-            const p = ai();
+        function bestMove(b, difficulty=cpuDifficulty, random=Math.random){
+            const p = AI_PRESETS[difficulty];
+            const empties = [];
+            for(let i=0;i<9;i++) if(!b[i]) empties.push(i);
+            if(!empties.length) return -1;
 
-            
-            if(Math.random() < p.randomMoveChance){
-                const empties = [];
-                for(let i=0;i<9;i++) if(!b[i]) empties.push(i);
-                return empties[Math.floor(Math.random() * empties.length)];
-            }
-
-            
-            const winNow = findWinningSpot(b, 'O');
-            if(winNow !== -1 && Math.random() >= p.missWinChance) return winNow;
-
-            
+            // If a tactic went unnoticed, play freely. Falling through to a
+            // perfect search here used to rediscover almost every missed block.
+            const win = findWinningSpot(b, 'O');
             const block = findWinningSpot(b, 'X');
-            if(block !== -1 && Math.random() > p.blockMistakeChance) return block;
+            if(win !== -1 && random() < p.win) return win;
+            if(block !== -1 && random() < p.block) return block;
+            if(win !== -1 || block !== -1 || random() >= p.plan){
+                return empties[Math.floor(random() * empties.length)];
+            }
 
-            
-            const scored = [];
-            for(let i=0;i<9;i++){
-                if(b[i]) continue;
+            let best = -Infinity;
+            const choices = [];
+            for(const i of empties){
                 b[i] = 'O';
-                const s = minimax(b, 0, false, -Infinity, Infinity);
+                const score = minimax(b, 0, false, -Infinity, Infinity);
                 b[i] = '';
-                scored.push({i, s});
+                if(score > best){ best = score; choices.length = 0; }
+                if(score === best) choices.push(i);
             }
-            if(!scored.length) return -1;
-
-            scored.sort((a,b) => b.s - a.s);
-            const topPool = scored.slice(0, Math.min(p.blunderPool, scored.length));
-
-            if(Math.random() < p.blunderChance && topPool.length > 1){
-                return topPool[Math.floor(Math.random() * topPool.length)].i;
-            }
-            return scored[0].i;
+            return choices[Math.floor(random() * choices.length)];
         }
 
         function findWinningSpot(b, who){
@@ -3077,7 +3072,7 @@ const FeedbackSys = (function(){
             if(!preserveUndo)clearUndo();
             cancelGameTimers();closePiecePicker();heldSave=null;
             mode=saved.mode==='pvp'?'pvp':'cpu';
-            cpuDifficulty=['kid','normal','mean'].includes(saved.cpuDifficulty)?saved.cpuDifficulty:'normal';
+            cpuDifficulty=validCpuDifficulty(saved.cpuDifficulty);
             scoreX=Math.max(0,Math.floor(Number(saved.scoreX)||0));scoreO=Math.max(0,Math.floor(Number(saved.scoreO)||0));
             if(SYMBOLS.includes(saved.symX))symX=saved.symX;if(SYMBOLS.includes(saved.symO))symO=saved.symO;if(symX===symO)symO=pickAlt(symX);
             board=info?Array(9).fill(''):nextBoard;

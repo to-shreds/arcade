@@ -10,11 +10,12 @@ Select a weapon, set an angle from 0 to 180 degrees and power from 1 to 100, the
 
 ## Solo battles
 
-Easy selects and displays a suggested first shot using the weapons in your
-hand. It allows for wider misses from the computer. Normal is more accurate.
-Hard can choose a terrain tool or plant a mine after weighing the next
-exchange. The computer can use its movement budget to set up a better shot on
-all three levels. It plans in a background worker on supported browsers.
+The five levels are Easy, Casual, Normal, Skilled, and Hard. Easy and Casual
+suggest a first shot for you. With each step the computer considers more
+choices, aims more consistently, and is more willing to move for a small
+advantage. Hard also weighs the next exchange before changing the terrain
+or placing a mine. All levels plan in a background worker on supported
+browsers. Saved Easy, Normal, and Hard games keep their original settings.
 
 Resume battle in setup reopens a saved local game. After a solo match, Retry
 this battle restores the original field, starting positions, and both hands so

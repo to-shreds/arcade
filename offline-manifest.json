@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-family-inline-login.1",
-  "generatedAt": "2026-12-09T23:17:28.499Z",
+  "version": "2.15.0-cpu-levels.1",
+  "generatedAt": "2026-12-12T19:43:06.092Z",
   "fileCount": 673,
-  "totalBytes": 37604945,
+  "totalBytes": 37611450,
   "files": [
     {
       "path": "adventure/game.json",
@@ -527,8 +527,8 @@
     },
     {
       "path": "checkers/index.html",
-      "bytes": 210759,
-      "sha256": "72f1fc83233501cd97b2050feb6103b01c76f22dbbf40f897c61a73d9a9b95a0"
+      "bytes": 209840,
+      "sha256": "988adb580e13ee985f6f66c9e64f650f88b049ce8be532d45dd1301afa2fdaa2"
     },
     {
       "path": "chess/game.json",
@@ -542,8 +542,8 @@
     },
     {
       "path": "chess/index.html",
-      "bytes": 162657,
-      "sha256": "bce2d0b9b254fe283a3fc16431233080a2f0e385d2008ddb7e55cfc07ebcb670"
+      "bytes": 162764,
+      "sha256": "d87820d307025b7fbd18f90acd3106d7cf2946363aafe43d682acec3026f66d8"
     },
     {
       "path": "codebreaking/game.json",
@@ -687,8 +687,8 @@
     },
     {
       "path": "dots/index.html",
-      "bytes": 240617,
-      "sha256": "bf87d7416114b9ab793aee4988f92a7477a370dd24dd602a06c24c5e611db313"
+      "bytes": 241190,
+      "sha256": "48b43fbf7425e78f69a99228d355da5298cab4e8054e64540dd82520716e5fa0"
     },
     {
       "path": "encyclopedia/encyclopedia.mjs",
@@ -2582,8 +2582,8 @@
     },
     {
       "path": "retro-vault/index.html",
-      "bytes": 78939,
-      "sha256": "b6b0a9cc70119373bade31020275ee15e042c83c34399417c72552c62d93a766"
+      "bytes": 82110,
+      "sha256": "e17b1e0e5d7210097eff00b8855031858c8e8e45d7bf0b6d921174063fc0235d"
     },
     {
       "path": "retro/app.mjs",
@@ -2942,8 +2942,8 @@
     },
     {
       "path": "sorry/index.html",
-      "bytes": 167649,
-      "sha256": "db53e66f00d6e984090111145068b202aa1a2caf06a68f69fbe10f7b53d1eaed"
+      "bytes": 168454,
+      "sha256": "306002e9cbc89e35690f1dd1818a3d01c10adfdc0e9a1f94534f47b292b41314"
     },
     {
       "path": "spelling/game.json",
@@ -2967,13 +2967,13 @@
     },
     {
       "path": "sw.js",
-      "bytes": 35817,
-      "sha256": "3ce17d8ebded59f31ec6cf42e389d94728e0a92135ec49f8839f69d6c889330d"
+      "bytes": 35808,
+      "sha256": "0eb3945e4128f84855ce0af484570eea7919c55b34b5d08fb699715851b379cb"
     },
     {
       "path": "tanks/battle-view.css",
-      "bytes": 10499,
-      "sha256": "f9a7a689b1acd16a072de94ed9ccc910529743a3a410e9b3646654e479147d8e"
+      "bytes": 10782,
+      "sha256": "7dc968bf6373957f6591d504924a17d0c4d5839406b66f0ba71af8d4ce8dac20"
     },
     {
       "path": "tanks/battle-view.js",
@@ -2982,8 +2982,8 @@
     },
     {
       "path": "tanks/engine.js",
-      "bytes": 44030,
-      "sha256": "6a7c9c0462931d8c12061c17beaba8f04a6c30db7c0ba07f3842f9cde2e14638"
+      "bytes": 44728,
+      "sha256": "ef80a312b2fdca49987852442f12cee63c90504ea9e4281878561a25bc66857b"
     },
     {
       "path": "tanks/fun-weapons.js",
@@ -2992,8 +2992,8 @@
     },
     {
       "path": "tanks/game.js",
-      "bytes": 53945,
-      "sha256": "eefb4b9c107bb13ac31edbe91445d2154dce91c89155d27fac681c96aea0f203"
+      "bytes": 53969,
+      "sha256": "5b0453195dfacd9d5177a1ba48e2c1f796de21a6c4e0a25d372fdf4cad7ceab0"
     },
     {
       "path": "tanks/game.json",
@@ -3012,8 +3012,8 @@
     },
     {
       "path": "tanks/index.html",
-      "bytes": 25907,
-      "sha256": "a7dff1e967d713ab086bb2bc858791f47fc092efcc9b33afd873117bfb58eb13"
+      "bytes": 26010,
+      "sha256": "a5230230802a5f1ec6e63236c897598183accdd2c938c59ef413aed30a8bdd8c"
     },
     {
       "path": "tanks/practice.js",
@@ -3032,8 +3032,8 @@
     },
     {
       "path": "tanks/README.md",
-      "bytes": 10044,
-      "sha256": "9946684d0b0a80cbb866eafbb41fbe2d5b26104804c17623fae0206aff4a64b2"
+      "bytes": 10113,
+      "sha256": "051479b9190cb33424af8709fb6be549bf6b47638d12592c372f51ae9cee50af"
     },
     {
       "path": "tanks/solo-worker.js",
@@ -3042,8 +3042,8 @@
     },
     {
       "path": "tanks/solo.js",
-      "bytes": 3938,
-      "sha256": "9bb1500e7a0da5fddcbb9050239b0fcdc2063a3358878ed26c64032e1a256c1a"
+      "bytes": 3916,
+      "sha256": "1359f7f353bea81602147790968c5c8658a9ee9fef26f88548c7663d3b1e350b"
     },
     {
       "path": "tanks/terrain-rules.js",
@@ -3077,8 +3077,8 @@
     },
     {
       "path": "tic-tac-toe/index.html",
-      "bytes": 173790,
-      "sha256": "db3c3e1504745f0e47b0bb6999e2464c921a544804e879dbed84f96c8aec6756"
+      "bytes": 174154,
+      "sha256": "963982283acbcae8ac489eddaff613401ba8fb87169437e35cabe17456209f19"
     },
     {
       "path": "tic-tac-toe/room-client.js",
@@ -3327,13 +3327,13 @@
     },
     {
       "path": "upwords/engine.js",
-      "bytes": 30962,
-      "sha256": "41ae8329262873a0189fa0d69ef85a009b33c8b4d2aa372a5b8f5341d6606bce"
+      "bytes": 31790,
+      "sha256": "59d315983e632ee618a8ad8f74a98f3597882153116a469156bd70678701decf"
     },
     {
       "path": "upwords/game.js",
-      "bytes": 49238,
-      "sha256": "ca0b97ef782f8fbdf52048ba47591ace47f811065005d4c000986299f20608dc"
+      "bytes": 49240,
+      "sha256": "de061212ceee0e00361b7e7b8cfae4e9f37cef2e97dd4780ace95479484840dd"
     },
     {
       "path": "upwords/game.json",
@@ -3347,8 +3347,8 @@
     },
     {
       "path": "upwords/index.html",
-      "bytes": 8116,
-      "sha256": "af57bcaf3997ab0c68540c3a241da02d60c7ead503686e33cc49eeec366d4bf9"
+      "bytes": 8221,
+      "sha256": "79686d9c11b3a1ed4fdf9bcdfdf15252f364fc4918a3761fad878cf31017cf1c"
     },
     {
       "path": "upwords/LICENSE.dictionary.txt",
@@ -3357,13 +3357,13 @@
     },
     {
       "path": "upwords/README.md",
-      "bytes": 7866,
-      "sha256": "2ab4f2ecc581dd7c6a7e048976a0030e2528de03b53061347dc88eb137468ed3"
+      "bytes": 8091,
+      "sha256": "e64520edbc6714ea7e32450335c1b2b095c7d45bf6e32fce9949a13af760af5e"
     },
     {
       "path": "upwords/style.css",
-      "bytes": 20941,
-      "sha256": "d3d40eea414ef50b70173f4f8b21d2f27e6b18dfbbc60df25112a62a2e73b853"
+      "bytes": 21039,
+      "sha256": "f47c003baf9a33e52c16450f7ce6780cbd0208f9160f7a220274450835272dec"
     },
     {
       "path": "upwords/tile-drag.js",

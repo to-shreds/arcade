@@ -651,10 +651,25 @@ function shotIntent(weapon, angle, power) {
   return { type: 'fire', weaponId: weapon.id, angle: round(angle), power };
 }
 
-function humanizeAim(state, best, skill) {
+// Keep the three existing save IDs and numeric engine presets as anchors.
+// Each step sees a finer set of moves and tries for a larger share of its best score.
+const cpuLevels = [
+  { id:'easy',    step:9, choices:2, fraction:.26, moveBelow:62, moveGain:27 },
+  { id:'casual',  step:8, choices:3, fraction:.36, moveBelow:62, moveGain:23 },
+  { id:'normal',  step:6, choices:4, fraction:.58, moveBelow:62, moveGain:18 },
+  { id:'skilled', step:5, choices:6, fraction:.70, moveBelow:70, moveGain:15 },
+  { id:'hard',    step:3, choices:8, fraction:1,   moveBelow:78, moveGain:12 }
+].map(Object.freeze);
+
+export function cpuLevel(difficulty) {
+  if (typeof difficulty === 'number') return cpuLevels[difficulty === 0 ? 0 : difficulty >= 2 ? 4 : 2];
+  return cpuLevels.find(level => level.id === difficulty) ?? cpuLevels[2];
+}
+
+function humanizeAim(state, best, level) {
   const actor = state.turn;
   const seed = (Math.imul(state.rng ^ state.seed, 0x9e3779b1) ^ Math.imul(state.shotsTotal + 1, 0x85ebca6b)) >>> 0;
-  const fraction = (skill === 0 ? .26 : .58) + (seed % 100) / 100 * .22;
+  const fraction = level.fraction + (seed % 100) / 100 * .22;
   const intent = shotIntent(best.weapon, best.angle, best.power);
   const gain = applyAction(state, intent).lastShot.scoreGain;
   if (gain[actor] < 14) return intent;
@@ -675,8 +690,8 @@ export function chooseCpuAction(snapshot, difficulty = 'normal', options = {}) {
   const state = validateGame(snapshot);
   assert(!state.finished, 'This game has finished.');
   const actor = state.turn, target = tankCenter(state.tanks[1 - actor]);
-  const skill = typeof difficulty === 'number' ? difficulty : ({ easy: 0, normal: 1, hard: 2 }[difficulty] ?? 1);
-  const increment = options.quick ? 10 : skill >= 2 ? 3 : skill === 0 ? 9 : 6;
+  const level = cpuLevel(difficulty);
+  const increment = options.quick ? 10 : level.step;
   const available = state.tanks[actor].inventory.map(weaponById);
   const filtered = options.weaponIds ? available.filter(weapon => options.weaponIds.includes(weapon.id)) : available;
   const inventory = filtered.length ? filtered : available;
@@ -697,7 +712,7 @@ export function chooseCpuAction(snapshot, difficulty = 'normal', options = {}) {
       }
     }
     candidates.sort((left, right) => left.cost - right.cost || left.angle - right.angle || left.power - right.power);
-    shortlist.push(...candidates.slice(0, options.quick ? 2 : skill >= 2 ? 8 : skill === 0 ? 2 : 4));
+    shortlist.push(...candidates.slice(0, options.quick ? 2 : level.choices));
   }
   let best = null;
   for (const candidate of shortlist) {
@@ -709,6 +724,6 @@ export function chooseCpuAction(snapshot, difficulty = 'normal', options = {}) {
     const rating = placement ? -candidate.cost - trace.scoreGain[1 - actor] * 2 : gain * 1000 - candidate.cost;
     if (!best || rating > best.rating) best = { ...candidate, rating };
   }
-  if (skill < 2 && !placement && !options.accurate) return humanizeAim(state, best, skill);
+  if (level.fraction < 1 && !placement && !options.accurate) return humanizeAim(state, best, level);
   return shotIntent(best.weapon, best.angle, best.power);
 }

@@ -1,3 +1,9 @@
+# Arcade CPU difficulty update
+
+- Dots now has ten levels. The computer gets better at spotting boxes, avoiding giveaways, and handling chains as you move up. Each level has a short description.
+- Chess keeps ten levels. Checkers, Tic-Tac-Toe, Sorry!, Tank Tactics, and Upwords now use five steps.
+- In Retro Vault, tap the CPU button in Pixel Pong, Light Cycles, Four in a Row, or Reversi to pick a level from 1 to 5. Each game remembers its own setting.
+
 # Automation Lab web candidate
 
 - Added a touch and keyboard workflow editor, shared variables, nested expressions, events, timers, reusable workflows, a customizable playground and a step debugger.

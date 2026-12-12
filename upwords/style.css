@@ -73,3 +73,6 @@ button,input,select{font:inherit}button:focus-visible,input:focus-visible,select
  .play-panel>.arcade-panel{padding:5px 6px}
  .rack-tile{max-height:38px;font-size:21px}
 }
+@media(max-width:379px){
+ .setup-card select{font-size:13px;padding-inline:4px;min-height:44px}
+}

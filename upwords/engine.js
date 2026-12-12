@@ -366,12 +366,18 @@ function crossAllowed(board, row, col, tile, direction) {
   while (occupied(board, r, c)) { after += top(board[r][c]); r += dr; c += dc; }
   return !before && !after || isWord(before + tile + after);
 }
+// Each step raises the expected rank among distinct legal scores. Keep the
+// original three keys so older saves and setup commands still work.
+const CPU_SKILL = { easy: 0.08, casual: 0.31, normal: 0.56, advanced: 0.83, hard: 1 };
+export function cpuDifficulty(value) {
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(CPU_SKILL, value) ? value : 'normal';
+}
 export function chooseCpuAction(game, difficulty = 'normal') {
   checkPreviewContext(game, game?.turn);
   const rack = game.players[game.turn].rack, board = game.board, words = cpuWords();
-  const level = ['easy', 'normal', 'hard'].includes(difficulty) ? difficulty : 'normal';
-  const nodeLimit = level === 'easy' ? 50000 : level === 'hard' ? 450000 : 180000;
-  const candidateLimit = level === 'easy' ? 75 : level === 'hard' ? 2200 : 700;
+  const level = cpuDifficulty(difficulty);
+  const nodeLimit = level === 'hard' ? 450000 : 180000;
+  const candidateLimit = level === 'hard' ? 2200 : 700;
   const hasBoard = board.some(row => row.some(cell => cell.length)), starts = [];
   for (const direction of DIRECTIONS) for (let row = 0; row < BOARD_SIZE; row++) for (let col = 0; col < BOARD_SIZE; col++) {
     if (occupied(board, row - direction.dr, col - direction.dc)) continue;
@@ -380,17 +386,18 @@ export function chooseCpuAction(game, difficulty = 'normal') {
     starts.push({ row, col, direction, distance: Math.abs(row - 4.5) + Math.abs(col - 4.5) });
   }
   starts.sort((a, b) => a.distance - b.distance || a.row - b.row || a.col - b.col);
-  let nodes = 0, candidates = 0, best = null;
-  const placed = [], used = new Set(), seen = new Set();
+  let nodes = 0, candidates = 0;
+  const placed = [], used = new Set(), seen = new Set(), playsByScore = new Map();
   const consider = () => {
     if (!placed.length || candidates >= candidateLimit) return;
     const key = placed.map(tile => `${tile.row},${tile.col},${rack[tile.rackIndex]}`).sort().join(';');
     if (seen.has(key)) return; seen.add(key);
     const preview = previewMove(game, placed, game.turn); if (!preview.valid) return;
     candidates++;
-    // Easy prefers ordinary small plays. Higher levels maximize current score.
-    const value = level === 'easy' ? preview.score - Math.max(0, placed.length - 3) * 6 : preview.score + placed.length * 0.025;
-    if (!best || value > best.value) best = { value, placements: placed.map(tile => ({ ...tile })) };
+    // Repeated placements of a common word should not skew the score range.
+    // Keep the existing tie-break of using more tiles at the same score.
+    const prior = playsByScore.get(preview.score);
+    if (!prior || placed.length > prior.length) playsByScore.set(preview.score, placed.map(tile => ({ ...tile })));
   };
   for (const start of starts) {
     if (nodes >= nodeLimit || candidates >= candidateLimit) break;
@@ -421,7 +428,16 @@ export function chooseCpuAction(game, difficulty = 'normal') {
     };
     walk(start.row, start.col, 0, 0, words.length, false);
   }
-  if (best) return { type: 'play', placements: best.placements };
+  if (playsByScore.size) {
+    const scores = [...playsByScore.keys()].sort((a, b) => a - b);
+    // One chance to climb per score gap. All levels use the same draws on
+    // this turn, so a higher level cannot choose a lower score. This private
+    // roll needs only the visible rack and turn, never the bag or its RNG.
+    const roll = { rng: seedNumber(`${game.moveNumber}:${rack.join(',')}`) };
+    let rank = 0;
+    for (let i = 1; i < scores.length; i++) if (random(roll) < CPU_SKILL[level]) rank++;
+    return { type: 'play', placements: playsByScore.get(scores[rank]) };
+  }
   const recentOwn = (game.history || []).filter(record => record.seat === game.turn).slice(-2);
   const bagCount = Array.isArray(game.bag) ? game.bag.length : game.bagCount;
   if (bagCount > 0 && !(recentOwn.length === 2 && recentOwn.every(record => record.type === 'exchange'))) {

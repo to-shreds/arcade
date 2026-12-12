@@ -102,6 +102,11 @@
 .weapon-search-feedback button{min-height:28px}
 .move-buttons .arcade-btn{min-width:0;white-space:nowrap;font-size:11px;min-height:36px;padding:4px 5px}
 #moveNote{color:#ffce81}
+/* Keep the movement buttons still when a desktop hover reveals the edge warning. */
+@media(min-width:851px) and (min-height:601px){
+  #moveNote{position:absolute;bottom:100%;right:8px;margin:0 0 4px;padding:4px 8px;
+    border-radius:8px;background:#08172be8;pointer-events:none}
+}
 #roomBar{
   position:absolute;z-index:12;
   top:calc(max(5px,env(safe-area-inset-top)) + 134px);

@@ -311,6 +311,20 @@ test('transient saved-room resume failures retain the saved transport while fres
   assert.equal(c.bridge.pinned, null); assert.equal(c.bridge.resetCount, 1);
 });
 
+test('the CPU menu and saved games retain old and intermediate levels', async t => {
+  const c = client(t, backend(t));
+  const levels = ['easy', 'casual', 'normal', 'advanced', 'hard'];
+  assert.deepEqual([...c.$('difficulty').options].map(option => option.value), levels);
+  assert.equal(c.$('difficulty').value, 'normal');
+  for (const difficulty of levels) {
+    c.saving.adapter.restore({ ...localSnapshot('cpu'), difficulty });
+    assert.equal(c.capture().difficulty, difficulty);
+    assert.equal(c.$('difficulty').value, difficulty);
+  }
+  c.saving.adapter.restore({ ...localSnapshot('cpu'), difficulty: 'unknown' });
+  assert.equal(c.capture().difficulty, 'normal');
+});
+
 test('CPU pause cancels the old worker and ignores its late reply before exactly one resumed response', async t => {
   const server = backend(t), c = client(t, server), saved = localSnapshot('cpu');
   saved.game = applyAction(saved.game, { type: 'exchange', rackIndex: 0 }); saved.placements = [];

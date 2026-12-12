@@ -139,6 +139,11 @@ button:disabled{opacity:.35;transform:none;cursor:default}
 .setup-box{border:1px solid var(--border);background:rgba(0,0,0,.24);border-radius:13px;padding:7px;min-width:0}
 .setup-label{font-size:10px;font-weight:1000;color:rgba(255,255,255,.78);margin-bottom:5px;text-transform:uppercase;letter-spacing:.5px}
 .choice-row{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:4px}
+#skillChoices{gap:2px}
+#modeChoices{grid-template-columns:.75fr 1.25fr 1fr}
+#skillChoices .choice,#modeChoices .choice{padding-inline:0}
+#localSetupFields .setup-grid{grid-template-columns:1fr 1.2fr 1.35fr .9fr}
+@media(max-width:560px){#localSetupFields .setup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .choice{height:32px;padding:0 4px;border-radius:9px;border:1px solid var(--border);background:rgba(255,255,255,.07);font-size:10px;font-weight:1000;line-height:1}
 .choice.active{background:rgba(255,215,0,.18);border-color:rgba(255,215,0,.74);color:#fff4a6;box-shadow:inset 0 0 0 1px rgba(255,215,0,.18)}
 .player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:8px}
@@ -313,7 +318,7 @@ button:disabled{opacity:.35;transform:none;cursor:default}
       <div class="setup-grid">
         <div class="setup-box"><div class="setup-label">Players</div><div class="choice-row" style="--count:3" id="playerCountChoices"><button class="choice active" data-value="2" type="button">2</button><button class="choice" data-value="3" type="button">3</button><button class="choice" data-value="4" type="button">4</button></div></div>
         <div class="setup-box"><div class="setup-label">Rules</div><div class="choice-row" style="--count:3" id="modeChoices"><button class="choice active" data-value="fireIce" type="button">F&amp;I</button><button class="choice" data-value="classic" type="button">Classic</button><button class="choice" data-value="strategic" type="button">5 Card</button></div></div>
-        <div class="setup-box"><div class="setup-label">CPU Skill</div><div class="choice-row" style="--count:3" id="skillChoices"><button class="choice" data-value="1" type="button">1</button><button class="choice active" data-value="2" type="button">2</button><button class="choice" data-value="3" type="button">3</button></div></div>
+        <div class="setup-box"><div class="setup-label">CPU Skill</div><div class="choice-row" style="--count:5" id="skillChoices"><button class="choice" data-value="1" type="button">1</button><button class="choice active" data-value="2" type="button">2</button><button class="choice" data-value="3" type="button">3</button><button class="choice" data-value="4" type="button">4</button><button class="choice" data-value="5" type="button">5</button></div></div>
         <div class="setup-box"><div class="setup-label">Endpoints</div><div class="choice-row" style="--count:2" id="endpointChoices"><button class="choice active" data-value="on" type="button">ON</button><button class="choice" data-value="off" type="button">OFF</button></div></div>
       </div>
       <div class="player-list" id="playerList">
@@ -991,9 +996,10 @@ function positionProgress(s,pawn){
   if(pawn.zone==="home")return 100;
   if(pawn.zone==="safety")return 90+pawn.pos;
   if(pawn.zone==="start")return 0;
-  const color=getColorByPlayer(pawn.player);
-  const d=(pawn.pos-color.start+60)%60;
-  return Math.min(88,d*1.45);
+  // One step behind Start is still 59 spaces from the safety entrance.
+  const color=getColorByPlayer(pawn.player,s);
+  const remaining=(color.entry-pawn.pos+60)%60;
+  return (59-remaining)*1.45;
 }
 function destinationFor(s,pawn,direction,amount){
   const color=getColorByPlayer(pawn.player);
@@ -1974,13 +1980,25 @@ function scoreAction(action){
   if(homes===3)value+=10000;
   return value;
 }
+// How often to play the best available option instead of picking freely.
+// Even two-way choices improve gradually. Human AUTO always evaluates the move.
+const CPU_FOCUS=[0,.22,.46,.72,1];
+function chooseCpuOption(options,score,forceSmart){
+  if(!options.length)return null;
+  if(options.length===1)return options[0];
+  const skill=Number.isInteger(state.skill)&&state.skill>=1&&state.skill<=CPU_FOCUS.length?state.skill:2;
+  if(!forceSmart&&Math.random()>=CPU_FOCUS[skill-1])return options[Math.floor(Math.random()*options.length)];
+  let best=-Infinity;
+  const ties=[];
+  for(const option of options){
+    const value=score(option);
+    if(value>best){best=value;ties.length=0;}
+    if(value===best)ties.push(option);
+  }
+  return forceSmart||ties.length===1?ties[0]:ties[Math.floor(Math.random()*ties.length)];
+}
 function chooseCpuAction(actions,forceSmart){
-  if(!actions.length)return null;
-  if(forceSmart)return actions.map(function(a){return{a:a,s:scoreAction(a)};}).sort(function(x,y){return y.s-x.s;})[0].a;
-  if(state.skill===1)return actions[Math.floor(Math.random()*actions.length)];
-  const ranked=actions.map(function(a){return{a:a,s:scoreAction(a)+Math.random()*(state.skill===2?25:2)};}).sort(function(x,y){return y.s-x.s;});
-  if(state.skill===2)return ranked[Math.floor(Math.random()*Math.min(3,ranked.length))].a;
-  return ranked[0].a;
+  return chooseCpuOption(actions,scoreAction,forceSmart);
 }
 function maybeCpu(){
   clearTimeout(cpuTimer);
@@ -1998,32 +2016,37 @@ function cpuStep(){
     const plan=planFireJump(state,state.firePawnId);
     if(plan){
       const copy=cloneGame(state);const before=scoreState(copy,state.turn);applyFireJump(copy,plan);const gain=scoreState(copy,state.turn)-before;
-      useFireJump(!forceSmart&&state.skill===1?Math.random()>.45:gain>=0);
+      useFireJump(chooseCpuOption([true,false],function(jump){return jump?gain:0;},forceSmart));
     }else useFireJump(false);
     return;
   }
   if(state.phase==="draw"){drawCard();return;}
   if(state.phase==="chooseCard"){
     const hand=state.hands[state.turn];
-    const options=hand.map(function(card,index){const actions=legalActionsForCard(state,card,state.turn);const best=actions.length?Math.max.apply(null,actions.map(scoreAction)):-30;const tokenBonus=card==="1"||card==="2"?12:0;return{index:index,score:best+tokenBonus+(forceSmart?0:Math.random()*(state.skill===1?90:state.skill===2?22:2))};}).sort(function(a,b){return b.score-a.score;});
-    chooseHandCard(options[0].index);return;
+    const options=hand.map(function(card,index){return{card,index,actions:legalActionsForCard(state,card,state.turn)};});
+    const playable=options.filter(function(option){return option.actions.length;});
+    const choice=chooseCpuOption(playable.length&&!forceSmart?playable:options,function(option){
+      const best=option.actions.length?Math.max(...option.actions.map(scoreAction)):-30;
+      return best+(option.card==="1"||option.card==="2"?12:0);
+    },forceSmart);
+    if(choice)chooseHandCard(choice.index);return;
   }
   if(state.phase==="ice"){
     const targets=iceTokenTargets();
     if(!targets.length){state.icePawnId=null;beginAction();return;}
-    targets.sort(function(a,b){const af=(state.firePawnId===a.id?30:0)+positionProgress(state,a);const bf=(state.firePawnId===b.id?30:0)+positionProgress(state,b);return bf-af;});
-    moveIceTo(!forceSmart&&state.skill===1?targets[Math.floor(Math.random()*targets.length)].id:targets[0].id);return;
+    const target=chooseCpuOption(targets,function(p){return positionProgress(state,p)+(state.firePawnId===p.id?30:0);},forceSmart);
+    moveIceTo(target.id);return;
   }
   if(state.phase==="fireToken"){
     const own=fireTokenTargets();
     if(!own.length){beginAction();return;}
-    own.sort(function(a,b){return positionProgress(state,b)-positionProgress(state,a);});
-    moveFireTo(!forceSmart&&state.skill===1?own[Math.floor(Math.random()*own.length)].id:own[0].id);return;
+    const target=chooseCpuOption(own,function(p){return positionProgress(state,p);},forceSmart);
+    moveFireTo(target.id);return;
   }
   if(state.phase==="firePull"){
     const candidates=firePullCandidates();
-    candidates.sort(function(a,b){return positionProgress(state,a)-positionProgress(state,b);});
-    pullPawnHome(candidates.length?candidates[0].id:null);return;
+    const target=chooseCpuOption(candidates,function(p){return -positionProgress(state,p);},forceSmart);
+    pullPawnHome(target?target.id:null);return;
   }
   if(state.phase==="action"){
     const actions=legalActionsForCard(state,state.currentCard,state.turn);

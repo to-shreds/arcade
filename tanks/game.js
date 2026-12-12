@@ -1,4 +1,4 @@
-import { createGame, applyAction, validateGame, moveDestination, groundAt, WIDTH, HEIGHT, TANK_WIDTH } from './engine.js';
+import { createGame, applyAction, validateGame, cpuLevel, moveDestination, groundAt, WIDTH, HEIGHT, TANK_WIDTH } from './engine.js';
 import { terrainAtTick } from './terrain-rules.js';
 import { WEAPONS, weaponById } from './weapons.js';
 import { drawBattle, tankSvg, weaponSvg, terrainSummary, terrainPreviewSvg, tankImpactAtTick } from './graphics.js';
@@ -57,7 +57,8 @@ function restore(data) {
   if(!data||data.schema!==1||!['cpu','hotseat'].includes(data.mode))throw new Error('Invalid saved battle.');
   const restored=validateGame(data.game);
   stopAnimation();cancelCpu();openingHint='';movePreviewDirection=0;
-  localGame=restored;playMode=data.mode;difficulty=['easy','normal','hard'].includes(data.difficulty)?data.difficulty:'normal';
+  localGame=restored;playMode=data.mode;difficulty=cpuLevel(data.difficulty).id;
+  $('difficulty').value=difficulty;
   soloStart=null;
   if(playMode==='cpu'){
     try{
@@ -91,7 +92,7 @@ async function saveBattle() {
 async function beginLocal(game) {
   cancelCpu();stopAnimation();localGame=game;aims=initialAims(game);openingHint='';movePreviewDirection=0;
   soloStart=playMode==='cpu'?clone(game):null;
-  if(playMode==='cpu'&&difficulty==='easy'&&game.turn===0){
+  if(playMode==='cpu'&&(difficulty==='easy'||difficulty==='casual')&&game.turn===0){
     const {angle,power,weaponId}=openingSuggestion(game);
     Object.assign(aims[0],{angle,power,weaponId});
     openingHint=`Suggested first shot: ${weaponById(weaponId).name} at ${angle}° and ${power}%.`;

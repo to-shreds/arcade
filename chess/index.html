@@ -2825,8 +2825,22 @@ const movesEl = $("#movesList");
     });
   }
 
+  const SEARCH_TIMEOUT = Symbol("search timeout");
+  const MATE_SCORE = 999999;
+
+  // The search borrows the live board. Even a timeout several plies down
+  // must undo every simulated move before returning to the game.
+  function scoreMove(mv, depth, alpha, beta, startT, limitMs){
+    const undo = makeMoveEngine(mv);
+    try{
+      return -negamax(depth-1, -beta, -alpha, startT, limitMs);
+    } finally {
+      unmakeMoveEngine(mv, undo);
+    }
+  }
+
   function negamax(depth, alpha, beta, startT, limitMs){
-    if(now() - startT > limitMs) throw new Error("timeout");
+    if(now() - startT > limitMs) throw SEARCH_TIMEOUT;
 
     const key = state.hash;
     const tt = ttGet(key);
@@ -2837,14 +2851,12 @@ const movesEl = $("#movesList");
     }
 
     if(depth === 0){
+      if(inCheck(state.turn) && !hasAnyLegalMove()) return -MATE_SCORE;
       return evalForSide();
     }
 
     const legal = genLegalMoves();
-    if(legal.length === 0){
-      if(inCheck(state.turn)) return -999999 + (6-depth); 
-      return 0; 
-    }
+    if(legal.length === 0) return inCheck(state.turn) ? -MATE_SCORE - depth : 0;
 
     let best = -Infinity;
     let bestMove = null;
@@ -2852,9 +2864,7 @@ const movesEl = $("#movesList");
 
     const ord = orderedMoves(legal);
     for(const mv of ord){
-      const undo = makeMoveEngine(mv);
-      const score = -negamax(depth-1, -beta, -alpha, startT, limitMs);
-      unmakeMoveEngine(mv, undo);
+      const score = scoreMove(mv, depth, alpha, beta, startT, limitMs);
 
       if(score > best){
         best = score;
@@ -2872,79 +2882,52 @@ const movesEl = $("#movesList");
     return best;
   }
 
-  function searchBestMove(){
+  // Roll once per ply. The first success spots immediate opportunities,
+  // the second considers a reply, and so on. No level unlocks a whole
+  // strategy at once. The strongest level always tries all five plies.
+  const CPU_FOCUS = [0, .10, .21, .33, .46, .59, .72, .84, .94, 1];
+
+  function cpuDepth(focus){
+    let depth = 0;
+    while(depth < 5 && Math.random() < focus) depth++;
+    return depth;
+  }
+
+  function searchBestMove({hint = false} = {}){
     const legal = genLegalMoves();
     if(legal.length === 0) return null;
 
-    const diff = settings.diff;
-    const maxDepth = (diff <= 2) ? 1 : (diff <= 4 ? 2 : (diff <= 6 ? 3 : (diff <= 8 ? 4 : 5)));
-    const limitMs = (diff <= 2) ? 120 : (diff <= 4 ? 220 : (diff <= 6 ? 420 : (diff <= 8 ? 800 : 1300)));
-
+    const focus = CPU_FOCUS[settings.diff - 1];
+    const maxDepth = hint ? 3 : cpuDepth(focus);
+    const limitMs = hint ? 420 : Math.round(100 + 1200 * focus * focus);
     const startT = now();
-    let bestMove = legal[0];
-    let bestScore = -Infinity;
+    let bestMove = legal[Math.floor(Math.random() * legal.length)];
 
-    
-    const chaos = (11 - diff) * 20;
-
-    
+    // Never reuse deeper analysis from a hint or a harder game.
+    TT.clear();
+    const ord = orderedMoves(legal);
     for(let d=1; d<=maxDepth; d++){
       try{
         let localBest = null;
         let localBestScore = -Infinity;
-        const ord = orderedMoves(legal);
         for(const mv of ord){
-          const undo = makeMoveEngine(mv);
-          const s = -negamax(d-1, -Infinity, Infinity, startT, limitMs);
-          unmakeMoveEngine(mv, undo);
+          const s = scoreMove(mv, d, localBestScore, Infinity, startT, limitMs);
           if(s > localBestScore){
             localBestScore = s;
             localBest = mv;
           }
+          if(s >= MATE_SCORE + d - 1) break;
         }
-        if(localBest){
-          bestMove = localBest;
-          bestScore = localBestScore;
-        }
+        // Commit only a finished search, never a partial set of candidates.
+        bestMove = localBest;
+        if(localBestScore >= MATE_SCORE + d - 1) break;
       } catch(err){
+        if(err !== SEARCH_TIMEOUT) throw err;
         break;
       }
-      if(now() - startT > limitMs) break;
     }
 
-    
-    if(chaos > 0){
-      
-      const sample = legal.slice();
-      
-      for(let i=sample.length-1; i>0; i--){
-        const j = (Math.random()*(i+1))|0;
-        const tmp = sample[i]; sample[i]=sample[j]; sample[j]=tmp;
-      }
-      const take = sample.slice(0, Math.min(10, sample.length));
-      let pick = bestMove;
-      let pickVal = -Infinity;
-      for(const mv of take){
-        const undo = makeMoveEngine(mv);
-        const base = evalForSide();
-        unmakeMoveEngine(mv, undo);
-        const noisy = base + (Math.random()*2-1)*chaos;
-        if(noisy > pickVal){
-          pickVal = noisy;
-          pick = mv;
-        }
-      }
-      bestMove = pick;
-    }
-
-    
-    if(bestMove && bestMove.promo){
-      bestMove.promo = 5;
-    }
-
-    
     bestMove.san = toSAN(bestMove, legal);
-
     return bestMove;
   }
 
@@ -3701,7 +3684,7 @@ clearSelection();
     const hintEpoch = cpuEpoch;
     setTimeout(()=>{
       if(hintEpoch !== cpuEpoch) return;
-      const mv = searchBestMove();
+      const mv = searchBestMove({hint:true});
       cpuThinking = false;
       updateHeader();
       if(mv){
