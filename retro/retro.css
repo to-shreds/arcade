@@ -14,3 +14,9 @@
 @media(max-height:500px){.touch-controls .dpad{grid-template-columns:repeat(3,clamp(30px,5vw,40px));grid-template-rows:repeat(3,clamp(30px,5vw,40px))}.direction-controls,.action-controls{gap:4px}.touch-controls .middle-buttons{max-width:130px}.touch-controls .analog-stick{width:70px;height:70px}.touch-controls .analog-stick span{width:32px;height:32px;top:17px;left:17px}.recent-section{padding:6px}}
 /* Room choices share the existing menu layout and remain usable on small screens. */
 #roomStart,#syncPanel,#syncGamePicker{display:flex;flex-direction:column;gap:10px;min-width:0}.room-heading{flex-wrap:wrap}#roomModeLabel{flex-basis:100%}#syncGameName{overflow-wrap:anywhere}#syncPanel{padding:12px;border:1px solid var(--line);border-radius:13px;background:#0e182c88}#syncPanel .action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#syncPanel button{overflow-wrap:anywhere}
+
+/* Keep the launch action prominent, and TV search out of the focus path until selected. */
+#startGame{width:100%;min-height:54px;font-size:1.16rem;flex:none}
+#startGame:focus{outline:3px solid var(--gold);outline-offset:2px}
+#openLibrarySearch{text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-height:500px){#startGame{min-height:44px;font-size:1.05rem}#openLibrarySearch{min-height:34px;padding:6px 9px}}

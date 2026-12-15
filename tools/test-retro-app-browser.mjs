@@ -58,6 +58,38 @@ await mkdir('test-results/retro-app',{recursive:true});
 try{
   if(!process.argv.includes('--sync-only')){
   if(!process.argv.includes('--recommend-only')){
+  // TV search is an explicit action, not a text field in the D-pad focus path.
+  for(const viewport of [{width:960,height:540},{width:740,height:360}]){
+    const context=await browser.newContext({viewport});
+    await context.addInitScript(()=>{globalThis.ArcadeTvPads={};});
+    await context.route('**/retro/netplay.mjs',route=>route.fulfill({contentType:'text/javascript',body:netplayFixture}));
+    await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
+    await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
+    await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    const page=await context.newPage();page.on('pageerror',error=>errors.push('TV entry '+viewport.width+': '+error.message));
+    await page.goto(fixture.base+'/retro/');await page.waitForFunction(()=>document.querySelectorAll('#systems button').length===15&&!document.querySelector('#refresh').disabled);
+    const search=page.locator('#openLibrarySearch'),field=page.locator('#search');
+    assert(await search.isVisible());assert(await field.isHidden());
+    await search.focus();await page.keyboard.press('Tab');assert(await field.isHidden());
+    await page.locator('#romPicker').setInputFiles(rom);await page.locator('#confirmLocal').click();
+    await page.waitForFunction(()=>document.activeElement.id==='startGame');
+    await page.locator('#closeMenu').click();
+    await search.focus();await page.keyboard.press('Enter');await field.waitFor();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'search');
+    await field.fill('Family');assert.equal(await page.locator('#gameGrid .game-card').count(),1);
+    await field.press('Enter');assert(await field.isHidden());assert.equal(await search.textContent(),'Search: Family');
+    await search.click();await field.fill('not found');await page.locator('#finishLibrarySearch').click();
+    await page.locator('#clearLibraryFilters').click();assert(await field.isHidden());
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'openLibrarySearch');
+    await page.locator('#gameGrid .game-card').click();
+    await page.waitForFunction(()=>document.activeElement.id==='startGame');
+    const geometry=await page.locator('#startGame').evaluate(button=>{const r=button.getBoundingClientRect(),b=button.closest('.dialog-body').getBoundingClientRect();return{visible:r.top>=b.top-1&&r.bottom<=b.bottom+1,first:r.top<document.querySelector('#coreSelect').getBoundingClientRect().top};});
+    assert.ok(geometry.visible&&geometry.first,'Play is visible above core selection');assert.equal(await page.locator('#coreSelect').inputValue(),'parallel_n64');
+    await page.keyboard.press('Enter');await page.locator('#menuOverlay').waitFor({state:'hidden'});
+    assert(await page.locator('#playScreen').isVisible());assert.equal(await page.evaluate(()=>__retroEmulator.loadCount),1);
+    await context.close();console.log('PASS TV deliberate search and primary launch at '+viewport.width+'x'+viewport.height);
+  }
   for(const viewport of [{width:1280,height:800},{width:320,height:568},{width:740,height:360}]){
     const context=await browser.newContext({viewport,hasTouch:viewport.width<800});
     await context.addInitScript(width=>{globalThis.__pads=[];Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>globalThis.__pads});globalThis.__orientation=[];globalThis.__fullscreenRequests=0;
