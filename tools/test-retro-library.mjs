@@ -79,6 +79,8 @@ test('offline mode does not make external requests and corrupt caches fail close
 test('catalog refresh preserves last good catalogue on HTTP, JSON, and validation failures',async()=>{
   const entry=game(),library=new MemoryLibrary({fetchImpl:async()=>Response.json({version:1,games:[entry]})});
   assert.equal((await library.refresh()).source,'network');
+  let requests=0;library.fetchImpl=()=>{requests++;throw Error('Retired catalog');};
+  const saved=await library.refresh({cacheOnly:true});assert.equal(requests,0);assert.equal(saved.warning,'');assert.equal(saved.games[0].id,entry.id);
   for(const response of [new Response('',{status:503}),new Response('{broken'),Response.json({version:1,games:[{...entry,sha256:'bad'}]})]){
     library.fetchImpl=async()=>response;const result=await library.refresh();assert.equal(result.source,'cache');assert.equal(result.games[0].id,entry.id);assert(result.warning);
   }

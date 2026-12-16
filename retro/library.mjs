@@ -161,9 +161,10 @@ export class RetroLibrary {
   async all(store){const db=await this.db();return requestValue(db.transaction(store,'readonly').objectStore(store).getAll());}
   async write(store,value){const db=await this.db();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).put(value);tx.oncomplete=()=>resolve(value);tx.onabort=tx.onerror=()=>reject(storageError(tx.error));});}
   async remove(store,id){const db=await this.db();return new Promise((resolve,reject)=>{const tx=db.transaction(store,'readwrite');tx.objectStore(store).delete(id);tx.oncomplete=()=>resolve();tx.onabort=tx.onerror=()=>reject(storageError(tx.error));});}
-  async refresh({signal}={}) {
+  async refresh({signal,cacheOnly=false}={}) {
     let previous;try{previous=await this.read('catalog',this.manifestUrl);}catch{}
     if(this.offlineCheck())return this.cachedResult(previous,'Offline mode is using the last saved game list.');
+    if(cacheOnly)return this.cachedResult(previous,'');
     try{
       const response=await this.fetchImpl(this.manifestUrl,{cache:'no-cache',credentials:'omit',signal});
       if(!response.ok)fail(response.status===404?'The ROM folder has no published library yet. Add games to Misc/ROMs, or load a local file.':`The game library could not be downloaded (${response.status}).`);

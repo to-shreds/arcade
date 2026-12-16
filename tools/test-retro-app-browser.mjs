@@ -66,9 +66,11 @@ try{
     await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
     await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
     await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
-    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>{errors.push('Retired catalog request');return route.abort();});
     const page=await context.newPage();page.on('pageerror',error=>errors.push('TV entry '+viewport.width+': '+error.message));
     await page.goto(fixture.base+'/retro/');await page.waitForFunction(()=>document.querySelectorAll('#systems button').length===15&&!document.querySelector('#refresh').disabled);
+    assert(await page.locator('#connectTVStorage').isVisible());assert(await page.locator('#connectLibraryHint').isVisible());
+    assert.equal(await page.locator('#emptyLibrary a').count(),0);
     const search=page.locator('#openLibrarySearch'),field=page.locator('#search');
     assert(await search.isVisible());assert(await field.isHidden());
     await search.focus();await page.keyboard.press('Tab');assert(await field.isHidden());
@@ -100,7 +102,7 @@ try{
     await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
     await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
     await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
-    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>{errors.push('Retired catalog request');return route.abort();});
     await context.route('**/retro/cheat-index.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({schema:1,commit:'a'.repeat(40),games:[{system:'n64',title:'Family Fixture (USA)',path:'cht/Nintendo 64/Family Fixture (USA).cht'}]})}));
     await context.route('https://raw.githubusercontent.com/libretro/libretro-database/**',route=>route.fulfill({contentType:'text/plain',body:'cheat0_desc = "Database health"\ncheat0_code = "80000003 0001"\n'}));
     const page=await context.newPage();page.on('pageerror',error=>errors.push(`${viewport.width}: ${error.message}`));
@@ -209,10 +211,10 @@ try{
     const context=await browser.newContext({viewport:{width:900,height:800}});
     await context.addInitScript(()=>{
       const nativeFetch=globalThis.fetch;
-      globalThis.__heldPublic=[];globalThis.__holdPublic=false;
+      globalThis.__heldRequests=[];globalThis.__holdRequests=false;
       globalThis.fetch=(input,options={})=>{
-        if(__holdPublic&&String(input).startsWith('https://raw.githubusercontent.com/')){
-          __heldPublic.push({url:String(input),signal:options.signal});
+        if(__holdRequests&&(String(input).startsWith('https://raw.githubusercontent.com/')||String(input).startsWith('https://arcade.test.workers.dev/'))){
+          __heldRequests.push({url:String(input),signal:options.signal});
           return new Promise((resolve,reject)=>{const abort=()=>reject(new DOMException('Cancelled','AbortError'));if(options.signal?.aborted)abort();else options.signal?.addEventListener('abort',abort,{once:true});});
         }
         return nativeFetch(input,options);
@@ -222,7 +224,7 @@ try{
     await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
     await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
     await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:`export async function cachedConsole(){return null;}export function releaseConsoleAssets(){}export async function downloadConsole(library,core,{signal}){globalThis.__runtimeSignal=signal;return new Promise((resolve,reject)=>{const abort=()=>reject(new DOMException('Cancelled','AbortError'));if(signal.aborted)abort();else signal.addEventListener('abort',abort,{once:true});});}`}));
-    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>{errors.push('Retired catalog request');return route.abort();});
     await context.route('**/retro/cheat-index.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({schema:1,commit:'a'.repeat(40),games:[{system:'n64',title:'Family Fixture (USA)',path:'cht/Nintendo 64/Family Fixture (USA).cht'}]})}));
     await context.route('**/retro-shell-fixture',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><meta charset="utf-8"><title>Transport bridge fixture</title><style>html,body,iframe{width:100%;height:100%;margin:0;border:0}</style><iframe id="retro" src="/retro/"></iframe><script>window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==document.querySelector('iframe').contentWindow||event.data?.type!=='hello')return;window.retroFrameId=event.data.frameId;sendNearby(false);});window.sendNearby=(nearby,frameId=window.retroFrameId)=>document.querySelector('iframe').contentWindow.postMessage({scope:'arcade-multiplayer',bridgeVersion:1,frameId,type:'transport-state',state:{nearby}},location.origin);</script>`}));
     const page=await context.newPage();page.on('pageerror',error=>errors.push(`dynamic Nearby: ${error.message}`));await page.goto(`${fixture.base}/retro-shell-fixture`);await page.waitForFunction(()=>Boolean(window.retroFrameId));
@@ -231,13 +233,18 @@ try{
     await frame.locator('#romPicker').setInputFiles(rom);await frame.locator('#confirmLocal').click();await frame.waitForFunction(()=>document.querySelector('#selectedInfo h3')?.textContent==='Family Fixture');
     await frame.locator('#hostRoom').click();await frame.waitForFunction(()=>__retroRoom.isHost&&Boolean(__retroEmulator.capabilities));
     await frame.locator('[data-tab="game"]').click();await frame.locator('#cacheGame').click();await frame.waitForFunction(()=>Boolean(window.__runtimeSignal));
-    await frame.evaluate(()=>{__holdPublic=true;document.querySelector('#refresh').click();});await frame.waitForFunction(()=>__heldPublic.length===1);
-    await frame.locator('[data-tab="cheats"]').click();await frame.locator('#browseCheats').click();await frame.locator('#databaseResults button').click();await frame.waitForFunction(()=>__heldPublic.length===2);
+    await frame.evaluate(()=>{
+      sessionStorage.setItem('arcade.content-storage.v1',JSON.stringify({endpoint:'https://arcade.test.workers.dev',token:'fixture-r2-key'}));
+      __holdRequests=true;document.querySelector('#refresh').click();
+    });
+    await frame.waitForFunction(()=>__heldRequests.length===2);
+    assert(await frame.evaluate(()=>__heldRequests.every(item=>item.url.startsWith('https://arcade.test.workers.dev/'))));
+    await frame.locator('[data-tab="cheats"]').click();await frame.locator('#browseCheats').click();await frame.locator('#databaseResults button').click();await frame.waitForFunction(()=>__heldRequests.length===3);
     await page.evaluate(()=>sendNearby(true,'wrong_frame'));await frame.evaluate(()=>window.postMessage({scope:'arcade-multiplayer',bridgeVersion:1,frameId:parent.retroFrameId,type:'transport-state',state:{nearby:true}},location.origin));
     assert.equal(await frame.evaluate(async()=>(await import('/retro/app.mjs')).internetAllowed()),true,'unrelated frame and child-originated messages cannot change transport');assert.equal(await frame.evaluate(()=>__runtimeSignal.aborted),false);
-    await page.evaluate(()=>sendNearby(true));await frame.waitForFunction(()=>__runtimeSignal.aborted&&__heldPublic.every(request=>request.signal?.aborted)&&__retroRoom.room===null);
+    await page.evaluate(()=>sendNearby(true));await frame.waitForFunction(()=>__runtimeSignal.aborted&&__heldRequests.every(request=>request.signal?.aborted)&&__retroRoom.room===null);
     assert.equal(await frame.evaluate(async()=>(await import('/retro/app.mjs')).internetAllowed()),false);assert(await frame.locator('#playScreen').isVisible());assert.equal(await frame.evaluate(()=>Boolean(__retroEmulator.capabilities)),true,'host can continue its local game');
-    const before=await frame.evaluate(()=>__heldPublic.length);await frame.locator('#databaseResults button').click();await frame.waitForFunction(()=>document.querySelector('#databaseStatus').textContent.includes('Go online'));assert.equal(await frame.evaluate(()=>__heldPublic.length),before,'Nearby cannot start another public cheat request');
+    const before=await frame.evaluate(()=>__heldRequests.length);await frame.locator('#databaseResults button').click();await frame.waitForFunction(()=>document.querySelector('#databaseStatus').textContent.includes('Go online'));assert.equal(await frame.evaluate(()=>__heldRequests.length),before,'Nearby cannot start another public cheat request');
     await page.evaluate(()=>sendNearby(false));assert.equal(await frame.evaluate(async()=>(await import('/retro/app.mjs')).internetAllowed()),true);
     await frame.locator('[data-close="cheatBrowserOverlay"]').click();await frame.locator('#closeMenu').click();await frame.locator('#backLibrary').click();await frame.locator('#joinRoom').click();await frame.locator('#joinCode').fill(`ABCDEF.${'a'.repeat(48)}`);await frame.locator('#joinForm button[type="submit"]').click();await frame.waitForFunction(()=>__retroRoom.room&&!__retroRoom.isHost);
     await page.evaluate(()=>sendNearby(true));await frame.locator('#libraryScreen').waitFor({state:'visible'});assert.equal(await frame.evaluate(()=>__retroRoom.room),null);await context.close();
@@ -249,7 +256,7 @@ try{
     const context=await browser.newContext({viewport:{width:320,height:568},hasTouch:true});
     await context.addInitScript(()=>sessionStorage.setItem('arcade.content-storage.v1',JSON.stringify({endpoint:'https://arcade.test.workers.dev',token:'fixture-r2-key'})));
     for(const [path,body] of [['emulator',emulatorFixture],['rooms',roomFixture],['runtime',runtimeFixture],['netplay',netplayFixture]])await context.route('**/retro/'+path+'.mjs',route=>route.fulfill({contentType:'text/javascript',body}));
-    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>{errors.push('Retired catalog request');return route.abort();});
     const groups=[['Atari',535,'zip'],['GBC',577,'zip'],['N64',1,'z64'],['NES',1047,'zip'],['Genesis',884,'zip']];
     const catalog=groups.flatMap(([folder,count,ext])=>Array.from({length:count},(_,i)=>({key:'ROMS/'+folder+'/'+folder+'_Game_'+(count-i)+'.'+ext,size:4,etag:'fixture',version:'v1'})));
     const cors={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'authorization,content-type','access-control-expose-headers':'etag,content-length'};
@@ -274,6 +281,7 @@ try{
     const page=await context.newPage();page.on('pageerror',error=>errors.push('large private list: '+error.message));
     await page.goto(fixture.base+'/retro/');
     await page.waitForFunction(()=>document.querySelector('#libraryStatus').textContent.includes('3044 private games'));
+    assert(await page.locator('#connectTVStorage').isHidden());assert(await page.locator('#connectLibraryHint').isHidden());
     await page.locator('[data-system="nes"]').click();assert.equal(await page.locator('#gameGrid .game-card').count(),100);
     assert.equal(await page.locator('#gameGrid .game-card strong').first().textContent(),'NES Game 1');
     assert.match(await page.locator('#visibleCount').textContent(),/1047 games/);
@@ -313,7 +321,7 @@ try{
     await context.route('**/retro/emulator.mjs',route=>route.fulfill({contentType:'text/javascript',body:emulatorFixture}));
     await context.route('**/retro/rooms.mjs',route=>route.fulfill({contentType:'text/javascript',body:roomFixture}));
     await context.route('**/retro/runtime.mjs',route=>route.fulfill({contentType:'text/javascript',body:runtimeFixture}));
-    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({version:1,games:[]})}));
+    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/ROMs/library.json',route=>{errors.push('Retired catalog request');return route.abort();});
     const page=await context.newPage();page.on('pageerror',error=>errors.push('sync '+viewport.width+': '+error.message));
     await page.goto(fixture.base+'/retro/');await page.waitForFunction(()=>!document.querySelector('#refresh').disabled);
     const nes={...rom,name:'Family_Fixture.nes'};

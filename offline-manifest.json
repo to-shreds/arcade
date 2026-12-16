@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-tv-game-entry.1",
-  "generatedAt": "2026-12-15T21:26:33.000Z",
+  "version": "2.15.0-family-library.1",
+  "generatedAt": "2026-12-16T05:56:11.836Z",
   "fileCount": 673,
-  "totalBytes": 37613844,
+  "totalBytes": 37614069,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2587,8 +2587,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 92177,
-      "sha256": "4323e9f95d4e442532e1dd0bebaf15f9e6e057520370f89ac10f7e9b4c8d1ff7"
+      "bytes": 92400,
+      "sha256": "8b00d25568ddcfeb1a15db38576ecc2bca007ca6f3d6f76ec226190dac2a3ed9"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2632,8 +2632,8 @@
     },
     {
       "path": "retro/index.html",
-      "bytes": 19429,
-      "sha256": "fe57be3ed5fbc8e70e5b99b66746c8bb3ea5f0ce59046c0b3ff84004c21f9f19"
+      "bytes": 19359,
+      "sha256": "c682df49f97779d0bfa09e7b37f51aff472f4461b081593ddd27c3b5d4fb3964"
     },
     {
       "path": "retro/library-view.mjs",
@@ -2642,8 +2642,8 @@
     },
     {
       "path": "retro/library.mjs",
-      "bytes": 26327,
-      "sha256": "d955f396ffd8899790d17a7ace6900335116439a879746858190e6ec2ea9d140"
+      "bytes": 26399,
+      "sha256": "303616d867ccde87d75d6c85f714f03fa2cad6fa4da461818d0cbf534b746d3f"
     },
     {
       "path": "retro/native-launch.mjs",

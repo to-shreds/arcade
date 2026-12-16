@@ -21,8 +21,8 @@
   <p id="libraryStatus" class="status" role="status" aria-live="polite">Loading game library…</p>
   <section id="gameGrid" class="game-grid game-list" aria-label="Games"></section>
   <nav id="libraryPager" class="library-pager" aria-label="Game list pages" hidden><button id="previousGames" type="button">Previous</button><span id="pageInfo"></span><button id="nextGames" type="button">Next</button></nav>
-  <section id="emptyLibrary" class="empty-library" hidden><svg><use href="#pad"/></svg><h2>Ready for your games</h2><div id="emptyLibrarySetup"><p>Choose Open game file to play a game from this device.</p><a href="https://github.com/to-shreds/Misc/tree/main/ROMs" target="_blank" rel="noopener noreferrer">Open the ROMs folder</a><p class="muted">N64 · NES · SNES · Game Boy · Genesis · PlayStation · more</p></div><button id="clearLibraryFilters" type="button" hidden>Show all games</button></section>
-  <footer class="library-footer"><span id="gameCount">0 games</span><span>Misc / ROMs</span><button id="about">About &amp; licenses</button></footer>
+  <section id="emptyLibrary" class="empty-library" hidden><svg><use href="#pad"/></svg><h2>Ready for your games</h2><div id="emptyLibrarySetup"><p>Choose Open game file to play a game from this device.</p><p id="connectLibraryHint">Choose Connect library to see your family games.</p><p class="muted">N64 · NES · SNES · Game Boy · Genesis · PlayStation · more</p></div><button id="clearLibraryFilters" type="button" hidden>Show all games</button></section>
+  <footer class="library-footer"><span id="gameCount">0 games</span><button id="about">About &amp; licenses</button></footer>
 </main>
 <main id="playScreen" class="screen play-screen" hidden>
   <header class="playbar"><button id="backLibrary">Library</button><h2 id="playTitle">Retro game</h2><button id="fullscreen" aria-label="Expand game" aria-pressed="false">⛶</button><button id="playMenu" aria-label="Game menu">☰ Menu</button></header>

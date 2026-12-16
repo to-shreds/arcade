@@ -124,7 +124,8 @@ async function refreshLibrary(){
   const config=readConfig();
   try{
     const [github,privateList,mirrorList]=await Promise.allSettled([
-      library.refresh({signal:controller.signal}),
+      // Keep the previous index for existing saves and downloads. The live catalog now requires family access.
+      library.refresh({signal:controller.signal,cacheOnly:true}),
       config&&internetAllowed()?listCollection(config,'roms',{signal:controller.signal,canUseInternet:internetAllowed}):Promise.resolve([]),
       config&&internetAllowed()?listMirror(config,{signal:controller.signal,canUseInternet:internetAllowed}):Promise.resolve([])
     ]);
@@ -139,7 +140,7 @@ async function refreshLibrary(){
     });
     renderLibrary();
     resumeFavoriteDownloads();
-    const messages=[games.length+' GitHub games',...(config&&internetAllowed()?[r2Files.length+' private games']:[]),github.status==='fulfilled'?github.value.warning:github.reason?.message,privateList.status==='rejected'?privateList.reason?.message:''].filter(Boolean);
+    const messages=[...(config&&internetAllowed()&&privateList.status==='fulfilled'?[r2Files.length+' private games']:[]),github.status==='fulfilled'?github.value.warning:github.reason?.message,privateList.status==='rejected'?privateList.reason?.message:''].filter(Boolean);
     status(messages.join(' · '),privateList.status==='rejected'||github.status==='rejected','libraryStatus');
   }finally{if(refreshAbort===controller){refreshAbort=null;$('refresh').disabled=false;}}
 }
@@ -644,6 +645,7 @@ async function changeStreamSettings(){
 function updateTVConnectButton(){
  let button=$('connectTVStorage');if(!button){button=el('button','Connect library',{id:'connectTVStorage',type:'button'});$('refresh').after(button);button.addEventListener('click',()=>{openMenu('options');const details=$('r2StorageSettings').querySelector('details');if(details)details.open=true;$('r2StorageSettings').querySelector('#connectStoragePhone')?.click();});}
  button.hidden=Boolean(readConfig());
+ const hint=$('connectLibraryHint');if(hint)hint.hidden=button.hidden||!internetAllowed();
 }
 const favoriteQueue=new FavoriteDownloadQueue(async(game,core,signal)=>{
  const show=message=>{if(selected?.id===game.id)status(message);else status(message,false,'libraryStatus');};

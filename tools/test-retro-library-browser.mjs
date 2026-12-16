@@ -32,12 +32,14 @@ try{
     let fetches=0;const library=new RetroLibrary({offlineCheck:()=>true,fetchImpl:()=>{fetches++;throw Error('Unexpected network');}});
     const game=(await library.listCached())[0];
     const blob=await library.getBlob(game),save=await library.getSave(game,game.core,1),slots=await library.listSaves(game,game.core);
-    const differentCore=await library.getSave(game,'parallel_n64',1);
+    // Test an actual alternate core without serializing a full save on failure.
+    const otherCore=game.core==='parallel_n64'?'mupen64plus_next':'parallel_n64';
+    const isolated=(await library.getSave(game,otherCore,1))===null;
     const favorites=library.favorites(),recent=library.recent(),cheats=await library.getSetting(`cheats:${game.id}`);
     await library.removeCached(game.id);
-    return {id:game.id,size:blob.size,stateSize:save.data.length,valid:Array.from(save.data).every((value,index)=>value===(index*19+7)%256),slots:slots.length,differentCore,favorites,recent,cheats:cheats.length,fetches,cachedAfter:(await library.listCached()).length,savesAfter:(await library.listSaves(game,game.core)).length};
+    return {id:game.id,size:blob.size,stateSize:save.data.length,valid:Array.from(save.data).every((value,index)=>value===(index*19+7)%256),slots:slots.length,isolated,favorites,recent,cheats:cheats.length,fetches,cachedAfter:(await library.listCached()).length,savesAfter:(await library.listSaves(game,game.core)).length};
   });
-  assert.equal(restored.id,first.id);assert.equal(restored.size,8);assert.equal(restored.stateSize,65537);assert.equal(restored.valid,true);assert.equal(restored.slots,2);assert.equal(restored.differentCore,null);assert.deepEqual(restored.favorites,[first.id]);assert.deepEqual(restored.recent,[first.id]);assert.equal(restored.cheats,1);assert.equal(restored.fetches,0);assert.equal(restored.cachedAfter,0);assert.equal(restored.savesAfter,2);
+  assert.equal(restored.id,first.id);assert.equal(restored.size,8);assert.equal(restored.stateSize,65537);assert.equal(restored.valid,true);assert.equal(restored.slots,2);assert.equal(restored.isolated,true);assert.deepEqual(restored.favorites,[first.id]);assert.deepEqual(restored.recent,[first.id]);assert.equal(restored.cheats,1);assert.equal(restored.fetches,0);assert.equal(restored.cachedAfter,0);assert.equal(restored.savesAfter,2);
   assert.deepEqual(errors,[]);
   console.log('PASS native IndexedDB ROM cache, save slots, portable import/export, core isolation, preferences, page reload, offline zero-network, and cache deletion preserving saves');
 }finally{await context.close();await browser.close();await fixture.close();}
