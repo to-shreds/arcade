@@ -2,7 +2,7 @@
 
 The original Arcade site now uses tv-api.toshreds.com for TV requests. Keep this origin-specific client for installed Android and Fire TV versions that still open the GitHub Pages site. The Cloudflare Arcade frontend uses its own games-api hostname. Both routes reach the Cloudflare player. Neither needs Render. Worker 1b56e1c3-9f41-4e96-adf3-95d52ab9566d accepts only the original WebView site for control requests. No AI, cookie forwarding, or account storage on the TV bridge.
 
-The TV module and its hash changed in 2.15.0-save-transfer.2. The other 673 file entries are unmodified. All 33 TV tests, four Worker tests, the live session, origin preflight, bad-credential check, and blocked-origin and unrelated endpoint tests passed. Keep prior save transfer and the installed app. Refresh while online, and reconnect if the previous session expired. No physical TV or real playback test.
+The TV module and its hash changed in 2.15.0-save-transfer.2. The other 673 file entries are unmodified. All 33 TV tests, four Worker tests, the live session, origin preflight, bad-credential check, and blocked-origin and unrelated endpoint tests passed. The startup and family browser fixtures now expect tv-api.toshreds.com. Twelve startup scenarios and eight TV checks passed with synthetic media, including reconnect, sign-out, source recovery, and cancellation. The credentialed URL rejection test uses this host as well. Keep prior save transfer and the installed app. Refresh while online, and reconnect if the previous session expired. No physical TV or real playback test.
 
 ## Copy browser saves to Cloudflare | December 18, 2026
 

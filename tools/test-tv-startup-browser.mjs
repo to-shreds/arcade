@@ -4,7 +4,7 @@ import { chromium, browserLaunchOptions } from './browser-runtime.mjs';
 import { startStaticFixture } from './static-fixture.mjs';
 
 const fixture=await startStaticFixture();
-const WEB='https://to-shreds.github.io', BASE=WEB+'/arcade/', API='https://torbox-web-player-key.onrender.com';
+const WEB='https://to-shreds.github.io', BASE=WEB+'/arcade/', API='https://tv-api.toshreds.com';
 const TOKEN_A='a'.repeat(43),TOKEN_B='b'.repeat(43),KEY='tv-browser-fixture-key';
 const familySource=await readFile(new URL('./test-family-activities.mjs',import.meta.url),'utf8');
 const videoMatch=/const VIDEO_FIXTURE = Buffer\.from\('([^']+)', 'base64'\)/.exec(familySource);

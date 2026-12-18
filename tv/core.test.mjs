@@ -35,7 +35,7 @@ test('episode queue orders releases, crosses season boundaries, excludes future 
 test('media URLs reject foreign, credentialed, insecure, and malformed ticket addresses', () => {
   assert.equal(validMediaUrl('/media/' + token), API_ORIGIN + '/media/' + token);
   assert.equal(validMediaUrl('https://cdn.tb-cdn.cx/video.mp4?ticket=123'), 'https://cdn.tb-cdn.cx/video.mp4?ticket=123');
-  for (const value of ['https://evil.test/media/' + token, '/media/' + token + '?apiKey=secret', 'http://cdn.torbox.app/a.mp4', 'https://torbox.app.evil.test/a.mp4', 'https://u:p@torbox-web-player-key.onrender.com/media/' + token, 'javascript:alert(1)']) assert.throws(() => validMediaUrl(value));
+  for (const value of ['https://evil.test/media/' + token, '/media/' + token + '?apiKey=secret', 'http://cdn.torbox.app/a.mp4', 'https://torbox.app.evil.test/a.mp4', 'https://u:p@tv-api.toshreds.com/media/' + token, 'javascript:alert(1)']) assert.throws(() => validMediaUrl(value));
 });
 
 test('source order is cached-only by default and uncached preparation requires explicit supported choice', () => {
