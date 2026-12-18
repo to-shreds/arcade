@@ -1,3 +1,11 @@
+## Copy browser saves to Cloudflare | December 18, 2026
+
+The new [Arcade](https://arcade.toshreds.com/arcade/) and [Emulator City](https://arcade.toshreds.com/arcade/retro/) share one browser origin. Hosting source and tests belong on `migration/arcade-cloudflare`. This branch keeps the existing Pages build usable and adds the source half of the [save transfer](https://arcade.toshreds.com/transfer.html). Existing online service workers fetch the pairing page and its script directly. Only a separate copy fragment starts this flow. Normal device approval is unchanged.
+
+Close other Arcade tabs, start the copy on the new site in the same browser profile, and approve it in the original tab. Keep both tabs open. A dedicated MessageChannel copies selected IndexedDB records and local settings directly between the two named origins. Existing destination keys win. The flow leaves originals in place and omits the device token, TV vault, and multiplayer session stores. Sign in again for the private library. Never delete browser data or uninstall an existing APK to migrate.
+
+The bridge requires the original Pages host. Keep that site available until browser copies and installed clients have been addressed. Installed TV and Android WebViews pin the former address. The Windows child wrapper is already bundled offline. The transfer does not access native app storage. The local Chromium test exercised a binary save, retry, retained destination setting, and excluded credential. Existing offline integrity, pairing, and device approval checks passed. See ProjectStatus for live acceptance.
+
 ## Family library compatibility (December 16, 2026 UTC)
 
 Snapshot `2.15.0-family-library.1` keeps the original Pages origin and installed Android and TV clients. Emulator City uses the existing family library and local files. The former public game index is now read from cache only, preserving previously stored entries without a failing public request or a link to an unavailable source folder. Existing download integrity, service worker scope, per-core save identity, favorite downloads, family login and app package identities remain unchanged. Keep both the family approval page and the phone approval endpoint when updating the portal.
