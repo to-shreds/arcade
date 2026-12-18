@@ -1,4 +1,6 @@
-import { createGame, previewMove, applyAction, validateGame, validatePublicGame, chooseCpuAction, cpuDifficulty } from './engine.js';
+import { createTutor } from './tutor.js';
+import { chooseCpuAction } from './opponent.js';
+import { createGame, previewMove, applyAction, validateGame, validatePublicGame, cpuDifficulty } from './engine.js';
 import { installTileDrag } from './tile-drag.js';
 import { isWord, DICTIONARY_ID, DICTIONARY_INFO } from './dictionary.js';
 
@@ -19,6 +21,9 @@ let tabCell = { row: 4, col: 4 };
 let cpuWorker = null, cpuTimer = null, cpuThinking = false, cpuEpoch = 0, modalKind = '', renderedBoardKey = '';
 const preferences = { sound: read('arcade.upwords.sound.v1') !== false };
 let soundContext = null, tileDrag = null;
+const tutor = createTutor({node, modal, close: closeModal, changed() {
+  if (!session && playMode === 'cpu') { save?.touch(); if (!busy && !suspended) render(); }
+}});
 
 function currentGame() { return session ? room?.state?.game || null : localGame; }
 function ownSeat() { return session ? room?.members.find(member => member.playerId === session.playerId)?.seat ?? -1 : localGame?.turn ?? 0; }
@@ -61,14 +66,14 @@ function cleanDraft(data, game) {
 function capture() {
   if (!localGame) return undefined;
   const draft = session ? localDraftBackup || {} : { placements, rackOrder, selected, handoffPending };
-  return { schema: 1, mode: playMode, difficulty, game: clone(localGame), placements: clone(draft.placements || []), rackOrder: [...(draft.rackOrder || [])], selected: draft.selected ?? null, handoffPending: !!draft.handoffPending };
+  return { schema: 1, mode: playMode, difficulty, tutor: playMode === 'cpu' ? tutor.snapshot() : undefined, game: clone(localGame), placements: clone(draft.placements || []), rackOrder: [...(draft.rackOrder || [])], selected: draft.selected ?? null, handoffPending: !!draft.handoffPending };
 }
 function restore(data) {
   if (!data || data.schema !== 1 || !['cpu', 'hotseat'].includes(data.mode)) throw new Error('Invalid saved game.');
   if (session) throw new Error('Leave the multiplayer room before loading a local game.');
   const restored = validateGame(data.game);
   cancelCpu(); localGame = restored; playMode = data.mode; difficulty = cpuDifficulty(data.difficulty);
-  $('difficulty').value = difficulty;
+  $('difficulty').value = difficulty; tutor.reset(data.tutor);
   placements = cleanDraft(data.placements, localGame); rackOrder = Array.isArray(data.rackOrder) ? data.rackOrder.slice(0, 7) : []; selected = Number.isInteger(data.selected) ? data.selected : null;
   handoffPending = playMode === 'hotseat' && !localGame.finished;
   $('setup').hidden = true; render(); scheduleCpu(); return true;
@@ -80,7 +85,9 @@ function showSetup() {
 async function startLocal() {
   if (session || joining || busy) return;
   cancelCpu(); playMode = $('mode').value === 'hotseat' ? 'hotseat' : 'cpu'; difficulty = $('difficulty').value;
-  localGame = createGame({ seed: randomSeed(), names: [validName($('nameInput0').value, 'Player 1'), validName($('nameInput1').value, playMode === 'cpu' ? 'Computer' : 'Player 2')], starter: 0 });
+  const opponent = playMode === 'cpu' ? tutor.start() : ($('nameInput1').value || 'Player 2');
+  if (playMode !== 'cpu') tutor.reset();
+  localGame = createGame({ seed: randomSeed(), names: [validName($('nameInput0').value, 'Player 1'), validName(opponent, playMode === 'cpu' ? 'Computer' : 'Player 2')], starter: 0 });
   clearDraft(); handoffPending = false; $('setup').hidden = true; save?.setExternalSession(false); message(''); render(); await save?.saveNow();
 }
 function showCurrentLocal() {
@@ -98,11 +105,11 @@ function scheduleCpu() {
     const acceptCpu = action => { if (epoch !== cpuEpoch || session || suspended) return; cpuWorker?.terminate(); cpuWorker = null; cpuThinking = false; localAction(action, true); };
     const failure = error => { if (epoch !== cpuEpoch) return; cpuWorker?.terminate(); cpuWorker = null; cpuThinking = false; message(`The computer could not finish its move: ${error?.message || error}. Use Retry computer below.`); render(); };
     try {
-      if (typeof Worker !== 'function') { acceptCpu(chooseCpuAction(localGame, difficulty)); return; }
+      if (typeof Worker !== 'function') { acceptCpu(chooseCpuAction(localGame, difficulty, tutor.options())); return; }
       cpuWorker = new Worker(new URL('./cpu-worker.js', import.meta.url), { type: 'module' });
       cpuWorker.onmessage = event => { if (event.data?.id !== epoch) return; if (event.data.error) failure(event.data.error); else acceptCpu(event.data.action); };
       cpuWorker.onerror = event => { event.preventDefault(); failure(event.message || 'The word search could not load.'); };
-      cpuWorker.postMessage({ id: epoch, game: clone(localGame), difficulty });
+      cpuWorker.postMessage({ id: epoch, game: clone(localGame), difficulty, options:tutor.options() });
     } catch (error) { failure(error); }
   }, 450);
 }
@@ -119,7 +126,9 @@ async function localAction(intent, cpu = false) {
   if (busy || session || !localGame || localGame.finished || (!cpu && !canAct()) || (cpu && (playMode !== 'cpu' || localGame.turn !== 1))) return false;
   busy = true; message('');
   try {
+    const before = localGame;
     localGame = applyAction(localGame, intent, localGame.turn); clearDraft();
+    if (playMode === 'cpu') tutor.record(before, localGame);
     handoffPending = playMode === 'hotseat' && !localGame.finished;
     // Persist the resolved turn before revealing the next rack or running the computer.
     await save?.saveNow(); if (intent.type === 'play') sound(); return true;
@@ -285,10 +294,12 @@ function updateTransport() {
 }
 function updateSetup() {
   const network = $('mode').value === 'network', cpu = $('mode').value === 'cpu';
+  $('rivalSettings').hidden = !cpu; $('missions').hidden = network;
   $('networkControls').hidden = !network; $('localStart').hidden = network; $('localNames').hidden = network; $('difficultyField').hidden = !cpu;
-  $('continueLocal').hidden = !localGame || network; $('secondNameLabel').textContent = cpu ? 'Computer' : 'Second player';
+  $('continueLocal').hidden = !localGame || network; $('secondNameLabel').textContent = cpu ? 'Opponent name' : 'Second player';
   if (cpu && $('nameInput1').value === 'Player 2') $('nameInput1').value = 'Computer';
-  if (!cpu && $('nameInput1').value === 'Computer') $('nameInput1').value = 'Player 2';
+  if (!cpu && ['Computer','Professor','Sneaky Pete','The Robot','The Pirate','The Champion'].includes($('nameInput1').value)) $('nameInput1').value = 'Player 2';
+  tutor.refreshSettings();
   updateTransport(); updateButtons();
 }
 function placeAt(row, col) {
@@ -334,7 +345,10 @@ function renderBoard(game) {
     };
     cell.setAttribute('aria-label', `${String.fromCharCode(65 + col)}${row + 1}, ${tile ? `${tile === 'QU' ? 'Qu' : tile}, height ${height}${pending ? ', unplayed tile' : ''}` : 'empty'}${[4, 5].includes(row) && [4, 5].includes(col) ? ', center square' : ''}`);
     if (tile) { cell.append(node('span', tile === 'QU' ? 'Qu' : tile, `tile-letter${tile === 'QU' ? ' qu' : ''}`)); cell.append(node('span', String(height), 'height')); }
-    cell.onclick = () => placeAt(row, col);
+    cell.onclick = () => {
+      if (active && !pending && stack.length && selected === null) tutor.inspect(board,row,col);
+      else placeAt(row,col);
+    };
     cell.onkeydown = event => {
       const moves = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] };
       if (moves[event.key]) { event.preventDefault(); const [dr, dc] = moves[event.key]; $ ('board').querySelector(`[data-row="${Math.max(0, Math.min(9, row + dr))}"][data-col="${Math.max(0, Math.min(9, col + dc))}"]`)?.focus(); }
@@ -407,6 +421,7 @@ function render() {
     $('playAgain').disabled = busy || voted;
     $('rematchNote').textContent = voted ? 'Waiting for the other player to agree to a rematch.' : session && room?.state.rematchVotes?.length ? 'The other player wants a rematch.' : '';
   }
+  tutor.controls(game, !!game && !session && playMode === 'cpu' && $('setup').hidden, canAct(), !!placements.length);
   const history = game?.history || [];
   $('history').replaceChildren(...(history.length ? [...history].reverse().map(item => node('li', `${game.players[item.seat]?.name || 'Player'}: ${item.type === 'play' ? `${item.words.map(word => word.word).join(' + ')} · ${item.score} points` : item.type === 'exchange' ? 'swapped one tile' : 'passed'}`)) : [node('li', 'Your first word starts the story.')]));
   updateButtons();
@@ -464,6 +479,8 @@ function closeModal() { if ($('modal').open) $('modal').close(); modalKind = '';
 function rules() {
   const list = node('ul');
   for (const text of [
+    'Tap a finished word with no tile selected to see what it means. If two words cross, choose either word. Use Hint against the computer to get a clue. It never moves your tiles.',
+    'Secret theme is optional. Look for clues in the computer’s words or the bonus clue after its turn. Tap Guess when you know the theme. You get one guess, worth 12 points after the first clue, then two fewer each time down to 2.',
     'Build words across or down on the 10 × 10 board. Start with at least two tiles across any of the four center squares. Later moves must connect to the board.',
     'Drag a rack tile to a square, or tap the tile and square. Drag an unplayed tile to move it or return it to the rack. You may stack on a different letter, up to five tiles high. Place at most one tile on a square per turn and keep all new tiles in a single row or column.',
     'Every word you create or change must be in Arcade English, including crossing words. You must leave at least one letter of every existing word uncovered.',
@@ -476,6 +493,7 @@ function rules() {
   const alerts = mp?.getTurnAlertSettings?.();
   modal('How to play', [list, node('h3', 'The word list'), dictionary, node('p', 'Open Check a word at any time. No Internet lookup is needed. Both players use the same fixed list; a mismatched version asks you to update Arcade.'), node('p', 'Keyboard: choose a board square, use arrow keys to move, and type a rack letter to place it. Q selects Qu. Backspace returns an unplayed tile.')], [
     { label: 'Got it', style: 'gold', run: closeModal },
+    ...(!session && playMode==='cpu' ? [{label:$('banter').checked?'Mute banter':'Enable banter',run:()=>{tutor.toggleBanter();rules()}}]:[]),
     { label: preferences.sound ? 'Mute tile sounds' : 'Enable tile sounds', run: () => { preferences.sound = !preferences.sound; write('arcade.upwords.sound.v1', preferences.sound); rules(); } },
     { label: alerts?.soundEnabled ? 'Mute turn ding' : 'Enable turn ding', run: () => { mp?.setTurnSoundEnabled(!alerts?.soundEnabled); rules(); } },
     { label: 'Desktop notifications', run: async () => { await mp?.requestTurnNotifications(); closeModal(); } }
@@ -565,8 +583,12 @@ $('modal').addEventListener('close', () => { modalKind = ''; });
 $('playAgain').onclick = () => { if (session) action('rematch'); else showSetup(); };
 for (const id of ['home', 'setupHome', 'lobbyHome', 'handoffHome']) $(id).onclick = home;
 $('zoom').onclick = () => { const enlarged = $('boardViewport').classList.toggle('zoomed'); $('zoom').setAttribute('aria-pressed', String(enlarged)); $('zoom').textContent = enlarged ? '⤡' : '⤢'; $('zoom').setAttribute('aria-label', enlarged ? 'Fit board' : 'Enlarge board'); $('zoom').title = enlarged ? 'Fit board' : 'Enlarge board'; if (enlarged) { $('boardViewport').scrollLeft = ($('boardViewport').scrollWidth - $('boardViewport').clientWidth) / 2; } };
+$('wordCheck').oninput = () => { $('define').hidden = true; $('wordResult').textContent = ''; };
 $('wordForm').onsubmit = event => {
   event.preventDefault(); const word = $('wordCheck').value.trim();
+  $('define').hidden = !isWord(word);
+  if (!session && playMode==='cpu') tutor.spelling(word);
+  $('define').onclick = () => tutor.define(word.toUpperCase());
   if (!word) { $('wordResult').textContent = 'Enter a word to check.'; return; }
   const accepted = isWord(word); $('wordResult').textContent = `${word.toUpperCase()} ${accepted ? 'is in Arcade English.' : 'is not in Arcade English.'}`; $('wordResult').style.color = accepted ? 'var(--arcade-green)' : '#ffc5a1';
 };
@@ -583,7 +605,7 @@ const query = new URLSearchParams(location.search), code = (query.get('room') ||
 $('joinCode').value = code; if (code || query.get('online') === '1') { $('mode').value = 'network'; save?.setExternalSession(true); }
 updateSetup(); render();
 mp?.onStatus(updateTransport); if (mp) mp.ready().then(updateTransport).catch(() => message('The Arcade connection is not ready. Local play is available.', true));
-if (save) save.register({ id: 'upwords', title: 'Upwords', version: 1, capture, restore, meaningful: () => !!localGame || save.hasSave(), summary: () => localGame ? `${localGame.players[0].name} ${localGame.players[0].score} · ${localGame.players[1].name} ${localGame.players[1].score}. Turn ${localGame.moveNumber + 1}.` : '', startFresh: showSetup });
+if (save) save.register({ id: 'upwords', title: 'Upwords', version: 1, capture, restore, meaningful: () => !!localGame || save.hasSave(), summary: () => localGame ? `${localGame.players[0].name} ${localGame.players[0].score + (playMode==='cpu' ? tutor.bonus() : 0)} · ${localGame.players[1].name} ${localGame.players[1].score}. Turn ${localGame.moveNumber + 1}.` : '', startFresh: showSetup });
 
 // Size the board from its actual allotted space, including room/result banners.
 function fitBoard() {

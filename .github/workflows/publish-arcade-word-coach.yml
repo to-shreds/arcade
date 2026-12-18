@@ -1,0 +1,46 @@
+name: Publish Arcade word coach
+on:
+  push:
+    branches: [migration/arcade-cloudflare]
+    paths: ['.github/workflows/publish-arcade-word-coach.yml']
+permissions:
+  contents: read
+concurrency:
+  group: toshreds-arcade-web
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'to-shreds/arcade' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Test, verify offline assets and build
+        run: |
+          npm ci --prefix cloudflare/chess-worker
+          node --test upwords/*.test.mjs reference/card.test.mjs cloudflare/web/coach.test.mjs multiplayer/models/upwords-authority.test.js
+          node tools/test-offline-runtime.mjs
+          python3 cloudflare/web/build.py
+      - name: Confirm deployment before updating the existing Arcade site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/toshreds-arcade/deployments"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"a707ccaf-53c3-4957-8a2f-c4f0f6b3e21a","percentage":100}]' >/dev/null
+          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.15.0-save-transfer.1-cf-63b1837fc7afbd57"' >/dev/null
+          cloudflare/chess-worker/node_modules/.bin/wrangler deploy -c cloudflare/web/wrangler.toml --keep-vars
+      - name: Confirm live manifest
+        run: |
+          for i in {1..12}; do
+            if curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | cmp -s - cloudflare/web/dist/arcade/offline-manifest.json; then exit 0; fi
+            sleep 5
+          done
+          exit 1

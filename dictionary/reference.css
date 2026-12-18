@@ -232,3 +232,20 @@ body:has(.reference-dialog[open]) { overflow: hidden; }
 .fraction-strip > span { flex: 1; }
 .fraction-strip > span + span { border-left: 1px solid #77949a; }
 .fraction-shaded { background: var(--reference-teal); }
+
+.reference-lookup:not(:empty) {
+  margin-block: .9rem;
+  color: var(--reference-text);
+  overflow-wrap: anywhere;
+}
+.reference-lookup .reference-control { max-width: 100%; overflow-wrap: anywhere; }
+.reference-lookup .reference-note:not(:empty) { margin-top: .5rem; }
+.word-card { overflow-wrap: anywhere; }
+.word-card .word-source { color: var(--reference-muted); }
+.word-card a { color: var(--reference-teal); text-underline-offset: .18em; }
+.word-card .word-explanation:not(:empty) {
+  margin-top: .75rem;
+  border-left: 3px solid var(--reference-teal);
+  padding-left: .8rem;
+}
+.word-card .word-explanation > strong { display: block; margin-bottom: .4rem; color: var(--reference-teal); }
