@@ -1,3 +1,4 @@
+import { lookupButton, renderCard } from '../reference/card.mjs';
 import { createReferenceLibrary, isProtectiveQuery } from '../reference/library.mjs';
 import { appendResults, button, clearButton, collection, currentHash, currentQuery, el, navigation, quickQuiz, section, setQuery } from './ui.mjs';
 import { definitionEntry, missingWord, selectedPhrase, wordResults } from './definition.mjs';
@@ -146,7 +147,17 @@ async function render(route, snapshot) {
     case 'word': {
       if (isProtectiveQuery(route.word)) return section('Talk to a trusted grown-up', el('p', '', 'That’s a question to talk about with a parent or trusted grown-up.'));
       const entry = await library.findWord(route.word);
-      if (!entry) return section('No definition found', ...missingWord(await library.searchWords(route.word, { limit: 8 }), openHeadword));
+      if (!entry) {
+        const card = await window.ArcadeReference?.lookup(route.word);
+        if (card) {
+          const result = el('section', 'reference-panel');
+          renderCard(result, card);
+          if (!card.license) result.append(lookupButton(route.word));
+          return result;
+        }
+        const [note, ...suggestions] = missingWord(await library.searchWords(route.word, { limit: 8 }), openHeadword);
+        return section('No definition found', note, lookupButton(route.word), ...suggestions);
+      }
       const result = definitionEntry(entry, openHeadword);
       const define = button('Define selected word', () => {
         const phrase = selectedPhrase(result);
@@ -157,6 +168,7 @@ async function render(route, snapshot) {
         if (selectedPhrase(result)) event.preventDefault();
       });
       result.querySelector('.reference-actions').append(define);
+      result.append(lookupButton(route.word));
       return result;
     }
     default: return browse(route.letter, snapshot);

@@ -1,3 +1,11 @@
+## Word coach and shared references | December 18, 2026
+
+The existing word activity adds six solo challenges, five computer personalities, progressive hints, optional secret-theme points, tap-to-define, and local postgame comparisons. Computer suggestions are filtered separately from human play. Keep engine.js, the multiplayer protocol, the word list ID and existing saves compatible. Hints, private reviews and theme points stay in local computer games. The separate offline HTML build supports computer and pass-and-play.
+
+ArcadeReference.lookup in arcade-reference.js uses bundled or cached cards first for words. Explicit online requests can query English Wiktionary and Wikipedia. Preserve attribution and the Nearby/offline restrictions. Use reference/card.mjs for rendering. arcade-coach.mjs provides five structured tasks, using a linked Arcade device. No room credentials, names, private racks, or arbitrary prompts belong in coaching requests. The optional backend is on migration/arcade-cloudflare in cloudflare/web. It requires a dedicated server-only ONEPLUS_API_KEY and verification with a linked device. Never embed a key in a client. No change to the separate preexisting AI setup feature.
+
+Snapshot 2.15.0-word-coach.1. Local checks passed for offline install, 101 automated cases, six challenge flows, secret points, definitions, hint previews, simulated AI, two-browser Internet protocol with reconnect, and mobile gestures. Local WebRTC had only loopback. Verify real Nearby pairing and signed-in OnePlus generation on hardware. Keep the legacy host public until installed clients have moved.
+
 ## Installed Arcade TV and the Cloudflare player | December 18, 2026
 
 The original Arcade site now uses tv-api.toshreds.com for TV requests. Keep this origin-specific client for installed Android and Fire TV versions that still open the GitHub Pages site. The Cloudflare Arcade frontend uses its own games-api hostname. Both routes reach the Cloudflare player. Neither needs Render. Worker 1b56e1c3-9f41-4e96-adf3-95d52ab9566d accepts only the original WebView site for control requests. No AI, cookie forwarding, or account storage on the TV bridge.

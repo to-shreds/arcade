@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-save-transfer.2",
-  "generatedAt": "2026-12-18T05:38:39.344Z",
-  "fileCount": 674,
-  "totalBytes": 37622478,
+  "version": "2.15.0-word-coach.1",
+  "generatedAt": "2026-12-18T07:59:41.913Z",
+  "fileCount": 681,
+  "totalBytes": 37758258,
   "files": [
     {
       "path": "adventure/game.json",
@@ -39,6 +39,16 @@
       "path": "arcade-ai.js",
       "bytes": 8589,
       "sha256": "9e35ae6e52717eecbea4f98f381b00cac37ad1deb2d1ddebb7843fbbe0e0120a"
+    },
+    {
+      "path": "arcade-coach.mjs",
+      "bytes": 3835,
+      "sha256": "3a62306d7420d6acb8f1c02bf0b780fde0c6f2e629673479df6680d4c8e433e8"
+    },
+    {
+      "path": "arcade-reference.js",
+      "bytes": 12811,
+      "sha256": "6aa723eb53c677e467755a664d3e7a1192005cede06d07d431f8bdfbc1c7fa58"
     },
     {
       "path": "arcade-save.js",
@@ -647,8 +657,8 @@
     },
     {
       "path": "dictionary/dictionary.mjs",
-      "bytes": 7469,
-      "sha256": "2391ff17b0c298800a1c2bb92c2336eb96c936122cc384df240a98f4c3fb0870"
+      "bytes": 7975,
+      "sha256": "f15cb30e4d29ec481a0ebf1bea277b1461990e4f2f6a953937ff1145aa4ee464"
     },
     {
       "path": "dictionary/game.json",
@@ -662,13 +672,13 @@
     },
     {
       "path": "dictionary/index.html",
-      "bytes": 2570,
-      "sha256": "05ca1ad0193908d3b4315080266a93a097bf9e5b7d75e0f42733a01a67971e34"
+      "bytes": 2625,
+      "sha256": "8a0d62115189b465ad44a571f2320ec50eefcdf215d84c23b76197f224194cfb"
     },
     {
       "path": "dictionary/reference.css",
-      "bytes": 10828,
-      "sha256": "2ab6cf4336934332cb465086bbed7e0f3a4ee23ae76e9512fdfb614b1b8c5e23"
+      "bytes": 11521,
+      "sha256": "8d5a3747c8e897169a0a5b15173e5b846aa13167deccc0465947360654419da4"
     },
     {
       "path": "dictionary/ui.mjs",
@@ -692,8 +702,8 @@
     },
     {
       "path": "encyclopedia/encyclopedia.mjs",
-      "bytes": 11220,
-      "sha256": "4f069037787915c02a7a1078df0895a82c7e79f851a559e7cdfc598971f48c27"
+      "bytes": 11347,
+      "sha256": "9ced7ae1e01946b234eb082f402619050b1c6ecd33af667bbf998511b652f109"
     },
     {
       "path": "encyclopedia/game.json",
@@ -707,8 +717,8 @@
     },
     {
       "path": "encyclopedia/index.html",
-      "bytes": 3045,
-      "sha256": "97e8bbfba92cccfe3fd668e0e395ce080eb3f5083abd8fc2585627b1dc3b533b"
+      "bytes": 3100,
+      "sha256": "151d1f9b40a0dfda70d5060f93b28096abeabe40a193dd221383829ad35a419c"
     },
     {
       "path": "firefighter-frenzy/game.json",
@@ -2061,6 +2071,11 @@
       "sha256": "18da3059162d331b8130a791d3383483b87d0feb99d7a81b5c9e0dcc124b93c1"
     },
     {
+      "path": "reference/card.mjs",
+      "bytes": 5194,
+      "sha256": "5dd49f58eda1f0afa713f62cf8508f09b4c960fbec4a4491bb956dcbbd0bd43d"
+    },
+    {
       "path": "reference/library.mjs",
       "bytes": 4431,
       "sha256": "07017c664ac6b6ed8de27a78c590f301575097e840286d618b4e086eb02e40d7"
@@ -3317,8 +3332,8 @@
     },
     {
       "path": "upwords/cpu-worker.js",
-      "bytes": 322,
-      "sha256": "4817baa37f95eceb923a1ac35bdb25a894b1453b6fc1f13375669ad0a8969504"
+      "bytes": 342,
+      "sha256": "d1ff89fa514dba084f6657654c9a87d1e153f1f22fe34e07699e43475149a171"
     },
     {
       "path": "upwords/dictionary-source.json",
@@ -3337,8 +3352,8 @@
     },
     {
       "path": "upwords/game.js",
-      "bytes": 49240,
-      "sha256": "de061212ceee0e00361b7e7b8cfae4e9f37cef2e97dd4780ace95479484840dd"
+      "bytes": 51089,
+      "sha256": "a9e8446228ce5ac4f18cf09134b9d41923f0dbf91f06d39378435e8bb1076294"
     },
     {
       "path": "upwords/game.json",
@@ -3352,13 +3367,28 @@
     },
     {
       "path": "upwords/index.html",
-      "bytes": 8221,
-      "sha256": "79686d9c11b3a1ed4fdf9bcdfdf15252f364fc4918a3761fad878cf31017cf1c"
+      "bytes": 9186,
+      "sha256": "03ccc7fcc899aceab1e6e2dcb02cc313e78825f405f500ba945fd0a38a2a271b"
     },
     {
       "path": "upwords/LICENSE.dictionary.txt",
       "bytes": 1331,
       "sha256": "be34ec9ac84800bd84f9ddbfececcf62e227e8a99af63ddd39fee81429dbf9a3"
+    },
+    {
+      "path": "upwords/missions.css",
+      "bytes": 4006,
+      "sha256": "d4804ff42db458289c6af5f9351f5e0374c5cb4ed751f634ff71fe08b677d2c3"
+    },
+    {
+      "path": "upwords/missions.js",
+      "bytes": 23172,
+      "sha256": "109b9957ec8fa2db3c7da5b1c6b65dc2e6b41321d0d26de494e568b8574040e3"
+    },
+    {
+      "path": "upwords/opponent.js",
+      "bytes": 63291,
+      "sha256": "acf745a1d6506c094d211fc0f53d972fe52cf34486234605bdf060eeede8e938"
     },
     {
       "path": "upwords/README.md",
@@ -3367,13 +3397,18 @@
     },
     {
       "path": "upwords/style.css",
-      "bytes": 21039,
-      "sha256": "f47c003baf9a33e52c16450f7ce6780cbd0208f9160f7a220274450835272dec"
+      "bytes": 24282,
+      "sha256": "10d0bce9f9a09b0cefe11c905e4327d966cfde7cb5f49036e5effc39ef4976f2"
     },
     {
       "path": "upwords/tile-drag.js",
       "bytes": 4663,
       "sha256": "f13c909d7c71cf72738989b201649b4e999b3424179cc4ca205b54f9e2d34beb"
+    },
+    {
+      "path": "upwords/tutor.js",
+      "bytes": 15958,
+      "sha256": "f3ec36de218749380bd30f9299f7b7278c7963357c87c790ea7d5133c5825263"
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { lookupButton } from '../reference/card.mjs';
 import { createReferenceLibrary, isProtectiveQuery } from '../reference/library.mjs';
 import { appendResults, button, clearButton, collection, currentHash, currentQuery, el, listing, listen, navigation, quickQuiz, saveButton, section, setQuery } from '../dictionary/ui.mjs';
 import { definitionPanel, markedParagraph, selectedPhrase } from '../dictionary/definition.mjs';
@@ -191,8 +192,9 @@ async function render(route, snapshot) {
     case 'search': {
       if (isProtectiveQuery(route.query)) return section('Talk to a trusted grown-up', el('p', '', 'That’s a question to talk about with a parent or trusted grown-up.'));
       const hits = await library.searchArticles(route.query);
-      if (hits.length) return section('Search results', articleResults(hits, categories));
-      fragment.append(section('No answer found', el('p', '', 'The encyclopedia doesn’t have an answer for that yet. Try a shorter search or choose a topic.')), topicPanel(catalog.categories));
+      const online = lookupButton(route.query, 'topic');
+      if (hits.length) return section('Search results', online, articleResults(hits, categories));
+      fragment.append(section('No answer found', el('p', '', 'The encyclopedia doesn’t have an answer for that yet. Try a shorter search or choose a topic.'), online), topicPanel(catalog.categories));
       break;
     }
     case 'article': {
