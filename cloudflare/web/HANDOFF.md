@@ -1,3 +1,7 @@
+## Touch controls and beginner rules | December 18, 2026
+
+Release 2.15.0-word-coach.2-cf-8007090380933918 has 682 assets. It adds upwords/word-marks.js for live word feedback and updates local Easy and Casual rules. The publish guard expects the prior 8124c627-fc3b-4ccc-9033-b6759c0237f3 deployment. Verify the current Worker version and live manifest before a later deployment. Keep both origins in the multiplayer allowlist, the Cloudflare TV client on this branch and coach secrets in the Worker.
+
 ## Arcade coach | December 18, 2026
 
 The new site build contains 681 validated assets. The Worker now routes /api/arcade/coach to coach.mjs. Credentials belong only in the toshreds-arcade Worker secret ONEPLUS_API_KEY, using a dedicated Local AI key from the private OnePlus API guide. Renew it on expiration. Missing keys return 503. Device approval uses the existing library device-status route. Only the two Arcade origins can call the five fixed tasks. Responses use private per-isolate caching and throttling. Browser play and reference lookup are independent of the phone. Local Wrangler asset checks, aliases, save transfer and 17 endpoint tests passed. Verify the deployed version, an approved device request, and Nearby hardware before declaring live AI or Nearby acceptance.

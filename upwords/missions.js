@@ -1,4 +1,5 @@
 // These are isolated puzzles. The live board, move log, rack and room are never read or changed.
+import {wordMarks} from './word-marks.js';
 import {createGame, previewMove} from './engine.js';
 import {isWord} from './dictionary.js';
 
@@ -363,6 +364,8 @@ export function open({history = {}, onClose, themeWords, onPractice} = {}) {
     const goal = long ? (type === 'double' ? 'Stack one tile. A shared letter scores twice.' : 'Make a word. Try for ' + (type === 'twenty' ? '20' : '10') + ' points.') : prompt;
     panel.append(element('p','wm-goal',goal));
     if (path && !finish) panel.append(element('div','wm-route',route.join(' → ')));
+    // A correctly spelled word may still fall short of a puzzle objective.
+    const marks = wordMarks(draft.length ? previewMove(game,draft) : null);
     const board = element('div','wm-board');
     const width = 1 + Math.max(...cells.map(c => c.col));
     board.style.setProperty('--wm-width',width);
@@ -375,6 +378,8 @@ export function open({history = {}, onClose, themeWords, onPractice} = {}) {
       b.dataset.square = b.dataset.focus = row + '-' + col;
       b.setAttribute('aria-label',(tile || 'Blank') + ', row ' + (row+1) + ', column ' + (col+1));
       b.disabled = !playable || !!finish;
+      const mark = marks.get(row * 10 + col);
+      if (mark) b.classList.add(mark);
       if (placed) b.classList.add('wm-placed');
       if (!tile) b.classList.add('wm-gap');
       board.append(b);
@@ -441,6 +446,9 @@ export function open({history = {}, onClose, themeWords, onPractice} = {}) {
     if (e.button || drag || !e.isPrimary || !e.target.matches('.wm-rack button:enabled')) return;
     drag = {id:e.pointerId,x:e.clientX,y:e.clientY,index:Number(e.target.dataset.rack),tile:e.target.textContent};
   };
+  function dragTarget(e) {
+    return document.elementFromPoint(e.clientX,e.clientY)?.closest('.wm-board button:enabled');
+  }
   dialog.onpointermove = e => {
     if (!drag || e.pointerId !== drag.id) return;
     if (!drag.ghost) {
@@ -449,15 +457,15 @@ export function open({history = {}, onClose, themeWords, onPractice} = {}) {
       drag.ghost = element('span','tile-drag-ghost',drag.tile);
       dialog.append(drag.ghost);
     }
-    const y = e.clientY - (e.pointerType === 'touch' ? 38 : 0);
-    drag.ghost.style.transform = 'translate(' + (e.clientX-24) + 'px,' + (y-24) + 'px)';
+    drag.ghost.style.transform = `translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%)`;
     drag.target?.classList.remove('drag-over');
-    drag.target = document.elementFromPoint(e.clientX,y)?.closest('.wm-board button:enabled');
+    drag.target = dragTarget(e);
     drag.target?.classList.add('drag-over');
   };
   dialog.onpointerup = e => {
     if (!drag || e.pointerId !== drag.id) return;
-    const {index,target,ghost} = drag;
+    const {index,ghost} = drag;
+    const target = ghost && dragTarget(e);
     resetDrag();
     if (!ghost) return;
     suppress = true;
@@ -465,7 +473,10 @@ export function open({history = {}, onClose, themeWords, onPractice} = {}) {
     if (target) place(...target.dataset.square.split('-').map(Number),index);
   };
   dialog.addEventListener('click',e => { if (suppress && e.detail) e.stopPropagation(); },true);
-  dialog.onpointercancel = dialog.onlostpointercapture = resetDrag;
+  dialog.onpointercancel = e => { if (e.pointerId === drag?.id) resetDrag(); };
+  // Moving implicit touch capture from the rack button to the dialog fires a
+  // bubbling lostpointercapture on that button. The dialog still owns the drag.
+  dialog.onlostpointercapture = e => { if (e.target === dialog && e.pointerId === drag?.id) resetDrag(); };
   dialog.onclose = () => {resetDrag(); dialog.remove(); onClose?.();};
   menu();
   dialog.showModal();

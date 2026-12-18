@@ -27,14 +27,9 @@ export function installTileDrag({ surface, sourceFor, contextIsCurrent, targetFo
   function validate() {
     if (gesture && !contextIsCurrent(gesture.source)) cancel();
   }
-  // Painting, highlighting and release all use this same visible tile center.
-  // Touch keeps the tile above the finger so its destination remains visible.
-  function tileCenter(event) {
-    return { x: event.clientX, y: event.clientY - (event.pointerType === 'touch' ? 38 : 0) };
-  }
+  // Paint, highlight and release at the pointer itself for touch, mouse and pen.
   function locate(event) {
-    const point = tileCenter(event);
-    const element = doc.elementFromPoint(point.x, point.y);
+    const element = doc.elementFromPoint(event.clientX, event.clientY);
     return element && surface.contains(element) ? targetFor(element) : null;
   }
   function move(event) {
@@ -55,8 +50,7 @@ export function installTileDrag({ surface, sourceFor, contextIsCurrent, targetFo
       surface.setPointerCapture?.(event.pointerId);
     }
     event.preventDefault();
-    const point = tileCenter(event);
-    gesture.ghost.style.transform = `translate(${point.x - 24}px,${point.y - 24}px)`;
+    gesture.ghost.style.transform = `translate(${event.clientX}px,${event.clientY}px) translate(-50%,-50%)`;
     clearTarget();
     const target = locate(event);
     if (target) {

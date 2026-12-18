@@ -456,16 +456,79 @@ test('dragging cannot move committed tiles, cover an identical letter or exceed 
   assert.deepEqual(c.state(), before);
 });
 
-test('touch highlighting and release use the visible tile rather than the finger cell', async t => {
+test('touch highlighting and release hit the exact square under the finger', async t => {
   const c = client(t, backend(t)), saved = localSnapshot(); saved.placements = [];
   c.saving.adapter.restore(clone(saved)); await c.click('showRack');
   const above = boardCell(c, 4, 4), underFinger = boardCell(c, 5, 4), points = [];
   c.w.document.elementFromPoint = (x, y) => { points.push({ x, y }); return y < 30 ? above : underFinger; };
   pointer(c, rackTile(c, 0), 'pointerdown', 50, 100);
   pointer(c, c.w.document, 'pointermove', 50, 50);
-  assert.equal(above.classList.contains('drag-over'), true);
-  assert.equal(underFinger.classList.contains('drag-over'), false);
+  assert.equal(above.classList.contains('drag-over'), false);
+  assert.equal(underFinger.classList.contains('drag-over'), true);
   pointer(c, c.w.document, 'pointerup', 50, 50); await tick();
-  assert.deepEqual(c.debug().placements, [{ row: 4, col: 4, rackIndex: 0 }]);
-  assert.ok(points.every(point => point.x === 50 && point.y < 30), 'Both hover and release hit-test above the finger');
+  assert.deepEqual(c.debug().placements, [{ row: 5, col: 4, rackIndex: 0 }]);
+  assert.deepEqual(points, [{ x: 50, y: 50 }, { x: 50, y: 50 }], 'Both hover and release use the touch coordinates');
+});
+
+test('live word glow follows edits and disappears when the draft is cleared', async t => {
+  const c = client(t,backend(t)), saved = localSnapshot('cpu');
+  c.saving.adapter.restore(clone(saved));
+  const count = cls => c.$('board').querySelectorAll(cls).length;
+  assert.equal(count('.word-good'),3);
+  assert.equal(c.$('play').disabled,false);
+  saved.placements[1].rackIndex = 5; // CNT
+  c.saving.adapter.restore(clone(saved));
+  assert.equal(count('.word-good'),0);
+  assert.equal(count('.word-bad'),3);
+  assert.equal(c.$('play').disabled,true);
+  await c.click('clear');
+  assert.equal(count('.word-bad,.word-good'),0);
+});
+
+test('human can cover a word only at levels 1 and 2, and resume after playing', async t => {
+  const c = client(t,backend(t)), saved = localSnapshot('cpu');
+  const game = createGame({seed:47,starter:1});
+  const pool = [...game.bag, ...game.players.flatMap(p=>p.rack)];
+  for (const [seat,word] of ['DOG','CAT'].entries()) {
+    game.players[seat].rack = [...word].map(letter=>pool.splice(pool.indexOf(letter),1)[0]);
+  }
+  for (const player of game.players) player.rack.push(...pool.splice(-4));
+  game.bag = pool;
+  saved.game = applyAction(game,{type:'play',placements:saved.placements},1);
+  for (const difficulty of ['normal','advanced','hard','easy','casual']) {
+    c.saving.adapter.restore({...clone(saved),difficulty});
+    const allowed = ['easy','casual'].includes(difficulty);
+    assert.equal(c.$('play').disabled,!allowed);
+    assert.equal(c.$('board').querySelectorAll(allowed ? '.word-good' : '.word-bad').length,3);
+  }
+  await c.click('play');
+  const played = c.capture();
+  assert.equal(played.game.lastMove.words[0].word,'DOG');
+  assert.equal(played.game.turn,1);
+  c.saving.adapter.restore(played);
+  assert.deepEqual(c.state(),played.game);
+});
+
+test('beginner Swap supports selecting, deselecting, canceling and exchanging the whole rack', async t => {
+  const c=client(t,backend(t)), saved=localSnapshot('cpu');
+  const choices = () => [...c.$('modalBody').querySelectorAll('[data-exchange-index]')];
+  const pressed = () => choices().filter(b=>b.getAttribute('aria-pressed')==='true').length;
+  for (const difficulty of ['normal','advanced','hard','easy','casual']) {
+    c.saving.adapter.restore({...clone(saved),difficulty});
+    await c.click('exchange');
+    choices()[0].click(); choices()[1].click();
+    assert.equal(pressed(),['easy','casual'].includes(difficulty)?2:1);
+    await c.confirm(/Cancel/);
+    assert.deepEqual(c.capture().placements,saved.placements);
+  }
+  await c.click('exchange');
+  const all=c.$('modalBody').querySelector('.arcade-btn');
+  all.click(); assert.equal(pressed(),7);
+  choices()[2].click(); assert.equal(pressed(),6);
+  all.click(); all.click(); assert.equal(pressed(),0);
+  assert.equal(c.$('confirmExchange').disabled,true);
+  all.click(); await c.click('confirmExchange');
+  assert.deepEqual(c.state().players[0].rack,saved.game.bag.slice(-7).reverse());
+  assert.equal(c.state().moveNumber,1);
+  assert.equal(c.capture().placements.length,0);
 });
