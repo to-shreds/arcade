@@ -20,8 +20,11 @@ remain under Help, and Zoom is a small header button. Check a word and Recent tu
 The board has 10 rows and 10 columns. Each player holds seven tiles from the
 100-tile bag. Qu is one tile. The opening uses at least two tiles and covers one
 of the four center squares. Later plays connect to the existing board. Stacks
-can reach five tiles; identical letters cannot cover each other. A move must
-leave at least one original visible tile in every old word it changes.
+can reach five tiles; identical letters cannot cover each other. The human player against Easy or Casual can cover every tile of an existing
+word in one turn. On other levels, for the computer, and in two-player games,
+each changed word must keep at least one original letter uncovered. Green
+highlights the full word as you place tiles. Red shows an invalid word or
+placement and takes priority on a shared square.
 
 Each flat word scores two points per tile, plus two for a Qu tile. A word with
 any stacked tile instead scores the total height of all its stacks. Each
@@ -30,8 +33,9 @@ points. A single S cannot merely make an existing word plural, unless it also
 creates a perpendicular word. ESDB inflection metadata distinguishes this
 from nonplural extensions such as HI becoming HIS.
 
-Swap 1 exchanges one tile and ends the turn; the replacement is drawn before
-the old tile returns to the bag. Pass keeps the rack. Two consecutive passes
+Swap ends the turn. On Easy and Casual the human may select one through
+seven rack tiles, limited by the remaining bag. Elsewhere the limit is one.
+All replacements are drawn before returning any discarded tiles. Pass keeps the rack. Two consecutive passes
 end the game. Emptying a rack when the bag is empty also ends the game. Final
 scores deduct five points per unused tile, once.
 
@@ -126,8 +130,6 @@ notifications use the same frame. At a fixed viewport, placing, moving,
 clearing or rejecting a draft must not change the board's x/y or dimensions.
 Long feedback can scroll within that frame rather than move the board.
 
-The floating tile is centered above a touch pointer. Its painted center is
-also the hover/release hit-test point, so the visible letter, highlighted
-square and committed draft destination agree. Mouse/pen use the pointer center.
-Never revert target selection to the hidden finger position while leaving
-the letter visually offset.
+The floating tile, highlight, and release all use the pointer’s actual screen
+coordinates. On both the main board and challenges, the square under the
+finger receives the tile. Mouse and pen follow the same rule.

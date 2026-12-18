@@ -349,3 +349,76 @@ test('UN is legal both as an opening and a perpendicular cross word', () => {
   assert.ok(result.valid, result.error);
   assert.ok(result.words.some(word => word.word === 'UN'));
 });
+
+test('human full cover on Easy and Casual scores normally, replays and stays local', () => {
+  const board = playAt(createGame({seed:47,starter:1}), [...'CAT'], 4, 3);
+  const game = withRack(board, [...'DOGS']);
+  for (const tokens of [[...'DOG'],[...'DOGS']]) {
+    const action = {type:'play',placements:placements(tokens,4,3)};
+    for (const level of ['easy','casual']) {
+      const preview = previewMove(game, action.placements, 0, level);
+      assert.equal(preview.valid, true, preview.error);
+      const next = applyAction(game, action, 0, level);
+      assert.equal(next.lastMove.words[0].word,tokens.join(''));
+      assert.equal(next.lastMove.score,tokens.length===3?6:7);
+      assert.deepEqual(validateGame(next,level),next);
+      assert.throws(()=>validateGame(next),/word rules/);
+      assert.throws(()=>validatePublicGame(publicGame(next,0),0),/word rules/);
+      assert.equal(validateGame(applyAction(next,{type:'pass'}),level).turn,0);
+    }
+    for (const level of ['normal','advanced','hard',null,undefined,'unknown']) {
+      assert.throws(()=>applyAction(game,action,0,level),/original letter/);
+    }
+    const cpu=withRack(cat(),tokens);
+    assert.throws(()=>applyAction(cpu,action,1,'easy'),/original letter/);
+    assert.throws(()=>applyAction(game,{...action,cpuLevel:'easy'},0),/valid action/);
+  }
+  const bad=withRack(board,[...'XYZ']);
+  assert.equal(previewMove(bad,placements([...'XYZ'],4,3),0,'easy').valid,false);
+  assert.match(previewMove(withRack(board,['C']),placements(['C'],4,3),0,'casual').error,/same letter/);
+});
+
+test('whole words glow, shared squares favor the error, and a disconnected move is red',async()=>{
+  const {wordMarks}=await import('./word-marks.js');
+  const spots=[{row:5,col:5,rackIndex:0},{row:5,col:7,rackIndex:1}];
+  const mixed=previewMove(withRack(moodAndDear(),['J','T']),spots);
+  assert.equal(mixed.valid,false);
+  assert.equal(mixed.score,0);
+  const marks=wordMarks(mixed);
+  assert.deepEqual([45,55,56,57].map(k=>marks.get(k)),['word-bad','word-bad','word-good','word-good']);
+  const valid=wordMarks(previewMove(withRack(moodAndDear(),['N','T']),spots));
+  assert.equal(valid.size,4);
+  assert.ok([...valid.values()].every(v=>v==='word-good'));
+  const disjoint=wordMarks(previewMove(withRack(cat(),[...'DOG']),placements([...'DOG'],0,0)));
+  assert.deepEqual([...disjoint.values()],Array(3).fill('word-bad'));
+  assert.equal(wordMarks(null).size,0);
+});
+
+test('beginner exchanges draw a whole batch before returning tiles and use one turn', () => {
+  const game = createGame({seed: 81, starter: 0});
+  const initial = structuredClone(game);
+  for (const level of ['easy', 'casual']) {
+    for (let count = 1; count <= 7; count++) {
+      const rackIndices = [6,1,2,0,5,4,3].slice(0, count);
+      const next = applyAction(game, {type:'exchange',rackIndices}, 0, level);
+      const rack = [...game.players[0].rack];
+      rackIndices.forEach((i,n) => { rack[i] = game.bag.at(-1-n); });
+      assert.deepEqual(next.players[0].rack,rack);
+      assert.equal(next.bag.length,game.bag.length);
+      assert.equal(next.turn,1);
+      assert.equal(next.moveNumber,1);
+      assert.deepEqual(validateGame(next,level),next);
+    }
+  }
+  for (const rackIndices of [[], [1,1], [-1,0], [2,7], [0,,1], null, '01']) {
+    assert.throws(() => applyAction(game,{type:'exchange',rackIndices},0,'easy'));
+  }
+  const exchange = {type:'exchange',rackIndices:[0,1]};
+  for (const level of [null,'normal','advanced','hard','unknown']) {
+    assert.throws(() => applyAction(game,exchange,0,level));
+  }
+  assert.throws(() => applyAction(createGame({seed:81,starter:1}),exchange,1,'easy'));
+  assert.throws(() => applyAction({...game,bag:['A']},exchange,0,'easy'),/too few/);
+  assert.throws(() => applyAction(game,{...exchange,rackIndex:1},0,'easy'));
+  assert.deepEqual(game,initial);
+});

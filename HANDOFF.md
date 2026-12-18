@@ -1,3 +1,9 @@
+## Word game touch controls and beginner rules | December 18, 2026
+
+Release 2.15.0-word-coach.2. Regular and challenge drags use the pointer position for both highlight and drop. Draft words glow green or red, including existing letters and crossings. Red takes priority. For the human against Easy or Casual, Swap allows multiple tiles up to the remaining bag and a play can cover an entire existing word. Keep all other placement checks. Pass the level only from a local computer match. The CPU, shared devices, rooms and challenges retain standard rules.
+
+The local engine, client, room, reference and coach suites passed. Browser checks cover touch, mouse, challenges, saved play, room privacy and a seven-tile exchange in the offline build. Verify real tablet touch and Nearby pairing on family devices. Preserve both allowed site origins on the multiplayer Worker. OnePlus activation remains separate as described below.
+
 ## Word coach and shared references | December 18, 2026
 
 The existing word activity adds six solo challenges, five computer personalities, progressive hints, optional secret-theme points, tap-to-define, and local postgame comparisons. Computer suggestions are filtered separately from human play. Keep engine.js, the multiplayer protocol, the word list ID and existing saves compatible. Hints, private reviews and theme points stay in local computer games. The separate offline HTML build supports computer and pass-and-play.

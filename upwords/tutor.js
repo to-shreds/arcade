@@ -79,13 +79,13 @@ function position(game) {
   return {schema:1,dictionaryId:game.dictionaryId,turn:0,players:[{rack:game.players[0].rack.slice()},{}],
     board:game.board,moveNumber:game.moveNumber};
 }
-function opportunity(before,actual,action){
+function opportunity(before,actual,action,level){
   if(action?.type!=='play')return null;
-  const alternative=previewMove(before,action.placements,0);
+  const alternative=previewMove(before,action.placements,0,level);
   if(!alternative.valid||alternative.score<=actual.score)return null;
   return {before,actual,action,alternative,gain:alternative.score-actual.score};
 }
-export function createTutor({node,modal,close,changed}){
+export function createTutor({node,cpuLevel,modal,close,changed}){
   let state=resetSettings(), reviews=[], current=null, epoch=0, remark='', hintStep=0;
   const profile=read(key)||{};
   const history=Object.fromEntries(['learned','missed','rare','used'].map(k=>[k,cleanWords(profile[k])]));
@@ -126,7 +126,7 @@ export function createTutor({node,modal,close,changed}){
       try{
         if(!Number.isInteger(before.moveNumber)||!Array.isArray(actual.words)||!actual.words.every(w=>safeWord(w.word))||
            !Number.isInteger(actual.score)||!Array.isArray(actual.placements)||!actual.placements.every(p=>typeof p.tile==='string'))continue;
-        const entry=opportunity(before,actual,action);
+        const entry=opportunity(before,actual,action,cpuLevel());
         if(entry)reviews.push(entry);
       }catch{}
     }
@@ -142,18 +142,18 @@ export function createTutor({node,modal,close,changed}){
   // Search at most once per local turn. A hint and the after-game review reuse the result.
   function search(game){
     if(current?.game===game)return current.promise;
-    const before=position(game);
+    const before=position(game), options={coach:true,cpuLevel:cpuLevel()};
     let cancel=()=>{};
     const promise=new Promise(resolve=>{
       let worker,timer,done=false;
       const finish=action=>{if(done)return;done=true;clearTimeout(timer);worker?.terminate();resolve(action)};
       cancel=()=>finish(null);
       try{
-        if(typeof Worker!=='function'){finish(chooseCpuAction(before,'hard',{coach:true}));return}
+        if(typeof Worker!=='function'){finish(chooseCpuAction(before,'hard',options));return}
         worker=new Worker(new URL('./cpu-worker.js',import.meta.url),{type:'module'});
         timer=setTimeout(cancel,12000);
         worker.onmessage=e=>finish(e.data?.action);worker.onerror=cancel;
-        worker.postMessage({id:1,game:before,difficulty:'hard',options:{coach:true}});
+        worker.postMessage({id:1,game:before,difficulty:'hard',options});
       }catch{cancel()}
     });
     current={game,promise,cancel};return promise;
@@ -163,9 +163,10 @@ export function createTutor({node,modal,close,changed}){
     const m=after.lastMove, run=epoch;
     if(m.seat===0){
       for(const {word} of m.words)remember('used',word);
+      const level=cpuLevel();
       search(game).then(action=>{
         if(run!==epoch)return;
-        const entry=opportunity(position(game),m,action);
+        const entry=opportunity(position(game),m,action,level);
         if(!entry)return;
         remember('missed',line(entry.alternative).word);
         reviews.push(entry);reviews.sort((a,b)=>b.gain-a.gain);reviews.length=Math.min(4,reviews.length);
@@ -235,7 +236,7 @@ export function createTutor({node,modal,close,changed}){
     modal('Hint',[body],[],'hint');
     const action=await search(game);
     if(!body.isConnected||!$('modal').open||game!==currentGame)return;
-    const move=action?.type==='play'&&previewMove(game,action.placements,0);
+    const move=action?.type==='play'&&previewMove(game,action.placements,0,cpuLevel());
     if(!move?.valid){body.textContent='I couldn’t find a play. Try swapping a tile or passing.';return}
     const main=line(move), first=main.cells[0], word=main.word, stacked=move.placements.find(p=>p.height>1);
     const hints=[stacked?'Try covering a letter with a different one.':'Try a word that runs '+(main.direction==='vertical'?'down':'across')+' the board.',

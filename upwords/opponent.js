@@ -80,7 +80,7 @@ export function chooseCpuAction(game, difficulty = 'normal', options = {}) {
     if (!placed.length || candidates >= candidateLimit) return;
     const key = placed.map(tile => `${tile.row},${tile.col},${rack[tile.rackIndex]}`).sort().join(';');
     if (seen.has(key)) return; seen.add(key);
-    const preview = previewMove(game, placed, game.turn); if (!preview.valid) return;
+    const preview = previewMove(game, placed, game.turn, options?.coach ? options.cpuLevel : null); if (!preview.valid) return;
     candidates++;
     const unfamiliar = preview.words.filter(w => !familiar(w.word) && !theme.has(w.word)).length;
     if (theme.size && beginner && unfamiliar) return;

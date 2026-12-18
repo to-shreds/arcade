@@ -1,6 +1,7 @@
+import { wordMarks } from './word-marks.js';
 import { createTutor } from './tutor.js';
 import { chooseCpuAction } from './opponent.js';
-import { createGame, previewMove, applyAction, validateGame, validatePublicGame, cpuDifficulty } from './engine.js';
+import { createGame, previewMove, applyAction, validateGame, validatePublicGame, cpuDifficulty, beginnerTurn } from './engine.js';
 import { installTileDrag } from './tile-drag.js';
 import { isWord, DICTIONARY_ID, DICTIONARY_INFO } from './dictionary.js';
 
@@ -21,10 +22,12 @@ let tabCell = { row: 4, col: 4 };
 let cpuWorker = null, cpuTimer = null, cpuThinking = false, cpuEpoch = 0, modalKind = '', renderedBoardKey = '';
 const preferences = { sound: read('arcade.upwords.sound.v1') !== false };
 let soundContext = null, tileDrag = null;
-const tutor = createTutor({node, modal, close: closeModal, changed() {
+const tutor = createTutor({node, cpuLevel, modal, close: closeModal, changed() {
   if (!session && playMode === 'cpu') { save?.touch(); if (!busy && !suspended) render(); }
 }});
 
+// A room can coexist with a saved local match. Ignore the local setting in that room.
+function cpuLevel() { return !session && playMode === 'cpu' ? difficulty : null; }
 function currentGame() { return session ? room?.state?.game || null : localGame; }
 function ownSeat() { return session ? room?.members.find(member => member.playerId === session.playerId)?.seat ?? -1 : localGame?.turn ?? 0; }
 function rackSeat() { return session ? ownSeat() : playMode === 'cpu' ? 0 : localGame?.turn ?? 0; }
@@ -71,7 +74,7 @@ function capture() {
 function restore(data) {
   if (!data || data.schema !== 1 || !['cpu', 'hotseat'].includes(data.mode)) throw new Error('Invalid saved game.');
   if (session) throw new Error('Leave the multiplayer room before loading a local game.');
-  const restored = validateGame(data.game);
+  const restored = validateGame(data.game, data.mode === 'cpu' ? cpuDifficulty(data.difficulty) : null);
   cancelCpu(); localGame = restored; playMode = data.mode; difficulty = cpuDifficulty(data.difficulty);
   $('difficulty').value = difficulty; tutor.reset(data.tutor);
   placements = cleanDraft(data.placements, localGame); rackOrder = Array.isArray(data.rackOrder) ? data.rackOrder.slice(0, 7) : []; selected = Number.isInteger(data.selected) ? data.selected : null;
@@ -127,7 +130,7 @@ async function localAction(intent, cpu = false) {
   busy = true; message('');
   try {
     const before = localGame;
-    localGame = applyAction(localGame, intent, localGame.turn); clearDraft();
+    localGame = applyAction(localGame, intent, localGame.turn, cpuLevel()); clearDraft();
     if (playMode === 'cpu') tutor.record(before, localGame);
     handoffPending = playMode === 'hotseat' && !localGame.finished;
     // Persist the resolved turn before revealing the next rack or running the computer.
@@ -321,14 +324,15 @@ function selectTile(index) {
   if (pending >= 0) placements.splice(pending, 1);
   selected = selected === index && pending < 0 ? null : index; message(''); save?.touch(); render();
 }
-function renderBoard(game) {
+function renderBoard(game, preview) {
   const board = game?.board || Array.from({ length: 10 }, () => Array.from({ length: 10 }, () => []));
   const visiblePlacements = handoffPending ? [] : placements;
   const rack = visibleRack(), active = canAct();
-  const key = JSON.stringify([board, visiblePlacements, rack, active, game?.lastMove]);
+  const key = JSON.stringify([board, visiblePlacements, rack, active, game?.lastMove, preview?.valid]);
   if (key === renderedBoardKey) return;
   renderedBoardKey = key;
   const focused = document.activeElement?.dataset.row !== undefined ? { row: document.activeElement.dataset.row, col: document.activeElement.dataset.col } : null;
+  const marks = wordMarks(preview);
   const cells = [];
   for (let row = 0; row < 10; row++) for (let col = 0; col < 10; col++) {
     const stack = board[row][col], pending = visiblePlacements.find(item => item.row === row && item.col === col), tile = pending ? rack[pending.rackIndex] : stack.at(-1), height = stack.length + (pending ? 1 : 0);
@@ -336,6 +340,8 @@ function renderBoard(game) {
     if (pending) cell.dataset.rackIndex = pending.rackIndex;
     cell.classList.toggle('center', [4, 5].includes(row) && [4, 5].includes(col)); cell.classList.toggle('occupied', !!tile); cell.classList.toggle('placed', !!pending);
     cell.classList.toggle('last-play', !pending && !!game?.lastMove?.placements?.some(item => item.row === row && item.col === col));
+    const mark = marks.get(row * 10 + col);
+    if (mark) cell.classList.add(mark);
     cell.disabled = !active;
     cell.tabIndex = active && tabCell.row === row && tabCell.col === col ? 0 : -1;
     cell.onfocus = () => {
@@ -344,6 +350,7 @@ function renderBoard(game) {
       tabCell = { row, col }; cell.tabIndex = 0;
     };
     cell.setAttribute('aria-label', `${String.fromCharCode(65 + col)}${row + 1}, ${tile ? `${tile === 'QU' ? 'Qu' : tile}, height ${height}${pending ? ', unplayed tile' : ''}` : 'empty'}${[4, 5].includes(row) && [4, 5].includes(col) ? ', center square' : ''}`);
+    if (mark) cell.setAttribute('aria-description', mark === 'word-bad' ? 'Invalid word or placement' : 'Valid word');
     if (tile) { cell.append(node('span', tile === 'QU' ? 'Qu' : tile, `tile-letter${tile === 'QU' ? ' qu' : ''}`)); cell.append(node('span', String(height), 'height')); }
     cell.onclick = () => {
       if (active && !pending && stack.length && selected === null) tutor.inspect(board,row,col);
@@ -378,14 +385,18 @@ function renderRack(game) {
   $('rackTitle').textContent = hidden ? 'Tiles hidden' : game ? `${game.players[rackSeat()]?.name || 'Your'} tiles` : 'Your tiles';
 
 }
-function renderPreview(game) {
+function renderPreview(game, preview) {
   const visiblePlacements = handoffPending ? [] : placements;
-  const preview = game && visiblePlacements.length ? previewMove(game, visiblePlacements, game.turn) : null;
   $('draftFeedback').hidden = !visiblePlacements.length;
   $('movePreview').classList.toggle('invalid', !!preview && !preview.valid);
   $('previewScore').replaceChildren(document.createTextNode(String(preview?.valid ? preview.score : 0) + ' '), node('small', 'pts'));
   const words = preview?.words || [];
-  if (words.length) $('previewWords').replaceChildren(...words.map(word => { const line = node('div', '', `word-score${isWord(word.word) ? '' : ' invalid'}`); line.append(node('strong', word.word), node('span', isWord(word.word) ? `${word.score} pts` : 'Not listed')); return line; }));
+  if (words.length) $('previewWords').replaceChildren(...words.map(word => {
+    const listed = isWord(word.word);
+    const line = node('div', '', 'word-score' + (listed ? '' : ' invalid'));
+    line.append(node('strong', word.word), node('span', !listed ? 'Not listed' : preview.valid ? `${word.score} pts` : ''));
+    return line;
+  }));
   else $('previewWords').textContent = visiblePlacements.length ? `${visiblePlacements.length} tile${visiblePlacements.length === 1 ? '' : 's'} placed.` : '';
   $('previewNote').textContent = preview ? preview.valid ? preview.bonus ? `Includes a ${preview.bonus}-point seven-tile bonus.` : '' : preview.error : '';
   $('play').disabled = !canAct() || !preview?.valid;
@@ -407,7 +418,8 @@ function render() {
     $('bagCount').textContent = bagCount(game); $('turnNumber').textContent = `Turn ${game.moveNumber + 1}`;
     $('turnText').textContent = game.finished ? game.winner === null ? 'A tie! Well played.' : `${game.players[game.winner].name} wins!` : busy ? 'Saving your turn…' : !session && playMode === 'cpu' && game.turn === 1 ? `${game.players[1].name} is thinking…` : session && !ownTurn() ? `${game.players[game.turn].name}'s turn` : `${game.players[game.turn].name}, build your word.`;
   }
-  renderBoard(game); renderRack(game); renderPreview(game);
+  const preview = game && !handoffPending && placements.length ? previewMove(game, placements, game.turn, cpuLevel()) : null;
+  renderBoard(game, preview); renderRack(game); renderPreview(game, preview);
   $('handoff').hidden = !handoffPending || !$('setup').hidden || !!session || game?.finished;
   if (handoffPending && game) $('handoffTitle').textContent = `Pass to ${game.players[game.turn].name}`;
   const finished = game?.finished || session && room?.status === 'finished';
@@ -423,7 +435,7 @@ function render() {
   }
   tutor.controls(game, !!game && !session && playMode === 'cpu' && $('setup').hidden, canAct(), !!placements.length);
   const history = game?.history || [];
-  $('history').replaceChildren(...(history.length ? [...history].reverse().map(item => node('li', `${game.players[item.seat]?.name || 'Player'}: ${item.type === 'play' ? `${item.words.map(word => word.word).join(' + ')} · ${item.score} points` : item.type === 'exchange' ? 'swapped one tile' : 'passed'}`)) : [node('li', 'Your first word starts the story.')]));
+  $('history').replaceChildren(...(history.length ? [...history].reverse().map(item => node('li', `${game.players[item.seat]?.name || 'Player'}: ${item.type === 'play' ? `${item.words.map(word => word.word).join(' + ')} · ${item.score} points` : item.type === 'exchange' ? 'swapped tiles' : 'passed'}`)) : [node('li', 'Your first word starts the story.')]));
   updateButtons();
 }
 function updateButtons() {
@@ -441,7 +453,7 @@ function updateButtons() {
 }
 async function play() {
   if (!canAct()) return;
-  const preview = previewMove(currentGame(), placements, currentGame().turn);
+  const preview = previewMove(currentGame(), placements, currentGame().turn, cpuLevel());
   if (!preview.valid) { message(preview.error); return; }
   const move = clone(placements);
   if (session) await action('play', { placements: move }); else await localAction({ type: 'play', placements: move });
@@ -455,15 +467,59 @@ function shuffle() {
 }
 function exchange() {
   if (!canAct() || !bagCount()) return;
-  let chosen = selected;
+  const rack = visibleRack();
+  const limit = beginnerTurn(rackSeat(), cpuLevel()) ? Math.min(bagCount(), rack.length) : 1;
+  const multi = limit > 1;
+  const chosen = new Set(selected === null ? [] : [selected]);
   const tiles = node('div', '', 'exchange-tiles');
-  const buttons = visibleRack().map((tile, index) => {
-    const button = node('button', tile === 'QU' ? 'Qu' : tile, 'rack-tile'); button.type = 'button'; button.dataset.exchangeIndex = index; button.classList.toggle('selected', index === chosen); button.setAttribute('aria-label', `Swap tile ${index + 1}: ${tile}`);
-    button.onclick = () => { chosen = index; buttons.forEach((entry, i) => entry.classList.toggle('selected', i === chosen)); $('confirmExchange').disabled = false; }; return button;
+  const all = node('button', 'Select all', 'arcade-btn compact');
+  all.type = 'button';
+  all.onclick = () => {
+    if (chosen.size === rack.length) chosen.clear();
+    else rackOrder.forEach(index => chosen.add(index));
+    refresh();
+  };
+  const buttons = rackOrder.map((index, position) => {
+    const tile = rack[index];
+    const button = node('button', tile === 'QU' ? 'Qu' : tile, 'rack-tile');
+    button.type = 'button';
+    button.dataset.exchangeIndex = index;
+    button.setAttribute('aria-label', `Swap tile ${position + 1}: ${tile}`);
+    button.onclick = () => {
+      if (!multi) chosen.clear();
+      if (chosen.has(index)) chosen.delete(index);
+      else if (chosen.size < limit) chosen.add(index);
+      refresh();
+    };
+    return button;
   });
+  function refresh() {
+    buttons.forEach((button, i) => {
+      const marked = chosen.has(rackOrder[i]);
+      button.classList.toggle('selected', marked);
+      button.setAttribute('aria-pressed', String(marked));
+      button.disabled = multi && !marked && chosen.size >= limit;
+    });
+    all.textContent = chosen.size === rack.length ? 'Clear selection' : 'Select all';
+    $('confirmExchange').disabled = !chosen.size;
+    $('confirmExchange').textContent = multi && chosen.size ? `Swap ${chosen.size} tile${chosen.size === 1 ? '' : 's'}` : 'Swap and end turn';
+  }
   tiles.append(...buttons);
-  modal('Swap one tile', [node('p', 'Choose one tile to exchange. Swapping uses your turn. Any unplayed tiles return to your rack.'), tiles], [{ label: 'Cancel', run: closeModal }, { label: 'Swap and end turn', style: 'gold', id: 'confirmExchange', run: async () => { if (chosen === null) return; closeModal(); if (session) await action('exchange', { rackIndex: chosen }); else await localAction({ type: 'exchange', rackIndex: chosen }); } }], 'exchange');
-  $('confirmExchange').disabled = chosen === null;
+  const prompt = multi ? `Choose up to ${limit} tiles.` : 'Choose one tile.';
+  const contents = [node('p', prompt + ' Swapping uses your turn.' + (placements.length ? ' Unplayed tiles return to your rack.' : '')), tiles];
+  if (multi && limit === rack.length) contents.push(all);
+  modal(multi ? 'Swap tiles' : 'Swap one tile', contents, [
+    { label: 'Cancel', run: closeModal },
+    { label: 'Swap and end turn', style: 'gold', id: 'confirmExchange', run: async () => {
+      if (!chosen.size || !canAct()) return;
+      closeModal();
+      const rackIndices = rackOrder.filter(i => chosen.has(i));
+      const rackIndex = rackIndices[0];
+      if (session) await action('exchange', {rackIndex});
+      else await localAction(rackIndices.length === 1 ? {type:'exchange', rackIndex} : {type:'exchange', rackIndices});
+    } }
+  ], 'exchange');
+  refresh();
 }
 function pass() {
   if (!session && playMode === 'cpu' && localGame?.turn === 1) { message(''); scheduleCpu(); return; }
@@ -483,10 +539,11 @@ function rules() {
     'Secret theme is optional. Look for clues in the computer’s words or the bonus clue after its turn. Tap Guess when you know the theme. You get one guess, worth 12 points after the first clue, then two fewer each time down to 2.',
     'Build words across or down on the 10 × 10 board. Start with at least two tiles across any of the four center squares. Later moves must connect to the board.',
     'Drag a rack tile to a square, or tap the tile and square. Drag an unplayed tile to move it or return it to the rack. You may stack on a different letter, up to five tiles high. Place at most one tile on a square per turn and keep all new tiles in a single row or column.',
-    'Every word you create or change must be in Arcade English, including crossing words. You must leave at least one letter of every existing word uncovered.',
+    'Every word you create or change must be in Arcade English, including crossing words. On Easy and Casual you can replace every letter in a word. The computer, players on higher levels, and players in two-player games must leave at least one original letter uncovered.',
+    'As you place tiles, green shows a valid word. Red shows a word or placement to fix. At a crossing, red takes priority.',
     'A flat word scores 2 points per tile. If any letter is stacked, count every tile in every stack in that word. Each word scores separately. A Qu tile adds 2 extra points in a flat word; playing all seven tiles adds 20 points.',
     'You cannot simply add S to pluralize an existing word, unless the S also makes a crossing word. You can otherwise extend or change words with valid plays.',
-    'Swap 1 exchanges one tile and uses your turn. Pass keeps your tiles. The game ends when both players pass consecutively, or a player empties their rack with an empty bag. Each unused rack tile costs 5 points.',
+    'Swap uses your turn. On Easy and Casual, you can swap as many tiles as the bag has left, up to your whole rack. Otherwise, swap one. Pass keeps your tiles. The game ends when both players pass consecutively, or a player empties their rack with an empty bag. Each unused rack tile costs 5 points.',
     'Your local game and unplayed move save automatically. Two players sharing one device pass it behind a privacy screen. Internet and Nearby rooms keep the other player’s rack private. Home keeps your room seat; Leave ends your room.'
   ]) list.append(node('li', text));
   const dictionary = node('p', `${DICTIONARY_INFO.name} has ${DICTIONARY_INFO.wordCount.toLocaleString()} words from the English Speller Database, using American English. It includes listed plurals and other inflections. The list includes reviewed two-letter game words, including UN. Abbreviations, names, fragments, spaces and punctuation are filtered out. This is Arcade’s fixed word list, not an official tournament lexicon.`);

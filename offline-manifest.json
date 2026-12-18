@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-word-coach.1",
-  "generatedAt": "2026-12-18T07:59:41.913Z",
-  "fileCount": 681,
-  "totalBytes": 37758258,
+  "version": "2.15.0-word-coach.2",
+  "generatedAt": "2026-12-18T14:08:43.715Z",
+  "fileCount": 682,
+  "totalBytes": 37764073,
   "files": [
     {
       "path": "adventure/game.json",
@@ -3347,13 +3347,13 @@
     },
     {
       "path": "upwords/engine.js",
-      "bytes": 31790,
-      "sha256": "59d315983e632ee618a8ad8f74a98f3597882153116a469156bd70678701decf"
+      "bytes": 32896,
+      "sha256": "8865a15daebe189eaedae1ce7eb3738327048df1152d8cb1f35ad01bf68ec3e0"
     },
     {
       "path": "upwords/game.js",
-      "bytes": 51089,
-      "sha256": "a9e8446228ce5ac4f18cf09134b9d41923f0dbf91f06d39378435e8bb1076294"
+      "bytes": 53474,
+      "sha256": "dd743e9df42a9d0ab6ecc3e47246eac31ab9fd23c1549cdef70484604b1e30ae"
     },
     {
       "path": "upwords/game.json",
@@ -3382,33 +3382,38 @@
     },
     {
       "path": "upwords/missions.js",
-      "bytes": 23172,
-      "sha256": "109b9957ec8fa2db3c7da5b1c6b65dc2e6b41321d0d26de494e568b8574040e3"
+      "bytes": 23777,
+      "sha256": "d5150cb54c1be40ff6acf07d985cec1ed8dd281ec7a38cc61f3748d82b0a20fe"
     },
     {
       "path": "upwords/opponent.js",
-      "bytes": 63291,
-      "sha256": "acf745a1d6506c094d211fc0f53d972fe52cf34486234605bdf060eeede8e938"
+      "bytes": 63333,
+      "sha256": "caf35dda10dff8bba7a3e7e57a48d658e9d8ac0993ba438c32e1523c46d82bee"
     },
     {
       "path": "upwords/README.md",
-      "bytes": 8091,
-      "sha256": "e64520edbc6714ea7e32450335c1b2b095c7d45bf6e32fce9949a13af760af5e"
+      "bytes": 8346,
+      "sha256": "f71de27d6cd8f051a1c6c5c7d133a500822fa78867b104c84a17c9d4d97c31db"
     },
     {
       "path": "upwords/style.css",
-      "bytes": 24282,
-      "sha256": "10d0bce9f9a09b0cefe11c905e4327d966cfde7cb5f49036e5effc39ef4976f2"
+      "bytes": 25006,
+      "sha256": "2c2e77b5c6d5d5a08c6e1e5565349e170964168b72e7ccdbbbf541438ddebf93"
     },
     {
       "path": "upwords/tile-drag.js",
-      "bytes": 4663,
-      "sha256": "f13c909d7c71cf72738989b201649b4e999b3424179cc4ca205b54f9e2d34beb"
+      "bytes": 4419,
+      "sha256": "e9675d3d71388098ddfd10ac3b6d78844f7c14af67563831d30dd5f0147d8c58"
     },
     {
       "path": "upwords/tutor.js",
-      "bytes": 15958,
-      "sha256": "f3ec36de218749380bd30f9299f7b7278c7963357c87c790ea7d5133c5825263"
+      "bytes": 16061,
+      "sha256": "93957e2cf8c7856dfa5062e23948bdf0dc5ce3a54c96d0cae95c8c4b06dd0e50"
+    },
+    {
+      "path": "upwords/word-marks.js",
+      "bytes": 839,
+      "sha256": "8e10a444777f293583c5e10040235a4e17e9af57cf1a751053d82c793cc2806f"
     }
   ]
 }

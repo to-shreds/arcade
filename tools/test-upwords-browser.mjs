@@ -165,27 +165,22 @@ async function dragTile(page, from, to, input = 'mouse', cancel = false) {
   const touch = (type, point) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: point ? [{ ...point, id: 1, radiusX: 6, radiusY: 6 }] : [] });
   if (cdp) await touch('touchStart', start);
   else { await page.mouse.move(start.x, start.y); await page.mouse.down(); }
-  // Lift first, then observe the painted tile's offset. Drive its visible center
-  // to the desired destination, independently of the implementation's constants.
+  // Move the finger directly to the target. Any visual or hit-test offset should fail.
   const lift = { x: start.x, y: start.y - 10 };
   if (cdp) await touch('touchMove', lift); else await page.mouse.move(lift.x, lift.y);
   assert.equal(await page.locator('.tile-drag-ghost').count(), 1, 'A real pointer gesture lifts one tile');
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-  const ghost = await page.locator('.tile-drag-ghost').boundingBox();
-  const endPointer = { x: end.x + lift.x - ghost.x - ghost.width / 2, y: end.y + lift.y - ghost.y - ghost.height / 2 };
   for (let step = 1; step <= 10; step++) {
-    const point = { x: lift.x + (endPointer.x - lift.x) * step / 10, y: lift.y + (endPointer.y - lift.y) * step / 10 };
+    const point = { x: lift.x + (end.x - lift.x) * step / 10, y: lift.y + (end.y - lift.y) * step / 10 };
     if (cdp) await touch('touchMove', point); else await page.mouse.move(point.x, point.y);
   }
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   const painted = await page.locator('.tile-drag-ghost').boundingBox();
-  assert.ok(Math.abs(painted.x + painted.width / 2 - end.x) < 1 && Math.abs(painted.y + painted.height / 2 - end.y) < 1, `The letter appears over the intended destination: ${JSON.stringify({ from, to, input, end, endPointer, painted })}`);
-  const targetIsBoard = to.startsWith('#board');
+  assert.ok(Math.abs(painted.x + painted.width / 2 - end.x) < 1 && Math.abs(painted.y + painted.height / 2 - end.y) < 1, `The letter appears over the intended destination: ${JSON.stringify({ from, to, input, end, painted })}`);
+  const targetIsBoard = to.startsWith('#board') || to.startsWith('.wm-board');
   if (targetIsBoard && !cancel) {
     assert.ok(await page.locator(to).evaluate(e => e.classList.contains('drag-over') || e.classList.contains('drop-blocked')), 'The highlight follows the visible letter');
     if (cdp) {
-      const fingerCell = await page.evaluate(point => document.elementFromPoint(point.x, point.y)?.closest('#board .cell')?.getAttribute('aria-label'), endPointer);
-      assert.notEqual(fingerCell, await page.locator(to).getAttribute('aria-label'), 'The finger is below the visible destination, not hiding it');
+      assert.ok(await page.locator(to).evaluate((target, point) => target.contains(document.elementFromPoint(point.x, point.y)), end), 'The highlighted cell is directly under the finger');
     }
   }
   if (cdp) { await touch(cancel ? 'touchCancel' : 'touchEnd'); await cdp.detach(); }
@@ -363,6 +358,21 @@ try {
       await screenshot(page, 'hotseat-stacked');
       return { exactReload: true, draftRestored: true, privacyCurtain: true, stackedMove: stack.after.lastMove };
     } finally { await screenshot(page, 'last-hotseat').catch(() => {}); await context.close(); }
+  });
+
+  await run('touch dragging in a challenge targets the square under the finger', async () => {
+    const { page, context } = await pageFor({ width: 390, height: 640 });
+    try {
+      await page.locator('#missions').click();
+      await page.locator('.wm-choice').first().click();
+      const tile = '.wm-rack [data-rack="0"]';
+      const square = await page.locator('.wm-board button:enabled').first().getAttribute('data-square');
+      const target = `.wm-board [data-square="${square}"]`;
+      const letter = await page.locator(tile).innerText();
+      await dragTile(page, tile, target, 'touch');
+      assert.equal(await page.locator(target).innerText(), letter);
+      assert.equal(await page.locator(tile).isDisabled(), true);
+    } finally { await context.close(); }
   });
 
   for (const input of ['mouse', 'touch']) await run(`${input} dragging, cancellation, rearrangement, reload and actual stacking`, async () => {

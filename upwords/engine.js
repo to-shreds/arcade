@@ -97,9 +97,16 @@ function checkPreviewContext(game, seat) {
   requireValue(Array.isArray(game.players) && Array.isArray(game.players[seat]?.rack) && game.players[seat].rack.length <= RACK_SIZE && game.players[seat].rack.every(tile => TOKENS.has(tile)), 'Your rack is unavailable. Reconnect to the room.');
 }
 
+export function beginnerTurn(seat, cpuLevel) {
+  return seat === 0 && (cpuLevel === 'easy' || cpuLevel === 'casual');
+}
+
 // This operates on either the full local state or a private, redacted room view.
 // It never requires the bag order, seed, or another player's rack.
-export function previewMove(game, placements, seat = game?.turn) {
+// Only the local client supplies a computer level. Never infer a rule exception
+// from an action, a player name, the game payload, or a public room view.
+export function previewMove(game, placements, seat = game?.turn, cpuLevel = null) {
+  const words = [];
   try {
     checkPreviewContext(game, seat);
     requireValue(Array.isArray(placements) && placements.length >= 1 && placements.length <= RACK_SIZE, 'Place between one and seven tiles.');
@@ -118,9 +125,18 @@ export function previewMove(game, placements, seat = game?.turn) {
       resolved.push({ row, col, tile, height: cell.length + 1 });
     }
     const sameRow = resolved.every(tile => tile.row === resolved[0].row), sameCol = resolved.every(tile => tile.col === resolved[0].col);
-    requireValue(sameRow || sameCol, 'Play all tiles in one row or one column.');
     const board = game.board.map(row => row.map(cell => cell.slice()));
     for (const tile of resolved) board[tile.row][tile.col].push(tile.tile);
+    // Retain the cells of *every* word for the draft, including illegal
+    // crossings. A rejected move still awards no points and cannot be applied.
+    const seen = new Set();
+    for (const { row, col } of resolved) for (const direction of DIRECTIONS) {
+      const line = lineAt(board, row, col, direction);
+      if (!line) continue;
+      const id = `${direction.name}:${keyOf(line.cells[0].row, line.cells[0].col)}`;
+      if (!seen.has(id)) { seen.add(id); words.push(line); }
+    }
+    requireValue(sameRow || sameCol, 'Play all tiles in one row or one column.');
     if (resolved.length > 1) {
       const rowMin = Math.min(...resolved.map(tile => tile.row)), rowMax = Math.max(...resolved.map(tile => tile.row));
       const colMin = Math.min(...resolved.map(tile => tile.col)), colMax = Math.max(...resolved.map(tile => tile.col));
@@ -133,14 +149,9 @@ export function previewMove(game, placements, seat = game?.turn) {
       requireValue(resolved.some(({ row, col }) => (row === 4 || row === 5) && (col === 4 || col === 5)), 'The first word must cross a center star.');
     } else {
       requireValue(resolved.some(({ row, col }) => occupied(game.board, row, col) || DIRECTIONS.some(({ dr, dc }) => occupied(game.board, row + dr, col + dc) || occupied(game.board, row - dr, col - dc))), 'Connect your word to the tiles already on the board.');
-      for (const line of allLines(game.board)) requireValue(!line.cells.every(({ row, col }) => usedCells.has(keyOf(row, col))), 'Leave at least one original letter visible in every word you change.');
-    }
-    const words = [], seen = new Set();
-    for (const { row, col } of resolved) for (const direction of DIRECTIONS) {
-      const line = lineAt(board, row, col, direction);
-      if (!line) continue;
-      const id = `${direction.name}:${keyOf(line.cells[0].row, line.cells[0].col)}`;
-      if (!seen.has(id)) { seen.add(id); words.push(line); }
+      if (!beginnerTurn(seat, cpuLevel)) {
+        for (const line of allLines(game.board)) requireValue(!line.cells.every(({ row, col }) => usedCells.has(keyOf(row, col))), 'Leave at least one original letter visible in every word you change.');
+      }
     }
     requireValue(words.length > 0, 'Make a word of at least two tiles.');
     const unknown = words.filter(({ word }) => !isWord(word)).map(({ word }) => word);
@@ -157,7 +168,7 @@ export function previewMove(game, placements, seat = game?.turn) {
     const bonus = resolved.length === RACK_SIZE ? 20 : 0;
     return { valid: true, error: '', words, score: words.reduce((sum, word) => sum + word.score, 0) + bonus, bonus, placements: resolved };
   } catch (error) {
-    return { valid: false, error: error.message || 'That move is not allowed.', words: [], score: 0, bonus: 0, placements: [] };
+    return { valid: false, error: error.message || 'That move is not allowed.', words, score: 0, bonus: 0, placements: [] };
   }
 }
 
@@ -167,17 +178,23 @@ function finish(game, reason) {
   const scores = game.players.map(player => player.score);
   game.winner = scores[0] === scores[1] ? null : Number(scores[1] > scores[0]);
 }
-export function applyAction(game, action, seat = game?.turn) {
+export function applyAction(game, action, seat = game?.turn, cpuLevel = null) {
   checkPreviewContext(game, seat);
   requireValue(plainObject(action), 'Choose a valid action.');
-  const fields = { play: ['type', 'placements'], pass: ['type'], exchange: ['type', 'rackIndex'] }[action.type];
+  const multiSwap = action.type === 'exchange' && beginnerTurn(seat, cpuLevel) && Object.hasOwn(action, 'rackIndices');
+  const fields = { play: ['type', 'placements'], pass: ['type'], exchange: ['type', multiSwap ? 'rackIndices' : 'rackIndex'] }[action.type];
   requireValue(fields && Object.keys(action).every(key => fields.includes(key)), 'Choose a valid action.');
   requireValue(Array.isArray(game.bag) && game.bag.every(tile => TOKENS.has(tile)), 'The saved tile bag is invalid.');
   let preview = null;
-  if (action.type === 'play') { preview = previewMove(game, action.placements, seat); requireValue(preview.valid, preview.error); }
+  if (action.type === 'play') { preview = previewMove(game, action.placements, seat, cpuLevel); requireValue(preview.valid, preview.error); }
+  let swap;
   if (action.type === 'exchange') {
     requireValue(game.bag.length > 0, 'There are no tiles left to exchange.');
-    requireValue(Number.isInteger(action.rackIndex) && action.rackIndex >= 0 && action.rackIndex < game.players[seat].rack.length, 'Choose one tile to exchange.');
+    swap = multiSwap ? action.rackIndices : [action.rackIndex];
+    const size = game.players[seat].rack.length;
+    requireValue(Array.isArray(swap) && swap.length > 0 && swap.length <= size && new Set(swap).size === swap.length &&
+      [...swap].every(i => validInt(i, 0, size - 1)), multiSwap ? 'Choose different tiles to exchange.' : 'Choose one tile to exchange.');
+    requireValue(swap.length <= game.bag.length, 'There are too few tiles left for that swap.');
   }
   const after = { ...clone(game), dictionaryId: DICTIONARY_ID }, player = after.players[seat];
   const record = { type: action.type, seat, placements: preview?.placements || [], words: preview?.words || [], score: preview?.score || 0, bonus: preview?.bonus || 0, moveNumber: game.moveNumber + 1 };
@@ -188,11 +205,14 @@ export function applyAction(game, action, seat = game?.turn) {
     player.score += preview.score;
     refill(after, seat); after.passes = 0;
   } else if (action.type === 'exchange') {
-    const returned = player.rack[action.rackIndex];
-    player.rack[action.rackIndex] = after.bag.pop();
-    // Draw before returning the old tile, so it cannot be immediately redrawn.
-    const index = Math.floor(random(after) * (after.bag.length + 1));
-    after.bag.splice(index, 0, returned); after.passes = 0;
+    // Draw the entire batch first. No discarded tile can be drawn again this turn.
+    const returned = swap.map(i => player.rack[i]);
+    for (const i of swap) player.rack[i] = after.bag.pop();
+    for (const tile of returned) {
+      const index = Math.floor(random(after) * (after.bag.length + 1));
+      after.bag.splice(index, 0, tile);
+    }
+    after.passes = 0;
   } else after.passes++;
   after.moveNumber++; after.turn = 1 - seat; after.lastMove = record;
   after.history = [...after.history, record].slice(-HISTORY_LIMIT);
@@ -218,7 +238,7 @@ function checkRecord(record, game) {
   if (record.type === 'play') requireValue(record.placements.length > 0 && record.words.length > 0 && record.bonus === (record.placements.length === RACK_SIZE ? 20 : 0), 'Invalid saved play.');
   else requireValue(record.placements.length === 0 && record.words.length === 0 && record.score === 0 && record.bonus === 0, 'Invalid saved non-play action.');
 }
-function checkCommon(game, publicSeat, isPublic) {
+function checkCommon(game, publicSeat, isPublic, cpuLevel = null) {
   requireValue(plainObject(game) && game.schema === 1 && compatibleDictionary(game.dictionaryId), 'This save uses a different word list or game format.');
   requireValue(seatOK(game.starter) && seatOK(game.turn) && validInt(game.moveNumber, 0, 1000000) && game.turn === (game.starter + game.moveNumber) % 2, 'Invalid saved turn.');
   requireValue(validInt(game.passes, 0, 2) && typeof game.finished === 'boolean' && (game.winner === null || seatOK(game.winner)), 'Invalid saved result.');
@@ -295,7 +315,7 @@ function checkCommon(game, publicSeat, isPublic) {
       }
       const previous = { schema: 1, dictionaryId: game.dictionaryId, board: previousBoard, turn: record.seat, finished: false, players: [{ rack: [] }, { rack: [] }] };
       previous.players[record.seat].rack = record.placements.map(tile => tile.tile);
-      const replay = previewMove(previous, record.placements.map(({ row, col }, rackIndex) => ({ row, col, rackIndex })), record.seat);
+      const replay = previewMove(previous, record.placements.map(({ row, col }, rackIndex) => ({ row, col, rackIndex })), record.seat, cpuLevel);
       const wordSignature = word => `${word.direction}:${word.word}:${word.score}:${word.cells.map(({ row, col }) => keyOf(row, col)).join(',')}`;
       requireValue(replay.valid && replay.score === record.score && replay.bonus === record.bonus && JSON.stringify(replay.words.map(wordSignature).sort()) === JSON.stringify(record.words.map(wordSignature).sort()), 'The last saved play does not match the word rules.');
     }
@@ -308,10 +328,10 @@ function checkCommon(game, publicSeat, isPublic) {
   return counts;
 }
 
-export function validateGame(game) {
+export function validateGame(game, cpuLevel = null) {
   let size; try { size = JSON.stringify(game).length; } catch { throw new Error('Invalid saved game.'); }
   requireValue(size <= 48000, 'The saved game is too large.');
-  const counts = checkCommon(game, null, false);
+  const counts = checkCommon(game, null, false, cpuLevel);
   requireValue(validInt(game.seed, 1, 0xffffffff) && validInt(game.rng, 1, 0xffffffff), 'Invalid saved random state.');
   requireValue(Array.isArray(game.bag) && game.bag.every(tile => TOKENS.has(tile)), 'Invalid saved tile bag.');
   for (const tile of game.bag) counts[tile]++;
