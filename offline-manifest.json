@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-save-transfer.1",
-  "generatedAt": "2026-12-18T05:28:27.218Z",
+  "version": "2.15.0-save-transfer.2",
+  "generatedAt": "2026-12-18T05:38:39.344Z",
   "fileCount": 674,
-  "totalBytes": 37622493,
+  "totalBytes": 37622478,
   "files": [
     {
       "path": "adventure/game.json",
@@ -3247,8 +3247,8 @@
     },
     {
       "path": "tv/core.mjs",
-      "bytes": 18102,
-      "sha256": "e30fbaf49408e7eed5e252b7e9e8e4f6561bef9dd897a5cfb19a64b9c5070be4"
+      "bytes": 18087,
+      "sha256": "1563365941d314f8c3566896a160b41a07fe4b010b75a68e2a6faa41deee0e7a"
     },
     {
       "path": "tv/game.json",

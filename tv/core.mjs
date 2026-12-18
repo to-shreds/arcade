@@ -1,6 +1,6 @@
 // Small client for the existing browser-key TorBox control service.
 // Credentials and media URLs never enter Arcade saves or multiplayer state.
-export const API_ORIGIN = 'https://torbox-web-player-key.onrender.com';
+export const API_ORIGIN = 'https://tv-api.toshreds.com';
 export const SESSION_KEY = 'arcade-tv.session.v1';
 export const DEFAULT_QUALITY = '480p';
 export const QUALITY_OPTIONS = Object.freeze(['480p', '720p', '1080p', '2160p', 'auto']);

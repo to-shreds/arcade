@@ -1,3 +1,9 @@
+## Installed Arcade TV and the Cloudflare player | December 18, 2026
+
+The original Arcade site now uses tv-api.toshreds.com for TV requests. Keep this origin-specific client for installed Android and Fire TV versions that still open the GitHub Pages site. The Cloudflare Arcade frontend uses its own games-api hostname. Both routes reach the Cloudflare player. Neither needs Render. Worker 1b56e1c3-9f41-4e96-adf3-95d52ab9566d accepts only the original WebView site for control requests. No AI, cookie forwarding, or account storage on the TV bridge.
+
+The TV module and its hash changed in 2.15.0-save-transfer.2. The other 673 file entries are unmodified. All 33 TV tests, four Worker tests, the live session, origin preflight, bad-credential check, and blocked-origin and unrelated endpoint tests passed. Keep prior save transfer and the installed app. Refresh while online, and reconnect if the previous session expired. No physical TV or real playback test.
+
 ## Copy browser saves to Cloudflare | December 18, 2026
 
 The new [Arcade](https://arcade.toshreds.com/arcade/) and [Emulator City](https://arcade.toshreds.com/arcade/retro/) share one browser origin. Hosting source and tests belong on `migration/arcade-cloudflare`. This branch keeps the existing Pages build usable and adds the source half of the [save transfer](https://arcade.toshreds.com/transfer.html). Existing online service workers fetch the pairing page and its script directly. Only a separate copy fragment starts this flow. Normal device approval is unchanged.
@@ -1463,7 +1469,7 @@ not a second maintenance target. Preserve its 124-scene graph, eight endings,
 and narration cancellation. Recipe history remains separate from progress saves.
 
 `tv/` is a minimal preset-only TorBox client. It uses the existing
-`https://torbox-web-player-key.onrender.com` API, exact title identities, and
+`https://tv-api.toshreds.com` API, exact title identities, and
 browser media playback. Remembered API keys use a TV-specific encrypted
 IndexedDB vault; the backend has the key temporarily in process memory. Never
 put TV keys/session tokens/media URLs into generic Arcade saves, shared rooms,
