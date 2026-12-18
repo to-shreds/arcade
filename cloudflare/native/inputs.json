@@ -1,0 +1,48 @@
+{
+  "apks": {
+    ".build/arcade-native/bundled/prepare.py": "ddaafb813f3aaed6fcb78d50f4a93bc3cd579a99d78234dc52efcb354a9cfcd8",
+    ".build/arcade-native/engine/app/build.gradle": "b565572f5425b49125fa6e180f8fdef27e062858d2d9019fba458e855254677f",
+    ".build/arcade-native/engine/app/src/main/java/app/familyarcade/nativeengine/NativeActivity.kt": "b1f36dfff9b152aee0e93f280f53471de409605435071711e4d9a4bea876c4e8",
+    ".build/arcade-native/patch-wrappers.py": "906bde7e82f61157a5ad3ee0f7c7447fd9de1731faa5c5356912aaee6fe9c91a",
+    ".build/arcade-native/shared/NativeRomBridge.java": "b77d0d44ef532df7c139c33e40faba3fe92f4c00e6dfe8fa9740544e9d4eb507",
+    ".build/arcade-native/shared/RomShareProvider.java": "5c600a4ea254d777a339405fba50a7d4c76ba5d42cfe42a54be8a3d5aa5ad241",
+    ".build/arcade-native/tv-cursor/CursorMotion.java": "23008c89be005d6cc3d58fc576ff6a094240baaec8bee3174858bc5a593fc9b1",
+    ".build/arcade-native/tv-cursor/patch.py": "855ec50c85dea1922cfa97e9903b269e33f9a956cfe814c30af08420aa60b6ed",
+    ".build/arcade-native/tv-navigation/patch.py": "0dc2f498c658d0b6995869b36ec74e3c94063471fdd9a4074b74c24e75a36b6a",
+    ".build/arcade-native/tv-navigation/tv-nav.js": "f3e2b71575854ddae73c1a2a223006bf1115cf5c53beab4cd72fbec6471d5c49",
+    ".build/arcade-native/tv-performance/patch-tv.py": "975ec38f452fffc1a39e596b128f6745db573674f956b6e5878016f47c87e969",
+    ".build/arcade-tv/AndroidManifest.xml": "0a6c5f6c856e7c5cf3c1994332624235fd4539253f32aba56df24f83088d6d58",
+    ".build/arcade-tv/src/app/familyarcade/tv/MainActivity.java": "f14bf75912f81e36429494ca113779a800dceabe9b7871fa5275069b8cfc4ed9",
+    ".build/arcade-tv/src/app/familyarcade/tv/PadState.java": "8a40c4e21a971c77db3857abc0d9bdc1ca99e1e918edefeb175e4d2ca41fee08"
+  },
+  "tools": {
+    "apktool.jar": "66cf4524a4a45a7f56567d08b2c9b6ec237bcdd78cee69fd4a59c8a0243aeafa",
+    "ecj.jar": "05cc22a24e7982970f63a405fc6c820bc80b806f27f3c5a6236fc475f8f7152b",
+    "r8.jar": "badba8e0fd96dc9f41f53a0686f20fc08f1172a9816461fec13b6635b7c883fa",
+    "android.jar": "4566663c3876e022b4fa4ced8c8697c4ab1688267f090114fd92d027b32e619b",
+    "aapt2": "d1096e11aba9c974644369ee3c50d239acac3f3428ffa928e5b9c14dfb7a57de",
+    "aapt": "393c4c87f675f9555c50921fb53be1f3893cacd29f2270c4863e2e3f99583c39"
+  },
+  "previews": {
+    "Arcade-Android-2.6.1-native-preview.apk": "6afadaffdf23e2dc09ec1fe3b5764b1456e315606c2c65cf509c5cbd2a231841",
+    "Arcade-TV-1.2.3-native-preview.apk": "63dc60410305295aa4264633ca0860444b11ec02f9923803e94dc010b6b33994"
+  },
+  "release": {
+    "phone": {
+      "content": "9815203e8d46369bfa9e598cc90997342e9e20f83f8a56aa7124d44e60a897d4",
+      "classes.dex": "6edc7848b05b938adb35a43032c4ea0501ac5449ee535c769ea42897b95b8db7",
+      "classes2.dex": "104eb9d37da7693ac7f1334d9d00a0b2002ca2f0666706c47d6f5183984b0c71",
+      "classes3.dex": "f480d5ba10e8ad796c32d534b70ab8493efc027d19b656e8590349e668a85a97",
+      "AndroidManifest.xml": "7cbbd6b7348e97e554f3d535ee8a726c9756d657b8f93ee2644d5ba319264921",
+      "resources.arsc": "ca90b6da4f1e6560d3ed0aa607c66c8ec75634851ea4a28f57bf6aba0538e043"
+    },
+    "tv": {
+      "content": "6ec1a3e580d971de57eba078e6fb8ba55d6b2e9d8c8fe9fde4f9332242f0ff91",
+      "classes.dex": "db63f6b03804d24405b087fef9647bc8e2f18a6c0dd5f48d4f91c64703ccbfd5",
+      "classes2.dex": "be41ab5968deef7e920e34237d9884ffbf444d1f891b01d9d89d72b3317d9ce9",
+      "classes3.dex": "41252b24986fddb4c2aaa16337fb2d77fda68892f9bd240620b8889651c5fcf1",
+      "AndroidManifest.xml": "f11a44184903ce3c9368f429d5b59f0edcc82fd477eca4839dbba580575e812e",
+      "resources.arsc": "dedb7bf6ae37c449e90aab3d293a39fa31576f33d0151afc1705c3cf602d879c"
+    }
+  }
+}
