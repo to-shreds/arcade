@@ -1,0 +1,20 @@
+// Offline clients verify the exact bytes of /arcade/index.html and every game
+// entry. Disable HTML canonicalization and resolve only directory requests here.
+export default {
+  async fetch(request, env) {
+    if (!["GET", "HEAD"].includes(request.method)) return new Response(null, {status:405, headers:{Allow:"GET, HEAD"}});
+    const url = new URL(request.url);
+    const path = url.pathname;
+    const redirect = pathname => {
+      url.pathname = pathname;
+      return Response.redirect(url.href, 302);
+    };
+    if (path === "/" || path === "/arcade") return redirect("/arcade/");
+    if (path === "/retro" || path === "/retro/" || path === "/arcade/retro") return redirect("/arcade/retro/");
+    if (path.startsWith("/arcade/") && path.endsWith("/")) {
+      url.pathname += "index.html";
+      return env.ASSETS.fetch(new Request(url, request));
+    }
+    return new Response("Not found", {status:404});
+  }
+};

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy saved games | Arcade</title>
+<style>
+:root{color-scheme:dark;font:17px/1.5 system-ui,sans-serif;color:#edf4ff;background:#0c1224}
+main{max-width:30rem;margin:8vh auto;padding:1.4rem}
+h1{font-size:1.9rem;line-height:1.1;color:#ffda70}
+button,a{font:inherit;font-weight:650}
+button{padding:.7rem 1.25rem;border-radius:.65rem;background:#ffda70;color:#131a2a;border:none;cursor:pointer}
+button:disabled{opacity:.6;cursor:default}a{color:#95dcff}#result{color:#a0efcc}
+</style></head><body>
+<main><a href="/arcade/">← Arcade</a>
+<h1>Copy your saved games</h1>
+<p>Use the same browser and device you played on before. Close other game tabs, then open the original Arcade and confirm the copy.</p>
+<p>Your game saves, downloaded games, and supported collections stay in this browser. The original data stays in place. Existing saves on this site take priority.</p>
+<p>Sign in again to use your private library. Login credentials and multiplayer sessions stay on the original site.</p>
+<button id="copy" type="button" disabled>Open original Arcade</button>
+<p role="status" id="result"></p>
+</main><script type="module" src="./transfer.mjs"></script></body></html>
