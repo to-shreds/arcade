@@ -249,3 +249,30 @@ body:has(.reference-dialog[open]) { overflow: hidden; }
   padding-left: .8rem;
 }
 .word-card .word-explanation > strong { display: block; margin-bottom: .4rem; color: var(--reference-teal); }
+
+/* 2.16 restyle (Dictionary and Encyclopedia): the toshreds palette, Bitter, square corners and ruled panels on flat navy. */
+:root {
+  --reference-bg: var(--ts-night, #13203a);
+  --reference-panel: var(--ts-night, #13203a);
+  --reference-panel-hover: #1c2c4d;
+  --reference-line: var(--ts-rule, #2f4168);
+  --reference-text: var(--ts-ink, #eef1f7);
+  --reference-muted: var(--ts-muted, #a9b3c8);
+  --reference-teal: var(--ts-band, #a9d1ff);
+  --reference-gold: var(--ts-cursor, #ffd23f);
+  --reference-focus: var(--ts-cursor, #ffd23f);
+  --reference-radius: 0;
+}
+body.reference-app { background: var(--reference-bg); font-family: var(--ts-font, "Bitter", Georgia, serif); }
+.reference-header { background: var(--reference-bg); border-bottom: 2px solid var(--ts-ink, #eef1f7); }
+.reference-app :is(.reference-control, .reference-card, .word-completions, .reference-diagram, .article-copy details, input[type="search"]) { border-radius: 0; }
+.reference-control { background: transparent; border: 2px solid var(--ts-ink, #eef1f7); color: var(--ts-ink, #eef1f7); box-shadow: none; }
+.reference-control:hover { background: var(--ts-ink, #eef1f7); border-color: var(--ts-ink, #eef1f7); color: var(--ts-letter, #13203a); }
+.reference-control:disabled:hover { background: transparent; border-color: var(--ts-ink, #eef1f7); color: var(--ts-ink, #eef1f7); }
+.reference-control[aria-pressed="true"] { background: var(--ts-band, #a9d1ff); border-color: var(--ts-band, #a9d1ff); color: var(--ts-letter, #13203a); }
+.reference-primary, .reference-primary:hover { background: var(--ts-cursor, #ffd23f); border-color: var(--ts-cursor, #ffd23f); color: var(--ts-letter, #13203a); }
+.reference-panel { border: 0; border-top: 2px solid var(--ts-ink, #eef1f7); padding-left: 0; padding-right: 0; }
+.reference-app input[type="search"] { background: var(--ts-paper, #fff); color: var(--ts-letter, #13203a); border: 2px solid var(--ts-paper, #fff); }
+.reference-app input::placeholder { color: var(--ts-pencil, #43506b); }
+.reference-article h1 { color: var(--ts-ink, #eef1f7); }
+.reference-diagram { background: transparent; }
