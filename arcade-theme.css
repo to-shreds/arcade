@@ -92,4 +92,13 @@ html body .arcade-ai-setup{border-radius:0!important;border:2px solid var(--ts-i
 #arcadeTurnAlertOffer button{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important}
 #arcadeTurnAlertOffer button:first-child{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
 
+/* Landscape phones: a start or menu overlay that is taller than the screen
+   scrolls instead of cutting off its title and its last buttons. "safe"
+   centering keeps the top reachable. TV (540 px and taller) is unaffected. */
+@media (max-height:500px){
+  html body .overlay{overflow-y:auto!important;justify-content:safe center!important}
+  html body .overlay>*{flex-shrink:0!important}
+  html body .overlay>.panel{max-height:none!important;overflow:visible!important;margin-block:auto!important}
+}
+
 @media(prefers-reduced-motion:reduce){.arcade-save-toast{transition:none!important}}
