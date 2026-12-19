@@ -10,6 +10,14 @@ The shared base is in place:
 * `arcade-ui.css` keeps every class and variable name but uses the new colors, square corners and Bitter.
 * The offline manifest lists the theme and `fonts/`.
 
+The hub is restyled too (`index.html` inline styles and `arcade-shell.css`):
+* Games are white tiles on navy with a 3 px gap. The player count sits in the corner, the Saved flag is yellow, and hover and remote focus turn a tile yellow.
+* Filters sit in one ruled row, with the chosen one in sky blue. Search is a white field.
+* Nearby is a ruled strip with its emoji mascot hidden.
+* Settings, Nearby and pairing are white panels. Toasts and Chat banners stay navy with an ink border.
+* The saved badge text is now `Saved`.
+* Short landscape screens compact the header so two rows of tiles show at 844 by 390. Header gaps tighten at 360 px and below.
+
 Restyle each game's own CSS with the `--ts-*` tokens. Keep element ids, classes and test hooks. Do not change gameplay, sprites, icons, saves or TV navigation. The original Pages copy on main is not part of this work.
 
 ## Word game touch controls and beginner rules | December 18, 2026

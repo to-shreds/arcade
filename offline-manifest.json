@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-tiles-base.1",
-  "generatedAt": "2026-12-19T19:46:06.813Z",
+  "version": "2.16.0-tiles-hub.1",
+  "generatedAt": "2026-12-19T19:53:09.694Z",
   "fileCount": 685,
-  "totalBytes": 37810747,
+  "totalBytes": 37813092,
   "files": [
     {
       "path": "adventure/game.json",
@@ -57,8 +57,8 @@
     },
     {
       "path": "arcade-shell.css",
-      "bytes": 15687,
-      "sha256": "1fdfcc2d47c3a8e5a8f3d16235f5d4feaf1049fb6e99c1d24ca9704ccf136c2b"
+      "bytes": 16761,
+      "sha256": "86d9cde87150cc1d9b5bc970523be623bd5841d01ef38bf6b3849d1307823153"
     },
     {
       "path": "arcade-shell.js",
@@ -797,8 +797,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 17968,
-      "sha256": "0e70643aa3e22bb0ab864acbaae46dcc3182809a9610c642ef2742a367771c7f"
+      "bytes": 19239,
+      "sha256": "1f4a7b3607d249d993580a82819e7e8fa33fe1c5ae38b990e2c26e65bb09d4b9"
     },
     {
       "path": "insultinator/game.json",
