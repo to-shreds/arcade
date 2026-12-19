@@ -56,6 +56,17 @@ button:disabled{opacity:.38}
   .voice-panel{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
 }
 </style>
+<style id="music-maker-kid-ux">
+/* Kid UX: one player gets the whole screen by default; Two players brings
+   back the face-to-face split with the top half turned around. */
+.center-line{gap:10px}
+.layout-toggle{min-height:0!important;height:18px;padding:0 8px!important;border-radius:0!important;border:1px solid #071126!important;background:rgba(255,255,255,.55)!important;color:#071126!important;font-size:10px!important;line-height:1!important;font-weight:900}
+.music-maker.solo{grid-template-rows:0 26px minmax(0,1fr)!important}
+.music-maker.solo .player-two{display:none}
+.music-maker.solo .center-line{grid-row:2}
+.music-maker.solo .player-one{grid-row:3}
+.music-maker.solo .layout-toggle{height:22px;font-size:12px!important}
+</style>
 </head>
 <body>
 <main class="music-maker">
@@ -77,7 +88,7 @@ button:disabled{opacity:.38}
       </div>
     </div>
   </section>
-  <div class="center-line"><span>Music Maker</span></div>
+  <div class="center-line"><span>Music Maker</span><button type="button" class="layout-toggle" id="musicLayoutToggle" aria-pressed="false">👥 Two players</button></div>
   <section class="player player-one" data-player="1">
     <div class="player-inner">
       <header class="player-bar">
@@ -99,6 +110,22 @@ button:disabled{opacity:.38}
 </main>
 
 <script src="music-maker.js"></script>
+<script>
+(function(){
+  // Kid UX: remember whether this device plays alone or face to face.
+  const KEY='arcade.musicMaker.layout', root=document.querySelector('.music-maker'), toggle=document.getElementById('musicLayoutToggle');
+  if(!root||!toggle)return;
+  function apply(duo){
+    root.classList.toggle('solo',!duo);
+    toggle.textContent=duo?'👤 One player':'👥 Two players';
+    toggle.setAttribute('aria-pressed',duo?'true':'false');
+    window.dispatchEvent(new Event('resize'));
+  }
+  let duo=false;try{duo=localStorage.getItem(KEY)==='duo';}catch(_){}
+  apply(duo);
+  toggle.addEventListener('click',()=>{duo=root.classList.contains('solo');apply(duo);try{localStorage.setItem(KEY,duo?'duo':'solo');}catch(_){}});
+})();
+</script>
 <script src="../arcade-save.js"></script>
 <script>ArcadeSave.register(window.MusicMakerAutosave);</script>
 </body>
