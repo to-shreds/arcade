@@ -1594,6 +1594,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
 <style id="ttt-online-styles">
 #ttt-menu.overlay{overflow-y:auto!important;justify-content:flex-start}
+/* Kid UX: the title always clears the floating Menu button. */
+html body #ttt-menu.overlay{padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important}
 #g-tictactoe .ttt-online-card{
     width:min(520px,100%);box-sizing:border-box;padding:12px;border-radius:16px;
     border:1px solid rgba(0,229,255,.35);background:linear-gradient(135deg,rgba(0,229,255,.10),rgba(224,64,251,.08));
@@ -1774,8 +1776,13 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
                 <button class="btn-large-opt" onclick="TicTacToe.start('pvp')">2 Players (Pass & Play)</button>
 
-                <section class="ttt-online-card" aria-label="Multiplayer">
-                    <div class="ttt-online-title">MULTIPLAYER</div>
+
+                <button class="btn-large-opt" style="background:#245f8f" onclick="TicTacToe.loadGame()">Load Saved Game</button>
+                <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
+
+                <button type="button" class="arcade-online-button" id="ttt-online-toggle" data-online-toggle aria-controls="ttt-online-panel" aria-expanded="false">Online multiplayer</button>
+                <section class="ttt-online-card arcade-online-panel" id="ttt-online-panel" aria-label="Online multiplayer" hidden>
+                    <div class="ttt-online-title">ONLINE MULTIPLAYER</div>
                     <div class="ttt-online-status" id="ttt-transport-status" aria-live="polite">Internet</div>
                     <div class="ttt-online-row" id="ttt-online-actions">
                         <input class="ttt-online-input" id="ttt-online-name" maxlength="20" autocomplete="nickname" enterkeyhint="done" placeholder="Your username" aria-label="Your multiplayer username" />
@@ -1787,9 +1794,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                         <button type="button" class="ttt-btn ttt-online-action primary" onclick="TicTacToe.joinOnline()">Join</button>
                         <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.hideOnlineJoin()">Cancel</button>
                     </div>
-                    <button type="button" class="ttt-btn ttt-online-action" id="ttt-online-resume" onclick="TicTacToe.resumeOnline()" hidden>Resume Room</button>
+                    <button type="button" class="ttt-btn ttt-online-action" id="ttt-online-resume" data-online-active onclick="TicTacToe.resumeOnline()" hidden>Resume Room</button>
                     <div class="ttt-online-status" id="ttt-online-status" aria-live="polite">Create a room or join with a six-character code.</div>
-                    <div class="ttt-online-lobby" id="ttt-online-lobby" hidden>
+                    <div class="ttt-online-lobby" id="ttt-online-lobby" data-online-active hidden>
                         <div style="font-size:11px;font-weight:900;color:#aaa;letter-spacing:.7px">ROOM CODE</div>
                         <div class="ttt-room-code" id="ttt-online-room-code">------</div>
                         <div class="ttt-members" id="ttt-online-members"></div>
@@ -1800,9 +1807,6 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                         </div>
                     </div>
                 </section>
-
-                <button class="btn-large-opt" style="background:#245f8f" onclick="TicTacToe.loadGame()">Load Saved Game</button>
-                <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
             </div>
         </div>
 </div>

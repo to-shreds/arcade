@@ -18,6 +18,48 @@
     }catch(_){}
   })();
 
+  // Online multiplayer sits behind one button on a start screen. The button
+  // carries data-online-toggle and aria-controls naming a hidden panel with
+  // the room options. A saved or open room inside the panel, marked
+  // data-online-active, opens it by itself so a room is never hidden.
+  (function installOnlineDisclosure(){
+    function panelFor(button){
+      var id = button.getAttribute('aria-controls');
+      return id ? document.getElementById(id) : null;
+    }
+    function setOpen(button, open){
+      var panel = panelFor(button);
+      if(!panel) return;
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if(open){ try{ panel.scrollIntoView({block:'nearest'}); }catch(_){} }
+    }
+    document.addEventListener('click', function(event){
+      var button = event.target && event.target.closest ? event.target.closest('[data-online-toggle]') : null;
+      if(!button) return;
+      event.preventDefault();
+      setOpen(button, button.getAttribute('aria-expanded') !== 'true');
+    });
+    function watch(){
+      Array.prototype.forEach.call(document.querySelectorAll('[data-online-toggle]'), function(button){
+        var panel = panelFor(button);
+        if(!panel || panel.__arcadeOnlineWatched) return;
+        panel.__arcadeOnlineWatched = true;
+        function sync(){
+          var active = Array.prototype.some.call(panel.querySelectorAll('[data-online-active]'), function(el){
+            return !el.hidden && el.style.display !== 'none';
+          });
+          if(active && panel.hidden) panel.hidden = false;
+          button.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+        }
+        new MutationObserver(sync).observe(panel, {subtree:true, attributes:true, attributeFilter:['hidden', 'style']});
+        sync();
+      });
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch, {once:true});
+    else watch();
+  })();
+
   var DB_NAME = 'arcade-autosaves';
   var DB_VERSION = 1;
   var STORE_NAME = 'saves';
