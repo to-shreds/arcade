@@ -929,6 +929,45 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     #movesHint{display:none}
   }
 </style>
+<link rel="stylesheet" href="../arcade-theme.css">
+<link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+/* 2.16 restyle: a printed board on navy, paper start card. Board squares recolored; pieces unchanged. */
+html,html body{background:var(--ts-night)!important;background-image:none!important}
+html body .wrap{background:transparent!important}
+html body :is(.titlebar,.panel,.board-shell){border-radius:0!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
+html body .titlebar{border-bottom:2px solid var(--ts-ink)!important}
+html body .title{font-weight:850!important;color:var(--ts-ink)!important;text-transform:none!important;letter-spacing:0!important;text-shadow:none!important}
+html body .title span{display:none}
+html body .pill{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html body .pill *{color:var(--ts-ink)!important}
+html body .dot{border-radius:0!important}
+html body .ui-btn.primary{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html body .board{border-radius:0!important;background:var(--ts-ink)!important;padding:0!important;box-shadow:none!important}
+html body .sq.light{background:#f3f5fa!important}
+html body .sq.dark{background:#6f8fc4!important}
+html body .coord{color:var(--ts-letter)!important;font-family:var(--ts-font)!important;font-weight:650!important;opacity:.8;text-shadow:none!important}
+html body .phead{background:transparent!important;border-bottom:1px solid var(--ts-rule)!important}
+html body .panel{border-left:1px solid var(--ts-rule)!important}
+html body .tiny{color:var(--ts-muted)!important}
+html body .modal{background:rgba(19,32,58,.9)!important;backdrop-filter:none!important}
+html body .modalPanel{padding:26px!important}
+html body .modalTitle{color:var(--ts-letter)!important;font-weight:850!important;font-size:1.6rem!important;text-transform:none!important;letter-spacing:0!important}
+html body .startCard{border-radius:0!important;background:transparent!important;border:0!important;border-top:2px solid var(--ts-letter)!important;padding:12px 0!important;box-shadow:none!important}
+html body .startCard h2{color:var(--ts-letter)!important;font-weight:800!important}
+html body :is(.startCard p,.modalPanel .tiny){color:var(--ts-pencil)!important}
+html body .modalPanel .ui-btn.primary{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html body .modalPanel .seg{border:2px solid var(--ts-letter)!important}
+html body .seg button.sel{background:var(--ts-band)!important;color:var(--ts-letter)!important}
+html body .kpi{color:var(--ts-letter)!important;background:var(--ts-cursor)!important;padding:0 5px;border-radius:0!important}
+html body .modalPanel .arcade-ai-setup{border-color:var(--ts-letter)!important;color:var(--ts-letter)!important;opacity:1!important}
+html body :is(.toast,.chess-toast,.drag-hint){border-radius:0!important;background:var(--ts-night)!important;color:var(--ts-ink)!important;border:2px solid var(--ts-ink)!important;box-shadow:none!important}
+/* In Chess, .panel is the navy side bar, not a paper card */
+html body .wrap .panel{color:var(--ts-ink)!important;color-scheme:dark}
+html body .wrap .panel :is(button,.ui-btn){border-color:var(--ts-ink)!important;color:var(--ts-ink)!important;background:transparent!important}
+html body .wrap .panel :is(button,.ui-btn):focus-visible{outline-color:var(--ts-cursor)!important}
+html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!important}
+</style>
 </head>
 <body>
   <button id="menuBtn" class="back-btn" title="Return to the Arcade menu (drag me if I block something)">← MENU</button>

@@ -1712,6 +1712,38 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 <link rel="stylesheet" href="../arcade-theme.css">
 <link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+/* 2.16 restyle: navy table, ruled bars, paper dialogs. Board and pieces are drawn by the game and keep the player's chosen theme. */
+html body #g-checkers .ck-top{background:transparent!important;border-bottom:1px solid var(--ts-rule)!important;box-shadow:none!important}
+html body #g-checkers .ck-pill .ck-turn{font-family:var(--ts-font)!important;color:var(--ts-cursor)!important}
+html body #g-checkers .ck-board-wrap{background:transparent!important;border:3px solid var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important}
+html body #g-checkers .ck-sub{color:var(--ts-muted)!important;background:transparent!important}
+/* Start screen */
+html body #g-checkers .ck-row{background:transparent!important;border:0!important;border-top:2px solid var(--ts-ink)!important;border-radius:0!important;color:var(--ts-ink)!important}
+html body #g-checkers .ck-row .ck-desc{color:var(--ts-muted)!important;opacity:1!important}
+html body #g-checkers .ck-pillbtn{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html body #g-checkers .ck-pillbtn.active{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
+html body #g-checkers .ck-online-card{background:transparent!important;border:0!important;border-top:2px solid var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important}
+html body #g-checkers .ck-card-title{color:var(--ts-ink)!important;text-shadow:none!important}
+html body #g-checkers .ck-online-state{color:var(--ts-muted)!important}
+html body #g-checkers .ck-online-input{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important;border-radius:0!important}
+html body #g-checkers #ck-online-create{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+/* Dialogs: board colors and more settings */
+html body #g-checkers .ck-modal{background:rgba(19,32,58,.9)!important;backdrop-filter:none!important}
+html body #g-checkers .ck-panel{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:0!important;border-radius:0!important;box-shadow:none!important;color-scheme:light}
+html body #g-checkers .ck-panel .ck-title{color:var(--ts-letter)!important;text-shadow:none!important;font-weight:850!important;letter-spacing:0!important}
+html body #g-checkers .ck-panel .ck-head{border-bottom:2px solid var(--ts-letter)!important}
+html body #g-checkers .ck-panel .ck-row{border-top:1px solid var(--ts-line)!important;color:var(--ts-letter)!important}
+html body #g-checkers .ck-panel .ck-row .ck-desc{color:var(--ts-pencil)!important}
+html body #g-checkers .ck-panel :is(.ui-btn,.ck-pillbtn){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
+html body #g-checkers .ck-panel .ck-pillbtn.active{background:var(--ts-band)!important;border-color:var(--ts-letter)!important}
+html body #g-checkers .ck-looks-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body #g-checkers :is(.ck-themebtn,.ck-colorbtn){border-radius:0!important;border:2px solid var(--ts-line)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html body #g-checkers .ck-themebtn.active{border-color:var(--ts-letter)!important;background:var(--ts-band)!important}
+html body #g-checkers :is(.ck-chip,.ck-colorbtn .ck-swatch){border-radius:0!important}
+html body #g-checkers .ck-tname{color:var(--ts-letter)!important}
+html body #g-checkers .ck-top{padding-left:98px!important}
+</style>
 </head>
 <body>
 

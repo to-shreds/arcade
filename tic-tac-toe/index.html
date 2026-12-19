@@ -1637,6 +1637,41 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 <link rel="stylesheet" href="../arcade-theme.css">
 <link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+/* 2.16 restyle: the board is a printed grid of white squares on navy. Pieces unchanged. */
+html body #g-tictactoe .ttt-top{background:transparent!important;border-bottom:1px solid var(--ts-rule)!important}
+html body #g-tictactoe .ttt-pill{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:750!important}
+html body #g-tictactoe .ttt-score{font-family:var(--ts-font)!important;color:var(--ts-cursor)!important}
+html body #g-tictactoe .ttt-board{background:var(--ts-night)!important;border:3px solid var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important;gap:3px!important;padding:0!important;background-color:var(--ts-ink)!important}
+html body #g-tictactoe .ttt-cell{background:var(--ts-paper)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body #g-tictactoe .ttt-cell:hover{background:#eef4ff!important}
+html body #g-tictactoe .ttt-cell:focus-visible{outline:4px solid var(--ts-cursor)!important;outline-offset:-4px!important}
+html body #g-tictactoe :is(.ttt-x,.ttt-o){text-shadow:none!important}
+html body #g-tictactoe .ttt-x{color:var(--ts-alarm)!important}
+html body #g-tictactoe .ttt-o{color:#2f6fd6!important}
+html body #g-tictactoe .ttt-win{background:var(--ts-cursor)!important;box-shadow:none!important}
+html body #g-tictactoe .ttt-sub{color:var(--ts-muted)!important}
+html body #g-tictactoe .ttt-diff-btn[aria-pressed="true"]{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
+/* Start screen: ruled sections on navy */
+html body #ttt-menu div[style*="color:#aaa"]{color:var(--ts-muted)!important;letter-spacing:.02em!important}
+html body #g-tictactoe :is(.ttt-shape-panel,.ttt-online-card){background:transparent!important;border:0!important;border-top:2px solid var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+html body #g-tictactoe :is(.ttt-shape-label,.ttt-online-title){color:var(--ts-ink)!important;text-shadow:none!important}
+html body #g-tictactoe :is(.ttt-shape-note,.ttt-online-status){color:var(--ts-muted)!important}
+html body #g-tictactoe .ttt-piece-btn{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html body #g-tictactoe .ttt-piece-text{color:var(--ts-ink)!important;text-transform:none!important}
+html body #g-tictactoe .ttt-online-input{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important;border-radius:0!important}
+html body #g-tictactoe .ttt-online-action.primary{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html body #g-tictactoe .ttt-room-code{color:var(--ts-cursor)!important;font-family:var(--ts-font)!important;text-shadow:none!important}
+/* Piece picker: paper dialog */
+html body #g-tictactoe .ttt-picker-overlay{background:rgba(19,32,58,.9)!important;backdrop-filter:none!important}
+html body #g-tictactoe .ttt-picker-panel{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+html body #g-tictactoe .ttt-picker-title{color:var(--ts-letter)!important;font-weight:850!important;text-shadow:none!important}
+html body #g-tictactoe .ttt-picker-panel .ttt-btn{border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
+html body #g-tictactoe .ttt-picker-foot{color:var(--ts-pencil)!important}
+html body #g-tictactoe .ttt-shape-btn{color:var(--ts-letter)!important;border-radius:0!important;border:2px solid var(--ts-line)!important;background:var(--ts-paper)!important;box-shadow:none!important}
+html body #g-tictactoe .ttt-shape-btn:is(.selected,.active,[aria-pressed="true"]){border-color:var(--ts-letter)!important;background:var(--ts-band)!important}
+html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important}
+</style>
 </head>
 <body>
 
