@@ -1,3 +1,17 @@
+## Arcade restyle, shared base | December 19, 2026
+
+The owner asked for the hub, Emulator City and every game to match the crossword toshreds.com homepage in a deliberately non-generated style. Work happens on `restyle/arcade-tiles`, branched from `migration/arcade-cloudflare` b16c7f8. The plan, mockups and progress are in ProjectStatus `projects/arcade/STATUS.md`.
+
+The shared base is in place:
+* `arcade-theme.css` holds the Bitter font (`fonts/`, OFL-1.1) and the `--ts-*` color tokens.
+* It also styles the parts every game shares: the floating Menu button, the house picture on each way back to the Arcade, the Continue? save prompt and toast, the Internet / Multiplayer button, menu and panel, the AI setup button and the Windows turn alert.
+* The house picture is now drawn with a CSS mask instead of the emoji. Keep it, because it marks exits for children who cannot read.
+* `arcade-save.js` links the stylesheet from beside itself, so the 56 games that load it get the base. Chat and Guess Who do not load it; link the theme in their own pages during their batch.
+* `arcade-ui.css` keeps every class and variable name but uses the new colors, square corners and Bitter.
+* The offline manifest lists the theme and `fonts/`.
+
+Restyle each game's own CSS with the `--ts-*` tokens. Keep element ids, classes and test hooks. Do not change gameplay, sprites, icons, saves or TV navigation. The original Pages copy on main is not part of this work.
+
 ## Word game touch controls and beginner rules | December 18, 2026
 
 Release 2.15.0-word-coach.2-cf-8007090380933918. Regular and challenge drags use the pointer position for both highlight and drop. Draft words glow green or red, including existing letters and crossings. Red takes priority. For the human against Easy or Casual, Swap allows multiple tiles up to the remaining bag and a play can cover an entire existing word. Keep all other placement checks. Pass the level only from a local computer match. The CPU, shared devices, rooms and challenges retain standard rules.

@@ -1,0 +1,73 @@
+/*
+  Arcade theme: the shared base for every game, matching toshreds.com.
+  Loaded by arcade-save.js. Holds the font, the color tokens and the look of
+  the parts every game shares (menu button, home picture, save prompt,
+  Internet / Multiplayer menus, AI setup button, turn alert). Each game's
+  own screens are restyled in that game's files using these tokens.
+*/
+@font-face{font-family:"Bitter";src:url(fonts/bitter-latin-wght.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
+:root{
+  --ts-night:#13203a;   /* page */
+  --ts-ink:#eef1f7;     /* text and rules on the page */
+  --ts-muted:#a9b3c8;   /* secondary text on the page */
+  --ts-rule:#2f4168;    /* hairlines on the page */
+  --ts-paper:#ffffff;   /* tiles, cards, dialogs */
+  --ts-letter:#13203a;  /* text on paper */
+  --ts-pencil:#43506b;  /* secondary text on paper */
+  --ts-line:#c9d1e0;    /* hairlines on paper */
+  --ts-band:#a9d1ff;    /* chosen option */
+  --ts-cursor:#ffd23f;  /* focus and the main action */
+  --ts-alarm:#e4572e;   /* danger */
+  --ts-good:#3f9b5e;    /* success */
+  --ts-font:"Bitter",Georgia,"Times New Roman",serif;
+}
+
+/* Menu button that floats over every game */
+html body .arcade-home-link,html body .back-btn,html body #menuBtn{
+  border-radius:0!important;border:2px solid var(--ts-ink)!important;background:var(--ts-night)!important;
+  color:var(--ts-ink)!important;font-family:var(--ts-font)!important;font-weight:700!important;
+  box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body .arcade-home-link:focus-visible,html body .back-btn:focus-visible,html body #menuBtn:focus-visible{outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
+
+/* The house picture that marks every way back to the Arcade, drawn instead of an emoji */
+html body .arcade-home-picture{
+  font-size:0!important;overflow:hidden!important;line-height:0!important;flex:0 0 auto!important;width:1.05rem!important;height:1.05rem!important;margin-inline-end:.4rem!important;vertical-align:-.15em!important;
+  background:currentColor!important;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 0 8h2v7h4.5v-4.5h3V15H14V8h2z'/%3E%3C/svg%3E") center/contain no-repeat!important;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 1 0 8h2v7h4.5v-4.5h3V15H14V8h2z'/%3E%3C/svg%3E") center/contain no-repeat!important}
+
+/* Continue? prompt and save toast */
+.arcade-save-layer{background:rgba(19,32,58,.88)!important;backdrop-filter:none!important}
+.arcade-save-card{border:0!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important;text-align:left!important;padding:26px!important}
+.arcade-save-icon{margin:0 0 14px!important;width:48px!important;height:48px!important;border-radius:0!important;background:var(--ts-cursor)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-size:26px!important;font-weight:800!important}
+.arcade-save-card h2{color:var(--ts-letter)!important;font-weight:850!important;letter-spacing:-.01em!important}
+.arcade-save-card p{color:var(--ts-pencil)!important;font-weight:400!important}
+.arcade-save-summary{color:var(--ts-letter)!important;font-weight:650!important}
+.arcade-save-actions{gap:8px!important}
+.arcade-save-actions button{border-radius:0!important;border:2px solid var(--ts-letter)!important;background:transparent!important;color:var(--ts-letter)!important;font:700 15px/1.1 var(--ts-font)!important;box-shadow:none!important}
+.arcade-save-actions .arcade-save-primary{border-color:var(--ts-cursor)!important;background:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+.arcade-save-actions button:focus-visible{outline:3px solid var(--ts-letter)!important;outline-offset:2px!important}
+.arcade-save-toast{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;font-family:var(--ts-font)!important;font-weight:650!important;box-shadow:none!important}
+
+/* Internet / Multiplayer: the button in each game, its menu and its panel */
+.shared-menu-action{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;font-family:var(--ts-font)!important;font-weight:700!important;box-shadow:none!important}
+[data-shared-ui]{font-family:var(--ts-font)!important}
+#shared-menu,#shared-panel{background:rgba(19,32,58,.88)!important;backdrop-filter:none!important}
+.shared-dialog,#shared-card{border:0!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+.shared-dialog h2,#shared-card h2{color:var(--ts-letter)!important;font-weight:850!important;padding-bottom:8px!important;border-bottom:2px solid var(--ts-letter)!important}
+#shared-card p,#shared-card label{color:var(--ts-pencil)!important}
+.shared-dialog button,#shared-card button{border-radius:0!important;border:2px solid var(--ts-letter)!important;background:transparent!important;color:var(--ts-letter)!important;font-family:var(--ts-font)!important;font-weight:700!important;box-shadow:none!important}
+#shared-card button#shared-create,#shared-card button#shared-join{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+#shared-card input,#shared-card select{border-radius:0!important;border:2px solid var(--ts-letter)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;font-family:var(--ts-font)!important}
+#shared-error{color:#b3361a!important}
+[data-shared-ui] button:focus-visible,[data-shared-ui] input:focus-visible,[data-shared-ui] select:focus-visible{outline:3px solid var(--ts-letter)!important;outline-offset:2px!important}
+
+/* AI setup button (its base style is set inline by arcade-ai.js) */
+html body .arcade-ai-setup{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;font:700 14px var(--ts-font)!important}
+
+/* Windows turn-notification offer (inline styles in arcade-multiplayer.js) */
+#arcadeTurnAlertOffer{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:var(--ts-night)!important;box-shadow:none!important;font:600 14px/1.4 var(--ts-font)!important}
+#arcadeTurnAlertOffer button{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important}
+#arcadeTurnAlertOffer button:first-child{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+
+@media(prefers-reduced-motion:reduce){.arcade-save-toast{transition:none!important}}

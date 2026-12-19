@@ -3,6 +3,21 @@
 
   if(window.ArcadeSave) return;
 
+  // Shared look for every game (font, colors, menu button, save prompt):
+  // arcade-theme.css sits beside this script.
+  (function linkArcadeTheme(){
+    try{
+      if(document.querySelector('link[data-arcade-theme]')) return;
+      var script = document.currentScript;
+      if(!script || !script.src) return;
+      var link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = new URL('arcade-theme.css', script.src).href;
+      link.setAttribute('data-arcade-theme', '');
+      (document.head || document.documentElement).appendChild(link);
+    }catch(_){}
+  })();
+
   var DB_NAME = 'arcade-autosaves';
   var DB_VERSION = 1;
   var STORE_NAME = 'saves';
