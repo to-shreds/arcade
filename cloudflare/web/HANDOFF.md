@@ -1,6 +1,6 @@
 ## Family library download retry | December 19, 2026
 
-Release 2.15.0-library-retry.1 retries failed browser transfers through the Arcade Worker. Keep direct access first, device authorization, version and ETag checks, no redirects, and private no-store responses. The phone failure was simulated in Chromium. Check ProjectStatus for production results. Use the existing guarded web workflow on this branch for future authorized releases while standard runners are free. Refresh both prior-version checks before publishing.
+Release 2.15.0-library-retry.1 retries failed browser transfers through the Arcade Worker. The public Worker-to-Worker fetch returned 502 in production. Keep the ARCADE_STORAGE service binding to r2-webdav for the retry. Keep direct access first, device authorization, version and ETag checks, no redirects, and private no-store responses. The phone failure was simulated in Chromium. Check ProjectStatus for production results. Use the existing guarded web workflow on this branch for future authorized releases while standard runners are free. Refresh both prior-version checks before publishing.
 
 ## Touch controls and beginner rules | December 18, 2026
 

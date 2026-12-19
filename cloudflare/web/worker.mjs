@@ -4,7 +4,7 @@ import {handleCoach} from './coach.mjs';
 // entry. Disable HTML canonicalization and resolve only directory requests here.
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname === '/api/arcade/library-download') return retryDownload(request);
+    if (new URL(request.url).pathname === '/api/arcade/library-download') return retryDownload(request, (url, init) => env.ARCADE_STORAGE.fetch(url, init));
     if (new URL(request.url).pathname === '/api/arcade/coach') return handleCoach(request, env);
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, {status:405, headers:{Allow:"GET, HEAD"}});
     const url = new URL(request.url);
