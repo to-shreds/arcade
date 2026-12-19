@@ -1,0 +1,84 @@
+/*
+  Classic game layer: about 20 older games carry copies of one shared base stylesheet
+  (#startOverlay, .overlay, .panel, .modalPanel, .ui-btn, .splash-title, ...), much of it
+  with !important. Each game links this file at the end of its <head> during its restyle
+  batch. It changes only visual properties, using the --ts-* tokens from arcade-theme.css.
+  Board, piece and canvas colors are restyled per game in that game's own files.
+*/
+html body{background:var(--ts-night)!important;color:var(--ts-ink);font-family:var(--ts-font)!important}
+html body button,html body input,html body select,html body textarea{font-family:var(--ts-font)!important;text-shadow:none!important}
+
+/* Full-screen menus and start screens */
+html body .overlay,html body .modalBack,html body [id$="-menu"].overlay,html body #menuOverlay,html body #startOverlay,html body #cat-menu{background:var(--ts-night)!important;backdrop-filter:none!important}
+html body .splash-title,html body .menu-title,html body #startOverlay.splash-title{color:var(--ts-ink)!important;text-shadow:none!important;font-family:var(--ts-font)!important;font-weight:850!important;letter-spacing:-.01em!important;text-transform:none!important}
+html body .small-note,html body .menu-sub,html body .sub{color:var(--ts-muted)!important}
+
+/* Cards and dialogs become white paper */
+html body .panel,html body .modalPanel,html body .frontCard,html body .pm-menu-wrap,html body .settings-panel{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(.splash-title,.menu-title,h1,h2,h3){color:var(--ts-letter)!important}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(.small-note,.menu-sub,.sub,p,label,small){color:var(--ts-pencil)!important}
+html body .modalHead{border-bottom:2px solid var(--ts-letter)!important;padding-bottom:6px!important}
+
+/* Buttons: square, outlined, Bitter */
+html body :is(.ui-btn,.btn,.ck-btn,.ttt-btn,.mz-btn,.mg-btn,.si-btn,.secondary,.btn-large,.actionBtn,.choice-btn,.opt,.cat-btn,.mode-btn,.seg button){
+  border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;
+  font-family:var(--ts-font)!important;font-weight:700!important;box-shadow:none!important;text-shadow:none!important;background-image:none!important;transform:none}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(button,.ui-btn,.btn,.choice-btn,.opt,.cat-btn,.mode-btn,.seg button){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important;background:transparent!important}
+html body :is(.ui-btn,.btn,.choice-btn,.opt,.cat-btn,.mode-btn,.seg button):is(.active,.selected,.sel,.on,[aria-pressed="true"]){background:var(--ts-band)!important;color:var(--ts-letter)!important}
+html body :is(.btn-large-opt,.btn-large.primary,.ui-btn.primary,.btn.primary,.good),html body :where(#startBtn,#playBtn){background:var(--ts-cursor)!important;border:2px solid var(--ts-cursor)!important;color:var(--ts-letter)!important;border-radius:0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--ts-font)!important;font-weight:800!important}
+html body .seg{border-radius:0!important;background:transparent!important;border:0!important;gap:0!important}
+html body :is(button,.ui-btn,.btn):focus-visible{outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(button,.ui-btn,.btn):focus-visible{outline-color:var(--ts-letter)!important}
+
+/* Scoreboards, pills and bars along the top of the play area */
+html body :is(.pill,.ck-pill,.cat-pill,.scorechip,.turnpill){border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html body :is(.topbar,.ttt-top,.ck-top,.mz-top,.ms-top,.scorebar,.footer){background:transparent!important;border:0!important;border-bottom:1px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
+
+/* Fields inside paper */
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(input[type="text"],input:not([type]),select,textarea){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;border-radius:0!important}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel){color-scheme:light}
+html body input[type="range"]{accent-color:var(--ts-band)}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) input[type="range"]{accent-color:var(--ts-letter)}
+
+/* Play area: flat navy, no vignettes */
+html body .game-view{background:var(--ts-night)!important;background-image:none!important}
+
+/* Start screens: one yellow action per section; Load and Back are outlined */
+html body .btn-large-opt.btn-large-opt:is([onclick*="load" i],[onclick*="goToMenu"],[onclick*="arcade" i],[onclick*="openMenu"]){background:transparent!important;border-color:var(--ts-ink)!important;color:var(--ts-ink)!important}
+html body .btn-large-opt:is([onclick*="load" i],[onclick*="goToMenu"],[onclick*="arcade" i],[onclick*="openMenu"]):hover{background:var(--ts-ink)!important;color:var(--ts-letter)!important}
+html body .btn-large-opt:hover{filter:none!important}
+html body .overlay{color:var(--ts-ink)!important}
+html body .overlay h1:not(.splash-title){color:var(--ts-ink)!important;text-shadow:none!important}
+
+/* Settings gear and dialog */
+html body #global-settings-btn{background:var(--ts-night)!important;border:2px solid var(--ts-ink)!important;border-radius:0!important;color:var(--ts-ink)!important}
+html body #global-settings-modal{background:rgba(19,32,58,.9)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html body #global-settings-modal .settings-title{color:var(--ts-letter)!important;text-shadow:none!important;letter-spacing:0!important;font-weight:850!important}
+html body #global-settings-modal .settings-head{border-bottom:2px solid var(--ts-letter)!important;padding-bottom:8px!important}
+html body #global-settings-modal .settings-row{background:transparent!important;border:0!important;border-bottom:1px solid var(--ts-line)!important;border-radius:0!important;margin:0!important;padding:12px 2px!important}
+html body #global-settings-modal .settings-row .label .name{color:var(--ts-letter)!important;font-weight:750!important}
+html body #global-settings-modal .settings-row .label .desc{color:var(--ts-pencil)!important}
+html body #global-settings-modal input[type="checkbox"]{accent-color:var(--ts-letter)!important}
+
+/* Win and round banners */
+html body #feedback-overlay{background:rgba(19,32,58,.55)!important;backdrop-filter:none!important}
+html body #feedback-content{font-family:var(--ts-font)!important;font-weight:850!important;color:var(--ts-cursor)!important;text-shadow:none!important;letter-spacing:-.02em!important;-webkit-text-stroke:0!important;background:none!important;-webkit-background-clip:border-box!important}
+
+/* On a navy start screen, play choices are white tiles that turn yellow under the cursor, like the hub */
+html body .overlay .btn-large-opt:not([onclick*="load" i]):not([onclick*="goToMenu"]):not([onclick*="arcade" i]):not([onclick*="openMenu"]):not(.arcade-primary-action){background:var(--ts-paper)!important;border-color:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html body .overlay .btn-large-opt:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important;outline:0!important}
+
+/* The older games share a block of ID rules (#startOverlay, #cat-menu, .b-start-overlay) marked !important.
+   The extra :not(#_) only raises priority above that block; it matches every page. */
+html:not(#_) body :is([id$="-menu"].overlay,#menuOverlay,#startOverlay,#cat-menu,.b-start-overlay){background:var(--ts-night)!important;backdrop-filter:none!important}
+html:not(#_) body :is(#cat-menu .menu-title,.b-start-overlay h1){color:var(--ts-ink)!important;text-shadow:none!important;text-transform:none!important}
+html:not(#_) body #startOverlay .panel h1{color:var(--ts-letter)!important;text-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#_) body #startOverlay :is(.big-btn,.small){background:transparent!important;border:2px solid var(--ts-ink)!important;border-radius:0!important;color:var(--ts-ink)!important;font-family:var(--ts-font)!important;font-weight:750!important;box-shadow:none!important;text-transform:none!important}
+html:not(#_) body #startOverlay .panel :is(.big-btn,.small){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
+html:not(#_) body #startOverlay .panel .big-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;outline:0!important}
+html:not(#_) body :is(#cat-menu .cat-btn,.b-start-overlay .btn-large-opt){background:var(--ts-paper)!important;border:2px solid var(--ts-paper)!important;border-radius:0!important;color:var(--ts-letter)!important;font-family:var(--ts-font)!important;font-weight:800!important;box-shadow:none!important;text-transform:none!important}
+html:not(#_) body :is(#cat-menu .cat-btn,.b-start-overlay .btn-large-opt):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;outline:0!important}
+html:not(#_):not(#_) body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel,.ui-btn,.btn-large,.btn-large-opt,.big-btn,.small,.back-btn,.arcade-home-link){border-radius:0!important}
+
+/* The kid-friendly start screens mark the one way to start with .arcade-primary-action: it stays yellow */
+html:not(#_) body .arcade-primary-action{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}

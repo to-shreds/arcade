@@ -307,7 +307,7 @@ if(selected.has('sorry'))await run('sorry',async({a,b})=>{
         const beforeUi=await page.evaluate(()=>document.getElementById('board').innerHTML+document.getElementById('choices').innerHTML);
         const marker=page.locator('.endpoint-marker:not(.split-step)').first();
         const pawn=page.locator('.pawn.selectable:not(.selected)').first();
-        const choice=page.locator('#choices .action-btn').filter({hasNotText:/^(Back|Choose Another|Cancel Split)/}).first();
+        const choice=page.locator('#choices .action-btn').filter({hasNotText:/^(Back|Choose Another|Cancel Split)/i}).first();
         if(await marker.count())await marker.click({force:true});
         else if(await page.locator('.endpoint-marker.split-step').count())await page.locator('.endpoint-marker.split-step').first().click({force:true});
         else if(await pawn.count())await pawn.click({force:true});

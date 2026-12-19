@@ -761,6 +761,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
 <style id="arcade-setup-scroll">body.memory-game #startOverlay .panel{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
+<link rel="stylesheet" href="../arcade-theme.css">
+<link rel="stylesheet" href="../arcade-classic.css">
 <style id="memory-kid-ux">
 /* Kid UX: the start panel scrolls in readable sizes instead of shrinking to
    fit one screen, the main Play button is obvious and the way back to the
@@ -786,6 +788,54 @@ html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd
   html body.memory-game #startOverlay .row{grid-template-columns:1fr!important;gap:8px!important}
   html body.memory-game #startOverlay .size-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
+<style data-arcade-restyle>
+/* 2.16 restyle: cards are white paper squares on navy; menus are paper. Card faces unchanged. */
+html body.memory-game .topbar .pill{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html body.memory-game .chip{border-radius:0!important;border:1px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html body.memory-game .menu-btn-small{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+/* Cards: face down is a white square with a navy star, face up is white with the picture */
+html body.memory-game #board .card{border-radius:0!important;border:0!important;background:var(--ts-paper)!important;box-shadow:none!important}
+html body.memory-game #board .card-back{background:var(--ts-paper)!important}
+html body.memory-game #board .card-back .back-mark{color:#6f8fc4!important;font-family:var(--ts-font)!important}
+html body.memory-game #board .card-front{background:var(--ts-paper)!important}
+html body.memory-game #board .card-front .face{filter:none!important}
+html body.memory-game #board .card:focus-visible{outline:4px solid var(--ts-cursor)!important;outline-offset:2px!important}
+html body.memory-game #board .card.revealed{box-shadow:inset 0 0 0 4px var(--ts-band)!important}
+html body.memory-game #board .card.matched{box-shadow:inset 0 0 0 5px var(--ts-good)!important;background:var(--ts-paper)!important}
+html body.memory-game #board .card.matched.owner-1{box-shadow:inset 0 0 0 6px #00b8d4!important}
+html body.memory-game #board .card.matched.owner-2{box-shadow:inset 0 0 0 6px #c040e0!important}
+html body.memory-game #board .card.matched.owner-3{box-shadow:inset 0 0 0 6px #e0b400!important}
+html body.memory-game #board .card.matched.owner-4{box-shadow:inset 0 0 0 6px #e4572e!important}
+html body.memory-game #board .card.matched.owner-5{box-shadow:inset 0 0 0 6px #3f9b5e!important}
+html body.memory-game #board .card.matched.owner-6{box-shadow:inset 0 0 0 6px #ff8f00!important}
+html body.memory-game #board .card.matched.owner-7{box-shadow:inset 0 0 0 6px #0288d1!important}
+html body.memory-game #board .card.matched.owner-8{box-shadow:inset 0 0 0 6px #e91e63!important}
+html body.memory-game #board .card.wrong-flash{box-shadow:inset 0 0 0 6px var(--ts-alarm)!important;border:0!important}
+/* Paper menus */
+html body.memory-game .overlay .panel h1{color:var(--ts-letter)!important;font-weight:850!important;text-shadow:none!important;letter-spacing:0!important;text-transform:none!important}
+html body.memory-game :is(#startOverlay,#menuOverlay,#turnOverlay,#awardsOverlay) .opt{background:transparent!important;border:0!important;border-top:1px solid var(--ts-letter)!important;border-radius:0!important;box-shadow:none!important}
+html body.memory-game :is(#startOverlay,#menuOverlay) :is(.opt label,.names-label){color:var(--ts-letter)!important}
+html body.memory-game :is(#startOverlay,#menuOverlay,#awardsOverlay) :is(.choice-btn,.ui-btn,.btn-large,button){border-radius:0!important;border:2px solid var(--ts-letter)!important;background:transparent!important;color:var(--ts-letter)!important;box-shadow:none!important;text-shadow:none!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--ts-font)!important}
+html body.memory-game :is(#startOverlay,#menuOverlay,#awardsOverlay) :is(.choice-btn,button):is(.active,.selected,.sel,[aria-pressed="true"]){background:var(--ts-band)!important}
+html body.memory-game :is(#startOverlay,#menuOverlay,#awardsOverlay) :is(#startBtn,#resumeBtn,#awardsAgain){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important;font-weight:800!important}
+html body.memory-game :is(#startOverlay,#menuOverlay,#awardsOverlay) :is(button,.choice-btn):focus-visible{outline:3px solid var(--ts-letter)!important;outline-offset:2px!important}
+html body.memory-game :is(#startOverlay,#menuOverlay) :is(select,.name-input,input){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;border-radius:0!important;font-family:var(--ts-font)!important}
+html body.memory-game #startOverlay .panel-footer{background:var(--ts-paper)!important}
+html body.memory-game #startOverlay #startBackBtn{background:var(--ts-paper)!important}
+html body.memory-game .memory-online{background:transparent!important;border:0!important;border-top:1px solid var(--ts-letter)!important;border-radius:0!important;box-shadow:none!important}
+html body.memory-game .memory-online-title{color:var(--ts-letter)!important;letter-spacing:0!important;font-size:13px!important}
+html body.memory-game .memory-online div[style*="color:#aaa"],html body.memory-game :is(#startOverlay,#menuOverlay,#awardsOverlay) :is(.sub,.small-note){color:var(--ts-pencil)!important}
+html body.memory-game .memory-online .online-action:first-of-type{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body.memory-game .hr{background:var(--ts-line)!important;border:0!important;height:1px!important}
+/* Hand-off and results */
+html body.memory-game #turnOverlay .turn-name{color:var(--ts-letter)!important;text-shadow:none!important;font-weight:850!important;letter-spacing:0!important}
+html body.memory-game .final-score-row{border-radius:0!important;border:0!important;border-bottom:1px solid var(--ts-line)!important;background:transparent!important;color:var(--ts-letter)!important}
+html body.memory-game .final-score-dot{border-radius:0!important;box-shadow:none!important}
+html body.memory-game .final-score-points{font-family:var(--ts-font)!important;color:var(--ts-letter)!important}
+html body.memory-game .awards-primary{padding:18px!important;font-size:clamp(24px,4.6vw,34px)!important}
+html body.memory-game .overlay .panel{border-radius:0!important;box-shadow:none!important}
+/* Memory's own phone rules round these with ID selectors; square them all */
+html:not(#_):not(#_) body.memory-game :is(button,.panel,select,input,.pill,.chip,.opt,.memory-online){border-radius:0!important}
 </style>
 </head>
 <body class="memory-game">
@@ -905,12 +955,12 @@ html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd
       <div class="opt" style="margin:8px 0"><label for="turnRuleSel">Turn rule (local games)</label><select id="turnRuleSel" style="width:100%;padding:8px"><option value="miss">Keep playing after a match</option><option value="always">Alternate every turn</option></select></div>
 
       <div class="panel-footer"><div class="hr"></div>
-      <button class="btn-large memory-play-main" id="startBtn">PLAY</button>
-      <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">LOAD SAVED GAME</button>
-      <button type="button" class="btn-large" id="memoryAiSetup" style="margin-top:8px">AI SETUP</button>
+      <button class="btn-large memory-play-main" id="startBtn">Play</button>
+      <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">Load saved game</button>
+      <button type="button" class="btn-large" id="memoryAiSetup" style="margin-top:8px">AI setup</button>
       <button type="button" class="arcade-online-button" id="memoryOnlineToggle" data-online-toggle aria-controls="memoryOnlineSetup" aria-expanded="false">Online multiplayer</button>
       <section class="memory-online arcade-online-panel" id="memoryOnlineSetup" aria-label="Online multiplayer" hidden>
-        <div class="memory-online-title">ONLINE MULTIPLAYER</div>
+        <div class="memory-online-title">Online multiplayer</div>
         <div style="text-align:center;font-size:12px;color:#aaa;margin:-3px 0 7px">Online rooms hold 2 to 4 players, each on their own device.</div>
         <div class="memory-online-status" id="multiplayerTransportStatus" aria-live="polite">Internet</div>
         <div class="memory-online-row" id="memoryOnlineActions">
@@ -944,14 +994,14 @@ html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd
       <h1>Menu</h1>
       <div class="sub">Pause time - choose an option.</div>
       <div class="memory-menu-grid">
-        <button type="button" class="btn-large" id="resumeBtn">RESUME</button>
-        <button type="button" class="btn-large" id="menuUndoBtn">UNDO LAST ATTEMPT</button>
-        <button type="button" class="btn-large" id="restartBtn">RESTART GAME</button>
-        <button type="button" class="btn-large" id="newGameBtn">NEW GAME</button>
-        <button type="button" class="btn-large" id="memoryAiMenu">AI SETUP</button>
-        <button type="button" class="btn-large" id="saveBtn">SAVE GAME</button>
-        <button type="button" class="btn-large" id="loadBtn">LOAD GAME</button>
-        <button type="button" class="btn-large" id="backBtn">BACK TO ARCADE</button>
+        <button type="button" class="btn-large" id="resumeBtn">Resume</button>
+        <button type="button" class="btn-large" id="menuUndoBtn">Undo last attempt</button>
+        <button type="button" class="btn-large" id="restartBtn">Restart game</button>
+        <button type="button" class="btn-large" id="newGameBtn">New game</button>
+        <button type="button" class="btn-large" id="memoryAiMenu">AI setup</button>
+        <button type="button" class="btn-large" id="saveBtn">Save game</button>
+        <button type="button" class="btn-large" id="loadBtn">Load game</button>
+        <button type="button" class="btn-large" id="backBtn">Back to Arcade</button>
       </div>
       <div class="small-note" id="menuNote" aria-live="polite">The game is paused while this menu is open.</div>
     </div>
@@ -966,14 +1016,14 @@ html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd
 
   <div class="overlay hidden" id="awardsOverlay">
     <div class="panel awards-panel">
-      <h1>Round Over!</h1>
+      <h1>Round over</h1>
       <div class="sub" id="awardsSub">Winner goes here.</div>
       <div class="final-scores" id="finalScores"></div>
       <div class="hr"></div>
       <div class="awards-actions">
-        <button class="btn-large" id="awardsUndo">UNDO LAST ATTEMPT</button>
-        <button class="btn-large awards-primary" id="awardsAgain">PLAY AGAIN</button>
-        <button type="button" class="ui-btn awards-secondary" id="awardsSettings">NEW GAME</button>
+        <button class="btn-large" id="awardsUndo">Undo last attempt</button>
+        <button class="btn-large awards-primary" id="awardsAgain">Play again</button>
+        <button type="button" class="ui-btn awards-secondary" id="awardsSettings">New game</button>
       </div>
     </div>
   </div>
@@ -1655,7 +1705,7 @@ html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd
     scoreBar.classList.add("hidden");
     topbar.classList.remove("compact", "memory-multiplayer");
     topbar.classList.add("regular", "memory-solo");
-    resumeBtn.textContent = "RESUME";
+    resumeBtn.textContent = "Resume";
     if(menuNote) menuNote.textContent = "The game is paused while this menu is open.";
     setStatus("Ready");
     syncOnlineGameControls();
@@ -1853,7 +1903,9 @@ html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd
     const vw = window.innerWidth || document.documentElement.clientWidth || 320;
     const vh = window.innerHeight || document.documentElement.clientHeight || 568;
     const maxW = Math.max(120, Math.min(860, vw - padL - padR));
-    const cap = parseFloat(getComputedStyle(board).maxHeight);
+    // A percentage max-height (the desktop default, "100%") is not a pixel cap.
+    const capValue = getComputedStyle(board).maxHeight;
+    const cap = /px$/.test(capValue) ? parseFloat(capValue) : NaN;
     const maxH = Math.max(120, Math.min(vh - topRect.bottom - flowGap - padB, Number.isFinite(cap) ? cap : vh));
     const gap = Math.max(3, Math.min(10, Math.floor(Math.min(vw, vh) / 78)));
     const cellW = (maxW - gap * (cols - 1)) / cols;
@@ -2498,7 +2550,7 @@ function renderScoreBar(){
     menuOverlay.querySelector("h1").textContent = "Nice!";
     menuOverlay.querySelector(".sub").textContent = msg;
     if(menuNote) menuNote.textContent = msg;
-    resumeBtn.textContent = "PLAY AGAIN";
+    resumeBtn.textContent = "Play again";
   }
 
   function elapsedForSave(){
@@ -2580,7 +2632,7 @@ function renderScoreBar(){
     if(onlineMode){ setStatus("Undo is unavailable in an online room."); return false; }
     if(!undoStack.length)return false;
     clearTimeout(turnSplashTimer);clearTimeout(matchResolveTimer);matchResolveTimer=0;matchResolveDue=0;
-    const saved=undoStack.pop();restoreState(saved);showOverlay(menuOverlay,false);showOverlay(awardsOverlay,false);resumeBtn.textContent='RESUME';
+    const saved=undoStack.pop();restoreState(saved);showOverlay(menuOverlay,false);showOverlay(awardsOverlay,false);resumeBtn.textContent='Resume';
     setStatus('Last attempt undone. Pick again.');syncUndoButtons();return true;
   }
 
@@ -2732,7 +2784,7 @@ function renderScoreBar(){
     showOverlay(menuOverlay, true);
     menuOverlay.querySelector("h1").textContent = "Menu";
     menuOverlay.querySelector(".sub").textContent = "Pause time - choose an option.";
-    resumeBtn.textContent = "RESUME";
+    resumeBtn.textContent = "Resume";
     if(menuNote) menuNote.textContent = "The game is paused while this menu is open.";
     syncOnlineGameControls();
     tick(true);

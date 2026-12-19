@@ -1737,6 +1737,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 #g-dots .dots-menu-home{min-height:36px;padding:7px 14px;border:1px solid #666;border-radius:12px;background:#333;color:#fff;font-weight:900;touch-action:manipulation}
 @media(max-height:450px){#dotsPauseMenu .dots-pause-panel{padding:10px}#dotsPauseMenu h2{font-size:22px;margin-bottom:6px}#dotsPauseMenu button{min-height:35px;margin:5px 0;padding:6px}}
 </style>
+<link rel="stylesheet" href="../arcade-theme.css">
+<link rel="stylesheet" href="../arcade-classic.css">
 <style id="dots-kid-ux">
 /* Kid UX: the setup reads top to bottom (who is playing, how hard, tap a
    board), names, colors and turn options wait behind More options, rooms
@@ -1766,6 +1768,44 @@ html body #g-dots #dotsModeOnline.dots-sel{opacity:1;border-width:2px!important}
   html body #g-dots .dots-settings-grid{grid-template-columns:1fr!important;gap:8px!important}
   html body #g-dots .grid-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+<style data-arcade-restyle>
+/* 2.16 restyle: navy table, ruled controls, menu as ruled sections. Dots, lines and box colors are the players' choices. */
+html body #g-dots .top{background:transparent!important;border:0!important;border-bottom:1px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
+html body #g-dots button{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;font-family:var(--ts-font)!important;font-weight:700!important;box-shadow:none!important;text-shadow:none!important}
+html body #g-dots button:disabled{opacity:.45}
+html body #g-dots .pill{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important}
+html body #g-dots .turn-label{color:var(--ts-muted)!important}
+html body #g-dots #turnDot{border-radius:0!important;box-shadow:none!important}
+html body #g-dots .open-summary div{color:var(--ts-muted)!important}
+html body #g-dots .open-summary span{color:var(--ts-ink)!important}
+html body #g-dots .boardBox{background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
+html body #g-dots #combo-text{font-family:var(--ts-font)!important;color:var(--ts-cursor)!important;text-shadow:none!important}
+/* Start menu: ruled sections on navy */
+html body #g-dots .overlay{border-radius:0!important}
+html body #g-dots .dots-menu-card{background:var(--ts-night)!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+html body #g-dots .dots-section-card{background:transparent!important;border:0!important;border-top:2px solid var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important}
+html body #g-dots :is(.dots-sec-title,.dots-mini-label){color:var(--ts-ink)!important;letter-spacing:.02em!important}
+html body #g-dots :is(.dots-subtle,.dots-online-state,.menu-sub){color:var(--ts-muted)!important}
+html body #g-dots .dots-sel{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html body #g-dots .grid-options .grid-btn:not([onclick*="load" i]){background:var(--ts-paper)!important;border-color:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html body #g-dots .grid-options .grid-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important;outline:0!important}
+html body #g-dots #dotsOnlineCreate{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html body #g-dots :is(.dots-name-input,.dots-team-select){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important;border-radius:0!important;font-family:var(--ts-font)!important}
+html body #g-dots .dots-name-input::placeholder{color:var(--ts-pencil)!important}
+html body #g-dots .dots-toggle-pill{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important}
+html body #g-dots .dots-toggle-pill input{accent-color:var(--ts-band)!important}
+html body #g-dots .dots-menu-home{background:var(--ts-night)!important}
+/* Turn hand-off screen */
+html body #g-dots #turnSplashOverlay{background:var(--ts-night)!important}
+html body #g-dots .turn-splash-kicker{color:var(--ts-muted)!important}
+html body #g-dots .turn-splash-name{color:var(--ts-ink)!important;text-shadow:none!important;font-weight:850!important}
+html body #g-dots .turn-splash-team{color:var(--ts-cursor)!important}
+html body #g-dots #scoreDisp{background:transparent!important;border-radius:0!important;font-family:var(--ts-font)!important}
+html body #g-dots .status-pill{border-radius:0!important;border-color:var(--dots-turn,var(--ts-ink))!important;background:transparent!important;box-shadow:none!important}
+html body #g-dots .status-pill #turnDot{border-radius:0!important;border-color:var(--ts-ink)!important}
+html body #g-dots .status-pill #turnText{color:var(--ts-ink)!important;text-shadow:none!important}
+html body #g-dots .top .row > div[style*="font-weight:bold"]{color:var(--ts-ink)!important;font-weight:850!important}
+html body #g-dots .dots-color-item :is(button,input){border-radius:0!important}
 </style>
 </head>
 <body>
@@ -1828,7 +1868,7 @@ html body #g-dots #dotsModeOnline.dots-sel{opacity:1;border-width:2px!important}
                             </div>
 
                             <div id="dotsAiWrap" class="dots-ai dots-section-card" style="display:none;">
-                                <div class="dots-sec-title">CPU DIFFICULTY <span id="dotsSkillLabel" aria-live="polite"></span></div>
+                                <div class="dots-sec-title">CPU difficulty <span id="dotsSkillLabel" aria-live="polite"></span></div>
                                 <div class="dots-ai-row" role="group" aria-label="CPU difficulty">
                                     <button class="grid-btn dots-ai-btn" id="dotsAi1" onclick="DotsGame.setCpuLevel(1)">1</button>
                                     <button class="grid-btn dots-ai-btn" id="dotsAi2" onclick="DotsGame.setCpuLevel(2)">2</button>
@@ -1844,7 +1884,7 @@ html body #g-dots #dotsModeOnline.dots-sel{opacity:1;border-width:2px!important}
                             </div>
 
                             <div id="dotsPlayerCountWrap" class="dots-players dots-section-card">
-                                <div class="dots-sec-title">PLAYERS</div>
+                                <div class="dots-sec-title">Players</div>
                                 <div class="dots-player-row">
                                     <button class="grid-btn dots-player-btn" id="dotsPlayers2" onclick="DotsGame.setPlayerCount(2)">2</button>
                                     <button class="grid-btn dots-player-btn" id="dotsPlayers3" onclick="DotsGame.setPlayerCount(3)">3</button>
@@ -1855,7 +1895,7 @@ html body #g-dots #dotsModeOnline.dots-sel{opacity:1;border-width:2px!important}
 
 
                             <div id="dotsOnlinePanel" class="dots-section-card dots-online-panel" aria-label="Online multiplayer" hidden>
-                                <div class="dots-sec-title">ONLINE MULTIPLAYER</div>
+                                <div class="dots-sec-title">Online multiplayer</div>
                                 <div id="dotsTransportStatus" class="dots-online-state" aria-live="polite">Internet</div>
                                 <div class="dots-online-fields">
                                     <input id="dotsOnlineName" class="dots-name-input" maxlength="18" autocomplete="nickname" placeholder="Your name" aria-label="Your multiplayer name" />
@@ -1872,7 +1912,7 @@ html body #g-dots #dotsModeOnline.dots-sel{opacity:1;border-width:2px!important}
                             </div>
 
                             <div class="dots-section-card dots-grid-card">
-                                <div class="dots-sec-title">TAP A BOARD TO START</div>
+                                <div class="dots-sec-title">Tap a board to start</div>
                                 <div class="grid-options">
                                     <button class="grid-btn" onclick="DotsGame.startGame(5,5)">5 x 5 (Quick)</button>
                                     <button class="grid-btn" onclick="DotsGame.startGame(8,8)">8 x 8 (Standard)</button>
@@ -3932,7 +3972,7 @@ const FeedbackSys = (function(){
         function draw(){
             if(currentGameId !== 'dots' || !canvas.width || !boxOwner){ requestAnimationFrame(draw); return; }
             const time = Date.now();
-            ctx.fillStyle = '#000';
+            ctx.fillStyle = '#13203a';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
             const cc = document.getElementById('dots-confetti-canvas');
             const ctxC = cc.getContext('2d');

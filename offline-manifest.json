@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-tiles-kidux.1",
-  "generatedAt": "2026-12-19T20:49:32.319Z",
-  "fileCount": 685,
-  "totalBytes": 37849800,
+  "version": "2.16.0-board-card.3",
+  "generatedAt": "2026-12-19T22:21:06.787Z",
+  "fileCount": 686,
+  "totalBytes": 37903899,
   "files": [
     {
       "path": "adventure/game.json",
@@ -39,6 +39,11 @@
       "path": "arcade-ai.js",
       "bytes": 8589,
       "sha256": "9e35ae6e52717eecbea4f98f381b00cac37ad1deb2d1ddebb7843fbbe0e0120a"
+    },
+    {
+      "path": "arcade-classic.css",
+      "bytes": 10132,
+      "sha256": "e2a39981d1cb39063083d82b4c74032863857541efe18b9987521bce38b80568"
     },
     {
       "path": "arcade-coach.mjs",
@@ -432,8 +437,8 @@
     },
     {
       "path": "blackjack/index.html",
-      "bytes": 124851,
-      "sha256": "a8e95ffa6d71fdd4899a0356f54779dfed70dce2f5cd2df29ba7a4d225012904"
+      "bytes": 131912,
+      "sha256": "96669d850cbe52cee3b5c534425b6a84d173eb22b6596c58b6a3b23f9918f01f"
     },
     {
       "path": "bounce-boxes/game.json",
@@ -542,8 +547,8 @@
     },
     {
       "path": "checkers/index.html",
-      "bytes": 210653,
-      "sha256": "4c577b8eb5ba4c4293cd9b6ef28fffc7848c188b021205066079dfa95b0c91ae"
+      "bytes": 214494,
+      "sha256": "b2ce034eb072bdda928ea7b27baf7f873f21a77ab06d0f96b4d3aa156a498323"
     },
     {
       "path": "chess/game.json",
@@ -557,8 +562,8 @@
     },
     {
       "path": "chess/index.html",
-      "bytes": 163591,
-      "sha256": "57a0c5e5c69b35da7314cc5230572dc1521c826764abbfa3dbdfc20a1beef61f"
+      "bytes": 167312,
+      "sha256": "8690801ac759ed9a39abffbb9f30d6ba94408b5e8e9eed1294ac0017a0216fa0"
     },
     {
       "path": "codebreaking/game.json",
@@ -702,8 +707,8 @@
     },
     {
       "path": "dots/index.html",
-      "bytes": 244250,
-      "sha256": "fa60098c09e01426963bebd10e2505bc0b52e89fd2da8966f956d9925bd911b5"
+      "bytes": 248786,
+      "sha256": "c1479313c301351791e5c70c4f54ca9d4dcb5cddddc63aaf2a748d14c8dc0d49"
     },
     {
       "path": "encyclopedia/encyclopedia.mjs",
@@ -927,8 +932,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 149323,
-      "sha256": "f49b3a9aab38d2044b6c9468c4eeaf12aee2bc11fc8aeccc14e187860d49b2e6"
+      "bytes": 155858,
+      "sha256": "59576879e2e94cfb01dfb5688b81a46913f697503e8a02bf4c22007a452b4e76"
     },
     {
       "path": "memory/online-model.js",
@@ -952,8 +957,8 @@
     },
     {
       "path": "minesweeper/index.html",
-      "bytes": 59333,
-      "sha256": "a06a2d4585ce677a3926db78656bbd32d4e362cd7c5790217d076446d8383e56"
+      "bytes": 62590,
+      "sha256": "438ada859b9789b3654f13225a624374b2eec08b0c4ba4cddee06ec1cbe75580"
     },
     {
       "path": "mini-golf/game.json",
@@ -2962,8 +2967,8 @@
     },
     {
       "path": "solitaire/index.html",
-      "bytes": 32753,
-      "sha256": "a8928b3c231b29380f79ec004c0741b4fb81f0fb1755ec7544d5d55f3fc43258"
+      "bytes": 37966,
+      "sha256": "6e87d5f957d301463df8cdce6e7830ec454465ab210ac60b0e52d09881f30005"
     },
     {
       "path": "sorry/game.json",
@@ -2977,8 +2982,8 @@
     },
     {
       "path": "sorry/index.html",
-      "bytes": 169581,
-      "sha256": "9f649fcf182bc345f819143c9b6c4106231c2a7d7f85f2bb66fb4e579cdc2b9e"
+      "bytes": 175004,
+      "sha256": "ef2feecfaa0e911035b96b81b026ab5125b6aeb1ab1d2bef4c0fa252d85c88a2"
     },
     {
       "path": "spelling/game.json",
@@ -3112,8 +3117,8 @@
     },
     {
       "path": "tic-tac-toe/index.html",
-      "bytes": 174651,
-      "sha256": "76305904c720c9b90daec5f1b486a35720863148da56c2d19982174b802f631f"
+      "bytes": 179031,
+      "sha256": "4c0205fce4d7de758dae79f965a8e502360f6d6107426a5cc170835cf45e9e01"
     },
     {
       "path": "tic-tac-toe/room-client.js",
