@@ -22,6 +22,7 @@
   // carries data-online-toggle and aria-controls naming a hidden panel with
   // the room options. A saved or open room inside the panel, marked
   // data-online-active, opens it by itself so a room is never hidden.
+  // data-more-toggle works the same way for a start screen's extra options.
   (function installOnlineDisclosure(){
     function panelFor(button){
       var id = button.getAttribute('aria-controls');
@@ -35,13 +36,13 @@
       if(open){ try{ panel.scrollIntoView({block:'nearest'}); }catch(_){} }
     }
     document.addEventListener('click', function(event){
-      var button = event.target && event.target.closest ? event.target.closest('[data-online-toggle]') : null;
+      var button = event.target && event.target.closest ? event.target.closest('[data-online-toggle],[data-more-toggle]') : null;
       if(!button) return;
       event.preventDefault();
       setOpen(button, button.getAttribute('aria-expanded') !== 'true');
     });
     function watch(){
-      Array.prototype.forEach.call(document.querySelectorAll('[data-online-toggle]'), function(button){
+      Array.prototype.forEach.call(document.querySelectorAll('[data-online-toggle],[data-more-toggle]'), function(button){
         var panel = panelFor(button);
         if(!panel || panel.__arcadeOnlineWatched) return;
         panel.__arcadeOnlineWatched = true;
