@@ -18,6 +18,102 @@
     }catch(_){}
   })();
 
+  // Online multiplayer sits behind one button on a start screen. The button
+  // carries data-online-toggle and aria-controls naming a hidden panel with
+  // the room options. A saved or open room inside the panel, marked
+  // data-online-active, opens it by itself so a room is never hidden.
+  // data-more-toggle works the same way for a start screen's extra options.
+  (function installOnlineDisclosure(){
+    function panelFor(button){
+      var id = button.getAttribute('aria-controls');
+      return id ? document.getElementById(id) : null;
+    }
+    function setOpen(button, open){
+      var panel = panelFor(button);
+      if(!panel) return;
+      panel.hidden = !open;
+      button.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if(open){ try{ panel.scrollIntoView({block:'nearest'}); }catch(_){} }
+    }
+    document.addEventListener('click', function(event){
+      var button = event.target && event.target.closest ? event.target.closest('[data-online-toggle],[data-more-toggle]') : null;
+      if(!button) return;
+      event.preventDefault();
+      setOpen(button, button.getAttribute('aria-expanded') !== 'true');
+    });
+    function watch(){
+      Array.prototype.forEach.call(document.querySelectorAll('[data-online-toggle],[data-more-toggle]'), function(button){
+        var panel = panelFor(button);
+        if(!panel || panel.__arcadeOnlineWatched) return;
+        panel.__arcadeOnlineWatched = true;
+        function sync(){
+          var active = Array.prototype.some.call(panel.querySelectorAll('[data-online-active]'), function(el){
+            return !el.hidden && el.style.display !== 'none';
+          });
+          if(active && panel.hidden) panel.hidden = false;
+          button.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
+        }
+        new MutationObserver(sync).observe(panel, {subtree:true, attributes:true, attributeFilter:['hidden', 'style']});
+        sync();
+      });
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch, {once:true});
+    else watch();
+  })();
+
+  // Where online play is one value of a start screen's play-mode select, the
+  // select keeps that value hidden and one button switches to it and back:
+  // data-online-select names the select, data-online-value the online value
+  // and data-online-panel the room controls the game shows for that value.
+  (function installOnlineModeButtons(){
+    function parts(button){
+      return {
+        select: document.getElementById(button.getAttribute('data-online-select')),
+        value: button.getAttribute('data-online-value') || 'network',
+        panel: document.getElementById(button.getAttribute('data-online-panel'))
+      };
+    }
+    function sync(button){
+      var p = parts(button);
+      if(!p.select) return;
+      var online = p.select.value === p.value;
+      button.textContent = online ? 'Play on this device instead' : 'Online multiplayer';
+      button.classList.toggle('arcade-online-button', !online);
+      button.classList.toggle('arcade-local-button', online);
+      button.setAttribute('aria-pressed', online ? 'true' : 'false');
+    }
+    document.addEventListener('click', function(event){
+      var button = event.target && event.target.closest ? event.target.closest('[data-online-select]') : null;
+      if(!button) return;
+      var p = parts(button);
+      if(!p.select) return;
+      event.preventDefault();
+      var toOnline = p.select.value !== p.value;
+      var local = Array.prototype.find.call(p.select.options, function(option){ return option.value !== p.value; });
+      p.select.value = toOnline ? p.value : (button.__arcadeLocalValue || (local && local.value) || '');
+      if(!toOnline) button.__arcadeLocalValue = '';
+      p.select.dispatchEvent(new Event('change', {bubbles:true}));
+      sync(button);
+      if(toOnline && p.panel){ try{ p.panel.scrollIntoView({block:'nearest'}); }catch(_){} }
+    });
+    function watch(){
+      Array.prototype.forEach.call(document.querySelectorAll('[data-online-select]'), function(button){
+        var p = parts(button);
+        if(!p.select || button.__arcadeOnlineWatched) return;
+        button.__arcadeOnlineWatched = true;
+        p.select.addEventListener('change', function(){
+          if(p.select.value !== p.value) button.__arcadeLocalValue = p.select.value;
+          sync(button);
+        });
+        // A game can switch to its online value itself (a join link, a saved room).
+        if(p.panel) new MutationObserver(function(){ sync(button); }).observe(p.panel, {attributes:true, attributeFilter:['hidden']});
+        sync(button);
+      });
+    }
+    if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch, {once:true});
+    else watch();
+  })();
+
   var DB_NAME = 'arcade-autosaves';
   var DB_VERSION = 1;
   var STORE_NAME = 'saves';

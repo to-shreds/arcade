@@ -1594,6 +1594,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
 <style id="ttt-online-styles">
 #ttt-menu.overlay{overflow-y:auto!important;justify-content:flex-start}
+/* Kid UX: the title always clears the floating Menu button. */
+html body #ttt-menu.overlay{padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important}
 #g-tictactoe .ttt-online-card{
     width:min(520px,100%);box-sizing:border-box;padding:12px;border-radius:16px;
     border:1px solid rgba(0,229,255,.35);background:linear-gradient(135deg,rgba(0,229,255,.10),rgba(224,64,251,.08));
@@ -1692,7 +1694,7 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
             <div class="settings-row">
                 <div class="label">
                     <div class="name">Sound</div>
-                    <div class="desc">Mute this game's sound effects</div>
+                    <div class="desc">Play this game's sound effects. Turn off to mute.</div>
                 </div>
                 <input id="set-sound" type="checkbox" />
             </div>
@@ -1760,11 +1762,11 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
             <div style="display:flex; flex-direction:column; gap:16px; width:100%; align-items:center;">
 
                 <div style="width:100%; max-width:640px;">
-                    <div style="font-size:12px;color:#aaa;font-weight:900;margin-bottom:10px;letter-spacing:0.7px; text-align:center;">CHOOSE YOUR PIECES</div>
+                    <div style="font-size:12px;color:#aaa;font-weight:900;margin-bottom:10px;letter-spacing:0.7px; text-align:center;">Choose your pieces</div>
 
                     <div class="ttt-shape-panel">
                         <div class="ttt-piece-row">
-                            <div class="ttt-shape-label">PLAYER 1</div>
+                            <div class="ttt-shape-label">Player 1</div>
                             <button class="ttt-piece-btn" onclick="TicTacToe.openPiecePicker('X')" aria-label="Choose Player 1 piece">
                                 <span class="ttt-piece-emoji" id="tttShapeX">💩</span>
                                 <span class="ttt-piece-text">choose your piece</span>
@@ -1772,7 +1774,7 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
                         </div>
 
                         <div class="ttt-piece-row" style="margin-top:12px;">
-                            <div class="ttt-shape-label">PLAYER 2 / CPU</div>
+                            <div class="ttt-shape-label">Player 2 / computer</div>
                             <button class="ttt-piece-btn" onclick="TicTacToe.openPiecePicker('O')" aria-label="Choose Player 2 piece">
                                 <span class="ttt-piece-emoji" id="tttShapeO">🦄</span>
                                 <span class="ttt-piece-text">choose your piece</span>
@@ -1795,10 +1797,10 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
                     </div>
                 </div>
 
-<button class="btn-large-opt" onclick="TicTacToe.start('cpu')">1 Player (vs CPU)</button>
+<button class="btn-large-opt arcade-primary-action" onclick="TicTacToe.start('cpu')">1 Player (vs Computer)</button>
 
                 <div style="width:100%; max-width:520px; margin-top:-8px;">
-                    <div style="font-size:12px;color:#aaa;font-weight:700;margin-bottom:8px;letter-spacing:0.5px; text-align:center;">CPU DIFFICULTY</div>
+                    <div style="font-size:12px;color:#aaa;font-weight:700;margin-bottom:8px;letter-spacing:0.5px; text-align:center;">Computer difficulty</div>
                     <div style="display:flex; gap:6px; justify-content:center;" role="group" aria-label="CPU difficulty">
                         <button class="ttt-btn ttt-diff-btn" id="tttDiffKid" data-difficulty="kid" aria-label="Level 1" onclick="TicTacToe.setCpuDifficulty('kid')">1</button>
                         <button class="ttt-btn ttt-diff-btn" id="tttDiffEasy" data-difficulty="easy" aria-label="Level 2" onclick="TicTacToe.setCpuDifficulty('easy')">2</button>
@@ -1809,10 +1811,15 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
                     
                 </div>
 
-                <button class="btn-large-opt" onclick="TicTacToe.start('pvp')">2 Players (Pass & Play)</button>
+                <button class="btn-large-opt" onclick="TicTacToe.start('pvp')">2 Players (same device)</button>
 
-                <section class="ttt-online-card" aria-label="Multiplayer">
-                    <div class="ttt-online-title">MULTIPLAYER</div>
+
+                <button class="btn-large-opt" style="background:#245f8f" onclick="TicTacToe.loadGame()">Load Saved Game</button>
+                <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
+
+                <button type="button" class="arcade-online-button" id="ttt-online-toggle" data-online-toggle aria-controls="ttt-online-panel" aria-expanded="false">Online multiplayer</button>
+                <section class="ttt-online-card arcade-online-panel" id="ttt-online-panel" aria-label="Online multiplayer" hidden>
+                    <div class="ttt-online-title">Online multiplayer</div>
                     <div class="ttt-online-status" id="ttt-transport-status" aria-live="polite">Internet</div>
                     <div class="ttt-online-row" id="ttt-online-actions">
                         <input class="ttt-online-input" id="ttt-online-name" maxlength="20" autocomplete="nickname" enterkeyhint="done" placeholder="Your username" aria-label="Your multiplayer username" />
@@ -1824,10 +1831,10 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
                         <button type="button" class="ttt-btn ttt-online-action primary" onclick="TicTacToe.joinOnline()">Join</button>
                         <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.hideOnlineJoin()">Cancel</button>
                     </div>
-                    <button type="button" class="ttt-btn ttt-online-action" id="ttt-online-resume" onclick="TicTacToe.resumeOnline()" hidden>Resume Room</button>
+                    <button type="button" class="ttt-btn ttt-online-action" id="ttt-online-resume" data-online-active onclick="TicTacToe.resumeOnline()" hidden>Resume Room</button>
                     <div class="ttt-online-status" id="ttt-online-status" aria-live="polite">Create a room or join with a six-character code.</div>
-                    <div class="ttt-online-lobby" id="ttt-online-lobby" hidden>
-                        <div style="font-size:11px;font-weight:900;color:#aaa;letter-spacing:.7px">ROOM CODE</div>
+                    <div class="ttt-online-lobby" id="ttt-online-lobby" data-online-active hidden>
+                        <div style="font-size:11px;font-weight:900;color:#aaa;letter-spacing:.7px">Room code</div>
                         <div class="ttt-room-code" id="ttt-online-room-code">------</div>
                         <div class="ttt-members" id="ttt-online-members"></div>
                         <div class="ttt-online-row">
@@ -1837,9 +1844,6 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
                         </div>
                     </div>
                 </section>
-
-                <button class="btn-large-opt" style="background:#245f8f" onclick="TicTacToe.loadGame()">Load Saved Game</button>
-                <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
             </div>
         </div>
 </div>

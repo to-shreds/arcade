@@ -465,6 +465,13 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   .kid-controls button{min-height:42px!important;font-size:25px!important}
 }
 </style>
+<style id="trivia-kid-ux">
+/* Kid UX: the category menu starts below the floating Menu, Undo, Save and
+   Load buttons so none of them cover a choice. */
+html body #cat-menu{padding-top:calc(env(safe-area-inset-top,0px) + 92px)!important;overflow-y:auto!important}
+html body #cat-menu>*{flex-shrink:0!important}
+@media (min-width:700px) and (min-height:600px){html body #cat-menu{padding-top:calc(env(safe-area-inset-top,0px) + 64px)!important}}
+</style>
 </head>
 <body>
 

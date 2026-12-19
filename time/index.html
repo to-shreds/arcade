@@ -1402,6 +1402,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 #g-clock .display-box{font-size:24px!important;padding:5px 12px!important}
 }
 </style>
+<style id="time-kid-ux">
+/* Kid UX: CHECK always fits on its key instead of showing CHE... */
+html body #g-clock .kp-btn.kp-act{font-size:clamp(13px,4vw,18px)!important;letter-spacing:0!important;text-overflow:clip!important;white-space:nowrap!important;padding-left:2px!important;padding-right:2px!important}
+</style>
 </head>
 <body>
 
@@ -1422,7 +1426,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <div class="settings-row">
                 <div class="label">
                     <div class="name">Sound</div>
-                    <div class="desc">Mute all game sounds</div>
+                    <div class="desc">Play game sounds. Turn off to mute.</div>
                 </div>
                 <input id="set-sound" type="checkbox" />
             </div>

@@ -509,6 +509,16 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 @media (min-width:521px){.topbar{padding-left:100px!important}}
 @media (max-width:520px){.topbar{padding-left:0!important;padding-right:0!important}}
 </style>
+<style id="shuffleboard-kid-ux">
+/* Kid UX: the first screen asks only who is playing and how hard, then Play.
+   Rounds, pucks and names wait behind More options. */
+html body #modalBack .shuffle-howto{display:block!important;margin:0 0 10px!important;font-size:14px!important;line-height:1.35!important}
+html body #modalBack .shuffle-more-toggle{display:block;margin:12px auto 0;background:transparent;border:1px dashed currentColor;color:inherit;font:600 14px/1.2 var(--ts-font,system-ui,sans-serif);padding:9px 14px;min-height:40px;cursor:pointer;opacity:.85}
+html body #modalBack #shuffleMore[hidden]{display:none!important}
+html body #modalBack #shuffleMore{margin-top:10px}
+html body #modalBack #btnApply{min-height:48px!important;min-width:160px!important;font-size:17px!important}
+html body #modalBack .modal{overflow-y:auto!important}
+</style>
 </head>
 <body>
 <a class="arcade-home-link" href="../index.html">← ARCADE</a>
@@ -538,10 +548,13 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 <div class="modalBack show" id="modalBack" aria-hidden="false">
   <div class="modal" role="dialog" aria-modal="true" aria-label="Shuffleboard settings">
     <div class="modalHeader">
-      <div class="modalTitle">Shuffleboard Settings</div>
+      <div class="modalTitle">Shuffleboard</div>
       <button id="btnCloseModal">Close</button>
     </div>
     <div class="modalBody">
+      <div class="helper shuffle-howto">
+        Pull the puck back like a slingshot, then let go. Land in a numbered band to score. Pucks in the side gutters score zero.
+      </div>
       <div class="grid2">
         <label>Players
           <select id="playerCount">
@@ -551,12 +564,6 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <option value="4">4</option>
           </select>
         </label>
-        <label>Ends
-          <input type="number" id="ends" min="1" max="20" value="6">
-        </label>
-        <label>Pucks per player
-          <input type="number" id="pucksPer" min="1" max="8" value="4">
-        </label>
         <label>Difficulty
           <select id="difficulty">
             <option value="easy">Easy</option>
@@ -564,7 +571,18 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <option value="hard">Hard</option>
           </select>
         </label>
-        <label>Puck size
+      </div>
+
+      <button type="button" class="shuffle-more-toggle" id="shuffleMoreToggle" data-more-toggle aria-controls="shuffleMore" aria-expanded="false">More options: rounds, pucks, names</button>
+      <div id="shuffleMore" hidden>
+        <div class="grid2">
+          <label>Rounds (ends)
+          <input type="number" id="ends" min="1" max="20" value="6">
+        </label>
+          <label>Pucks per player
+          <input type="number" id="pucksPer" min="1" max="8" value="4">
+        </label>
+          <label>Puck size
           <select id="puckSize">
             <option value="1">1</option>
             <option value="2">2</option>
@@ -573,16 +591,12 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <option value="5">5</option>
           </select>
         </label>
-      </div>
-
-      <div class="namesGrid" id="nameFields"></div>
-
-      <div class="helper">
-        Pull the puck back like a slingshot, then let go. Land in a numbered band to score. Pucks in the side gutters score zero.
+        </div>
+        <div class="namesGrid" id="nameFields"></div>
       </div>
 
       <div class="footerActions">
-        <button class="primary" id="btnApply">Apply &amp; Start</button>
+        <button class="primary arcade-primary-action" id="btnApply">Start game</button>
       </div>
     </div>
   </div>

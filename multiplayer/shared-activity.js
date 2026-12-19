@@ -246,8 +246,8 @@
   function paintUi(){
     if(!launch)return;
     for(const entry of menuEntries){
-      entry.textContent=active?'Multiplayer · '+(room?.code||'…'):'Internet / Multiplayer';
-      entry.title=active?'Open your multiplayer room':'Play together using your Arcade connection';
+      entry.textContent=active?'Online room · '+(room?.code||'…'):'Online multiplayer';
+      entry.title=active?'Open your online room':'Play together with other Arcade devices';
     }
     if(notice){
       const owner=room?.members?.find(member=>member.playerId===room.turn?.playerId);
@@ -310,10 +310,13 @@
     (active?document.getElementById('shared-close'):document.getElementById('shared-name')).focus({preventScroll:true});
   }
   function closePanel(){panel.hidden=true;restoreFocus(panelReturnFocus);}
-  function addMenuEntry(container,primary=false){
+  function addMenuEntry(container,primary=false,place='menu'){
     if(!container)return;
     const entry=document.createElement('button');
     entry.type='button';entry.className='shared-menu-action';entry.dataset.sharedUi='true';entry.dataset.sharedOpen='true';
+    // On a start screen the room options stay behind one small, consistent
+    // button below the local choices, so solo play reads first.
+    if(place==='start'){entry.classList.add('arcade-online-button');entry.dataset.sharedPlace='start';}
     if(primary){entry.id='shared-launch';launch=entry;}
     entry.onclick=()=>openPanel(entry);container.appendChild(entry);menuEntries.push(entry);
     // Long existing menus scroll inside their own bounds on small screens.
@@ -345,8 +348,9 @@
     const config=nativeMenus[activity],content=config&&document.querySelector(config[0]);
     const toggles=config?[...document.querySelectorAll(config[1])]:[];
     const native=content&&toggles.length;
-    addMenuEntry(native?content:document.getElementById('shared-menu-online'),true);
+    // A game's own menu is also its start screen in these activities.
     ensureMenuHome(native?content:null);
+    addMenuEntry(native?content:document.getElementById('shared-menu-online'),true,native?'start':'menu');
     if(native){
       for(const toggle of toggles)toggle.dataset.sharedMenuToggle='native';
       // A spectator can open navigation without opening or changing the
@@ -354,7 +358,7 @@
       addMenuEntry(document.getElementById('shared-menu-online'));
       if(config[2]){
         const startContent=document.querySelector(config[2]);
-        addMenuEntry(startContent);ensureMenuHome(startContent);
+        ensureMenuHome(startContent);addMenuEntry(startContent,false,'start');
       }
     }else{
       const homes=document.querySelectorAll('a.arcade-home-link,.back-btn,#home,#homeBtn,#arcade-home-nav,button.home,button[data-activity-menu]');
@@ -372,7 +376,7 @@
         }
       }
       const startContent=document.querySelector(startMenus[activity]||':not(*)');
-      addMenuEntry(startContent);ensureMenuHome(startContent);
+      ensureMenuHome(startContent);addMenuEntry(startContent,false,'start');
     }
     // Window capture precedes legacy Home link navigation on document.
     const menuGesture=event=>{
@@ -506,7 +510,7 @@
       #shared-card button{min-height:44px;background:#244f7b;color:#fff;border:1px solid #709dc0;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
       #shared-card button:disabled{opacity:.45}#shared-card .shared-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#shared-card .shared-row>*{flex:1}#shared-close{float:right}#shared-error{color:#ffc4ad}#shared-code-display{font:700 26px ui-monospace,monospace;letter-spacing:.13em}
     `;document.head.appendChild(css);
-    panel=document.createElement('div');panel.id='shared-panel';panel.dataset.sharedUi='true';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Internet / Multiplayer');panel.setAttribute('aria-modal','true');
+    panel=document.createElement('div');panel.id='shared-panel';panel.dataset.sharedUi='true';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Online multiplayer');panel.setAttribute('aria-modal','true');
     panel.innerHTML=`<div id="shared-card"><button id="shared-close" type="button" aria-label="Close shared play">✕</button><h2>Play together</h2><p id="shared-notice"></p><p id="shared-error" role="status"></p><div id="shared-start-area"><label for="shared-name">Your name</label><input id="shared-name" maxlength="24" autocomplete="nickname" placeholder="Your name"><div class="shared-row"><button id="shared-create" type="button">Create room</button><button id="shared-resume" type="button">Rejoin saved room</button></div><label for="shared-code">Room code</label><input id="shared-code" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="ABC234"><div class="shared-row"><button id="shared-join" type="button">Join room</button></div></div><div id="shared-room-area" hidden><p>Room code: <strong id="shared-code-display"></strong></p><p id="shared-members"></p><label for="shared-seats">Pass controls to</label><select id="shared-seats"></select><div class="shared-row"><button id="shared-pass" type="button">Pass controls</button><button id="shared-claim" type="button" hidden>Take available controls</button></div><div class="shared-row"><button id="shared-leave" type="button">Leave room</button></div></div></div>`;
     document.body.appendChild(panel);notice=document.getElementById('shared-notice');errorNode=document.getElementById('shared-error');seats=document.getElementById('shared-seats');
     const name=document.getElementById('shared-name');name.value=root.ArcadeMultiplayer?.preferredUsername?.('')||'';

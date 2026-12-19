@@ -2,7 +2,7 @@
   Arcade theme: the shared base for every game, matching toshreds.com.
   Loaded by arcade-save.js. Holds the font, the color tokens and the look of
   the parts every game shares (menu button, home picture, save prompt,
-  Internet / Multiplayer menus, AI setup button, turn alert). Each game's
+  Online multiplayer button and menus, AI setup button, turn alert). Each game's
   own screens are restyled in that game's files using these tokens.
 */
 @font-face{font-family:"Bitter";src:url(fonts/bitter-latin-wght.woff2) format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
@@ -29,6 +29,12 @@ html body .arcade-home-link,html body .back-btn,html body #menuBtn{
   box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body .arcade-home-link:focus-visible,html body .back-btn:focus-visible,html body #menuBtn:focus-visible{outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
 
+/* The restyled Menu button reaches about 88 px from the left edge. Game top
+   bars that leave room for it start clear of it, so it never covers a turn,
+   level or score pill. (:not(#_) outranks the games' own id rules.) */
+html body .ck-top:not(#_),html body .ttt-top:not(#_),html body .mz-top:not(#_),html body .mg-top:not(#_),html body .si-top:not(#_),html body .ms-top:not(#_){padding-left:calc(env(safe-area-inset-left,0px) + 96px)!important}
+html body.swap-corners .ck-top:not(#_),html body.swap-corners .ttt-top:not(#_),html body.swap-corners .mz-top:not(#_),html body.swap-corners .mg-top:not(#_),html body.swap-corners .si-top:not(#_),html body.swap-corners .ms-top:not(#_){padding-left:8px!important;padding-right:calc(env(safe-area-inset-right,0px) + 96px)!important}
+
 /* The house picture that marks every way back to the Arcade, drawn instead of an emoji */
 html body .arcade-home-picture{
   font-size:0!important;overflow:hidden!important;line-height:0!important;flex:0 0 auto!important;width:1.05rem!important;height:1.05rem!important;margin-inline-end:.4rem!important;vertical-align:-.15em!important;
@@ -49,7 +55,7 @@ html body .arcade-home-picture{
 .arcade-save-actions button:focus-visible{outline:3px solid var(--ts-letter)!important;outline-offset:2px!important}
 .arcade-save-toast{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;font-family:var(--ts-font)!important;font-weight:650!important;box-shadow:none!important}
 
-/* Internet / Multiplayer: the button in each game, its menu and its panel */
+/* Online multiplayer: the menu entry in each game, its menu and its panel */
 .shared-menu-action{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;font-family:var(--ts-font)!important;font-weight:700!important;box-shadow:none!important}
 [data-shared-ui]{font-family:var(--ts-font)!important}
 #shared-menu,#shared-panel{background:rgba(19,32,58,.88)!important;backdrop-filter:none!important}
@@ -62,6 +68,28 @@ html body .arcade-home-picture{
 #shared-error{color:#b3361a!important}
 [data-shared-ui] button:focus-visible,[data-shared-ui] input:focus-visible,[data-shared-ui] select:focus-visible{outline:3px solid var(--ts-letter)!important;outline-offset:2px!important}
 
+/* Online multiplayer: one small, consistent button at the bottom of each start
+   screen. Room forms and online modes stay behind it so local play reads first.
+   It takes the text color of the screen it sits on. */
+html body .arcade-online-button,html body .shared-menu-action.arcade-online-button{
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:.5em!important;
+  width:fit-content!important;max-width:100%!important;min-width:0!important;min-height:40px!important;flex:0 0 auto!important;
+  margin:14px auto 0!important;padding:8px 16px!important;border:1px solid currentColor!important;border-radius:0!important;
+  background:transparent!important;color:inherit!important;opacity:.82;box-shadow:none!important;text-shadow:none!important;
+  font:600 14px/1.2 var(--ts-font)!important;text-transform:none!important;letter-spacing:normal!important;cursor:pointer}
+html body .arcade-online-button::before{content:"";flex:0 0 auto;width:1.05em;height:1.05em;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4'%3E%3Ccircle cx='8' cy='8' r='6.3'/%3E%3Cpath d='M1.7 8h12.6M8 1.7c2.1 2.2 2.1 10.4 0 12.6M8 1.7c-2.1 2.2-2.1 10.4 0 12.6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.4'%3E%3Ccircle cx='8' cy='8' r='6.3'/%3E%3Cpath d='M1.7 8h12.6M8 1.7c2.1 2.2 2.1 10.4 0 12.6M8 1.7c-2.1 2.2-2.1 10.4 0 12.6'/%3E%3C/svg%3E") center/contain no-repeat}
+html body .arcade-online-panel[hidden]{display:none!important}
+/* Its partner once online is chosen: the way back to playing on this device. */
+html body .arcade-local-button{display:flex!important;align-items:center!important;justify-content:center!important;width:fit-content!important;max-width:100%!important;min-height:40px!important;margin:14px auto 0!important;padding:8px 16px!important;border:1px solid currentColor!important;border-radius:0!important;background:transparent!important;color:inherit!important;box-shadow:none!important;font:700 14px/1.2 var(--ts-font)!important;text-transform:none!important;letter-spacing:normal!important;cursor:pointer}
+html body .arcade-local-button:focus-visible{outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
+html body .arcade-online-button:hover,html body .arcade-online-button[aria-expanded="true"]{opacity:1}
+html body .arcade-online-button:focus-visible{opacity:1;outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
+
+/* The one obvious way to start on a start screen: crossword yellow. */
+html body .arcade-primary-action{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important;text-shadow:none!important;font-weight:900!important}
+
 /* AI setup button (its base style is set inline by arcade-ai.js) */
 html body .arcade-ai-setup{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;font:700 14px var(--ts-font)!important}
 
@@ -69,5 +97,16 @@ html body .arcade-ai-setup{border-radius:0!important;border:2px solid var(--ts-i
 #arcadeTurnAlertOffer{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:var(--ts-night)!important;box-shadow:none!important;font:600 14px/1.4 var(--ts-font)!important}
 #arcadeTurnAlertOffer button{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important}
 #arcadeTurnAlertOffer button:first-child{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+
+/* Landscape phones: a start or menu overlay that is taller than the screen
+   scrolls instead of cutting off its title and its last buttons. "safe"
+   centering keeps the top reachable, and a panel that is the overlay's direct
+   child fits the screen and scrolls inside itself. TV (540 px and taller) is
+   unaffected. */
+@media (max-height:500px){
+  html body .overlay{overflow-y:auto!important;justify-content:safe center!important}
+  html body .overlay>*{flex-shrink:0!important}
+  html body .overlay>.panel{max-height:calc(100svh - 12px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;margin-block:auto!important}
+}
 
 @media(prefers-reduced-motion:reduce){.arcade-save-toast{transition:none!important}}

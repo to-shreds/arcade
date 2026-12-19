@@ -763,6 +763,31 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 <style id="arcade-setup-scroll">body.memory-game #startOverlay .panel{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
 <link rel="stylesheet" href="../arcade-theme.css">
 <link rel="stylesheet" href="../arcade-classic.css">
+<style id="memory-kid-ux">
+/* Kid UX: the start panel scrolls in readable sizes instead of shrinking to
+   fit one screen, the main Play button is obvious and the way back to the
+   Arcade sits beside the title instead of squeezed into a corner. */
+html body.memory-game #startOverlay .panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding-right:0!important;min-height:0!important;margin-bottom:8px!important}
+html body.memory-game #startOverlay .panel-head h1{order:-1!important;margin:0!important;text-align:left!important}
+html body.memory-game #startOverlay .panel-top-back{position:static!important;max-width:none!important;white-space:nowrap!important}
+html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd23f)!important;border-color:var(--ts-cursor,#ffd23f)!important;color:var(--ts-letter,#13203a)!important;font-weight:900!important}
+@media (max-width:520px),(max-height:720px){
+  html body.memory-game #startOverlay{align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 16px!important}
+  html body.memory-game #startOverlay .panel{max-height:calc(100svh - 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;margin:0 auto!important;padding:12px!important}
+  html body.memory-game #startOverlay .panel-head h1{font-size:24px!important}
+  html body.memory-game #startOverlay .panel-top-back{padding:9px 12px!important;font-size:13px!important}
+  html body.memory-game #startOverlay .opt{padding:10px!important}
+  html body.memory-game #startOverlay .opt label,html body.memory-game #startOverlay .names-label{font-size:13px!important;margin-bottom:6px!important}
+  html body.memory-game #startOverlay .choice-btn{min-height:40px!important;font-size:14px!important;padding:6px 4px!important}
+  html body.memory-game #startOverlay .team-choice-btn{min-height:32px!important;font-size:12px!important}
+  html body.memory-game #startOverlay .name-input{min-height:38px!important;font-size:15px!important;padding:6px 8px!important}
+  html body.memory-game #startOverlay select{font-size:14px!important;min-height:38px!important}
+  html body.memory-game #startOverlay .btn-large{min-height:46px!important;padding:12px!important;font-size:15px!important}
+}
+@media (max-width:520px){
+  html body.memory-game #startOverlay .row{grid-template-columns:1fr!important;gap:8px!important}
+  html body.memory-game #startOverlay .size-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
 <style data-arcade-restyle>
 /* 2.16 restyle: cards are white paper squares on navy; menus are paper. Card faces unchanged. */
 html body.memory-game .topbar .pill{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
@@ -928,9 +953,15 @@ html:not(#_):not(#_) body.memory-game :is(button,.panel,select,input,.pill,.chip
       </div>
 
       <div class="opt" style="margin:8px 0"><label for="turnRuleSel">Turn rule (local games)</label><select id="turnRuleSel" style="width:100%;padding:8px"><option value="miss">Keep playing after a match</option><option value="always">Alternate every turn</option></select></div>
-      <section class="memory-online" id="memoryOnlineSetup" aria-label="Multiplayer">
-        <div class="memory-online-title">Multiplayer</div>
-        <div style="text-align:center;font-size:11px;color:#aaa;margin:-3px 0 7px">Multiplayer rooms support 2–4 players. Local play supports up to 8.</div>
+
+      <div class="panel-footer"><div class="hr"></div>
+      <button class="btn-large memory-play-main" id="startBtn">Play</button>
+      <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">Load saved game</button>
+      <button type="button" class="btn-large" id="memoryAiSetup" style="margin-top:8px">AI setup</button>
+      <button type="button" class="arcade-online-button" id="memoryOnlineToggle" data-online-toggle aria-controls="memoryOnlineSetup" aria-expanded="false">Online multiplayer</button>
+      <section class="memory-online arcade-online-panel" id="memoryOnlineSetup" aria-label="Online multiplayer" hidden>
+        <div class="memory-online-title">Online multiplayer</div>
+        <div style="text-align:center;font-size:12px;color:#aaa;margin:-3px 0 7px">Online rooms hold 2 to 4 players, each on their own device.</div>
         <div class="memory-online-status" id="multiplayerTransportStatus" aria-live="polite">Internet</div>
         <div class="memory-online-row" id="memoryOnlineActions">
           <input id="memoryOnlineName" maxlength="20" autocomplete="nickname" enterkeyhint="done" placeholder="Your username" aria-label="Your multiplayer username" />
@@ -942,9 +973,9 @@ html:not(#_):not(#_) body.memory-game :is(button,.panel,select,input,.pill,.chip
           <button type="button" class="ui-btn online-action primary" id="memoryOnlineConnect">Join</button>
           <button type="button" class="ui-btn online-action" id="memoryOnlineJoinCancel">Cancel</button>
         </div>
-        <button type="button" class="ui-btn online-action" id="memoryOnlineResume" hidden>Resume Room</button>
+        <button type="button" class="ui-btn online-action" id="memoryOnlineResume" data-online-active hidden>Resume Room</button>
         <div class="memory-online-status" id="memoryOnlineStatus" aria-live="polite">Create a room or join with a six-character code.</div>
-        <div class="memory-lobby" id="memoryOnlineLobby" hidden>
+        <div class="memory-lobby" id="memoryOnlineLobby" data-online-active hidden>
           <div style="font-size:11px;font-weight:900;color:#aaa;letter-spacing:.7px">ROOM CODE</div>
           <div class="memory-room-code" id="memoryOnlineRoomCode">------</div>
           <div class="memory-members" id="memoryOnlineMembers"></div>
@@ -954,11 +985,7 @@ html:not(#_):not(#_) body.memory-game :is(button,.panel,select,input,.pill,.chip
           </div>
         </div>
       </section>
-
-      <div class="panel-footer"><div class="hr"></div>
-      <button type="button" class="btn-large" id="memoryAiSetup" style="margin-bottom:8px">AI setup</button>
-      <button class="btn-large" id="startBtn">Play on this device</button>
-      <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">Load saved game</button></div></div>
+      </div></div>
   </div>
 
   

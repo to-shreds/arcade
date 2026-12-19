@@ -1739,6 +1739,35 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 <link rel="stylesheet" href="../arcade-theme.css">
 <link rel="stylesheet" href="../arcade-classic.css">
+<style id="dots-kid-ux">
+/* Kid UX: the setup reads top to bottom (who is playing, how hard, tap a
+   board), names, colors and turn options wait behind More options, rooms
+   behind the shared Online multiplayer button, and phones get one readable
+   column that scrolls instead of 8-11 px text squeezed onto one screen. */
+html body #g-dots #menuOverlay{overflow-y:auto!important}
+html body #g-dots .dots-more-toggle,html body #g-dots .dots-more-options,html body #g-dots #dotsModeOnline{grid-column:1/-1!important}
+html body #g-dots .dots-more-options{display:grid;grid-template-columns:inherit;gap:inherit}
+html body #g-dots .dots-more-options[hidden]{display:none!important}
+html body #g-dots .dots-more-toggle{justify-self:center;background:transparent;border:1px dashed currentColor;color:inherit;font:600 14px/1.2 var(--ts-font,system-ui,sans-serif);padding:10px 14px;min-height:40px;cursor:pointer;opacity:.85}
+html body #g-dots .dots-more-toggle[aria-expanded="true"]{opacity:1}
+html body #g-dots #dotsModeOnline.dots-sel{opacity:1;border-width:2px!important}
+@media (max-width:520px),(max-height:720px){
+  html body #g-dots #menuOverlay{align-items:flex-start!important;justify-content:safe center!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 16px!important}
+  html body #g-dots .dots-menu-card{max-height:none!important;overflow:visible!important;padding:12px!important;margin:0 auto!important}
+  html body #g-dots .dots-menu-card .splash-title{font-size:30px!important}
+  html body #g-dots .dots-sec-title{font-size:12px!important}
+  html body #g-dots .dots-mode-btn,html body #g-dots .dots-player-btn,html body #g-dots .dots-ai-btn,html body #g-dots .grid-btn{font-size:14px!important;padding:10px 6px!important;min-height:42px!important;line-height:1.15!important}
+  html body #g-dots .dots-name-input{font-size:15px!important;min-height:38px!important}
+  html body #g-dots .dots-menu-home{font-size:13px!important;padding:8px 12px!important}
+  html body #g-dots .dots-menu-card .menu-sub{display:block!important;font-size:13px!important}
+  html body #g-dots .dots-toggle-pill,html body #g-dots .dots-color-name,html body #g-dots .dots-mini-label{font-size:13px!important}
+  html body #g-dots .dots-swatch-chip{width:24px!important;height:18px!important}
+  html body #g-dots .dots-swatch-hex{font-size:11px!important}
+}
+@media (max-width:520px){
+  html body #g-dots .dots-settings-grid{grid-template-columns:1fr!important;gap:8px!important}
+  html body #g-dots .grid-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
 <style data-arcade-restyle>
 /* 2.16 restyle: navy table, ruled controls, menu as ruled sections. Dots, lines and box colors are the players' choices. */
 html body #g-dots .top{background:transparent!important;border:0!important;border-bottom:1px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
@@ -1831,16 +1860,42 @@ html body #g-dots .dots-color-item :is(button,input){border-radius:0!important}
 
                         <div class="dots-settings-grid">
                             <div class="dots-mode dots-section-card">
-                                <div class="dots-sec-title">MODE</div>
+                                <div class="dots-sec-title">WHO IS PLAYING?</div>
                                 <div class="dots-mode-row">
-                                    <button class="grid-btn dots-mode-btn" id="dotsModePvp" onclick="DotsGame.setMode('pvp')">Pass & Play</button>
-                                    <button class="grid-btn dots-mode-btn" id="dotsModeCpu" onclick="DotsGame.setMode('cpu')">vs. CPU</button>
-                                    <button class="grid-btn dots-mode-btn" id="dotsModeOnline" onclick="DotsGame.setMode('online')">Multiplayer</button>
+                                    <button class="grid-btn dots-mode-btn" id="dotsModeCpu" onclick="DotsGame.setMode('cpu')">vs. Computer</button>
+                                    <button class="grid-btn dots-mode-btn" id="dotsModePvp" onclick="DotsGame.setMode('pvp')">Same device</button>
                                 </div>
                             </div>
 
-                            <div id="dotsOnlinePanel" class="dots-section-card dots-online-panel" hidden>
-                                <div class="dots-sec-title">MULTIPLAYER</div>
+                            <div id="dotsAiWrap" class="dots-ai dots-section-card" style="display:none;">
+                                <div class="dots-sec-title">CPU difficulty <span id="dotsSkillLabel" aria-live="polite"></span></div>
+                                <div class="dots-ai-row" role="group" aria-label="CPU difficulty">
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi1" onclick="DotsGame.setCpuLevel(1)">1</button>
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi2" onclick="DotsGame.setCpuLevel(2)">2</button>
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi3" onclick="DotsGame.setCpuLevel(3)">3</button>
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi4" onclick="DotsGame.setCpuLevel(4)">4</button>
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi5" onclick="DotsGame.setCpuLevel(5)">5</button>
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi6" onclick="DotsGame.setCpuLevel(6)">6</button>
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi7" onclick="DotsGame.setCpuLevel(7)">7</button>
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi8" onclick="DotsGame.setCpuLevel(8)">8</button>
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi9" onclick="DotsGame.setCpuLevel(9)">9</button>
+                                    <button class="grid-btn dots-ai-btn" id="dotsAi10" onclick="DotsGame.setCpuLevel(10)">10</button>
+                                </div>
+                            </div>
+
+                            <div id="dotsPlayerCountWrap" class="dots-players dots-section-card">
+                                <div class="dots-sec-title">Players</div>
+                                <div class="dots-player-row">
+                                    <button class="grid-btn dots-player-btn" id="dotsPlayers2" onclick="DotsGame.setPlayerCount(2)">2</button>
+                                    <button class="grid-btn dots-player-btn" id="dotsPlayers3" onclick="DotsGame.setPlayerCount(3)">3</button>
+                                    <button class="grid-btn dots-player-btn" id="dotsPlayers4" onclick="DotsGame.setPlayerCount(4)">4</button>
+                                </div>
+                            </div>
+
+
+
+                            <div id="dotsOnlinePanel" class="dots-section-card dots-online-panel" aria-label="Online multiplayer" hidden>
+                                <div class="dots-sec-title">Online multiplayer</div>
                                 <div id="dotsTransportStatus" class="dots-online-state" aria-live="polite">Internet</div>
                                 <div class="dots-online-fields">
                                     <input id="dotsOnlineName" class="dots-name-input" maxlength="18" autocomplete="nickname" placeholder="Your name" aria-label="Your multiplayer name" />
@@ -1857,7 +1912,7 @@ html body #g-dots .dots-color-item :is(button,input){border-radius:0!important}
                             </div>
 
                             <div class="dots-section-card dots-grid-card">
-                                <div class="dots-sec-title">START A GAME</div>
+                                <div class="dots-sec-title">Tap a board to start</div>
                                 <div class="grid-options">
                                     <button class="grid-btn" onclick="DotsGame.startGame(5,5)">5 x 5 (Quick)</button>
                                     <button class="grid-btn" onclick="DotsGame.startGame(8,8)">8 x 8 (Standard)</button>
@@ -1868,17 +1923,8 @@ html body #g-dots .dots-color-item :is(button,input){border-radius:0!important}
                                 <div id="dotsSetupSaveStatus" class="dots-online-state" role="status" hidden></div>
                             </div>
 
-                            <div id="dotsPlayerCountWrap" class="dots-players dots-section-card">
-                                <div class="dots-sec-title">PLAYERS</div>
-                                <div class="dots-player-row">
-                                    <button class="grid-btn dots-player-btn" id="dotsPlayers2" onclick="DotsGame.setPlayerCount(2)">2</button>
-                                    <button class="grid-btn dots-player-btn" id="dotsPlayers3" onclick="DotsGame.setPlayerCount(3)">3</button>
-                                    <button class="grid-btn dots-player-btn" id="dotsPlayers4" onclick="DotsGame.setPlayerCount(4)">4</button>
-                                </div>
-                            </div>
-
-
-
+                            <button type="button" class="dots-more-toggle" id="dotsMoreToggle" data-more-toggle aria-controls="dotsMoreOptions" aria-expanded="false">More options: names, colors, turns</button>
+                            <div id="dotsMoreOptions" class="dots-more-options" hidden>
                             <div class="dots-section-card dots-player-names">
                                 <div class="dots-sec-title">NAMES</div>
                                 <div class="dots-name-grid">
@@ -1942,22 +1988,6 @@ html body #g-dots .dots-color-item :is(button,input){border-radius:0!important}
                                 </div>
                             </div>
 
-                            <div id="dotsAiWrap" class="dots-ai dots-section-card" style="display:none;">
-                                <div class="dots-sec-title">CPU DIFFICULTY <span id="dotsSkillLabel" aria-live="polite"></span></div>
-                                <div class="dots-ai-row" role="group" aria-label="CPU difficulty">
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi1" onclick="DotsGame.setCpuLevel(1)">1</button>
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi2" onclick="DotsGame.setCpuLevel(2)">2</button>
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi3" onclick="DotsGame.setCpuLevel(3)">3</button>
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi4" onclick="DotsGame.setCpuLevel(4)">4</button>
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi5" onclick="DotsGame.setCpuLevel(5)">5</button>
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi6" onclick="DotsGame.setCpuLevel(6)">6</button>
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi7" onclick="DotsGame.setCpuLevel(7)">7</button>
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi8" onclick="DotsGame.setCpuLevel(8)">8</button>
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi9" onclick="DotsGame.setCpuLevel(9)">9</button>
-                                    <button class="grid-btn dots-ai-btn" id="dotsAi10" onclick="DotsGame.setCpuLevel(10)">10</button>
-                                </div>
-                            </div>
-
                             <div class="dots-colors dots-section-card">
                                 <div class="dots-sec-title">COLORS</div>
                                 <div class="dots-color-row">
@@ -1993,6 +2023,8 @@ html body #g-dots .dots-color-item :is(button,input){border-radius:0!important}
                                 <div class="dots-color-hint">Tap a swatch to pick a color.</div>
                             </div>
 
+                            </div>
+                            <button type="button" class="arcade-online-button" id="dotsModeOnline" onclick="DotsGame.setMode('online');document.getElementById('dotsOnlinePanel').scrollIntoView({block:'nearest'})">Online multiplayer</button>
                         </div>
                     </div>
 
