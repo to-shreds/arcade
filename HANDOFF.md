@@ -18,6 +18,14 @@ The hub is restyled too (`index.html` inline styles and `arcade-shell.css`):
 * The saved badge text is now `Saved`.
 * Short landscape screens compact the header so two rows of tiles show at 844 by 390. Header gaps tighten at 360 px and below.
 
+Emulator City is restyled by an appended, visuals-only section at the end of `retro/retro.css`:
+* Console tabs are ruled, with the chosen one in sky blue.
+* Recently played shows as white tiles. The library is a ruled list that turns sky blue on hover or focus.
+* Menus and dialogs are white cards using `color-scheme:light`.
+* Touch controls are navy with ink borders. The face buttons stay round, and A is yellow.
+* The phone controller icon is drawn instead of an emoji. The duplicate house SVG on Home is hidden.
+* `player.html` and `pair.html` link the theme.
+
 Restyle each game's own CSS with the `--ts-*` tokens. Keep element ids, classes and test hooks. Do not change gameplay, sprites, icons, saves or TV navigation. The original Pages copy on main is not part of this work.
 
 ## Word game touch controls and beginner rules | December 18, 2026

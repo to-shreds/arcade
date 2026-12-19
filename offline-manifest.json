@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-tiles-hub.1",
-  "generatedAt": "2026-12-19T19:53:09.694Z",
+  "version": "2.16.0-tiles-emu.1",
+  "generatedAt": "2026-12-19T19:56:18.973Z",
   "fileCount": 685,
-  "totalBytes": 37813092,
+  "totalBytes": 37822597,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2697,8 +2697,8 @@
     },
     {
       "path": "retro/pair.html",
-      "bytes": 658,
-      "sha256": "bc044f5fd7b158ce6cf2a2820a2d8aa5d20297965323fc8a3a0a0f6480f132d0"
+      "bytes": 794,
+      "sha256": "14bde5c9506c2f627a21e3f64d90a673dedcdd135814ddf4145d6c480006bae3"
     },
     {
       "path": "retro/play-presentation.mjs",
@@ -2707,8 +2707,8 @@
     },
     {
       "path": "retro/player.html",
-      "bytes": 1156,
-      "sha256": "5910561dc857ecfe9fb6b9910747103f57e6ec3ae03355af094c7123a65eab90"
+      "bytes": 1217,
+      "sha256": "7a19efdd4afd11c45c1a2a4aa883fc5a959ad7569c2084c7618fad6d1166dede"
     },
     {
       "path": "retro/player.mjs",
@@ -2727,8 +2727,8 @@
     },
     {
       "path": "retro/retro.css",
-      "bytes": 21037,
-      "sha256": "0ebf0288a0a9a16029e4efc69f9042bc19f6162618cc45f974f36d2e9c77e9a4"
+      "bytes": 30345,
+      "sha256": "3e86906c3f94a6412b72868f5c418e46d1eeb6a1f9304bd9afffe7e5aa250006"
     },
     {
       "path": "retro/rom-sources.mjs",

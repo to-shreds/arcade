@@ -20,3 +20,112 @@
 #startGame:focus{outline:3px solid var(--gold);outline-offset:2px}
 #openLibrarySearch{text-align:left;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-height:500px){#startGame{min-height:44px;font-size:1.05rem}#openLibrarySearch{min-height:34px;padding:6px 9px}}
+/* 2.16 restyle: toshreds look (see ../arcade-theme.css for the --ts-* tokens). Visual properties only; layout above is unchanged. */
+:root{--bg:var(--ts-night);--panel:var(--ts-night);--panel2:var(--ts-rule);--text:var(--ts-ink);--muted:var(--ts-muted);--line:var(--ts-rule);--cyan:var(--ts-band);--gold:var(--ts-cursor);--green:#7fd39b;--pink:#f08fb0}
+body{font-family:var(--ts-font);background:var(--ts-night);color:var(--ts-ink)}
+button,input,select,textarea{border-radius:0;font-family:var(--ts-font)}
+button{border:2px solid var(--ts-ink);background:transparent;color:var(--ts-ink);font-weight:700}
+button:hover{background:var(--ts-rule);border-color:var(--ts-ink)}
+input,select,textarea{border:0;background:var(--ts-paper);color:var(--ts-letter)}
+select option{background:var(--ts-paper);color:var(--ts-letter)}
+input::placeholder,textarea::placeholder{color:#5d6b85;opacity:1}
+input[type="checkbox"],input[type="range"]{accent-color:var(--ts-band);background:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--ts-cursor)}
+a{color:var(--ts-band)}
+.primary,.primary:hover{background:var(--ts-cursor);border-color:var(--ts-cursor);color:var(--ts-letter)}
+.danger{color:#ff9b85;border-color:var(--ts-alarm)}
+.status.error{color:#ff9b85}
+.topbar{padding-bottom:10px;border-bottom:2px solid var(--ts-ink)}
+.heading h1{color:var(--ts-ink);font-weight:850;font-size:clamp(24px,3.6vw,40px);letter-spacing:-.02em}
+.heading p{color:var(--ts-muted);font-size:.95rem}
+.home-button svg{display:none}
+.system-tabs{gap:0;padding:0;border-top:1px solid var(--ts-rule);border-bottom:1px solid var(--ts-rule)}
+.system-tabs button{border:0;border-radius:0;color:var(--ts-muted);font-weight:650}
+.system-tabs button:hover{background:var(--ts-rule);color:var(--ts-ink)}
+.system-tabs button.selected{background:var(--ts-band);border-color:transparent;color:var(--ts-letter)}
+.library-summary{color:var(--ts-muted);font-size:.9rem}
+#visibleCount{color:var(--ts-ink);font-weight:700}
+.library-summary button{color:var(--ts-ink)}
+.game-card{border-radius:0;background:var(--ts-paper);color:var(--ts-letter)}
+.game-art{background:var(--console,#2f4168)}
+.console-label,.saved-label{border-radius:0;background:var(--ts-night);color:var(--ts-ink);letter-spacing:0;font-weight:650}
+.game-grid.game-list{gap:0}
+.game-list .game-card{border:0;border-bottom:1px solid var(--ts-rule);border-radius:0;background:transparent;color:var(--ts-ink);padding:12px 6px}
+.game-list .game-card:hover,.game-list .game-card:focus-visible{background:var(--ts-band);color:var(--ts-letter);outline-offset:0}
+.game-list .game-copy{flex-direction:row;align-items:baseline;justify-content:space-between;gap:16px}
+.game-list .game-copy strong{color:inherit;font-weight:700;font-size:1rem}
+.game-list .game-copy small{color:var(--ts-muted);font-size:.85rem;text-align:right}
+.game-list .row-arrow{color:var(--ts-muted)}
+.game-list .game-card:hover .game-copy small,.game-list .game-card:focus-visible .game-copy small,.game-list .game-card:hover .row-arrow,.game-list .game-card:focus-visible .row-arrow{color:var(--ts-letter)}
+.recent-section{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:3px;padding:0;border:0;border-radius:0;background:transparent;margin-bottom:18px}
+.recent-heading{grid-column:1/-1;padding-bottom:6px;margin-bottom:6px;border-bottom:2px solid var(--ts-ink)}
+.recent-heading h2,.list-section-title{color:var(--ts-ink);font-size:1.1rem;font-weight:800}
+.list-section-title{padding:0 0 6px;border-bottom:2px solid var(--ts-ink)}
+.recent-heading button{border:0;background:transparent;text-decoration:underline;text-underline-offset:4px}
+.game-list .recent-game{min-height:92px;align-items:flex-end;padding:12px;border:0;border-radius:0;background:var(--ts-paper);color:var(--ts-letter)}
+.game-list .recent-game:hover,.game-list .recent-game:focus-visible{background:var(--ts-cursor)}
+.game-list .recent-game .game-copy{flex-direction:column;align-items:flex-start;gap:3px}
+.game-list .recent-game .game-copy strong{color:var(--ts-letter);font-size:1rem;font-weight:750;line-height:1.2}
+.game-list .recent-game .game-copy small{color:var(--ts-pencil);text-align:left}
+.game-list .recent-game .row-arrow{display:none}
+.empty-library>svg{color:var(--ts-band);opacity:1}
+.empty-library h2{font-weight:800}
+.library-footer{padding-top:6px;border-top:2px solid var(--ts-ink)}
+.library-footer button{color:var(--ts-muted);border:0}
+.library-pager button{min-width:44px}
+/* Play screen and touch controls */
+.game-stage{border-radius:0;background:#000}
+.play-loading{background:rgba(19,32,58,.96);font-weight:650}
+.playbar h2{font-weight:800}
+.unmute{background:var(--ts-cursor);border-color:var(--ts-cursor);color:var(--ts-letter)}
+.touch-controls button{border-radius:0;border:2px solid var(--ts-ink);background:rgba(19,32,58,.88);color:var(--ts-ink);font-weight:750}
+.touch-controls .dpad button,.touch-controls .face-buttons button{background:rgba(19,32,58,.88);border-color:var(--ts-ink)}
+.touch-controls button.pressed,.touch-controls .dpad button.pressed,.touch-controls .face-buttons button.pressed{background:var(--ts-band);color:var(--ts-letter)}
+.touch-controls .face-buttons button{border-radius:50%}
+.action-a{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+.c-buttons button{color:var(--ts-cursor)}
+.analog-stick{border:2px solid var(--ts-ink);background:rgba(19,32,58,.88)}
+.analog-stick span{background:var(--ts-band)}
+@media(orientation:landscape){.retro-expanded .playbar button,.retro-expanded .play-footer button{background:rgba(19,32,58,.88)}}
+/* Menus and dialogs: white cards */
+.modal{background:rgba(19,32,58,.9)}
+.dialog{border:0;border-radius:0;background:var(--ts-paper);color:var(--ts-letter);box-shadow:none;color-scheme:light}
+.dialog-header{padding-bottom:8px;border-bottom:2px solid var(--ts-letter)}
+.dialog-header h2{color:var(--ts-letter);font-weight:850}
+.dialog button{border-color:var(--ts-letter);color:var(--ts-letter)}
+.dialog button:hover{background:var(--ts-band)}
+.dialog .primary,.dialog .primary:hover{background:var(--ts-cursor);border-color:var(--ts-cursor);color:var(--ts-letter)}
+.dialog .danger{color:#b3361a;border-color:var(--ts-alarm)}
+.dialog input,.dialog select,.dialog textarea{border:2px solid var(--ts-letter)}
+.dialog input[type="checkbox"],.dialog input[type="range"]{accent-color:var(--ts-letter);border:0}
+.dialog button:focus-visible,.dialog input:focus-visible,.dialog select:focus-visible,.dialog textarea:focus-visible,.dialog summary:focus-visible,.dialog a:focus-visible{outline-color:var(--ts-letter)}
+.dialog .muted,.dialog .status,.dialog .field,.dialog p{color:var(--ts-pencil)}
+.dialog .status.error{color:#b3361a}
+.dialog a{color:#1d4f8f}
+.menu-tabs{gap:0;border:2px solid var(--ts-letter);padding:0}
+.menu-tabs button{border:0;border-right:2px solid var(--ts-letter)}
+.menu-tabs button:last-child{border-right:0}
+.system-tabs button.selected,.menu-tabs button.selected{background:var(--ts-band);color:var(--ts-letter)}
+.selected-info{border:0;border-top:2px solid var(--ts-letter);border-radius:0;background:transparent;padding:12px 0 0}
+.selected-info h3{font-weight:800}
+.list{gap:0}
+.list-row{border:0;border-bottom:1px solid var(--ts-line);border-radius:0;background:transparent;padding:12px 0}
+.row-copy small{color:var(--ts-pencil)}
+.cheat-row code{color:var(--ts-pencil)}
+.room-heading strong{color:var(--ts-letter);background:var(--ts-cursor);padding:0 8px;letter-spacing:4px}
+#roomQr{border-radius:0;outline:2px solid var(--ts-letter)}
+.dialog summary{color:var(--ts-letter);font-weight:700}
+#customCheat,#syncPanel{border:0;border-top:2px solid var(--ts-letter);border-radius:0;background:transparent;padding:12px 0 0}
+.recommend-consent{color:var(--ts-pencil)}
+.recommend-result small{color:var(--ts-pencil)}
+.toast{border-radius:0;background:var(--ts-night);border:2px solid var(--ts-ink);color:var(--ts-ink);box-shadow:none;font-weight:650}
+#startGame:focus{outline-color:var(--ts-letter)}
+@media(max-width:600px){
+  .library-tools #controllerManager::before{content:"";display:inline-block;width:22px;height:16px;background:currentColor;vertical-align:middle;
+    -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath d='M5 1h12a5 5 0 0 1 5 5v5a4 4 0 0 1-7 2.6L13.5 12h-5L7 13.6A4 4 0 0 1 0 11V6a5 5 0 0 1 5-5zm1 4v2H4v2h2v2h2V9h2V7H8V5zm9 1a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 15 6zm2.6 2.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z' fill-rule='evenodd'/%3E%3C/svg%3E") center/contain no-repeat;
+    mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 16'%3E%3Cpath d='M5 1h12a5 5 0 0 1 5 5v5a4 4 0 0 1-7 2.6L13.5 12h-5L7 13.6A4 4 0 0 1 0 11V6a5 5 0 0 1 5-5zm1 4v2H4v2h2v2h2V9h2V7H8V5zm9 1a1.3 1.3 0 1 0 0 2.6A1.3 1.3 0 0 0 15 6zm2.6 2.6a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6z' fill-rule='evenodd'/%3E%3C/svg%3E") center/contain no-repeat}
+  .game-list .game-copy{flex-direction:column;align-items:flex-start;gap:2px}
+  .game-list .game-copy small{text-align:left}
+  .recent-section{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dialog{border-radius:0}
+}
