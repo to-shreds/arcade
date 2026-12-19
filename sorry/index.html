@@ -284,6 +284,44 @@ button:disabled{opacity:.35;transform:none;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="../arcade-theme.css">
+<style data-arcade-restyle>
+/* 2.16 restyle: navy room, ruled bars, paper setup and room dialogs. The board, pawns, cards and Fire & Ice art unchanged. */
+html,html body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html body .turn-pill{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:var(--ts-night)!important;box-shadow:none!important}
+html body .turn-dot{border-radius:0!important;box-shadow:none!important}
+html body #turnSub{color:var(--ts-muted)!important}
+html body #topbar .ui-btn{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:var(--ts-night)!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html body #controlPanel{border-radius:0!important;border:0!important;border-top:2px solid var(--ts-ink)!important;background:var(--ts-night)!important;box-shadow:none!important}
+html body #message{border-radius:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--ts-rule)!important;color:var(--ts-ink)!important;font-family:var(--ts-font)!important}
+html body #cardDisplay.draw-ready{box-shadow:0 0 0 4px var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body .action-btn{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important;letter-spacing:0!important}
+html body .action-btn:is(.primary,.cyan,.danger){background:var(--ts-paper)!important;border-color:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html body .action-btn.draw-action{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html body .action-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important;outline:0!important}
+html body :is(.ui-btn,#cardDisplay):focus-visible{outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
+/* Setup and room dialogs: paper */
+html body .overlay{background:rgba(19,32,58,.92)!important;backdrop-filter:none!important}
+html body .overlay .panel{border-radius:0!important;border:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;color-scheme:light}
+html body .panel-title{color:var(--ts-letter)!important;text-shadow:none!important;letter-spacing:-.02em!important;font-weight:850!important}
+html body .panel-title span{color:var(--ts-alarm)!important}
+html body .panel-sub{color:var(--ts-pencil)!important}
+html body .overlay .panel :is(.setup-box,.online-name-box,.member){border-radius:0!important;border:0!important;border-top:1px solid var(--ts-line)!important;background:transparent!important;box-shadow:none!important}
+html body .overlay .panel :is(.setup-label,.online-name-box label){color:var(--ts-letter)!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important}
+html body .overlay .panel :is(.choice,.play-mode,.big-btn,.ui-btn,button:not(.player-color)){border-radius:0!important;border:2px solid var(--ts-letter)!important;background:transparent!important;color:var(--ts-letter)!important;box-shadow:none!important;text-shadow:none!important;font-family:var(--ts-font)!important;letter-spacing:0!important}
+html body .overlay .panel :is(.choice.active,.play-mode.active){background:var(--ts-band)!important}
+html body .overlay .panel :is(.big-btn.primary,#startBtn,#createOnlineBtn){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body .overlay .panel :is(button,.choice):focus-visible{outline:3px solid var(--ts-letter)!important;outline-offset:2px!important}
+html body .overlay .panel .player-row{border-radius:0!important;border:0!important;border-bottom:1px solid var(--ts-line)!important;background:transparent!important}
+html body .overlay .panel .player-color{border-radius:0!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important;text-shadow:none!important}
+html body .overlay .panel :is(.name-input,.room-code-input,input,select,textarea){border-radius:0!important;border:2px solid var(--ts-letter)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html body .overlay .panel :is(.online-status,.member-seat){color:var(--ts-pencil)!important}
+html body .overlay .panel .room-code{color:var(--ts-letter)!important;background:var(--ts-cursor);padding:0 6px}
+html body .overlay .panel .member-dot{border-radius:0!important;box-shadow:none!important}
+html body .overlay .panel .member-name{color:var(--ts-letter)!important}
+html body .overlay .panel .room-connection{color:var(--ts-good)!important}
+html body #message{white-space:normal!important;font-size:12.5px!important;line-height:1.2!important}
+html body #toast{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+</style>
 </head>
 <body>
 <div id="app">
@@ -294,10 +332,10 @@ button:disabled{opacity:.35;transform:none;cursor:default}
     </div>
     <div class="top-actions">
       <button class="ui-btn" id="undoBtn" type="button" aria-label="Undo" title="Undo">↶</button>
-      <button class="ui-btn" id="autoBtn" type="button" aria-label="Play the smartest move" title="Play the smartest move">AUTO</button>
+      <button class="ui-btn" id="autoBtn" type="button" aria-label="Play the smartest move" title="Play the smartest move">Auto</button>
       <button class="ui-btn" id="saveBtn" type="button">Save</button>
       <button class="ui-btn" id="loadBtn" type="button">Load</button>
-      <button class="ui-btn hidden" id="roomBtn" type="button" aria-label="Open multiplayer room">ROOM</button>
+      <button class="ui-btn hidden" id="roomBtn" type="button" aria-label="Open multiplayer room">Room</button>
       <button class="ui-btn" id="menuBtn" type="button" aria-label="Menu">☰</button>
     </div>
   </header>
@@ -314,7 +352,7 @@ button:disabled{opacity:.35;transform:none;cursor:default}
   <div class="panel">
     <div class="panel-title">SORRY<span>!</span></div>
     <div class="panel-sub">Fire &amp; Ice Power-Ups</div>
-    <div class="play-mode-row" id="playModeChoices"><button class="play-mode active" data-value="local" type="button">LOCAL TABLE</button><button class="play-mode" data-value="online" type="button">MULTIPLAYER</button></div>
+    <div class="play-mode-row" id="playModeChoices"><button class="play-mode active" data-value="local" type="button">Local table</button><button class="play-mode" data-value="online" type="button">Multiplayer</button></div>
     <div id="localSetupFields">
       <div class="setup-grid">
         <div class="setup-box"><div class="setup-label">Players</div><div class="choice-row" style="--count:3" id="playerCountChoices"><button class="choice active" data-value="2" type="button">2</button><button class="choice" data-value="3" type="button">3</button><button class="choice" data-value="4" type="button">4</button></div></div>
@@ -328,7 +366,7 @@ button:disabled{opacity:.35;transform:none;cursor:default}
         <div class="player-row hidden" data-player="2" style="--row-color:var(--yellow)"><button class="player-color" data-player="2" type="button" aria-label="Change player color">YELLOW</button><input class="name-input" id="name2" value="Mom" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="type-toggle" data-player="2" type="button">Human</button></div>
         <div class="player-row hidden" data-player="3" style="--row-color:var(--player-green)"><button class="player-color" data-player="3" type="button" aria-label="Change player color">GREEN</button><input class="name-input" id="name3" value="Dad" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="type-toggle" data-player="3" type="button">Human</button></div>
       </div>
-      <div class="setup-actions"><button class="big-btn primary" id="startBtn" type="button">START LOCAL GAME</button><button class="big-btn load" id="setupLoadBtn" type="button">LOAD SAVED GAME</button><button class="big-btn back" id="setupBackBtn" type="button">BACK TO ARCADE</button></div>
+      <div class="setup-actions"><button class="big-btn primary" id="startBtn" type="button">Start local game</button><button class="big-btn load" id="setupLoadBtn" type="button">Load saved game</button><button class="big-btn back" id="setupBackBtn" type="button">Back to Arcade</button></div>
     </div>
     <div class="online-setup hidden" id="onlineSetupFields">
       <div class="online-name-box"><label for="onlineName">Your name</label><input class="name-input" id="onlineName" value="Player" maxlength="18" autocomplete="nickname" autocapitalize="words" enterkeyhint="done"></div>
@@ -339,11 +377,11 @@ button:disabled{opacity:.35;transform:none;cursor:default}
         <div class="setup-box"><div class="setup-label">Endpoints</div><div class="choice-row" style="--count:2" id="onlineEndpointChoices"><button class="choice active" data-value="on" type="button">ON</button><button class="choice" data-value="off" type="button">OFF</button></div></div>
         <div class="setup-box"><div class="setup-label">How it works</div><div class="setup-label" style="margin:0;text-transform:none;line-height:1.25;font-weight:750">Create and share a six-character room code.</div></div>
       </div>
-      <div class="online-join-row"><button class="big-btn primary" id="createOnlineBtn" type="button" style="grid-column:auto">CREATE ROOM</button><button class="big-btn" id="showJoinBtn" type="button">JOIN ROOM</button></div>
-      <div class="online-join-row hidden" id="joinCodeRow"><input class="room-code-input" id="onlineJoinCode" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ROOM CODE" aria-label="Room code"><button class="big-btn" id="joinOnlineBtn" type="button">JOIN</button></div>
-      <button class="big-btn load hidden" id="resumeOnlineBtn" type="button">RESUME LAST ROOM</button>
+      <div class="online-join-row"><button class="big-btn primary" id="createOnlineBtn" type="button" style="grid-column:auto">Create room</button><button class="big-btn" id="showJoinBtn" type="button">Join room</button></div>
+      <div class="online-join-row hidden" id="joinCodeRow"><input class="room-code-input" id="onlineJoinCode" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ROOM CODE" aria-label="Room code"><button class="big-btn" id="joinOnlineBtn" type="button">Join</button></div>
+      <button class="big-btn load hidden" id="resumeOnlineBtn" type="button">Resume last room</button>
       <div class="online-status" id="onlineSetupStatus" role="status"></div>
-      <button class="big-btn back" id="onlineBackBtn" type="button">BACK TO ARCADE</button>
+      <button class="big-btn back" id="onlineBackBtn" type="button">Back to Arcade</button>
     </div>
   </div>
 </div>
@@ -352,10 +390,10 @@ button:disabled{opacity:.35;transform:none;cursor:default}
     <div class="room-head"><div><div class="setup-label">Multiplayer room</div><div class="room-code" id="onlineRoomCode">------</div></div><div class="room-connection" id="onlineConnection">Connecting...</div></div>
     <div class="member-list" id="onlineMembers"></div>
     <div class="room-hint" id="onlineRoomHint">Share the room code, then start when everyone is here.</div>
-    <div class="room-actions"><button class="big-btn" id="copyRoomBtn" type="button">COPY CODE</button><button class="big-btn primary" id="startOnlineBtn" type="button">START GAME</button><button class="big-btn back" id="closeRoomBtn" type="button">CLOSE</button></div>
+    <div class="room-actions"><button class="big-btn" id="copyRoomBtn" type="button">Copy code</button><button class="big-btn primary" id="startOnlineBtn" type="button">Start game</button><button class="big-btn back" id="closeRoomBtn" type="button">Close</button></div>
     <div class="chat-log" id="onlineChatLog" aria-live="polite"><div class="chat-empty">Room chat will appear here.</div></div>
-    <div class="chat-compose"><input class="chat-input" id="onlineChatInput" maxlength="280" autocomplete="off" placeholder="Message the room" aria-label="Chat message"><button class="big-btn" id="sendChatBtn" type="button">SEND</button></div>
-    <button class="big-btn back" id="leaveRoomBtn" type="button">LEAVE ROOM</button>
+    <div class="chat-compose"><input class="chat-input" id="onlineChatInput" maxlength="280" autocomplete="off" placeholder="Message the room" aria-label="Chat message"><button class="big-btn" id="sendChatBtn" type="button">Send</button></div>
+    <button class="big-btn back" id="leaveRoomBtn" type="button">Leave room</button>
   </div>
 </div>
 <div class="overlay hidden" id="menuOverlay">
@@ -377,7 +415,7 @@ button:disabled{opacity:.35;transform:none;cursor:default}
   </div>
 </div>
 <div class="overlay hidden" id="winOverlay">
-  <div class="panel"><div class="win-title">SORRY!</div><div class="win-name" id="winName"></div><button class="big-btn primary" id="playAgainBtn" type="button">PLAY AGAIN</button><button class="big-btn back" id="winArcadeBtn" type="button" style="width:100%;margin-top:7px">BACK TO ARCADE</button></div>
+  <div class="panel"><div class="win-title">SORRY!</div><div class="win-name" id="winName"></div><button class="big-btn primary" id="playAgainBtn" type="button">Play again</button><button class="big-btn back" id="winArcadeBtn" type="button" style="width:100%;margin-top:7px">Back to Arcade</button></div>
 </div>
 <div id="toast"></div>
 <script src="../multiplayer/arcade-multiplayer.js"></script>
@@ -690,7 +728,7 @@ function storedOnlineSession(){
 }
 function syncOnlineResumeButton(){
   const saved=storedOnlineSession();const button=$("resumeOnlineBtn");
-  button.classList.toggle("hidden",!saved);button.textContent=saved?"RESUME ROOM "+saved.code:"RESUME LAST ROOM";
+  button.classList.toggle("hidden",!saved);button.textContent=saved?"Resume room "+saved.code:"Resume last room";
 }
 function setOnlineSetupBusy(busy){
   online.setupBusy=!!busy;
@@ -938,20 +976,20 @@ async function sendOnlineChat(){
 }
 function renderRoom(){
   const room=online.room;const roomButton=$("roomBtn");const active=online.active;
-  roomButton.classList.toggle("hidden",!active);roomButton.classList.toggle("reconnecting",active&&online.status!=="connected");roomButton.textContent=active?(online.status==="connected"?"ROOM":"SYNC") : "ROOM";
-  if(!active){$("playAgainBtn").textContent="PLAY AGAIN";$("playAgainBtn").disabled=false;return;}
+  roomButton.classList.toggle("hidden",!active);roomButton.classList.toggle("reconnecting",active&&online.status!=="connected");roomButton.textContent=active?(online.status==="connected"?"Room":"Sync") : "Room";
+  if(!active){$("playAgainBtn").textContent="Play again";$("playAgainBtn").disabled=false;return;}
   if(!room)return;
   $("onlineRoomCode").textContent=online.code;
   const connection=$("onlineConnection");connection.className="room-connection";
-  if(online.status==="connected")connection.textContent=room.status==="lobby"?"LOBBY CONNECTED":"LIVE AND SYNCED";
+  if(online.status==="connected")connection.textContent=room.status==="lobby"?"Lobby connected":"Live and synced";
   else{connection.textContent=online.status==="reconnecting"?"RECONNECTING...":"CONNECTING...";connection.classList.add(online.status==="reconnecting"?"warn":"bad");}
   const list=$("onlineMembers");list.innerHTML="";
   (room.members||[]).slice().sort(function(a,b){return Number(a.seat)-Number(b.seat);}).forEach(function(member){
     const present=room.presence?room.presence[member.playerId]!==false:member.connected!==false;const row=document.createElement("div");row.className="member"+(present?" connected":"");
-    const dot=document.createElement("span");dot.className="member-dot";const name=document.createElement("span");name.className="member-name";name.textContent=member.username+(member.playerId===room.hostPlayerId?" ★":"")+(member.playerId===online.playerId?" (you)":"");const seat=document.createElement("span");seat.className="member-seat";seat.textContent="SEAT "+(Number(member.seat)+1);row.append(dot,name,seat);list.appendChild(row);
+    const dot=document.createElement("span");dot.className="member-dot";const name=document.createElement("span");name.className="member-name";name.textContent=member.username+(member.playerId===room.hostPlayerId?" ★":"")+(member.playerId===online.playerId?" (you)":"");const seat=document.createElement("span");seat.className="member-seat";seat.textContent="Seat "+(Number(member.seat)+1);row.append(dot,name,seat);list.appendChild(row);
   });
-  const host=online.playerId===room.hostPlayerId;const start=$("startOnlineBtn");start.classList.toggle("hidden",room.status==="active");const canStart=room.status==="finished"||room.ready;start.disabled=!host||!canStart||online.syncing||online.status!=="connected";start.textContent=host?(room.status==="finished"?"PLAY AGAIN":room.ready?"START GAME":"WAITING..."):room.status==="finished"?"HOST REMATCH":"HOST STARTS";
-  const replay=$("playAgainBtn");if(state&&state.winner!==null&&isOnlineGame()){replay.textContent=host?"PLAY AGAIN":"WAITING FOR HOST";replay.disabled=!host||online.syncing;}
+  const host=online.playerId===room.hostPlayerId;const start=$("startOnlineBtn");start.classList.toggle("hidden",room.status==="active");const canStart=room.status==="finished"||room.ready;start.disabled=!host||!canStart||online.syncing||online.status!=="connected";start.textContent=host?(room.status==="finished"?"Play again":room.ready?"Start game":"Waiting..."):room.status==="finished"?"Host rematch":"Host starts";
+  const replay=$("playAgainBtn");if(state&&state.winner!==null&&isOnlineGame()){replay.textContent=host?"Play again":"Waiting for host";replay.disabled=!host||online.syncing;}
   $("onlineRoomHint").textContent=room.status==="lobby"?(host?"Share the code. You can start as soon as two players have joined.":"Waiting for the host to start the game."):room.status==="finished"?(host?"Start a rematch when everyone is ready.":"The host can start a rematch."):"Room members and chat stay available during the game.";
   const log=$("onlineChatLog");log.innerHTML="";const chat=Array.isArray(room.chat)?room.chat:[];
   if(!chat.length){const empty=document.createElement("div");empty.className="chat-empty";empty.textContent="Room chat will appear here.";log.appendChild(empty);}else chat.forEach(function(entry){const line=document.createElement("div");line.className="chat-line"+(entry.playerId===online.playerId?" mine":"");const who=document.createElement("span");who.className="chat-name";who.textContent=entry.username||entry.name||"Player";line.appendChild(who);line.appendChild(document.createTextNode(String(entry.text||entry.message||"")));log.appendChild(line);});
@@ -1770,18 +1808,18 @@ function shortCardText(card){
 }
 function renderControls(){
   el.choices.innerHTML="";
-  if(!state||!state.started){el.message.textContent="Set up a new game.";addButton("New Game","primary",function(){el.setupOverlay.classList.remove("hidden");});addButton("Load Saved","cyan",function(){loadGame(true);});return;}
+  if(!state||!state.started){el.message.textContent="Set up a new game.";addButton("New game","primary",function(){el.setupOverlay.classList.remove("hidden");});addButton("Load saved","cyan",function(){loadGame(true);});return;}
   const p=currentPlayer();
   if(state.phase==="gameOver"){el.message.textContent=state.players[state.winner].name+" won the game.";return;}
   if(isOnlineGame()&&online.room&&online.room.status==="finished"){
     el.message.textContent=online.room.result&&online.room.result.reason==="not-enough-players"?"The game ended because too many players left.":"This online game has ended.";
-    addButton("ROOM & CHAT","cyan",function(){$("roomOverlay").classList.remove("hidden");});return;
+    addButton("Room & chat","cyan",function(){$("roomOverlay").classList.remove("hidden");});return;
   }
   if(isOnlineGame()&&!canCurrentPlayerAct()){
     if(online.syncing)el.message.textContent="Saving your move to the room...";
     else if(online.status!=="connected")el.message.textContent="Connection interrupted. Reconnecting...";
     else el.message.textContent=state.phase==="noMove"?p.name+" has no legal move. Turn forfeited.":p.name+" is playing. Your seat is waiting.";
-    addButton("ROOM & CHAT","cyan",function(){$("roomOverlay").classList.remove("hidden");});return;
+    addButton("Room & chat","cyan",function(){$("roomOverlay").classList.remove("hidden");});return;
   }
   if(state.phase==="preFire"){
     el.message.textContent=p.name+": use the Fire jump before drawing?";
@@ -1789,7 +1827,7 @@ function renderControls(){
   }
   if(state.phase==="draw"){
     el.message.textContent=p.name+": draw a card.";
-    addButton("DRAW CARD","primary",drawCard).classList.add("draw-action");addButton("Rules","",openRules);return;
+    addButton("Draw card","primary",drawCard).classList.add("draw-action");addButton("Rules","",openRules);return;
   }
   if(state.phase==="chooseCard"){
     el.message.textContent=p.name+": choose a card from your hand.";
@@ -1805,7 +1843,7 @@ function renderControls(){
   }
   if(state.phase==="firePull"){
     el.message.textContent="Fire may pull one other pawn Home.";
-    addButton("Skip Pull","",function(){pullPawnHome(null);});return;
+    addButton("Skip pull","",function(){pullPawnHome(null);});return;
   }
   if(state.phase==="noMove"){el.message.textContent="No legal move. Turn forfeited.";return;}
   if(state.phase==="resolving"){el.message.textContent=state.flow&&state.flow.animationText?state.flow.animationText:"Moving...";return;}
@@ -1858,16 +1896,16 @@ function renderActionButtons(actions){
   const modes=availableModes(actions);
   if(card==="10"&&selectedPawnId!==null&&selectedMode===null){
     actions.filter(function(a){return a.type==="move"&&a.pawnId===selectedPawnId;}).forEach(function(a){addButton(a.kind==="backward"?"Go Back 1":"Go Forward 10",a.kind==="backward"?"":"primary",function(){performAction(a);});});
-    addButton("Choose Another Pawn","",function(){selectedPawnId=null;render();});return;
+    addButton("Choose another pawn","",function(){selectedPawnId=null;render();});return;
   }
   if(card==="7"){
-    if(selectedPawnId!==null&&selectedAmount!==null)addButton("Cancel Split","",function(){selectedMode=null;selectedPawnId=null;selectedTargetId=null;selectedAmount=null;render();});
+    if(selectedPawnId!==null&&selectedAmount!==null)addButton("Cancel split","",function(){selectedMode=null;selectedPawnId=null;selectedTargetId=null;selectedAmount=null;render();});
     return;
   }
   if(card==="11"&&selectedPawnId!==null&&selectedMode===null){
     const move=actions.find(function(a){return a.type==="move"&&a.pawnId===selectedPawnId;});
     if(move)addButton(move.kind==="start"?"Leave Start +11":"Move Forward 11","primary",function(){performAction(move);});
-    addButton("Choose Another","",function(){selectedPawnId=null;selectedTargetId=null;render();});return;
+    addButton("Choose another","",function(){selectedPawnId=null;selectedTargetId=null;render();});return;
   }
   if(selectedMode){
     addButton("Back","",function(){selectedMode=null;selectedPawnId=null;selectedTargetId=null;selectedAmount=null;render();});

@@ -884,6 +884,58 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
 </style>
 <link rel="stylesheet" href="../arcade-theme.css">
 <link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+/* 2.16 restyle: the table is navy instead of green felt, with ruled areas and paper dialogs. Cards, card backs, chips and the shoe unchanged. */
+html body #g-blackjack #table{background:var(--ts-night)!important;box-shadow:none!important}
+html body #g-blackjack #table:before{display:none!important}
+html body #g-blackjack #status-banner{background:var(--ts-night)!important;border-bottom:1px solid var(--ts-rule)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html body #g-blackjack #game-msg{color:var(--ts-ink)!important;text-shadow:none!important;font-family:var(--ts-font)!important;letter-spacing:0!important}
+html body #g-blackjack :is(.summary-pill,.streak-pill){border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;font-family:var(--ts-font)!important;text-transform:none!important;letter-spacing:0!important;animation:none!important}
+html body #g-blackjack #bet-summary{color:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body #g-blackjack .debt-pill.has-debt{background:var(--ts-alarm)!important;border-color:var(--ts-alarm)!important;color:var(--ts-paper)!important}
+html body #g-blackjack #dealer-area{background:transparent!important;border-bottom:1px solid var(--ts-rule)!important}
+html body #g-blackjack .dealer-label{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;letter-spacing:.04em!important;font-family:var(--ts-font)!important}
+html body #g-blackjack .dealer-rule-text{color:var(--ts-muted)!important;text-transform:none!important}
+html body #g-blackjack .player-info{border-radius:0!important;border:2px solid var(--ts-rule)!important;background:var(--ts-night)!important;box-shadow:none!important}
+html body #g-blackjack .player-seat.active .player-info{border-color:var(--ts-cursor)!important;box-shadow:none!important}
+html body #g-blackjack .p-name{color:var(--ts-ink)!important;font-family:var(--ts-font)!important}
+html body #g-blackjack .p-bank{color:var(--ts-ink)!important;font-family:var(--ts-font)!important}
+html body #g-blackjack .p-bet{color:var(--ts-cursor)!important;font-family:var(--ts-font)!important}
+html body #g-blackjack .result-text{border-radius:0!important;font-family:var(--ts-font)!important;text-shadow:none!important;background:var(--ts-night)!important}
+html body #g-blackjack :is(.win,.result-text.win){color:#7fd69a!important;border-color:#7fd69a!important}
+html body #g-blackjack :is(.lose,.result-text.lose){color:#ff8a6b!important;border-color:#ff8a6b!important}
+html body #g-blackjack :is(.push,.bj,.result-text.push,.result-text.bj){color:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body #g-blackjack .charlie{color:var(--ts-band)!important;border-color:var(--ts-band)!important}
+/* Controls */
+html body #g-blackjack #controls-bar{background:var(--ts-night)!important;border-top:2px solid var(--ts-ink)!important;box-shadow:none!important}
+html body #g-blackjack .control-heading{color:var(--ts-muted)!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important;font-family:var(--ts-font)!important}
+html body #g-blackjack .btn-action{text-transform:none!important;letter-spacing:0!important;border-radius:0!important;border:2px solid var(--ts-paper)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:800!important;text-shadow:none!important;filter:none!important}
+html body #g-blackjack .btn-action:is(.max,.half,.clear){background:transparent!important;border-color:var(--ts-ink)!important;color:var(--ts-ink)!important}
+html body #g-blackjack .btn-action.deal{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body #g-blackjack .btn-action:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important;outline:0!important}
+html body #g-blackjack .bj-savebar .ui-btn{background:var(--ts-night)!important}
+/* Setup and game over */
+html body #g-blackjack .modal-screen{background:var(--ts-night)!important;backdrop-filter:none!important}
+html body #g-blackjack .modal-screen h1{color:var(--ts-ink)!important;font-weight:850!important;text-shadow:none!important;letter-spacing:0!important}
+html body #g-blackjack #game-over-screen h1{color:#ff8a6b!important}
+html body #g-blackjack .modal-screen p{color:var(--ts-muted)!important}
+html body #g-blackjack .modal-screen p:first-of-type{color:var(--ts-ink)!important}
+html body #g-blackjack .modal-screen .btn-large{border-radius:0!important;border:2px solid var(--ts-paper)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:800!important;text-shadow:none!important}
+html body #g-blackjack .modal-screen .btn-large:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;outline:0!important}
+/* The Debt Desk: paper dialog */
+html body #debt-desk{background:rgba(19,32,58,.9)!important;backdrop-filter:none!important}
+html body #debt-desk .debt-panel{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:0!important;border-radius:0!important;box-shadow:none!important;color-scheme:light}
+html body #debt-desk .debt-head{border-bottom:2px solid var(--ts-letter)!important;padding-bottom:10px!important}
+html body #debt-desk .debt-title{color:var(--ts-letter)!important;font-weight:850!important;text-shadow:none!important}
+html body #debt-desk :is(.debt-sub,.debt-footnote){color:var(--ts-pencil)!important}
+html body #debt-desk .debt-section{background:transparent!important;border:0!important;border-top:1px solid var(--ts-line)!important;border-radius:0!important}
+html body #debt-desk .debt-section h3{color:var(--ts-letter)!important;text-transform:none!important;letter-spacing:0!important}
+html body #debt-desk .debt-field{color:var(--ts-letter)!important;text-transform:none!important;letter-spacing:0!important;font-size:12px!important}
+html body #debt-desk :is(.debt-field select,.debt-field input){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;border-radius:0!important;font-family:var(--ts-font)!important}
+html body #debt-desk :is(button,.ui-btn,.debt-action){border-radius:0!important;border:2px solid var(--ts-letter)!important;background:transparent!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html body #debt-desk .debt-action{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body #debt-desk [class*="loan"]{border-radius:0!important;box-shadow:none!important}
+</style>
 </head>
 <body>
 
@@ -950,7 +1002,7 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
     </div>
 
     <div id="setup-screen" class="modal-screen">
-      <h1 style="color:#ffd700; font-size: 3rem; margin:0;">BLACKJACK</h1>
+      <h1 style="color:#ffd700; font-size: 3rem; margin:0;">Blackjack</h1>
       <p style="color:#eee; margin:0; max-width:26ch; text-align:center">Get closer to 21 than the dealer without going over.</p>
       <p style="color:#aaa; margin:0;">Select players</p>
       <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
@@ -961,10 +1013,10 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
     </div>
 
     <div id="game-over-screen" class="modal-screen" style="display:none;">
-      <h1 style="color:#f44; font-size: 3rem; margin:0;">GAME OVER</h1>
+      <h1 style="color:#f44; font-size: 3rem; margin:0;">Game over</h1>
       <p style="color:#fff; margin:0;">Nobody can cover the $10 table minimum.</p>
-      <button class="btn-large" type="button" onclick="BJGame.openDebtDesk()">DEBT DESK</button>
-      <button class="btn-large" onclick="BJGame.reset()">RESTART</button>
+      <button class="btn-large" type="button" onclick="BJGame.openDebtDesk()">Debt desk</button>
+      <button class="btn-large" onclick="BJGame.reset()">Restart</button>
     </div>
 
     <div id="table">
@@ -995,10 +1047,10 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
         <button class="chip c10" type="button" onclick="BJGame.addBet(10)" aria-label="Bet 10 dollars">10</button>
         <button class="chip c50" type="button" onclick="BJGame.addBet(50)" aria-label="Bet 50 dollars">50</button>
         <button class="chip c100" type="button" onclick="BJGame.addBet(100)" aria-label="Bet 100 dollars">100</button>
-        <button class="btn-action max" onclick="BJGame.maxBet()">MAX</button>
-        <button class="btn-action half" onclick="BJGame.halfBet()">BET HALF</button>
+        <button class="btn-action max" onclick="BJGame.maxBet()">Max</button>
+        <button class="btn-action half" onclick="BJGame.halfBet()">Bet half</button>
         <button class="btn-action clear" onclick="BJGame.clearBet()">Clear</button>
-        <button class="btn-action deal" id="btn-deal" onclick="BJGame.placeBet()" disabled>DEAL</button>
+        <button class="btn-action deal" id="btn-deal" onclick="BJGame.placeBet()" disabled>Deal</button>
       </div>
 
       <div id="ctrl-action" class="control-group">
@@ -1021,7 +1073,7 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
     <div class="debt-panel">
       <div class="debt-head">
         <div>
-          <div class="debt-title" id="debt-title">THE DEBT DESK</div>
+          <div class="debt-title" id="debt-title">The Debt Desk</div>
           <div class="debt-sub">Rescue a broke player. Become their extremely polite casino creditor.</div>
         </div>
         <button class="ui-btn" type="button" onclick="BJGame.closeDebtDesk()" aria-label="Close Debt Desk">✕</button>
@@ -1949,7 +2001,7 @@ const BJGame = (function(){
     }
 
     const btn = document.getElementById('btn-deal');
-    btn.textContent = isLast ? "DEAL" : "NEXT";
+    btn.textContent = isLast ? "Deal" : "Next";
     btn.disabled = (p.curBet < MIN_BET);
     document.querySelector('#ctrl-betting .c10').disabled = p.bank < 10;
     document.querySelector('#ctrl-betting .c50').disabled = p.bank < 50;

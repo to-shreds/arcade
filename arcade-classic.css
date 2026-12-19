@@ -67,3 +67,15 @@ html body #feedback-content{font-family:var(--ts-font)!important;font-weight:850
 /* On a navy start screen, play choices are white tiles that turn yellow under the cursor, like the hub */
 html body .overlay .btn-large-opt:not([onclick*="load" i]):not([onclick*="goToMenu"]):not([onclick*="arcade" i]):not([onclick*="openMenu"]){background:var(--ts-paper)!important;border-color:var(--ts-paper)!important;color:var(--ts-letter)!important}
 html body .overlay .btn-large-opt:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important;outline:0!important}
+
+/* The older games share a block of ID rules (#startOverlay, #cat-menu, .b-start-overlay) marked !important.
+   The extra :not(#_) only raises priority above that block; it matches every page. */
+html:not(#_) body :is([id$="-menu"].overlay,#menuOverlay,#startOverlay,#cat-menu,.b-start-overlay){background:var(--ts-night)!important;backdrop-filter:none!important}
+html:not(#_) body :is(#cat-menu .menu-title,.b-start-overlay h1){color:var(--ts-ink)!important;text-shadow:none!important;text-transform:none!important}
+html:not(#_) body #startOverlay .panel h1{color:var(--ts-letter)!important;text-shadow:none!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#_) body #startOverlay :is(.big-btn,.small){background:transparent!important;border:2px solid var(--ts-ink)!important;border-radius:0!important;color:var(--ts-ink)!important;font-family:var(--ts-font)!important;font-weight:750!important;box-shadow:none!important;text-transform:none!important}
+html:not(#_) body #startOverlay .panel :is(.big-btn,.small){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
+html:not(#_) body #startOverlay .panel .big-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;outline:0!important}
+html:not(#_) body :is(#cat-menu .cat-btn,.b-start-overlay .btn-large-opt){background:var(--ts-paper)!important;border:2px solid var(--ts-paper)!important;border-radius:0!important;color:var(--ts-letter)!important;font-family:var(--ts-font)!important;font-weight:800!important;box-shadow:none!important;text-transform:none!important}
+html:not(#_) body :is(#cat-menu .cat-btn,.b-start-overlay .btn-large-opt):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;outline:0!important}
+html:not(#_):not(#_) body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel,.ui-btn,.btn-large,.btn-large-opt,.big-btn,.small,.back-btn,.arcade-home-link){border-radius:0!important}
