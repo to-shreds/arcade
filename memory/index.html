@@ -762,7 +762,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
 <style id="arcade-setup-scroll">body.memory-game #startOverlay .panel{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
 <style id="memory-kid-ux">
-/* Kid UX: the start screen scrolls in readable sizes instead of shrinking to
+/* Kid UX: the start panel scrolls in readable sizes instead of shrinking to
    fit one screen, the main Play button is obvious and the way back to the
    Arcade sits beside the title instead of squeezed into a corner. */
 html body.memory-game #startOverlay .panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding-right:0!important;min-height:0!important;margin-bottom:8px!important}
@@ -771,7 +771,7 @@ html body.memory-game #startOverlay .panel-top-back{position:static!important;ma
 html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd23f)!important;border-color:var(--ts-cursor,#ffd23f)!important;color:var(--ts-letter,#13203a)!important;font-weight:900!important}
 @media (max-width:520px),(max-height:720px){
   html body.memory-game #startOverlay{align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 16px!important}
-  html body.memory-game #startOverlay .panel{max-height:none!important;overflow:visible!important;margin:0 auto!important;padding:12px!important}
+  html body.memory-game #startOverlay .panel{max-height:calc(100svh - 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;margin:0 auto!important;padding:12px!important}
   html body.memory-game #startOverlay .panel-head h1{font-size:24px!important}
   html body.memory-game #startOverlay .panel-top-back{padding:9px 12px!important;font-size:13px!important}
   html body.memory-game #startOverlay .opt{padding:10px!important}

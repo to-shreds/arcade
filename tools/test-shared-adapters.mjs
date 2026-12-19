@@ -25,6 +25,8 @@ async function page(game,spectator=false){
   const context=await browser.newContext({viewport,hasTouch:mobile,deviceScaleFactor:mobile?2:1});
   await context.addInitScript(()=>{
     localStorage.setItem('arcade.online.endpoint','http://127.0.0.1:8788');
+    // Music Maker opens one player full screen; these checks drive both players.
+    localStorage.setItem('arcade.musicMaker.layout','duo');
     window.ARCADE_WORKER_BASE='http://127.0.0.1:8788';
     window.__audioStarts=0;window.__audioStops=0;window.__audioEnds=0;
     const AC=window.AudioContext||window.webkitAudioContext;

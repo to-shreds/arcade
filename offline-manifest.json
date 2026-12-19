@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "version": "2.16.0-tiles-kidux.1",
-  "generatedAt": "2026-12-19T20:31:30.961Z",
+  "generatedAt": "2026-12-19T20:49:32.319Z",
   "fileCount": 685,
-  "totalBytes": 37849493,
+  "totalBytes": 37849800,
   "files": [
     {
       "path": "adventure/game.json",
@@ -72,8 +72,8 @@
     },
     {
       "path": "arcade-theme.css",
-      "bytes": 11154,
-      "sha256": "3f57ae3c5af622e442dd7a26056d5576d0c8a88ff7d525bdf92ab56a9f353d62"
+      "bytes": 11320,
+      "sha256": "fa3c508482828bb475a983fe0e5b4be6cdf20d12e3ae0773e18646322771b683"
     },
     {
       "path": "arcade-ui.css",
@@ -872,8 +872,8 @@
     },
     {
       "path": "make-10/index.html",
-      "bytes": 67117,
-      "sha256": "71e15be94f1cc6417771acb1caa69b5d3573a4533f29cea1e939bf36eb16ba91"
+      "bytes": 67189,
+      "sha256": "e3bacc4b3a227a322c01c84be8cee60e3c9cf2d317cdd7e9e1579a84d25787fb"
     },
     {
       "path": "manifest.webmanifest",
@@ -927,8 +927,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 149254,
-      "sha256": "79016bfc6622521f8761cff632878bb0dfed848f928ae5e3a7d29d402416d038"
+      "bytes": 149323,
+      "sha256": "f49b3a9aab38d2044b6c9468c4eeaf12aee2bc11fc8aeccc14e187860d49b2e6"
     },
     {
       "path": "memory/online-model.js",

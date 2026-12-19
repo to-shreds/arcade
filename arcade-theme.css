@@ -100,11 +100,13 @@ html body .arcade-ai-setup{border-radius:0!important;border:2px solid var(--ts-i
 
 /* Landscape phones: a start or menu overlay that is taller than the screen
    scrolls instead of cutting off its title and its last buttons. "safe"
-   centering keeps the top reachable. TV (540 px and taller) is unaffected. */
+   centering keeps the top reachable, and a panel that is the overlay's direct
+   child fits the screen and scrolls inside itself. TV (540 px and taller) is
+   unaffected. */
 @media (max-height:500px){
   html body .overlay{overflow-y:auto!important;justify-content:safe center!important}
   html body .overlay>*{flex-shrink:0!important}
-  html body .overlay>.panel{max-height:none!important;overflow:visible!important;margin-block:auto!important}
+  html body .overlay>.panel{max-height:calc(100svh - 12px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;margin-block:auto!important}
 }
 
 @media(prefers-reduced-motion:reduce){.arcade-save-toast{transition:none!important}}
