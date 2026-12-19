@@ -1387,6 +1387,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 #g-balloons .b-mode-btn.active{border-color:#00e5ff;background:rgba(0,229,255,.13);box-shadow:0 0 0 2px rgba(0,229,255,.15) inset}
 @media(max-height:560px){#g-balloons .b-mode-grid{margin:2px 0 4px;gap:5px}#g-balloons .b-mode-btn{min-height:48px;padding:5px;font-size:13px}#g-balloons .b-mode-btn small{display:none}}
 </style>
+<style id="balloons-kid-ux">
+/* Kid UX: the title clears the floating Menu and settings buttons on small phones. */
+html body #b-start-screen{padding-top:calc(env(safe-area-inset-top,0px) + 56px)!important;overflow-y:auto!important}
+</style>
 </head>
 <body>
 
@@ -1477,7 +1481,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                 <div id="b-speed-label" style="font-weight:900; color:#fff; opacity:0.9;">Normal</div>
             </div>
 
-            <button class="btn-large-opt" onclick="BalloonGame.start()">PLAY</button>
+            <button class="btn-large-opt arcade-primary-action" onclick="BalloonGame.start()">PLAY</button>
             <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
         </div>
     </div>

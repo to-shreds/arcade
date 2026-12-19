@@ -862,6 +862,16 @@ body.make10-game .card{min-height:44px!important}
 }
 </style>
 <style id="arcade-setup-scroll">#startOverlay .panel{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>
+<style id="make10-kid-ux">
+/* Kid UX: who is playing, then a big Start Game; the full rules and game
+   length wait behind one button. The title clears the floating Menu button. */
+html body #startOverlay.overlay{padding-top:calc(env(safe-area-inset-top,0px) + 56px)!important;overflow-y:auto!important}
+html body #startOverlay .panel{overflow-y:auto!important}
+html body #startOverlay .make10-goal{display:block!important;font-size:15px!important;line-height:1.35!important;margin:4px 0 8px!important}
+html body #startOverlay .make10-start-main{flex:1 1 100%!important;min-height:52px!important;font-size:18px!important}
+html body #startOverlay .make10-more-toggle{display:block;margin:12px auto 0;background:transparent;border:1px dashed currentColor;color:inherit;font:600 14px/1.2 var(--ts-font,system-ui,sans-serif);padding:9px 14px;min-height:40px;cursor:pointer;opacity:.85}
+html body #startOverlay #make10More[hidden]{display:none!important}
+</style>
 </head>
 <body class="make10-game">
 <a class="arcade-home-link" href="../index.html">← ARCADE</a>
@@ -919,15 +929,22 @@ body.make10-game .card{min-height:44px!important}
 <div class="overlay" id="startOverlay">
   <div class="panel">
     <h1>Make 10</h1>
+    <p class="make10-goal">Pick cards that add up to 10, 20, 30 or any other multiple of 10.</p>
+    <h2>Players</h2>
+    <div class="optionrow" id="playerButtons"></div>
+    <div class="names" id="nameInputs"></div>
+    <div class="optionrow">
+      <button class="good arcade-primary-action make10-start-main" id="startBtn">Start Game</button>
+      <button class="secondary" id="loadStartBtn">Load Saved Game</button>
+    </div>
+    <button type="button" class="make10-more-toggle" id="make10MoreToggle" data-more-toggle aria-controls="make10More" aria-expanded="false">Rules and game length</button>
+    <div id="make10More" hidden>
     <p>For 1-4 players. Pick one or more cards. If the total is 10, 20, 30, or any other multiple of 10, you collect them all. New Row always costs 1 point, and sums above 40 earn a bonus point.</p>
     <div class="rules">
       <div class="rulecard"><strong>The table</strong>Choose from six cards at a time.</div>
       <div class="rulecard"><strong>What counts</strong>Singles, pairs, or bigger combos all count if the total is a multiple of 10.</div>
       <div class="rulecard"><strong>Stuck?</strong>Tap New Row for a fresh set of 6 cards, but it always costs 1 point.</div>
     </div>
-    <h2>Players</h2>
-    <div class="optionrow" id="playerButtons"></div>
-    <div class="names" id="nameInputs"></div>
     <div class="settingcard">
       <div class="settinghead">
         <div class="settingtitle">Game length</div>
@@ -938,9 +955,6 @@ body.make10-game .card{min-height:44px!important}
         <input type="range" aria-label="Game length in collected cards" id="goalSlider" min="10" max="40" step="1" value="40">
       </div>
     </div>
-    <div class="optionrow">
-      <button class="good" id="startBtn">Start Game</button>
-      <button class="secondary" id="loadStartBtn">Load Saved Game</button>
     </div>
     <div class="small" id="startStatus" role="status"></div>
   </div>

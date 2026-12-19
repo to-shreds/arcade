@@ -81,6 +81,9 @@ html body .arcade-local-button:focus-visible{outline:3px solid var(--ts-cursor)!
 html body .arcade-online-button:hover,html body .arcade-online-button[aria-expanded="true"]{opacity:1}
 html body .arcade-online-button:focus-visible{opacity:1;outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
 
+/* The one obvious way to start on a start screen: crossword yellow. */
+html body .arcade-primary-action{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important;text-shadow:none!important;font-weight:900!important}
+
 /* AI setup button (its base style is set inline by arcade-ai.js) */
 html body .arcade-ai-setup{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;font:700 14px var(--ts-font)!important}
 

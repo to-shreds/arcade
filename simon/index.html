@@ -1474,8 +1474,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         <div id="si-menu" class="overlay">
             <h1 class="splash-title">SIMON SAYS</h1>
             <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
-                <button class="btn-large-opt" onclick="SimonGame.start()">PLAY</button>
-                <button class="btn-large-opt" onclick="SimonGame.toggleStrict(true)">Toggle Strict</button>
+                <button class="btn-large-opt arcade-primary-action" onclick="SimonGame.start()">PLAY</button>
+                <button class="btn-large-opt" id="si-strict-menu" aria-pressed="false" onclick="SimonGame.toggleStrict(true)">Strict mode: Off</button>
                 <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
             </div>
         </div>
@@ -1939,6 +1939,9 @@ const FeedbackSys = (function(){
                 try{ if(window.ArcadeStore) ArcadeStore.setNum('simon_best', best); }catch(e){}
             }
             strictDot.classList.toggle('on', strict);
+            // Kid UX: the start screen says whether one mistake ends the game.
+            const strictMenu = document.getElementById('si-strict-menu');
+            if(strictMenu){ strictMenu.textContent = strict ? 'Strict mode: On (one mistake ends it)' : 'Strict mode: Off'; strictMenu.setAttribute('aria-pressed', strict ? 'true' : 'false'); }
         }
 
         function toggleStrict(fromMenuButton=false){
