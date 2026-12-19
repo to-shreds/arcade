@@ -29,6 +29,12 @@ html body .arcade-home-link,html body .back-btn,html body #menuBtn{
   box-shadow:none!important;text-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html body .arcade-home-link:focus-visible,html body .back-btn:focus-visible,html body #menuBtn:focus-visible{outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
 
+/* The restyled Menu button reaches about 88 px from the left edge. Game top
+   bars that leave room for it start clear of it, so it never covers a turn,
+   level or score pill. (:not(#_) outranks the games' own id rules.) */
+html body .ck-top:not(#_),html body .ttt-top:not(#_),html body .mz-top:not(#_),html body .mg-top:not(#_),html body .si-top:not(#_),html body .ms-top:not(#_){padding-left:calc(env(safe-area-inset-left,0px) + 96px)!important}
+html body.swap-corners .ck-top:not(#_),html body.swap-corners .ttt-top:not(#_),html body.swap-corners .mz-top:not(#_),html body.swap-corners .mg-top:not(#_),html body.swap-corners .si-top:not(#_),html body.swap-corners .ms-top:not(#_){padding-left:8px!important;padding-right:calc(env(safe-area-inset-right,0px) + 96px)!important}
+
 /* The house picture that marks every way back to the Arcade, drawn instead of an emoji */
 html body .arcade-home-picture{
   font-size:0!important;overflow:hidden!important;line-height:0!important;flex:0 0 auto!important;width:1.05rem!important;height:1.05rem!important;margin-inline-end:.4rem!important;vertical-align:-.15em!important;
