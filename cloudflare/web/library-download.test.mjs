@@ -10,7 +10,7 @@ test('versioned read with no declared length',async()=>{
   assert.equal(new URL(url).searchParams.get('version'),'v1');
   assert.equal(options.headers['If-Match'],'"abc"');
   assert.equal(options.headers.Authorization,headers.Authorization);
-  assert.equal(options.redirect,'error');
+  assert.equal(options.redirect,'manual');
   return new Response('demo',{headers:{ETag:'"abc"'}});
  });
  assert.equal(await r.text(),'demo');
@@ -20,6 +20,7 @@ test('reject invalid requests before upstream',async()=>{
  for(const [req,status] of [[post({key:'../bad'}),400],[post({action:'list'}),400],[post({key:'x'.repeat(9000)}),413],[post({},{Origin:'https://example.org'}),403],[post({},{Authorization:'bad'}),401]])assert.equal((await retryDownload(req,()=>{throw Error()})).status,status);
 });
 test('respect upstream denials and version checks',async()=>{
+ assert.equal((await retryDownload(post(),()=>Response.redirect("https://example.org"))).status,502);
  for(const status of [401,403,404,412])assert.equal((await retryDownload(post(),()=>new Response(null,{status}))).status,status);
  assert.equal((await retryDownload(post(),()=>new Response('wrong'))).status,412);
 });

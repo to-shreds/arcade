@@ -32,7 +32,7 @@ export async function retryDownload(request, send = fetch) {
   url.search = new URLSearchParams({key,version}).toString();
   const match = '"'+etag+'"';
   try {
-    const res = await send(url.href,{method:'GET',redirect:'error',
+    const res = await send(url.href,{method:'GET',redirect:'manual',
       headers:{Authorization:authorization,'If-Match':match,Origin:origin}});
     if (res.status !== 200) return deny([401,403,404,412,429,503].includes(res.status)?res.status:502);
     if (res.headers.get('ETag') !== match || !res.body) return deny(412);
