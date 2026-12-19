@@ -28,6 +28,14 @@ Emulator City is restyled by an appended, visuals-only section at the end of `re
 * The phone controller icon is drawn instead of an emoji. The duplicate house SVG on Home is hidden.
 * `player.html` and `pair.html` link the theme.
 
+Batch 1 (board and card games) is on `restyle/games-1`: Tic Tac Toe, Checkers, Dots, Chess, Memory, Minesweeper, Blackjack, Solitaire Parlor and Sorry! Fire & Ice. Monopoly moves to the big-apps batch, as planned.
+* `arcade-classic.css` is a shared layer for the older games that carry the legacy stylesheet. It overrides that sheet's `#startOverlay`, `#cat-menu` and `.b-start-overlay` rules with `html:not(#_)` selectors, which only raise priority.
+* Each game has its own `<style data-arcade-restyle>` block at the end of its head, after the theme links. Edit the block, not the legacy rules above it.
+* Rules for the look: navy start screens with ruled sections; play choices as white tiles that turn yellow under the cursor; Load and Back outlined; pop-up dialogs as white paper; one yellow action per section.
+* Board art kept: pieces, cards, card backs, chips, the Sorry board and the Checkers color themes. Recolored surfaces: the Chess squares (approved mockup), the Dots table (canvas fill `#13203a`), the Blackjack and Solitaire tables (navy instead of green felt), Minesweeper squares and the Memory card faces.
+* Labels in Memory, Blackjack and Sorry are now sentence case. `memory/test-online.cjs` and the Sorry choice filter in `tools/test-online-browser.mjs` were updated to match.
+* Two live layout bugs fixed: Memory read its board's `max-height: 100%` as 100 px, so cards were 22 px on desktop and TV; Minesweeper's timer sat under the Save and Load buttons and its counter under Menu.
+
 Restyle each game's own CSS with the `--ts-*` tokens. Keep element ids, classes and test hooks. Do not change gameplay, sprites, icons, saves or TV navigation. The original Pages copy on main is not part of this work.
 
 ## Word game touch controls and beginner rules | December 18, 2026
