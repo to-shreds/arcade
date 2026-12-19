@@ -1421,7 +1421,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <div class="settings-row">
                 <div class="label">
                     <div class="name">Sound</div>
-                    <div class="desc">Mute all game sounds</div>
+                    <div class="desc">Play game sounds. Turn off to mute.</div>
                 </div>
                 <input id="set-sound" type="checkbox" />
             </div>
@@ -1502,10 +1502,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                     </div>
 
 <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
-                        <button class="btn-large-opt" onclick="MiniGolf.startOrContinue()">PLAY</button>
+                        <button class="btn-large-opt arcade-primary-action" id="mg-play-main" onclick="MiniGolf.startOrContinue()">PLAY</button>
                         <button class="btn-large-opt" onclick="MiniGolf.loadGame()">LOAD SAVED ROUND</button>
-                        <button class="btn-large-opt" onclick="MiniGolf.saveGame()">SAVE ROUND</button>
-                        <button class="btn-large-opt" onclick="MiniGolf.restartRound()">RESTART ROUND</button>
+                        <button class="btn-large-opt" id="mg-save-round" onclick="MiniGolf.saveGame()">SAVE ROUND</button>
+                        <button class="btn-large-opt" id="mg-restart-round" onclick="MiniGolf.restartRound()">RESTART ROUND</button>
                         <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
                     </div>
                 </div>
@@ -3703,6 +3703,11 @@ const cup = cur.cup;
 
         function openMenu(){
             menuOv.style.display = 'flex';
+            // Kid UX: before the first shot the menu is a start screen, so
+            // Save and Restart wait until a round is under way.
+            const inRound = !!started;
+            ['mg-save-round','mg-restart-round'].forEach(function(id){ const b = document.getElementById(id); if(b) b.style.display = inRound ? '' : 'none'; });
+            const play = document.getElementById('mg-play-main'); if(play) play.textContent = inRound ? 'KEEP PLAYING' : 'PLAY';
             holeOv.style.display = 'none';
             roundOv.style.display = 'none';
             stickDragging = false;

@@ -1,3 +1,19 @@
+## Kid-friendly start screens and layouts | December 19, 2026
+
+The owner asked for every Arcade game except Emulator City to be easier for children to start and set up, with clean phone and desktop layouts and online play behind one dedicated button. The work is on `kidux/audit`, built on `restyle/arcade-tiles` and brought up to `migration/arcade-cloudflare` after the 2.16.0-tiles.1 release, so it sits on the restyled shared base, hub and Emulator City. Offline manifest 2.16.0-tiles-kidux.1 (685 files). Gameplay, saves, room protocols, ids, test hooks and TV navigation are unchanged.
+
+Shared pieces:
+* `arcade-theme.css` adds `arcade-online-button` (the small globe button at the bottom of a start screen), `arcade-local-button` (its partner, Play on this device instead), `arcade-online-panel[hidden]`, and `arcade-primary-action` (the one yellow way to start). Game top bars (`.ck-top`, `.ttt-top`, `.mz-top`, `.mg-top`, `.si-top`, `.ms-top`) are padded to 96 px so the restyled Menu button no longer covers their pills; `:not(#_)` outranks each game's own id rules. At 500 px tall or less, `.overlay` scrolls with safe centering and its children no longer squash.
+* `arcade-save.js` adds two delegated helpers. `data-online-toggle` or `data-more-toggle` with `aria-controls` shows and hides a panel; an element marked `data-online-active` inside an online panel opens it by itself, so a saved or open room is never hidden. `data-online-select`, `data-online-value` and `data-online-panel` switch a play-mode select to its online value and back.
+* `multiplayer/shared-activity.js` labels the shared entry Online multiplayer (Online room · CODE when active), places start-screen copies after the way back to the Arcade, and gives them the small style.
+
+Per game:
+* Online behind the button: Tic-Tac-Toe, Memory and Chess (room card in a hidden panel), Checkers (existing showOnlineSetup button moved and restyled), Dots (`#dotsModeOnline` left the mode row), Sorry! and Monopoly (the mode buttons moved under the setup; the selected one is hidden), Tank Tactics and Upwords (online option hidden in the Play mode list, switched by the button).
+* Easier starts: Memory (Play first, one readable column on phones), Checkers and Chess (play the computer first), Dots (who is playing, difficulty, tap a board; names, colors and turns under More options), Hangman (how hard, then Play), Make 10 (players then Start Game; rules and length folded), Shuffleboard (players and difficulty, then Start game; rounds, pucks and names folded), Mini Golf (Save and Restart hidden until a round starts), Simon (Strict mode: Off/On), Music Maker (one player full screen by default, Two players toggle remembered per device), and a yellow primary start in Balloons, Orb Slicer, Simon, Mini Golf, Jigsaw, Bug Squish, Firefighter Frenzy and Monster Dentist.
+* Layout: titles clear the Menu button (Tic-Tac-Toe, Checkers, Balloons, Make 10, Hangman, Trivia), Chess setup scrolls on small phones, Sorry! lists one player per row on phones, Bowling's setup sits above the lane controls, Time's CHECK fits, and the shared Sound setting now says ticking it plays sounds.
+
+Tests updated for the new paths: `tools/test-online-browser.mjs` opens the Online multiplayer button first for Tic-Tac-Toe, Memory and Chess; `memory/test-online.cjs` matches the new Play and seat-limit text. When restyling a game in its batch, keep these classes, ids and data attributes, and style the new elements with the tokens.
+
 ## Arcade restyle, shared base | December 19, 2026
 
 The owner asked for the hub, Emulator City and every game to match the crossword toshreds.com homepage in a deliberately non-generated style. Work happens on `restyle/arcade-tiles`, branched from `migration/arcade-cloudflare` b16c7f8. The plan, mockups and progress are in ProjectStatus `projects/arcade/STATUS.md`.

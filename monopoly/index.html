@@ -61,6 +61,14 @@
     @media (max-height:560px) and (orientation:landscape){#playerStrip{height:51px}.playerCard{grid-template-rows:17px 17px}.topbar{height:41px}.turnPill{height:38px}#game{gap:4px}.panel{padding:11px}.setupSection{padding:7px;margin:6px 0}.lead{margin:4px 0 7px}.setupPlayer{padding:3px}.setupPlayer input{height:34px}.setupToken{height:38px}.die{width:50px;height:50px;font-size:34px}.dice{min-height:52px}.phaseTitle{font-size:18px}.phaseDetail{font-size:12px}.actions button.primary,.actions button[data-act="roll"],.actions button[data-act="rollAgain"]{min-height:52px}}
     @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
   </style>
+<style id="monopoly-kid-ux">
+/* Kid UX: the table setup comes first with START GAME. Online play is one
+   small Online multiplayer button under it; once chosen, the same row offers
+   the way back to playing on this device. */
+html body #setupOverlay .playModeCards{display:flex!important;justify-content:center!important;margin-top:12px!important}
+html body #setupOverlay .playModeCard.selected{display:none!important}
+html body #setupOverlay .playModeCard[data-play-mode="local"]{min-height:40px!important;padding:8px 16px!important;font-size:14px!important;font-weight:700!important;text-align:center!important;background:transparent!important;border:1px solid currentColor!important;border-radius:0!important;color:inherit!important}
+</style>
 </head>
 <body>
   <div id="game">
@@ -85,7 +93,6 @@
   <div class="overlay" id="setupOverlay">
     <div class="panel wide">
       <div class="panelHead"><div><h1>MONOPOLY</h1><div class="lead">Pick your players, grab a ridiculous token, and own the town.</div></div><button class="closeBtn" id="setupHome" aria-label="Back to Arcade">⌂</button></div>
-      <div class="playModeCards" id="playModeChoice"><button class="playModeCard selected" data-play-mode="local"><strong>📱 Local game</strong><span>Pass one device around the table.</span></button><button class="playModeCard" data-play-mode="online"><strong>🌐 Multiplayer</strong><span>Each player joins from their own device.</span></button></div>
       <div id="localSetup">
         <div class="setupSection"><div class="sectionTitle">Players</div><div class="segment" id="playerCount"></div></div>
         <div class="setupSection"><div class="sectionTitle">Players and tokens</div><div class="setupPlayers" id="setupPlayers"></div></div>
@@ -103,6 +110,7 @@
       </div></div>
       <div class="setupSection" id="handoffSection"><label class="checkRow"><input id="handoffSetting" type="checkbox" checked> Show a private handoff screen between turns</label></div>
       <div class="setupActions" id="localSetupActions"><button id="loadGameBtn">Load Saved</button><button class="primary" id="startBtn">START GAME</button></div>
+      <div class="playModeCards" id="playModeChoice"><button class="playModeCard selected" data-play-mode="local">Play on this device instead</button><button class="playModeCard arcade-online-button" data-play-mode="online">Online multiplayer</button></div>
     </div>
   </div>
 
