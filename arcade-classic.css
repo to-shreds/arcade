@@ -1,0 +1,41 @@
+/*
+  Classic game layer: about 20 older games carry copies of one shared base stylesheet
+  (#startOverlay, .overlay, .panel, .modalPanel, .ui-btn, .splash-title, ...), much of it
+  with !important. Each game links this file at the end of its <head> during its restyle
+  batch. It changes only visual properties, using the --ts-* tokens from arcade-theme.css.
+  Board, piece and canvas colors are restyled per game in that game's own files.
+*/
+html body{background:var(--ts-night)!important;color:var(--ts-ink);font-family:var(--ts-font)!important}
+html body button,html body input,html body select,html body textarea{font-family:var(--ts-font)!important;text-shadow:none!important}
+
+/* Full-screen menus and start screens */
+html body .overlay,html body .modalBack,html body [id$="-menu"].overlay,html body #menuOverlay,html body #startOverlay,html body #cat-menu{background:rgba(19,32,58,.96)!important;backdrop-filter:none!important}
+html body .splash-title,html body .menu-title,html body #startOverlay.splash-title{color:var(--ts-ink)!important;text-shadow:none!important;font-family:var(--ts-font)!important;font-weight:850!important;letter-spacing:-.01em!important;text-transform:none!important}
+html body .small-note,html body .menu-sub,html body .sub{color:var(--ts-muted)!important}
+
+/* Cards and dialogs become white paper */
+html body .panel,html body .modalPanel,html body .frontCard,html body .pm-menu-wrap,html body .settings-panel{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(.splash-title,.menu-title,h1,h2,h3){color:var(--ts-letter)!important}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(.small-note,.menu-sub,.sub,p,label,small){color:var(--ts-pencil)!important}
+html body .modalHead{border-bottom:2px solid var(--ts-letter)!important;padding-bottom:6px!important}
+
+/* Buttons: square, outlined, Bitter */
+html body :is(.ui-btn,.btn,.ck-btn,.ttt-btn,.mz-btn,.mg-btn,.si-btn,.secondary,.btn-large,.actionBtn,.choice-btn,.opt,.cat-btn,.mode-btn,.seg button){
+  border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;
+  font-family:var(--ts-font)!important;font-weight:700!important;box-shadow:none!important;text-shadow:none!important;background-image:none!important;transform:none}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(button,.ui-btn,.btn,.choice-btn,.opt,.cat-btn,.mode-btn,.seg button){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important;background:transparent!important}
+html body :is(.ui-btn,.btn,.choice-btn,.opt,.cat-btn,.mode-btn,.seg button):is(.active,.selected,.sel,.on,[aria-pressed="true"]){background:var(--ts-band)!important;color:var(--ts-letter)!important}
+html body :is(.btn-large-opt,.btn-large.primary,.ui-btn.primary,.btn.primary,.good,#startBtn,#playBtn){background:var(--ts-cursor)!important;border:2px solid var(--ts-cursor)!important;color:var(--ts-letter)!important;border-radius:0!important;box-shadow:none!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--ts-font)!important;font-weight:800!important}
+html body .seg{border-radius:0!important;background:transparent!important;border:0!important;gap:0!important}
+html body :is(button,.ui-btn,.btn):focus-visible{outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(button,.ui-btn,.btn):focus-visible{outline-color:var(--ts-letter)!important}
+
+/* Scoreboards, pills and bars along the top of the play area */
+html body :is(.pill,.ck-pill,.cat-pill,.scorechip,.turnpill){border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html body :is(.topbar,.ttt-top,.ck-top,.mz-top,.ms-top,.scorebar,.footer){background:transparent!important;border:0!important;border-bottom:1px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
+
+/* Fields inside paper */
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) :is(input[type="text"],input:not([type]),select,textarea){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;border-radius:0!important}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel){color-scheme:light}
+html body input[type="range"]{accent-color:var(--ts-band)}
+html body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.settings-panel) input[type="range"]{accent-color:var(--ts-letter)}
