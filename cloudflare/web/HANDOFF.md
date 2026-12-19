@@ -1,3 +1,7 @@
+## Arcade restyle, hub and Emulator City | December 19, 2026
+
+Release 2.16.0-tiles.1-cf-5f4bf01e1d42ede1 (685 offline files) publishes the restyled hub, Emulator City and the shared theme (`arcade-theme.css`, the Bitter font in `fonts/`, `arcade-ui.css`, `arcade-save.js`). Pull request 50 merged as 29dfcb5; the publish run 50539048599 deployed Worker version 5f55a751-9cc6-4ca9-a2b9-1571abc6b89c. For the next release, set the deployment guard to that version and the manifest guard to `2.16.0-tiles.1-cf-5f4bf01e1d42ede1`, after confirming both are still live. The project stress check failed twice on Trail during this release, a timing failure that also happened on December 8 before the restyle and passes locally; a test-only fix is queued.
+
 ## Family library download retry | December 19, 2026
 
 Release 2.15.0-library-retry.1 retries failed browser transfers through the Arcade Worker. The pinned Workers runtime rejects redirect mode error before sending a subrequest. Use manual and reject all non-200 responses without following redirects. Verified in workerd. Keep the ARCADE_STORAGE service binding to r2-webdav for the retry. Keep direct access first, device authorization, version and ETag checks, no redirects, and private no-store responses. The phone failure was simulated in Chromium. Check ProjectStatus for production results. Use the existing guarded web workflow on this branch for future authorized releases while standard runners are free. Refresh both prior-version checks before publishing.

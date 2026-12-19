@@ -2,6 +2,8 @@
 
 The owner asked for the hub, Emulator City and every game to match the crossword toshreds.com homepage in a deliberately non-generated style. Work happens on `restyle/arcade-tiles`, branched from `migration/arcade-cloudflare` b16c7f8. The plan, mockups and progress are in ProjectStatus `projects/arcade/STATUS.md`.
 
+Released December 19, 2026 as 2.16.0-tiles.1 (hub, Emulator City and the shared theme). The games follow in batches on `restyle/games-*` branches; see ProjectStatus for which games are done.
+
 The shared base is in place:
 * `arcade-theme.css` holds the Bitter font (`fonts/`, OFL-1.1) and the `--ts-*` color tokens.
 * It also styles the parts every game shares: the floating Menu button, the house picture on each way back to the Arcade, the Continue? save prompt and toast, the Internet / Multiplayer button, menu and panel, the AI setup button and the Windows turn alert.
