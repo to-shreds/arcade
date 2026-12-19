@@ -55,12 +55,20 @@ function removeConfig(){sessionStorage.removeItem(KEY);localStorage.removeItem(K
 export function storageInternetAllowed(){
   try{const q=new URLSearchParams(location.search),shell=window.ArcadeShell||window.parent?.ArcadeShell,status=window.ArcadeMultiplayer?.getStatus?.();return navigator.onLine!==false&&!window.ArcadeNative?.hasOfflineArchive?.()&&!shell?.getNearbyState?.()?.active&&!status?.effectiveNearby&&status?.effectiveTransport!=='nearby'&&q.get('_arcadeTransport')!=='nearby'&&q.get('transport')!=='nearby';}catch{return false;}
 }
-export async function requestLibrary(config,action,params,{signal,etag,fetchImpl=fetch,canUseInternet=storageInternetAllowed}={}){
+export async function requestLibrary(config,action,params,{signal,etag,retryDownload=false,fetchImpl=fetch,canUseInternet=storageInternetAllowed}={}){
   if(!canUseInternet())throw Error('Private storage is unavailable in Nearby or offline mode.');
   const safe=normalizeConfig(config),url=new URL(ROUTE+action,safe.endpoint);
   for(const [k,v] of Object.entries(params))if(v!=null)url.searchParams.set(k,v);
   const headers={Authorization:keyAuthorization(safe.token)};if(etag)headers['If-Match']='"'+etag+'"';
-  const response=await fetchImpl(url.href,{headers,signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
+  let response;
+  if(retryDownload && safe.endpoint===DEFAULT_PRIVATE_ENDPOINT && DEVICE_TOKEN.test(safe.token) && ['file','mirror-file'].includes(action) && privateRomSystem(params.key)){
+    response=await fetchImpl('https://arcade.toshreds.com/api/arcade/library-download',{
+      method:'POST',headers:{Authorization:headers.Authorization,'Content-Type':'application/json'},
+      body:JSON.stringify({action,key:params.key,version:params.version,etag}),
+      signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
+  }else{
+    response=await fetchImpl(url.href,{headers,signal,credentials:'omit',redirect:'error',cache:'no-store',referrerPolicy:'no-referrer'});
+  }
   if(!response.ok){
     if(response.status===401&&DEVICE_TOKEN.test(safe.token)){
       const current=readConfig();if(current?.endpoint===safe.endpoint&&current?.token===safe.token){try{removeConfig();}catch{}}
@@ -99,6 +107,16 @@ export async function listMirror(config,options={}){
 export async function downloadObject(config,item,options={}){
   const safe=normalizeConfig(config);
   if(item.endpoint!==safe.endpoint||![...COLLECTIONS].some(c=>validObject(item,c)))throw Error('Refresh the private library before downloading.');
+  try{return await readPrivateObject(safe,item,{...options,retryDownload:false});}
+  catch(error){
+    if(options.signal?.aborted || !(error instanceof TypeError) ||
+       globalThis.location?.origin!=='https://arcade.toshreds.com' ||
+       safe.endpoint!==DEFAULT_PRIVATE_ENDPOINT || !DEVICE_TOKEN.test(safe.token) ||
+       !privateRomSystem(item.key))throw error;
+    return readPrivateObject(safe,item,{...options,retryDownload:true});
+  }
+}
+async function readPrivateObject(safe,item,options){
   const res=await requestLibrary(safe,item.source==='github-private'?'mirror-file':'file',{key:item.key,version:item.version},{...options,etag:item.etag});
   if(res.headers.get('etag')!=='"'+item.etag+'"')throw Error('The private file changed. Refresh the library.');
   // Cloudflare may stream without a Content-Length header; the final byte count is always checked.

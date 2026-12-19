@@ -1,8 +1,10 @@
+import {retryDownload} from './library-download.mjs';
 import {handleCoach} from './coach.mjs';
 // Offline clients verify the exact bytes of /arcade/index.html and every game
 // entry. Disable HTML canonicalization and resolve only directory requests here.
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname === '/api/arcade/library-download') return retryDownload(request);
     if (new URL(request.url).pathname === '/api/arcade/coach') return handleCoach(request, env);
     if (!["GET", "HEAD"].includes(request.method)) return new Response(null, {status:405, headers:{Allow:"GET, HEAD"}});
     const url = new URL(request.url);

@@ -1,4 +1,4 @@
-name: Publish Arcade word coach
+name: Publish Arcade web release
 on:
   push:
     branches: [migration/arcade-cloudflare]
@@ -23,7 +23,7 @@ jobs:
       - name: Test, verify offline assets and build
         run: |
           npm ci --prefix cloudflare/chess-worker
-          node --test upwords/*.test.mjs reference/card.test.mjs cloudflare/web/coach.test.mjs multiplayer/models/upwords-authority.test.js
+          node --test cloudflare/web/library-download.test.mjs upwords/*.test.mjs reference/card.test.mjs cloudflare/web/coach.test.mjs multiplayer/models/upwords-authority.test.js
           node tools/test-offline-runtime.mjs
           python3 cloudflare/web/build.py
       - name: Confirm deployment before updating the existing Arcade site
@@ -34,8 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/toshreds-arcade/deployments"
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"8124c627-fc3b-4ccc-9033-b6759c0237f3","percentage":100}]' >/dev/null
-          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.15.0-word-coach.1-cf-ae2944f6fa9e51a0"' >/dev/null
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"72374cab-a5a1-49e2-b0cf-99861ee333d6","percentage":100}]' >/dev/null
+          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.15.0-word-coach.2-cf-8007090380933918"' >/dev/null
           cloudflare/chess-worker/node_modules/.bin/wrangler deploy -c cloudflare/web/wrangler.toml --keep-vars
       - name: Confirm live manifest
         run: |

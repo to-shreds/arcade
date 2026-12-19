@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-word-coach.2",
-  "generatedAt": "2026-12-18T14:08:59.193Z",
+  "version": "2.15.0-library-retry.1",
+  "generatedAt": "2026-12-19T07:10:00.000Z",
   "fileCount": 682,
-  "totalBytes": 37764088,
+  "totalBytes": 37765175,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2702,8 +2702,8 @@
     },
     {
       "path": "retro/r2-library.mjs",
-      "bytes": 20411,
-      "sha256": "6c1edf082ac1baa815e8bd625936b8c56671147e7017160593a222c0948b2692"
+      "bytes": 21498,
+      "sha256": "7fc7cdea46b827d175af8592ee2618b78731f0e7a85951ad0d336e6bb358a0ea"
     },
     {
       "path": "retro/README.md",

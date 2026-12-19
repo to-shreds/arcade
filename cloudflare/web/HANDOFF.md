@@ -1,3 +1,7 @@
+## Family library download retry | December 19, 2026
+
+Release 2.15.0-library-retry.1 retries failed browser transfers through the Arcade Worker. Keep direct access first, device authorization, version and ETag checks, no redirects, and private no-store responses. The phone failure was simulated in Chromium. Check ProjectStatus for production results. Use the existing guarded web workflow on this branch for future authorized releases while standard runners are free. Refresh both prior-version checks before publishing.
+
 ## Touch controls and beginner rules | December 18, 2026
 
 Release 2.15.0-word-coach.2-cf-8007090380933918 has 682 assets. It adds upwords/word-marks.js for live word feedback and updates local Easy and Casual rules. The publish guard expects the prior 8124c627-fc3b-4ccc-9033-b6759c0237f3 deployment. Verify the current Worker version and live manifest before a later deployment. Keep both origins in the multiplayer allowlist, the Cloudflare TV client on this branch and coach secrets in the Worker.
