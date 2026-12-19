@@ -20,7 +20,35 @@
 }
 #resultScreen .speak-button { margin:10px 0 16px; }
 </style>
-<style id="arcade-home-nav-style">#arcade-home-nav{position:fixed;z-index:2147483000;left:max(7px,env(safe-area-inset-left));top:max(7px,env(safe-area-inset-top));width:42px;height:42px;border:1px solid rgba(255,255,255,.28);border-radius:13px;background:rgba(7,10,22,.82);color:#fff;font:900 20px/1 system-ui;box-shadow:0 5px 16px rgba(0,0,0,.32);backdrop-filter:blur(7px);-webkit-tap-highlight-color:transparent}#arcade-home-nav:active{transform:scale(.96)}</style></head>
+<style id="arcade-home-nav-style">#arcade-home-nav{position:fixed;z-index:2147483000;left:max(7px,env(safe-area-inset-left));top:max(7px,env(safe-area-inset-top));width:42px;height:42px;border:1px solid rgba(255,255,255,.28);border-radius:13px;background:rgba(7,10,22,.82);color:#fff;font:900 20px/1 system-ui;box-shadow:0 5px 16px rgba(0,0,0,.32);backdrop-filter:blur(7px);-webkit-tap-highlight-color:transparent}#arcade-home-nav:active{transform:scale(.96)}</style><link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<style data-arcade-restyle>
+/* 2.16 restyle: a navy page with white paper panels, navy type, square corners and one yellow action per step. Story text and emoji unchanged. */
+html,html body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html body :is(button,input,select,textarea){font-family:var(--ts-font)!important}
+html body .topbar{background:var(--ts-night)!important;border:0!important;border-bottom:2px solid var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important;color:var(--ts-ink)!important}
+html body .topbar :is(h1,h2,.brand h1,.brand strong){color:var(--ts-ink)!important}
+html body .brand p{color:var(--ts-muted)!important}
+html body .brand-icon{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html body .story-total{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+html body .panel{border:0!important;border-radius:0!important;box-shadow:none!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html body .step-number{border-radius:0!important;background:var(--ts-letter)!important;color:var(--ts-paper)!important}
+html body :is(.step-heading p,.picker-count,.prompt-hint,.finish-note,.progress-label){color:var(--ts-pencil)!important}
+html body :is(.surprise-button,.make-button){border:0!important;border-radius:0!important;background:var(--ts-cursor)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html body :is(.category-button,.more-button,.plain-button,.fill-button,.idea-button,.idea-chip,.speak-button){border:2px solid var(--ts-letter)!important;border-radius:0!important;background:transparent!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html body .category-button.active{background:var(--ts-band)!important}
+html body :is(.category-button,.more-button,.plain-button,.fill-button,.idea-button,.idea-chip,.speak-button,.story-card):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-letter)!important;outline:0!important}
+html body .story-card{border:0!important;border-bottom:1px solid var(--ts-line)!important;border-radius:0!important;background:transparent!important;color:var(--ts-letter)!important}
+html body .story-card-icon{border-radius:0!important;border:0!important;background:transparent!important}
+html body :is(.progress-wrap,.prompt-card,.finish-panel,.story-output){border:0!important;border-top:1px solid var(--ts-line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html body .progress-track{border-radius:0!important;background:var(--ts-line)!important}
+html body .progress-fill{border-radius:0!important;background:var(--ts-cursor)!important}
+html body .prompt-number{border-radius:0!important;background:var(--ts-letter)!important;color:var(--ts-paper)!important}
+html body .prompt-input{border:2px solid var(--ts-letter)!important;border-radius:0!important;box-shadow:none!important}
+html body .prompt-input:focus{border-color:var(--ts-letter)!important;box-shadow:0 0 0 3px var(--ts-cursor)!important}
+html body .filled-word{border-radius:0!important;background:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+@media (max-width:900px){html body .topbar{padding-left:62px!important}}
+</style>
+</head>
 <body>
 <div class="app">
   <header class="topbar">
