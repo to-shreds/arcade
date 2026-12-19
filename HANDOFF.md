@@ -1,3 +1,33 @@
+## Arcade restyle, shared base | December 19, 2026
+
+The owner asked for the hub, Emulator City and every game to match the crossword toshreds.com homepage in a deliberately non-generated style. Work happens on `restyle/arcade-tiles`, branched from `migration/arcade-cloudflare` b16c7f8. The plan, mockups and progress are in ProjectStatus `projects/arcade/STATUS.md`.
+
+The shared base is in place:
+* `arcade-theme.css` holds the Bitter font (`fonts/`, OFL-1.1) and the `--ts-*` color tokens.
+* It also styles the parts every game shares: the floating Menu button, the house picture on each way back to the Arcade, the Continue? save prompt and toast, the Internet / Multiplayer button, menu and panel, the AI setup button and the Windows turn alert.
+* The house picture is now drawn with a CSS mask instead of the emoji. Keep it, because it marks exits for children who cannot read.
+* `arcade-save.js` links the stylesheet from beside itself, so the 56 games that load it get the base. Chat and Guess Who do not load it; link the theme in their own pages during their batch.
+* `arcade-ui.css` keeps every class and variable name but uses the new colors, square corners and Bitter.
+* The offline manifest lists the theme and `fonts/`.
+
+The hub is restyled too (`index.html` inline styles and `arcade-shell.css`):
+* Games are white tiles on navy with a 3 px gap. The player count sits in the corner, the Saved flag is yellow, and hover and remote focus turn a tile yellow.
+* Filters sit in one ruled row, with the chosen one in sky blue. Search is a white field.
+* Nearby is a ruled strip with its emoji mascot hidden.
+* Settings, Nearby and pairing are white panels. Toasts and Chat banners stay navy with an ink border.
+* The saved badge text is now `Saved`.
+* Short landscape screens compact the header so two rows of tiles show at 844 by 390. Header gaps tighten at 360 px and below.
+
+Emulator City is restyled by an appended, visuals-only section at the end of `retro/retro.css`:
+* Console tabs are ruled, with the chosen one in sky blue.
+* Recently played shows as white tiles. The library is a ruled list that turns sky blue on hover or focus.
+* Menus and dialogs are white cards using `color-scheme:light`.
+* Touch controls are navy with ink borders. The face buttons stay round, and A is yellow.
+* The phone controller icon is drawn instead of an emoji. The duplicate house SVG on Home is hidden.
+* `player.html` and `pair.html` link the theme.
+
+Restyle each game's own CSS with the `--ts-*` tokens. Keep element ids, classes and test hooks. Do not change gameplay, sprites, icons, saves or TV navigation. The original Pages copy on main is not part of this work.
+
 ## Word game touch controls and beginner rules | December 18, 2026
 
 Release 2.15.0-word-coach.2-cf-8007090380933918. Regular and challenge drags use the pointer position for both highlight and drop. Draft words glow green or red, including existing letters and crossings. Red takes priority. For the human against Easy or Casual, Swap allows multiple tiles up to the remaining bag and a play can cover an entire existing word. Keep all other placement checks. Pass the level only from a local computer match. The CPU, shared devices, rooms and challenges retain standard rules.

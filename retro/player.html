@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>Arcade Retro Player</title>
+  <link rel="stylesheet" href="../arcade-theme.css">
   <style>
-    html,body,#game { width:100%;height:100%;margin:0;overflow:hidden;background:#080d17; }
-    body { color:#e8eefb;font:16px system-ui,sans-serif; }
+    html,body,#game { width:100%;height:100%;margin:0;overflow:hidden;background:#000; }
+    body { color:#eef1f7;font:600 16px/1.4 "Bitter",Georgia,serif; }
     #status { position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;pointer-events:none; }
     #status[hidden] { display:none; }
-    #resume-audio { position:absolute;right:12px;top:12px;z-index:9999;border:1px solid #7597ca;border-radius:9px;padding:10px 16px;background:#17355c;color:#fff;font:inherit; }
+    #resume-audio { position:absolute;right:12px;top:12px;z-index:9999;border:0;border-radius:0;padding:10px 16px;background:#ffd23f;color:#13203a;font:inherit;font-weight:750; }
     #resume-audio[hidden] { display:none; }
     .ejs_menu_bar,.ejs_virtualGamepad_parent,.ejs_virtualGamepad_open,.ejs_context_menu { display:none!important; }
   </style>

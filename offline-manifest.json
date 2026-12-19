@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-library-retry.1",
-  "generatedAt": "2026-12-19T07:10:00.000Z",
-  "fileCount": 682,
-  "totalBytes": 37765175,
+  "version": "2.16.0-tiles.1",
+  "generatedAt": "2026-12-19T19:58:05.876Z",
+  "fileCount": 685,
+  "totalBytes": 37822597,
   "files": [
     {
       "path": "adventure/game.json",
@@ -52,13 +52,13 @@
     },
     {
       "path": "arcade-save.js",
-      "bytes": 23981,
-      "sha256": "a832341832b657ef39a21cea827f85d4d9ad71820433d64080562ee2160bc16f"
+      "bytes": 24582,
+      "sha256": "c91a307b31e1c8f77718a3d762060f0790e1c59b77f049a1659e683deee59ad5"
     },
     {
       "path": "arcade-shell.css",
-      "bytes": 15687,
-      "sha256": "1fdfcc2d47c3a8e5a8f3d16235f5d4feaf1049fb6e99c1d24ca9704ccf136c2b"
+      "bytes": 16761,
+      "sha256": "86d9cde87150cc1d9b5bc970523be623bd5841d01ef38bf6b3849d1307823153"
     },
     {
       "path": "arcade-shell.js",
@@ -71,9 +71,14 @@
       "sha256": "d4f79fa19e5c4783729a6ac03a7658612f4aa64b830ba3adbe3d18fa2fe27d4c"
     },
     {
+      "path": "arcade-theme.css",
+      "bytes": 6932,
+      "sha256": "55e271d1690d6b40bc58782a3cb665a69d1a165b435fc28ebe8f654c49ab9435"
+    },
+    {
       "path": "arcade-ui.css",
-      "bytes": 6597,
-      "sha256": "e956d72d8a5140a7b87f0745fdc55e850d2518a809439a96b2cbebba71c31882"
+      "bytes": 6073,
+      "sha256": "78cd7e2279339748c516468a81f43e5431415e4bd4f9e6905909c8d670e94cc0"
     },
     {
       "path": "arcade.png",
@@ -736,6 +741,16 @@
       "sha256": "24cc02d25d2aac4b17eb4abdba217945c5ff531f89327c7d9d6accdcac806fd2"
     },
     {
+      "path": "fonts/bitter-latin-wght.woff2",
+      "bytes": 34072,
+      "sha256": "0efe0fbe6068354f3fad5a88bf31384051206652468eaa22232119354e7ea423"
+    },
+    {
+      "path": "fonts/Bitter-OFL.txt",
+      "bytes": 4491,
+      "sha256": "b91c95cc26646b272255eb5a195f71fa369d96232754afdfe4e8e4f74eef427b"
+    },
+    {
       "path": "guess-who/game.js",
       "bytes": 31734,
       "sha256": "7a2f787504b10dc11c6ee76b61651f0eb44353a9509c2d7880dc95e0cb49c704"
@@ -782,8 +797,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 17968,
-      "sha256": "0e70643aa3e22bb0ab864acbaae46dcc3182809a9610c642ef2742a367771c7f"
+      "bytes": 19239,
+      "sha256": "1f4a7b3607d249d993580a82819e7e8fa33fe1c5ae38b990e2c26e65bb09d4b9"
     },
     {
       "path": "insultinator/game.json",
@@ -2682,8 +2697,8 @@
     },
     {
       "path": "retro/pair.html",
-      "bytes": 658,
-      "sha256": "bc044f5fd7b158ce6cf2a2820a2d8aa5d20297965323fc8a3a0a0f6480f132d0"
+      "bytes": 794,
+      "sha256": "14bde5c9506c2f627a21e3f64d90a673dedcdd135814ddf4145d6c480006bae3"
     },
     {
       "path": "retro/play-presentation.mjs",
@@ -2692,8 +2707,8 @@
     },
     {
       "path": "retro/player.html",
-      "bytes": 1156,
-      "sha256": "5910561dc857ecfe9fb6b9910747103f57e6ec3ae03355af094c7123a65eab90"
+      "bytes": 1217,
+      "sha256": "7a19efdd4afd11c45c1a2a4aa883fc5a959ad7569c2084c7618fad6d1166dede"
     },
     {
       "path": "retro/player.mjs",
@@ -2712,8 +2727,8 @@
     },
     {
       "path": "retro/retro.css",
-      "bytes": 21037,
-      "sha256": "0ebf0288a0a9a16029e4efc69f9042bc19f6162618cc45f974f36d2e9c77e9a4"
+      "bytes": 30345,
+      "sha256": "3e86906c3f94a6412b72868f5c418e46d1eeb6a1f9304bd9afffe7e5aa250006"
     },
     {
       "path": "retro/rom-sources.mjs",

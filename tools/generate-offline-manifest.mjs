@@ -11,6 +11,7 @@ const rootRuntimeFiles = [
   'index.html',
   'catalog.json',
   'arcade-ui.css',
+  'arcade-theme.css',
   'arcade-shell.css',
   'arcade-shell.js',
   'arcade-ai-client.js',
@@ -30,7 +31,7 @@ const rootRuntimeFiles = [
   'apple-touch-icon.png',
   'sw.js'
 ];
-const rootRuntimeDirectories = [['multiplayer'], ['reference', 'packs']];
+const rootRuntimeDirectories = [['multiplayer'], ['reference', 'packs'], ['fonts']];
 const ignoredDirectoryNames = new Set([
   '.git', '.github', 'node_modules', 'coverage', 'test-results',
   'playwright-report', 'test', 'tests', 'spec', 'specs'
