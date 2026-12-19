@@ -249,6 +249,7 @@ if(selected.has('tic-tac-toe'))await run('tic-tac-toe',async({a,b})=>{
   await resume(b,'#ttt-online-resume');await sameState(a,b);
 });
 if(selected.has('memory'))await run('memory',async({a,b})=>{
+  for(const page of [a,b])await openOnline(page);
   await a.locator('#memoryOnlineName').fill('Alice');await a.locator('#memoryOnlineCreate').click({force:true});await waitRoom(a,()=>!!window.__session?.token);const code=(await room(a)).code;
   await b.locator('#memoryOnlineName').fill('Bob');await b.locator('#memoryOnlineJoin').click({force:true});await b.locator('#memoryOnlineCode').fill(code);await b.locator('#memoryOnlineConnect').click({force:true});await waitRoom(a,()=>window.__room?.ready);await a.locator('#memoryOnlineStart').click({force:true});await waitRoom(b,()=>window.__room?.status==='active');await security(a,b);
   const deck=(await room(a)).state.deck;const second=deck.findIndex(card=>card.key!==deck[0].key);

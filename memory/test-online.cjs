@@ -146,8 +146,8 @@ function stateTests(){
 
 function sourceTests(){
   const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
-  assert.match(html,/PLAY ON THIS DEVICE/,'local setup remains available');
-  assert.match(html,/Multiplayer rooms support 2–4 players/,'multiplayer seat limit is explicit');
+  assert.match(html,/id="startBtn">PLAY</,'local setup remains available and comes first');
+  assert.match(html,/Online rooms hold 2 to 4 players/,'multiplayer seat limit is explicit');
   assert.match(html,/Math\.min\(4, parseInt\(playersSel\.value/,'5-8 local selection is clamped to backend online limit');
   assert.match(html,/Math\.min\(4, members\.length\)/,'host snapshot uses actual joined members, capped safely');
   assert.match(html,/seatForLocalTurn\(onlineRoom, state\.turn\)/,'local turn maps through actual occupied server seats');
