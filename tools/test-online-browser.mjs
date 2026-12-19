@@ -272,6 +272,7 @@ if(selected.has('checkers'))await run('checkers',async({a,b})=>{
   await resume(b,'#ck-online-resume');await sameState(a,b);
 });
 if(selected.has('chess'))await run('chess',async({a,b})=>{
+  for(const page of [a,b])await openOnline(page);
   await a.locator('#onlineCreateBtn').click({force:true});await waitRoom(a,()=>!!window.__session?.token);const code=(await room(a)).code;await b.locator('#onlineJoinOpenBtn').click({force:true});await b.locator('#onlineJoinCode').fill(code);await b.locator('#onlineJoinBtn').click({force:true});await waitRoom(a,()=>window.__room?.ready);await waitRoom(b,()=>!!window.__session?.token&&window.__room?.ready);
   const denied=await action(b,{type:'move',uci:'e7e5',expectedVersion:(await room(a)).version});assert.equal(denied.status,403);
   for(const [page,from,to] of [[a,'e2','e4'],[b,'e7','e5'],[a,'g1','f3'],[b,'b8','c6'],[a,'f1','c4'],[b,'g8','f6']]){const previous=(await room(page)).version;await page.locator(`[aria-label="Square ${from}"]`).click({force:true});await page.locator(`[aria-label="Square ${to}"]`).click({force:true});await page.waitForFunction(version=>window.__room.version>version,previous);await (page===a?b:a).waitForFunction(moves=>window.__room.game.moves.length===moves,(await room(page)).game.moves.length);assert.deepEqual((await room(a)).game,(await room(b)).game);}

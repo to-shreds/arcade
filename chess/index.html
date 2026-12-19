@@ -929,6 +929,13 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     #movesHint{display:none}
   }
 </style>
+<style id="chess-kid-ux">
+/* Kid UX: playing the computer comes first with an obvious Play button; the
+   room options sit behind the shared Online multiplayer button. */
+html body #setupModal .chess-play-main{background:var(--ts-cursor,#ffd23f)!important;border-color:var(--ts-cursor,#ffd23f)!important;color:var(--ts-letter,#13203a)!important;font-weight:900!important}
+html body #setupModal #chessOnlinePanel{margin-top:10px}
+html body #setupModal .modalPanel{overflow-y:auto!important;overscroll-behavior:contain}
+</style>
 </head>
 <body>
   <button id="menuBtn" class="back-btn" title="Return to the Arcade menu (drag me if I block something)">← MENU</button>
@@ -1010,25 +1017,26 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       <div id="startPane">
         <div class="startChoices">
           <section class="startCard">
-            <h2>Player vs. Player</h2><p>Share this screen and pass the device after each move.</p>
-            <button id="modePvp" class="ui-btn primary">Play Local</button>
-          </section>
-          <section class="startCard">
-            <h2>Player vs. CPU</h2><p>Choose a side and difficulty, then play immediately.</p>
+            <h2>Play the computer</h2><p>Pick your color and how hard, then play right away.</p>
             <div class="seg"><button id="sideWhite" class="sel">White</button><button id="sideBlack">Black</button></div>
             <label class="tiny" for="diffRange">Difficulty <span class="kpi" id="diffLabel">5</span> of 10</label>
             <input id="diffRange" type="range" min="1" max="10" value="5" />
-            <button id="modeCpu" class="ui-btn primary">Play CPU</button>
+            <button id="modeCpu" class="ui-btn primary chess-play-main">Play</button>
           </section>
-          <section class="startCard online">
-            <h2>Multiplayer</h2><p>Create a room and share its six-character code, or enter a code from another player.</p>
-            <div id="multiplayerTransportStatus" class="tiny" aria-live="polite">Internet</div>
-            <div class="onlineActions"><button id="onlineCreateBtn" class="ui-btn primary">Create Room</button><button id="onlineJoinOpenBtn" class="ui-btn">Join Room</button></div>
-            <button id="onlineResumeBtn" class="ui-btn ghost" type="button" hidden>Resume Last Room</button>
-            <div id="onlineSetupStatus" class="tiny" aria-live="polite"></div>
+          <section class="startCard">
+            <h2>Two players</h2><p>Share this screen and pass the device after each move.</p>
+            <button id="modePvp" class="ui-btn primary">Play together</button>
           </section>
         </div>
         <div class="row spread"><button id="prefsOpen" class="ui-btn ghost">⚙︎ Settings</button><button id="setupLoadBtn" class="ui-btn ghost">Load Saved Game</button></div>
+        <button type="button" class="arcade-online-button" id="chessOnlineToggle" data-online-toggle aria-controls="chessOnlinePanel" aria-expanded="false">Online multiplayer</button>
+        <section class="startCard online arcade-online-panel" id="chessOnlinePanel" aria-label="Online multiplayer" hidden>
+            <h2>Online multiplayer</h2><p>Create a room and share its six-character code, or enter a code from another player.</p>
+            <div id="multiplayerTransportStatus" class="tiny" aria-live="polite">Internet</div>
+            <div class="onlineActions"><button id="onlineCreateBtn" class="ui-btn primary">Create Room</button><button id="onlineJoinOpenBtn" class="ui-btn">Join Room</button></div>
+            <button id="onlineResumeBtn" class="ui-btn ghost" type="button" data-online-active hidden>Resume Last Room</button>
+            <div id="onlineSetupStatus" class="tiny" aria-live="polite"></div>
+          </section>
       </div>
 
       <div id="joinPane" hidden>
