@@ -82,3 +82,6 @@ html:not(#_):not(#_) body :is(.panel,.modalPanel,.frontCard,.pm-menu-wrap,.setti
 
 /* The kid-friendly start screens mark the one way to start with .arcade-primary-action: it stays yellow */
 html:not(#_) body .arcade-primary-action{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+
+/* Older games mark a chosen option by setting an inline #2d7dff background from script */
+html:not(#_):not(#_) body button[style*="45, 125, 255"]{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}

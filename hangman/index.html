@@ -1411,6 +1411,23 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 html body #start-overlay.overlay{padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important;overflow-y:auto!important;justify-content:flex-start!important}
 html body #start-overlay .hm-play-main{background:var(--ts-cursor,#ffd23f)!important;color:var(--ts-letter,#13203a)!important;font-weight:900!important;font-size:20px!important}
 </style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+/* 2.16 restyle: letter keys are white tiles, tools outlined, the gallows stays a chalk drawing on navy. */
+html body #g-hangman .top-bar{background:transparent!important;border-bottom:1px solid var(--ts-rule)!important;box-shadow:none!important}
+html body #g-hangman .cat-pill{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important;text-shadow:none!important;font-family:var(--ts-font)!important}
+html body #g-hangman #word-display{font-family:var(--ts-font)!important;color:var(--ts-ink)!important;text-shadow:none!important}
+html body #g-hangman #hint-box{color:var(--ts-muted)!important;background:transparent!important;border-radius:0!important;box-shadow:none!important}
+html body #g-hangman :is(.btn-hint,.btn-risk){border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html body #g-hangman .btn-risk{border-color:var(--ts-cursor)!important;color:var(--ts-cursor)!important}
+html body #g-hangman :is(.btn-hint,.btn-risk):disabled{opacity:.4}
+html body #g-hangman .keyboard.risk-active{background:transparent!important;box-shadow:none!important;outline:3px solid var(--ts-cursor)!important;outline-offset:4px;border-radius:0!important}
+html body #g-hangman button.key{border-radius:0!important;border:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:800!important}
+html body #g-hangman button.key:is(:hover,:focus-visible){background:var(--ts-cursor)!important;outline:0!important}
+html body #g-hangman button.key.correct{background:var(--ts-band)!important;opacity:.45!important}
+html body #g-hangman button.key.wrong{background:#f6c3b5!important;opacity:.45!important}
+</style>
 </head>
 <body>
 
