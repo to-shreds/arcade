@@ -1710,6 +1710,14 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 #g-checkers .ck-sub{font-size:11px!important;line-height:1.2!important}
 }
 </style>
+<style id="checkers-kid-ux">
+/* Kid UX: the title clears the floating Menu button, the menu scrolls when it
+   is taller than the screen, and playing the computer is the obvious start. */
+html body #ck-menu.overlay{padding-top:calc(env(safe-area-inset-top,0px) + 58px)!important;overflow-y:auto!important;justify-content:flex-start!important}
+html body #ck-menu .ck-play-main{background:var(--ts-cursor,#ffd23f)!important;border-color:var(--ts-cursor,#ffd23f)!important;color:var(--ts-letter,#13203a)!important;font-weight:900!important}
+html body #ck-menu .ck-online-card{width:min(420px,92vw)!important}
+html body #ck-menu .btn-large-opt{font-size:16px!important;padding:12px 14px!important;min-height:46px!important}
+</style>
 </head>
 <body>
 
@@ -1792,11 +1800,26 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         <div id="ck-menu" class="overlay">
             <h1 class="splash-title">CHECKERS</h1>
             <div style="display:flex; flex-direction:column; gap:16px; width:100%; align-items:center;">
-                <button class="btn-large-opt" onclick="CheckersGame.start('pvp')">2 Players (Pass &amp; Play)</button>
-                <button class="btn-large-opt" onclick="CheckersGame.start('cpu')">1 Player (vs CPU)</button>
-                <button class="btn-large-opt" onclick="CheckersGame.showOnlineSetup()">Multiplayer</button>
+                <button class="btn-large-opt ck-play-main" onclick="CheckersGame.start('cpu')">1 Player (vs Computer)</button>
+                <div class="ck-row" style="width:min(360px,92vw); background:rgba(255,255,255,0.08);">
+                    <div class="ck-lab">
+                        <div class="ck-name">CPU difficulty</div>
+                        <div class="ck-desc">1 is easiest. Used when you play the computer.</div>
+                    </div>
+                    <div class="ck-diff" id="ck-diff-menu"></div>
+                </div>
+                <button class="btn-large-opt" onclick="CheckersGame.start('pvp')">2 Players (same device)</button>
+
+                <div class="ck-menu-actions" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:min(360px,92vw);">
+                    <button class="ui-btn" type="button" onclick="CheckersUI.openBoard()">Board Colors</button>
+                    <button class="ui-btn" type="button" onclick="CheckersUI.openSettings()">More Settings</button>
+                    <button class="ui-btn" type="button" onclick="CheckersGame.loadGame()">Load Saved</button>
+                </div>
+
+                <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
+                <button type="button" class="arcade-online-button" id="ck-online-toggle" onclick="CheckersGame.showOnlineSetup()">Online multiplayer</button>
                 <div id="ck-online-panel" class="ck-online-card" hidden>
-                    <div class="ck-card-title" style="margin:0">MULTIPLAYER ROOM</div>
+                    <div class="ck-card-title" style="margin:0">ONLINE MULTIPLAYER</div>
                     <div id="ck-transport-status" class="ck-online-state" aria-live="polite">Internet</div>
                     <div class="ck-online-fields">
                         <input id="ck-online-name" class="ck-online-input" maxlength="18" autocomplete="nickname" placeholder="Your name" aria-label="Your multiplayer name" />
@@ -1812,21 +1835,6 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                     </div>
                     <div id="ck-online-state" class="ck-online-state">Create a room or enter a code to join.</div>
                 </div>
-                <div class="ck-row" style="width:min(360px,92vw); background:rgba(255,255,255,0.08);">
-                    <div class="ck-lab">
-                        <div class="ck-name">CPU difficulty</div>
-                        <div class="ck-desc">Choose level 1-5 before starting single-player.</div>
-                    </div>
-                    <div class="ck-diff" id="ck-diff-menu"></div>
-                </div>
-
-                <div class="ck-menu-actions" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:min(360px,92vw);">
-                    <button class="ui-btn" type="button" onclick="CheckersUI.openBoard()">Board Colors</button>
-                    <button class="ui-btn" type="button" onclick="CheckersUI.openSettings()">More Settings</button>
-                    <button class="ui-btn" type="button" onclick="CheckersGame.loadGame()">Load Saved</button>
-                </div>
-
-                <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
             </div>
         </div>
 
