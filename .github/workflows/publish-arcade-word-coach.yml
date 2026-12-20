@@ -23,7 +23,7 @@ jobs:
       - name: Test, verify offline assets and build
         run: |
           npm ci --prefix cloudflare/chess-worker
-          node --test cloudflare/web/library-download.test.mjs upwords/*.test.mjs reference/card.test.mjs cloudflare/web/coach.test.mjs multiplayer/models/upwords-authority.test.js
+          node --test cloudflare/web/room-links.test.mjs cloudflare/web/library-download.test.mjs upwords/*.test.mjs reference/card.test.mjs cloudflare/web/coach.test.mjs multiplayer/models/upwords-authority.test.js
           node tools/test-offline-runtime.mjs
           python3 cloudflare/web/build.py
           node --test tools/team-input.test.mjs
@@ -42,8 +42,8 @@ jobs:
         run: |
           set -euo pipefail
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/toshreds-arcade/deployments"
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"7d25f797-014c-436d-8ad5-f56143c88ec3","percentage":100}]' >/dev/null
-          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.16.0-classic.2-cf-dbf8914053bb17da"' >/dev/null
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"250943c0-8b95-4bee-915f-a1952386ade5","percentage":100}]' >/dev/null
+          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.17.0-play-together.1-cf-10353be2a1472f03"' >/dev/null
           cloudflare/chess-worker/node_modules/.bin/wrangler deploy -c cloudflare/web/wrangler.toml --keep-vars
       - name: Confirm live manifest
         run: |

@@ -19,6 +19,14 @@ export default {
       url.pathname += "index.html";
       return env.ASSETS.fetch(new Request(url, request));
     }
+    const room = /^\/([a-z0-9]{6})\/?$/i.exec(path);
+    if (room && room[1].toLowerCase() !== 'arcade') {
+      return new Response(null,{status:302,headers:{
+        Location:'https://arcade.toshreds.com/arcade/?join='+room[1].toUpperCase(),
+        'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer',
+        'X-Robots-Tag':'noindex, nofollow'
+      }});
+    }
     return new Response("Not found", {status:404});
   }
 };
