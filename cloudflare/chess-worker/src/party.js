@@ -41,8 +41,11 @@ export function relayParty(state,socket,attachment,message,now=Date.now()){
   let outgoing;
   if(data?.type==='invite' && CODE.test(String(data.code)) && typeof data.code==='string' &&
      typeof data.folder==='string' && /^[a-z0-9-]{1,40}$/.test(data.folder)){
-    if(group.lastInvite && now-group.lastInvite<3000)return;
-    group.lastInvite=now;
+    // A fast switch can create two different rooms within three seconds.
+    // Suppress repeats per room, and limit the total number of new offers.
+    const recent=(group.invites||[]).filter(entry=>now-entry.time<3000);
+    if(recent.length>=3 || recent.some(entry=>entry.code===data.code))return;
+    group.invites=[...recent,{time:now,code:data.code}];
     outgoing={type:'invite',from:group.name,code:data.code,folder:data.folder};
   }else if(data?.type==='tap' && PUBLIC_SURFACES.has(group.activity) &&
     [data.x,data.y].every(n=>Number.isInteger(n)&&n>=0&&n<=10000)){

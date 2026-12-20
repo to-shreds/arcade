@@ -42,3 +42,19 @@ for (const Type of [ArcadeRoom,ChessRoom])test(Type.name+' party requires member
   await room.webSocketMessage(peer,JSON.stringify({type:'leave',expectedVersion:version}));
   assert.equal((await room.model.load()).version,version);
 });
+test('fast game changes deliver distinct invitations without allowing duplicate or unlimited offers',()=>{
+  const sender=socket({id:'h',name:'Host',activity:'balloons',opened:1});
+  const guest=socket({id:'g',name:'Guest',activity:'balloons',opened:1});
+  const state={getWebSockets:()=>[sender,guest]};
+  function invite(code,folder,now){
+    relayParty(state,sender,sender.deserializeAttachment(),JSON.stringify({type:'invite',code,folder}),now);
+  }
+  invite('FFMM44','paint-lab',1000);
+  invite('QQWW77','jigsaw',3400);
+  invite('FFMM44','paint-lab',3500);
+  invite('YYZZ66','memory',3600);
+  invite('TTDD22','chess',3700);
+  assert.deepEqual(guest.frames.map(x=>x.code),['FFMM44','QQWW77','YYZZ66']);
+  invite('TTDD22','chess',4100);
+  assert.equal(guest.frames.at(-1).code,'TTDD22');
+});
