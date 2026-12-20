@@ -69,6 +69,9 @@ async function assertSharedGameVisible(game,observer){
   // A DOM visibility or checkpoint assertion cannot catch an opaque image
   // covering the whole game. Inspect the actual rendered card/HUD pixels.
   if(game==='make-10'){
+    // Selected cards are yellow, so wait until the observer has the collected
+    // state (no selection left) before counting the white card face.
+    await observer.waitForFunction(()=>!document.querySelector('#table [data-id].selected'));
     await observer.waitForFunction(()=>getComputedStyle(document.getElementById('feedbackOverlay')).display==='none');
     assert.ok(await renderedWhitePixels(observer,'#table [data-id]')>100,'Observer can see the actual Make10 cards after scoring');
   }else if(game==='balloons'){
