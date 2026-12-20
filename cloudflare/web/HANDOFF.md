@@ -1,6 +1,14 @@
+## Short room invitations live | December 20, 2026 ET
+
+[Web deployment](https://github.com/to-shreds/arcade/actions/runs/50692059783) from c399812 serves /CODE on arcade.toshreds.com. The homepage handles toshreds.com/CODE and toshreds.com/arcade/CODE. All three redirect to the existing join flow. Keep the longer path for generated invitations. Reserve ARCADE and REDACT for existing routes. Avoid zone-wide wildcard routing. Test with node --test cloudflare/web/room-links.test.mjs.
+
+Reconfirm version 4065c0d6-77e0-4591-af4f-c0cda11c8140 and manifest 2.17.0-play-together.1-cf-10353be2a1472f03 before the next publish. Only routing changed. The 690 client files stayed identical. The previous web version 250943c0-8b95-4bee-915f-a1952386ade5 is the rollback target.
+
+The [room Worker](https://github.com/to-shreds/arcade/actions/runs/50692407244) runs 5656be9 from main, version 258396a1-ccb1-4407-afa7-e783ca3f0bfb. Allocation skips reserved names before binding a room. Previous version 2af92fea-25e5-41b2-9850-979a82d59f12.
+
 ## Play Together 2.17.0 live | December 20, 2026 ET
 
-[Arcade](https://arcade.toshreds.com/arcade/) runs db08d72 from migration/arcade-cloudflare. The [web deployment](https://github.com/to-shreds/arcade/actions/runs/50636564833) verified simultaneous play and matched the production manifest to the build (690 files, 37,931,149 bytes). For the next publish, first reconfirm web Worker version 250943c0-8b95-4bee-915f-a1952386ade5 and manifest 2.17.0-play-together.1-cf-10353be2a1472f03. Use the existing guarded release workflow.
+[Arcade](https://arcade.toshreds.com/arcade/) runs db08d72 from migration/arcade-cloudflare. The [web deployment](https://github.com/to-shreds/arcade/actions/runs/50636564833) verified simultaneous play and matched the production manifest to the build (690 files, 37,931,149 bytes). The previous web Worker version was 250943c0-8b95-4bee-915f-a1952386ade5 and manifest 2.17.0-play-together.1-cf-10353be2a1472f03. Use the existing guarded release workflow.
 
 The [multiplayer deployment](https://github.com/to-shreds/arcade/actions/runs/50636410845) runs 6574304 from main, version 2af92fea-25e5-41b2-9850-979a82d59f12. The separate homepage forwards room links from toshreds.com and www. The [live test](https://github.com/to-shreds/arcade/actions/runs/50637194503) used two independent Chrome sessions per room. Home code entry opened Dots and both players saw the board. A www link brought the second player directly into Balloons.
 
