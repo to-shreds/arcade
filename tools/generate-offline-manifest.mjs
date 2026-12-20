@@ -11,6 +11,7 @@ const rootRuntimeFiles = [
   'index.html',
   'catalog.json',
   'arcade-ui.css',
+  'arcade-theme.css',
   'arcade-shell.css',
   'arcade-shell.js',
   'arcade-ai-client.js',

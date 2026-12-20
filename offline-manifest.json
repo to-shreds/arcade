@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-classic.1",
-  "generatedAt": "2026-12-20T07:53:15.800Z",
-  "fileCount": 682,
-  "totalBytes": 37808427,
+  "version": "2.16.0-classic.2",
+  "generatedAt": "2026-12-20T07:59:39.810Z",
+  "fileCount": 683,
+  "totalBytes": 37812371,
   "files": [
     {
       "path": "adventure/game.json",
@@ -69,6 +69,11 @@
       "path": "arcade-speech.js",
       "bytes": 7824,
       "sha256": "d4f79fa19e5c4783729a6ac03a7658612f4aa64b830ba3adbe3d18fa2fe27d4c"
+    },
+    {
+      "path": "arcade-theme.css",
+      "bytes": 3944,
+      "sha256": "b680b77c738a75dd11a0055fde82d7334021f426fa2fd21b4c4dc352fa2d57f1"
     },
     {
       "path": "arcade-ui.css",
