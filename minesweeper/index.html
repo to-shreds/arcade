@@ -1382,7 +1382,14 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     if(loadGameBtn) loadGameBtn.addEventListener('click', loadGame);
     if(overlayLoadBtn) overlayLoadBtn.addEventListener('click', (e)=>{ e.preventDefault(); e.stopPropagation(); loadGame(); });
 
+    window.teamCell=(index,flag)=>{
+      const cell=grid?.[Math.floor(index/cols)]?.[index%cols];
+      if(!cell||gameOver||cell.revealed)return;
+      if(flag)toggleFlag(cell.r,cell.c);
+      else if(!cell.flagged)reveal(cell.r,cell.c);
+    };
     function attachCellHandlers(cell){
+      cell.el.dataset.teamCell=cell.r*cols+cell.c;
       let press = null;
 
       const CANCEL_DIST2 = 14*14;

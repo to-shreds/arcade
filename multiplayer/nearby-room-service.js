@@ -5,7 +5,7 @@ import { MemoryStorage, RoomModel, tokenHash } from "./models/room-model.js";
 import { canonicalizeSorryStart } from "./models/sorry-transition-validator.js";
 import { validateTanksRoomCheckpoint } from "./models/tanks-authority.js";
 import { validateUpwordsRoomCheckpoint } from "./models/upwords-authority.js";
-import { validateSharedCheckpoint } from "./models/shared-activity-validator.js";
+import { validateSharedCheckpoint, teamInput } from "./models/shared-activity-validator.js";
 
 export const NEARBY_ROOM_SERVICE_VERSION = 1;
 export const NEARBY_CHESS_AUTHORITY_CONTRACT = Object.freeze({
@@ -636,6 +636,15 @@ export class NearbyRoomService {
       const entry = this._entry(socket.kind, socket.code);
       try {
         const action = actionWithoutIdentityClaims(request.data);
+        if (action.type === "team-input") {
+          const room = await entry.model.load();
+          const data = teamInput(room, entry.bindings.get(member.memberId)?.playerId, action, socket.teamBudget ||= {});
+          if (data) for (const peer of this._roomSockets(entry)) {
+            if (entry.bindings.get(peer.memberId)?.playerId === room.turn.playerId)
+              this._emit({type:"socket-message",targetMemberId:peer.memberId,socketId:peer.socketId,data});
+          }
+          return {ok:true};
+        }
         const result = await this._applyAction(entry, member.memberId, action);
         return { ok: true, version: result.room?.version ?? null };
       } catch (error) {

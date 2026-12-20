@@ -482,16 +482,21 @@ browser coverage and physical-device testing.
 
 ### Shared activities
 
-Open an activity and choose **Play together** from its globe button. Create a
+Open an activity and choose **Online multiplayer**. Create a
 room, share its six-character code, and let other players join. The panel shows
 who has controls and lets that person choose another member and **Pass
 controls**. Rooms support up to eight members. The same UI automatically uses
 Nearby while the Arcade's paired-device session is active.
 
-Shared activities have one controller at a time. Other devices receive the
-accepted activity checkpoint and visual updates; their input and game timers
-stay paused. They do not run independent physics or random choices, and this
-mode does not provide simultaneous independent controllers. The current
+Games marked **Co-op** accept simultaneous input from separate devices.
+Balloons uses stable balloon IDs so two taps can only pop a balloon once.
+Bug Squish (including two-bug Picnic Heist), Firefighter Frenzy, Monster
+Dentist, Orb Slicer, Paint Lab, Emoji Jigsaw, Music Maker pads and Minesweeper
+also accept guest gestures. Hold to flag a square. The room owner runs the
+simulation and controls settings. Choose **Online multiplayer** to create or
+join a room. All players should refresh the Arcade before using this feature.
+
+Other **Shared** activities still pass controls between players. The current
 controller's disconnected game also pauses until authority is recovered. A
 connected member can take available controls when the prior controller is
 offline. Leaving restores that browser's previous local activity and saves.

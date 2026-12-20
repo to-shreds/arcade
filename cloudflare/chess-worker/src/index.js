@@ -1,6 +1,7 @@
 import { handleRetroRequest } from "./retro-rooms.js";
 export { RetroRoom } from "./retro-rooms.js";
 import { RoomModel } from "../../../multiplayer/models/room-model.js";
+import { teamInput } from "../../../multiplayer/models/shared-activity-validator.js";
 import { GenericRoomModel } from "../../../multiplayer/models/generic-room-model.js";
 import { ChatPush, PUSH_KEY_OBJECT } from "./chat-push.js";
 
@@ -451,6 +452,20 @@ export class ArcadeRoom {
       const source = typeof message === "string" ? message : new TextDecoder().decode(message);
       if (new TextEncoder().encode(source).byteLength > 384 * 1024) throw Object.assign(new Error("Action is too large"), { status: 413 });
       const action = JSON.parse(source);
+      if (action?.type === "team-input") {
+        if (source.length > 1024) return;
+        const room = await this.model.load();
+        const budget = attachment.teamBudget ||= {};
+        const data = teamInput(room, attachment.playerId, action, budget);
+        if (!data) return;
+        socket.serializeAttachment(attachment);
+        for (const peer of this.state.getWebSockets()) {
+          if (peer.readyState === WebSocket.OPEN && peer.deserializeAttachment()?.playerId === room.turn.playerId) {
+            try { peer.send(data); } catch {}
+          }
+        }
+        return;
+      }
       if (action?.type === "chat-typing") {
         if (typeof action.active !== "boolean") throw Object.assign(new Error("Invalid typing status"), {status:400});
         const chat = await this.model.load();

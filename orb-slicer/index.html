@@ -2425,6 +2425,11 @@ const FeedbackSys = (function(){
     function saveSummary(){return `Score ${score} · ${lives} ${lives===1?'life':'lives'} left`;}
 
     
+    window.teamSlice=(a,b)=>{
+        if(gameState!=='playing'||currentGameId!=='orbslicer')return;
+        bladeTrail.push({x:b.x,y:b.y,life:1});
+        checkCollisions(a.x,a.y,b.x,b.y);
+    };
     function onDown(e){
         if(pointer.isDown || e.button !== 0) return;
         if(currentGameId !== 'orbslicer') return;

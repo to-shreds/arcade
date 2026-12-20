@@ -40,3 +40,28 @@ export function validateSharedActivityAction(room, member, action) {
   }
   return SHARED_ACTIVITY_AUTHORITY;
 }
+
+// Guest gestures are transient. Only the simulation owner can publish state.
+const teamGames = new Set(['balloons','bug-squish','firefighter-frenzy','monster-dentist','orb-slicer','paint-lab','jigsaw','minesweeper','music-maker']);
+export function teamInput(room, sender, action, budget, now = Date.now()) {
+  if (!sender || action?.type !== 'team-input' || room?.game !== 'shared-activity' || room.status !== 'active' ||
+      !teamGames.has(room.state?.activity) || !room.turn?.playerId ||
+      action.owner !== room.turn.playerId || sender === action.owner ||
+      !room.members.some(m => m.playerId === sender && !m.leftAt) ||
+      !Number.isSafeInteger(action.seq) || action.seq < room.state.sequence - 16 ||
+      action.seq > room.state.sequence || !Array.isArray(action.events) ||
+      !action.events.length || action.events.length > 16) return;
+  if (!budget.since || now - budget.since >= 1000) {
+    budget.since = now;
+    budget.count = 0;
+    budget.packets = 0;
+  }
+  if (++budget.packets > 40 || (budget.count += action.events.length) > 100) return;
+  for (const e of action.events) {
+    if (!Array.isArray(e) || e.length !== 5 || !e.every(Number.isSafeInteger)) return;
+    const [kind,id,x,y,target] = e;
+    if (kind < 0 || kind > 4 || id < 0 || id > 9 || x < 0 || x > 10000 ||
+        y < 0 || y > 10000 || target < 0 || target > 4294967295) return;
+  }
+  return JSON.stringify({type:'team-input',sender,events:action.events});
+}

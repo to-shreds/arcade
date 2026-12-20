@@ -787,6 +787,16 @@ html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd
   html body.memory-game #startOverlay .size-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 }
 </style>
+<style id="memory-family-fixes">
+/* Jon's family requests (December 20, 2026): a miss shakes the two tiles inside a red outline,
+   the score bar is regular weight, and the hand-off shows the name over the match count. */
+html:not(#_) body.memory-game #board .card.wrong-flash{border-color:#ff3b30!important;border-width:3px!important;box-shadow:0 0 0 2px rgba(255,59,48,0.35) inset,0 0 14px rgba(255,59,48,0.45),0 10px 24px rgba(0,0,0,0.35)!important;animation:memoryMissShake 380ms ease-in-out 1!important}
+@keyframes memoryMissShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+@media (prefers-reduced-motion:reduce){html:not(#_) body.memory-game #board .card.wrong-flash{animation:none!important}}
+html:not(#_) body.memory-game .topbar :is(.pill,.chip,.chip *,.mono){font-weight:400!important}
+#turnOverlay .turn-name .turn-who,#turnOverlay .turn-name .turn-tally{display:block}
+#turnOverlay .turn-name .turn-tally{font-size:0.55em;font-weight:600;margin-top:8px;color:rgba(255,255,255,0.85);text-shadow:none}
+</style>
 </head>
 <body class="memory-game">
   <div id="game" aria-label="Memory Match game">
@@ -960,7 +970,7 @@ html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd
 
   <div class="overlay hidden" id="turnOverlay">
     <div class="panel turn-panel">
-      <div class="turn-name" id="turnOverlayName">Next turn: Player 1</div>
+      <div class="turn-name" id="turnOverlayName"><span class="turn-who">Player 1</span><span class="turn-tally">0 matches</span></div>
     </div>
   </div>
 
@@ -1900,7 +1910,15 @@ html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd
     const name = state.names[state.turn-1] || `Player ${state.turn}`;
     const individualMatches = state.scores[state.turn-1] || 0;
     const matchText = `${individualMatches} ${individualMatches === 1 ? "match" : "matches"}`;
-    if(turnOverlayName) turnOverlayName.textContent = `Next turn: ${name} · ${matchText}`;
+    if(turnOverlayName){
+      const who = document.createElement("span");
+      who.className = "turn-who";
+      who.textContent = name;
+      const tally = document.createElement("span");
+      tally.className = "turn-tally";
+      tally.textContent = matchText;
+      turnOverlayName.replaceChildren(who, tally);
+    }
     showOverlay(turnOverlay, true);
     tick(true);
     clearTimeout(turnSplashTimer);

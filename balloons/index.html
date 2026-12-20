@@ -1998,8 +1998,11 @@ const FeedbackSys = (function(){
             ping(Math.max(90, f*0.35), 0.01, 0.12, 'square', 0.06);
         }
 
+        let serial=crypto.getRandomValues(new Uint32Array(1))[0];
+        function balloonId(){return serial=(serial+1)>>>0;}
         class Balloon {
             constructor(){
+                this.id=balloonId();
                 this.r=40+Math.random()*30; 
                 let safeMargin = width * 0.1; 
                 this.x = safeMargin + Math.random() * (width - safeMargin*2);
@@ -2249,7 +2252,7 @@ function checkMilestones(){
                 cUnicorn,cNorm,spawnRate,spawnTimer,streak,speedLevel,nextMilestone,megaTriggered,gameMode,
                 rainbowRemainingMs:isRainbow?Math.max(0,rainbowEnd-Date.now()):0,
                 megaRemainingMs:megaEnd?Math.max(0,megaEnd-Date.now()):0,
-                balloons:balloons.map(b=>({r:b.r,x:b.x,y:b.y,vy:b.vy,off:b.off,amp:b.amp,type:b.type,c:b.c,emoji:b.emoji||''})),
+                balloons:balloons.map(b=>({id:b.id,r:b.r,x:b.x,y:b.y,vy:b.vy,off:b.off,amp:b.amp,type:b.type,c:b.c,emoji:b.emoji||''})),
                 particles:particles.map(p=>({x:p.x,y:p.y,c:p.c,vx:p.vx,vy:p.vy,l:p.l,d:p.d,sz:p.sz}))
             };
         }
@@ -2280,6 +2283,7 @@ function checkMilestones(){
             rainbowEnd=isRainbow?Date.now()+rainbowRemaining:0;
             balloons=(Array.isArray(state.balloons)?state.balloons:[]).map(raw=>{
                 const b=Object.create(Balloon.prototype);
+                b.id=Number.isInteger(raw.id)?raw.id:balloonId();
                 b.r=Math.max(8,(Number(raw.r)||40)*sr);
                 b.x=(Number(raw.x)||0)*sx;b.y=(Number(raw.y)||0)*sy;
                 b.vy=(Number(raw.vy)||1.5)*sy;b.off=Number(raw.off)||0;b.amp=(Number(raw.amp)||.5)*sx;
@@ -2324,7 +2328,15 @@ function checkMilestones(){
         
         modeButtons.forEach(btn=>btn.addEventListener('click',()=>setMode(btn.dataset.mode)));
         setMode('unicorn');
-        return { start, quit, resize, setMode, captureState, restoreState, meaningful, saveSummary };
+        function targets(x,y){
+            return active ? balloons.filter(b=>Math.hypot(x*width-b.x,y*height-b.y)<b.r+30).map(b=>b.id) : [];
+        }
+        function popById(id){
+            if(!active)return;
+            const i=balloons.findIndex(b=>b.id===id);
+            if(i>=0)pop(balloons[i],i);
+        }
+        return { start, quit, resize, setMode, captureState, restoreState, meaningful, saveSummary, targets, popById };
     })();
 
     
@@ -2462,6 +2474,7 @@ if(window.ArcadeSave&&window.BalloonGame){
     shareCanvas:false,
     id:'balloons',title:'Balloons',version:1,
     capture:()=>BalloonGame.captureState(),
+    captureShared:()=>document.getElementById('b-start-screen').style.display==='none'?BalloonGame.captureState():null,
     restore:state=>BalloonGame.restoreState(state),
     meaningful:()=>BalloonGame.meaningful(),
     summary:()=>BalloonGame.saveSummary(),
