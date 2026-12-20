@@ -1,3 +1,9 @@
+## Arcade restyle, batch 2 (word and learning games) | December 19, 2026
+
+Release 2.16.0-word-learning.2-cf-a07cf8bf885fd0ec (686 offline files) restyles Make 10, Hangman, Math and its Grade 2 page, Time, Typing, Patterns, Mad Libs, Insultinator, Build My Joke, Two Truths & a Lie, Robot Codebreaker, Picture Spelling, Dictionary and Encyclopedia. Pull request 53 merged as ddab040 after every check passed except catalog-and-offline, which fails on every pull request because Comic Library gets a 404 from `to-shreds/Misc/contents/cbz`. Publish run 50575382725 (commit fb3ef1c) passed its guards and deployed version 1108a419-c953-4f6f-810f-7a5cae152816; the live manifest matched the build. Make 10, Hangman and Dictionary were checked in a browser at 03:25 UTC on December 20.
+
+The next publish guards are version 1108a419-c953-4f6f-810f-7a5cae152816 and manifest 2.16.0-word-learning.2-cf-a07cf8bf885fd0ec.
+
 ## Arcade restyle, batch 1 (board and card games) | December 19, 2026
 
 Release 2.16.0-board-card.3-cf-484a353435b4db1e (686 offline files) restyles Tic Tac Toe, Checkers, Dots, Chess, Memory, Minesweeper, Blackjack, Solitaire Parlor and Sorry! on top of the kid-friendly start screens. Pull request 52 merged as a7536c5; publish commit 820d252, run 50550594703, deployed Worker version 43d921b9-1bff-4b71-88db-045a98ef15ee. The live manifest was read back. For the next release, set the deployment guard to 43d921b9-1bff-4b71-88db-045a98ef15ee and the manifest guard to `2.16.0-board-card.3-cf-484a353435b4db1e`, after confirming both are still live. The catalog-and-offline preflight fails on this and the previous two pull requests because Comic Library's request for `api.github.com/repos/to-shreds/Misc/contents/cbz` returns 404 in the full-catalog audit (reproduced locally); it is unrelated to styling.
