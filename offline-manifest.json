@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-team-play.1",
-  "generatedAt": "2026-12-20T06:47:30.338Z",
-  "fileCount": 686,
-  "totalBytes": 38071073,
+  "version": "2.16.0-lab-fit.1",
+  "generatedAt": "2026-12-20T07:03:03.472Z",
+  "fileCount": 687,
+  "totalBytes": 38079980,
   "files": [
     {
       "path": "adventure/game.json",
@@ -267,8 +267,8 @@
     },
     {
       "path": "automation-lab/index.html",
-      "bytes": 8707,
-      "sha256": "7f9629c691e46b4a6a9ae5e4924b0ceb1b8d11f6ccc6a45ca6649153f8be2a07"
+      "bytes": 8749,
+      "sha256": "2314da533e482e9bbccff96519af1b47e7cffd6d5ccb177860f7a5f24980c618"
     },
     {
       "path": "automation-lab/README.md",
@@ -346,6 +346,11 @@
       "sha256": "07e24541633fbedc80e6201261cfb35edbde3ddb116a800d3374687c5829d9e0"
     },
     {
+      "path": "automation-lab/ui/fit.css",
+      "bytes": 8691,
+      "sha256": "15f53cd369f3149918e92ea8db6cd1465f876686c749f53a0db521be13847dd1"
+    },
+    {
       "path": "automation-lab/ui/gates.mjs",
       "bytes": 5361,
       "sha256": "7cb10e972902f60673930b7c807cd24b4d1c3008efc7954eeb93eef01a5d070c"
@@ -372,8 +377,8 @@
     },
     {
       "path": "automation-lab/ui/playground.mjs",
-      "bytes": 24885,
-      "sha256": "64a7f19ac2897ede328462b1f9c3c7b6f1fbdcce7c664574fa46595f53df8554"
+      "bytes": 25071,
+      "sha256": "6fb9cf2fd0495eb0c791d30158d828df06a201cc7ae8136fd012cf73101a6ed9"
     },
     {
       "path": "automation-lab/ui/projects.mjs",
@@ -397,8 +402,8 @@
     },
     {
       "path": "automation-lab/ui/studio.mjs",
-      "bytes": 31808,
-      "sha256": "e849cfce39ddbbe8c21707469962375c70165c916061a29311cb74ee23669ed6"
+      "bytes": 31796,
+      "sha256": "9b539496a0be1065e743825138f1d72b445facec339d8d728328c77dc1421a0d"
     },
     {
       "path": "automation-lab/ui/timeline.mjs",

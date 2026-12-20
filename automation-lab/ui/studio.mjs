@@ -24,8 +24,8 @@ export function openStudio(container,options) {
   const history=new EditHistory(options.project);
   const owner='studio-'+(++nextStudioId),prefs=options.prefs??{}, activity=options.activity;
   const kid=options.kid===true,needs=options.needs??null,canStep=!kid||Boolean(needs?.tools?.has('step'));
-  // Kid mode keeps the compact left rail and gray theme but uses larger, easier-to-read text.
-  const viewPrefs={layout:kid?'side':prefs.layout==='top'?'top':'side',density:prefs.density==='comfortable'?'comfortable':'compact',fontSize:kid?'large':['small','medium','large'].includes(prefs.fontSize)?prefs.fontSize:'small'};
+  // Kid mode keeps the compact left rail (a top bar on phones) with medium text.
+  const viewPrefs={layout:kid?'side':prefs.layout==='top'?'top':'side',density:prefs.density==='comfortable'?'comfortable':'compact',fontSize:kid?'medium':['small','medium','large'].includes(prefs.fontSize)?prefs.fontSize:'small'};
   const ui={recentBlocks:Array.isArray(prefs.recentBlocks)?[...prefs.recentBlocks]:[]};
   let flowId=history.project.workflows[0].id,tab='workflow',runtime,driver,board,debuggerView,timelineView;
   let timelineLog=new TimelineLog();

@@ -53,7 +53,7 @@ async function build(page, capture) {
   await button(page, 'Free Build').click();
   const studio = page.locator('.automation-studio');
   assert.equal(await studio.getAttribute('data-kid'), 'true');
-  assert.equal(await page.locator('body').getAttribute('data-lab-font'), 'large');
+  assert.equal(await page.locator('body').getAttribute('data-lab-font'), 'medium');
   // One screen: no view tabs, no layout settings, no Step, Reset, Speed, Save or Export.
   for (const name of ['Step', 'Reset', 'Save', 'Export project', 'Layout settings']) assert.equal(await button(page, name).isVisible(), false, name + ' is hidden');
   assert.equal(await page.getByRole('tab').count() === 0 || !(await page.getByRole('tablist').isVisible()), true, 'View tabs are hidden');
