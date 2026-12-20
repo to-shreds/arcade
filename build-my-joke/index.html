@@ -7,7 +7,20 @@
 @media(max-width:400px){.arcade-top{grid-template-columns:auto minmax(0,1fr) auto}.arcade-title{font-size:clamp(17px,5.5vw,22px)}.head-actions .label{display:none}}
 @media(max-width:720px){.ingredients{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.ingredient{padding:6px}.option{min-height:40px}.reveal-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-height:520px){.builder{grid-template-columns:minmax(0,1fr) 180px;grid-template-rows:1fr}.ingredients{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr;gap:4px}.ingredient{padding:5px}.ingredient h2{font-size:11px}.option{min-height:34px;padding:5px;font-size:10px}.build-actions{grid-template-columns:1fr;align-content:center}.build-actions .arcade-btn{min-height:45px;font-size:13px}.joke{font-size:22px}.reveal-card{padding:10px}}
-</style></head><body class="arcade-shell"><main class="arcade-app"><header class="arcade-top"><button class="arcade-btn arcade-home" id="home">⌂ <span class="label">Arcade</span></button><h1 class="arcade-title">Build My Joke</h1><div class="head-actions"><button class="arcade-btn" id="favorites" aria-label="Favorites">★ <span class="label">Favorites</span></button></div></header><section class="builder"><div class="ingredients" id="ingredients"></div><div class="build-actions"><button class="arcade-btn pink" id="random">🎲 Random Joke</button><button class="arcade-btn gold" id="reveal">🎤 Reveal My Joke!</button></div></section></main>
+</style><link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<style data-arcade-restyle>
+/* 2.16 restyle: joke parts are white tiles, the chosen one sky blue; the reveal is a paper card. */
+html body .ingredient h2{color:var(--ts-ink)!important;font-weight:800!important}
+html body .option{border:0!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html body .option:is(:hover,:focus-visible){background:var(--ts-cursor)!important;outline:0!important}
+html body .option.selected{background:var(--ts-band)!important;box-shadow:inset 0 0 0 3px var(--ts-letter)!important}
+html body .reveal-card{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border-radius:0!important;border:0!important;box-shadow:none!important}
+html body .reveal-card :is(.joke,.meter-title){color:var(--ts-letter)!important}
+html body .meter-track{border-radius:0!important;background:var(--ts-line)!important;border:0!important}
+html body .meter-fill{background:var(--ts-cursor)!important;border-radius:0!important}
+html body .fav{border-radius:0!important;background:transparent!important;border-bottom:1px solid var(--ts-rule)!important}
+</style>
+</head><body class="arcade-shell"><main class="arcade-app"><header class="arcade-top"><button class="arcade-btn arcade-home" id="home">⌂ <span class="label">Arcade</span></button><h1 class="arcade-title">Build My Joke</h1><div class="head-actions"><button class="arcade-btn" id="favorites" aria-label="Favorites">★ <span class="label">Favorites</span></button></div></header><section class="builder"><div class="ingredients" id="ingredients"></div><div class="build-actions"><button class="arcade-btn pink" id="random">🎲 Random Joke</button><button class="arcade-btn gold" id="reveal">🎤 Reveal My Joke!</button></div></section></main>
 <div class="arcade-overlay" id="result" hidden><div class="reveal-card arcade-panel"><div class="meter-title" id="reaction">Certified Goofy</div><div class="joke" id="joke"></div><div class="meter-track"><div class="meter-fill" id="meter"></div></div><div id="rating" style="font-weight:1000;color:var(--arcade-muted)"></div><div class="reveal-actions"><button class="arcade-btn good" id="speak">🔊 Speak</button><button class="arcade-btn" id="favorite">☆ Favorite</button><button class="arcade-btn primary" id="again">Again</button><button class="arcade-btn" id="close">Keep Building</button></div></div></div>
 <div class="arcade-overlay" id="favOverlay" hidden><div class="favorites arcade-panel"><h1 class="arcade-title">Favorite Nonsense</h1><div class="fav-list" id="favList"></div><button class="arcade-btn" id="favDone" style="width:100%">Done</button></div></div>
 <script>

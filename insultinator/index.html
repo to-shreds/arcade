@@ -610,6 +610,38 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<style data-arcade-restyle>
+/* 2.16 restyle: flat navy, ruled cards, the generated line on white paper, Generate as the yellow action. Words and modes unchanged. */
+:root{--bg:var(--ts-night);--text:var(--ts-ink);--muted:var(--ts-muted);--line:var(--ts-rule);--shadow:none;--r:0px}
+html,html body{background:var(--ts-night)!important;background-image:none!important;font-family:var(--ts-font)!important}
+html body :is(button,input,select,textarea){font-family:var(--ts-font)!important}
+html body .topbar{border:0!important;border-bottom:2px solid var(--ts-ink)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html body .logo{border-radius:0!important;background:var(--ts-paper)!important}
+html body .btn{border:2px solid var(--ts-ink)!important;border-radius:0!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html body .btn:is(:hover,:focus-visible){background:var(--ts-ink)!important;color:var(--ts-letter)!important;outline:0!important}
+html body .btn.good{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
+html body .btn.generate{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html body .btn.generate:before{display:none!important}
+html body :is(.pill,.tinybtn){border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important}
+html body .card{border:0!important;border-top:2px solid var(--ts-ink)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+html body .card .hd{background:transparent!important;border-bottom:1px solid var(--ts-rule)!important}
+html body .bigbox{border:0!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html body .bigbox *{color:var(--ts-letter)!important;text-shadow:none!important}
+html body .toast{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-ink)!important;box-shadow:none!important}
+html body :is(.backdrop,.front){background:rgba(19,32,58,.92)!important;backdrop-filter:none!important}
+html body :is(.sheet,.frontCard){border:0!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;color-scheme:light}
+html body :is(.sheet,.frontCard) :is(.hint,.small,.subtxt,.modeDesc,label,.mini){color:var(--ts-pencil)!important}
+html body :is(.sheet,.frontCard) :is(h1,h2,h3,.title,.modeTitle){color:var(--ts-letter)!important}
+html body .sheetTop,html body .frontHeader{border-bottom:2px solid var(--ts-letter)!important}
+html body :is(.sheet,.frontCard) :is(.btn,.tinybtn,.pill){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
+html body :is(.chip,.item,.modeCard){border:2px solid var(--ts-line)!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html body :is(.chip,.modeCard):is(:hover,:focus-visible){border-color:var(--ts-letter)!important;background:var(--ts-cursor)!important;outline:0!important}
+html body .nameRow input{border-radius:0!important;border:2px solid var(--ts-letter)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html body .topbar{padding-left:72px!important}
+html body .bigbox :is(.btn,.tinybtn){border-color:var(--ts-letter)!important}
+html body input[type="range"]{accent-color:var(--ts-band)!important}
+</style>
 </head>
 <body>
 <a class="arcade-home-link" href="../index.html">← ARCADE</a>

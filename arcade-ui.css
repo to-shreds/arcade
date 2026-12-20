@@ -77,9 +77,9 @@ body.arcade-shell{
 .arcade-btn:focus-visible,.arcade-choice:focus-visible{outline:3px solid var(--arcade-gold);outline-offset:2px}
 .arcade-btn:disabled{opacity:.4;pointer-events:none}
 .arcade-btn.primary,.arcade-btn.gold{background:var(--arcade-gold);border-color:var(--arcade-gold);color:var(--arcade-letter)}
-.arcade-btn.pink{background:var(--arcade-pink);border-color:var(--arcade-pink);color:var(--arcade-letter)}
-.arcade-btn.good{background:var(--arcade-green);border-color:var(--arcade-green);color:var(--arcade-letter)}
-.arcade-btn.danger{background:var(--arcade-red);border-color:var(--arcade-red);color:var(--arcade-letter)}
+.arcade-btn.pink{background:transparent;border-color:var(--arcade-ink,#eef1f7);color:var(--arcade-ink,#eef1f7)}
+.arcade-btn.good{background:var(--arcade-gold);border-color:var(--arcade-gold);color:var(--arcade-letter)}
+.arcade-btn.danger{background:transparent;border-color:var(--arcade-red);color:var(--arcade-red)}
 .arcade-home{justify-self:start}
 .arcade-actions{justify-self:end;display:flex;gap:6px;min-width:0}
 .arcade-panel{
@@ -168,3 +168,6 @@ body.arcade-shell{
   .arcade-choice{min-height:45px;padding:6px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+/* Buttons and fields take the page font instead of the browser default */
+body.arcade-shell :is(button,input,select,textarea){font-family:var(--arcade-font)}
