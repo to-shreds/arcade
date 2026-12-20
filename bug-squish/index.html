@@ -343,13 +343,50 @@ h1{
 
 
 </style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+/* Start screen: navy, ruled; the pause menu stays white paper */
+html:not(#_):not(#_) body #startOverlay .panel{background:var(--ts-night)!important;color:var(--ts-ink)!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
+html:not(#_):not(#_) body #startOverlay .panel h1,html:not(#_):not(#_) body #startOverlay .panel h2{color:var(--ts-ink)!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+html:not(#_):not(#_) body #startOverlay .tagline{color:var(--ts-ink)!important}
+html:not(#_):not(#_) body #startOverlay :is(.no-lose,.menu-note,.player-keys){color:var(--ts-muted)!important}
+html body .hero-art{border:2px solid var(--ts-rule)!important;border-radius:0!important;background:var(--ts-night)!important;box-shadow:none!important}
+html body .instruction{border:0!important;border-top:2px solid var(--ts-rule)!important;border-radius:0!important;background:transparent!important;color:var(--ts-ink)!important}
+html body .instruction strong{color:var(--ts-band)!important;text-transform:none!important;letter-spacing:0!important}
+html body .player-dot{box-shadow:none!important}
+html:not(#_):not(#_) body #startOverlay .panel .ui-btn.compact{background:transparent!important;color:var(--ts-ink)!important;border:2px solid var(--ts-ink)!important}
+html:not(#_):not(#_) body #startOverlay .mode-choices .ui-btn{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important;border-radius:0!important}
+html:not(#_):not(#_) body #startOverlay .mode-choices .ui-btn[aria-pressed="true"]{background:var(--ts-band)!important;border-color:var(--ts-band)!important}
+html:not(#_):not(#_) body #startOverlay .mode-choices .ui-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #startOverlay .panel :is(.big-btn,.shared-menu-action){background:transparent!important;color:var(--ts-ink)!important;border:2px solid var(--ts-ink)!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#_):not(#_) body #startOverlay .panel .big-btn.arcade-primary-action{background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #startOverlay .panel :is(.big-btn,.shared-menu-action):is(:hover,:focus-visible){background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #startOverlay .panel .arcade-online-button{color:var(--ts-ink)!important;border-color:var(--ts-ink)!important;background:transparent!important}
+/* Pause menu on paper */
+html:not(#_):not(#_) body #menuOverlay h1{color:var(--ts-letter)!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+html:not(#_):not(#_) body #menuOverlay :is(.no-lose,.menu-note){color:var(--ts-pencil)!important}
+html:not(#_):not(#_) body #menuOverlay .panel{color:var(--ts-letter)!important}
+html:not(#_):not(#_) body #menuOverlay :is(.tagline,h2){color:var(--ts-letter)!important;text-shadow:none!important}
+html:not(#_):not(#_) body #menuOverlay :is(.big-btn,.shared-menu-action){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#_):not(#_) body #menuOverlay #resumeBtn{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #menuOverlay .big-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+/* In play */
+html body .pill{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html body .tip-banner{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
+html body :is(.tip-banner.gold,.tip-banner.pink){color:var(--ts-letter)!important}
+html body .tip-banner.gold{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body .progress-track{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
+html body .progress-fill{border-radius:0!important;background:var(--ts-good)!important;box-shadow:none!important}
+html body .topbar .ui-btn{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+</style>
 </head>
 <body>
 <div id="app">
   <header class="topbar">
     <button id="arcadeBtn" class="ui-btn compact" type="button" aria-label="Back to Arcade">← <span class="wide-label">Arcade</span></button>
     <div class="hud" aria-label="Team progress">
-      <div id="roundPill" class="pill">READY</div>
+      <div id="roundPill" class="pill">Ready</div>
       <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
       <div id="countPill" class="pill">TEAM</div>
     </div>
@@ -358,7 +395,7 @@ h1{
   <main id="stage" aria-label="Bug Squish game area">
     <canvas id="gameCanvas" tabindex="0" aria-label="Bug Squish play area. In Picnic Heist, drag to steer or use arrow keys or WASD; Space dashes."></canvas>
     <div id="tipBanner" class="tip-banner" aria-live="polite"></div>
-    <div id="heistControls" hidden><div id="heistStatus" aria-live="polite"></div><button id="heistDash" class="ui-btn" type="button">⚡ DASH</button><button id="heistAgain" class="ui-btn" type="button" hidden>TRY AGAIN</button></div>
+    <div id="heistControls" hidden><div id="heistStatus" aria-live="polite"></div><button id="heistDash" class="ui-btn" type="button">⚡ DASH</button><button id="heistAgain" class="ui-btn" type="button" hidden>Try again</button></div>
   </main>
 </div>
 
@@ -389,11 +426,11 @@ h1{
   <g fill="#ffd700"><path d="M117 42l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z"/><path d="M402 35l6 12 14 2-10 9 2 14-12-7-12 7 2-14-10-9 14-2z"/></g>
 </svg>
 </div>
-    <div class="instruction-grid" id="modeInstructions"><div class="instruction"><strong>TAP OR SWIPE</strong>Squish bugs on your own or share the screen.</div><div class="instruction"><strong>COUNT THE DOTS</strong>Each dot takes one tap. Giant centipedes need a whole bunch.</div></div>
+    <div class="instruction-grid" id="modeInstructions"><div class="instruction"><strong>Tap or swipe</strong>Squish bugs on your own or share the screen.</div><div class="instruction"><strong>Count the dots</strong>Each dot takes one tap. Giant centipedes need a whole bunch.</div></div>
     <div id="heistPlayers" class="mode-choices" role="group" aria-label="Player bugs" hidden><button id="oneBug" class="ui-btn" type="button" aria-pressed="true">1 bug</button><button id="twoBugs" class="ui-btn" type="button" aria-pressed="false">2 bugs together</button></div>
     <div class="player-keys" id="modeKeys"><span class="player-key"><span class="player-dot blue"></span>Left player</span><span class="player-key"><span class="player-dot pink"></span>Right player</span></div>
     <div class="no-lose" id="modeNote">Squish them before they gobble the snacks. Food refills every picnic, and nobody loses.</div>
-    <button id="startBtn" class="big-btn arcade-primary-action" type="button">START SQUISHING</button>
+    <button id="startBtn" class="big-btn arcade-primary-action" type="button">Start squishing</button>
   </section>
 </div>
 
@@ -401,16 +438,16 @@ h1{
   <section class="panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
     <div class="panel-head">
       <div class="spacer" aria-hidden="true"></div>
-      <h1 id="menuTitle">PAUSED</h1>
+      <h1 id="menuTitle">Paused</h1>
       <div class="spacer" aria-hidden="true"></div>
     </div>
     <div class="tagline">Take a break whenever you need one.</div>
     <div class="menu-stack">
-      <button id="resumeBtn" class="big-btn" type="button">RESUME</button>
-      <button id="restartBtn" class="big-btn" type="button">RESTART GAME</button>
-      <button id="chooseModeBtn" class="big-btn" type="button">CHOOSE GAME</button>
+      <button id="resumeBtn" class="big-btn" type="button">Resume</button>
+      <button id="restartBtn" class="big-btn" type="button">Restart game</button>
+      <button id="chooseModeBtn" class="big-btn" type="button">Choose game</button>
       <button id="soundBtn" class="big-btn" type="button">Sound: On</button>
-      <button id="menuBackBtn" class="big-btn" type="button">BACK TO ARCADE</button>
+      <button id="menuBackBtn" class="big-btn" type="button">Back to Arcade</button>
     </div>
     <div class="menu-note">Work together. Snacks and progress belong to the team.</div>
   </section>
@@ -858,10 +895,10 @@ const Game=(()=>{
     byId('heistPlayers').hidden=!heist;byId('heistControls').hidden=!heist||!gameStarted;
     byId('oneBug').setAttribute('aria-pressed',String(heistPlayers===1));byId('twoBugs').setAttribute('aria-pressed',String(heistPlayers===2));
     byId('modeTagline').textContent=heist?'Picnic Heist: grab the crumbs. Dodge the swatter.':'Keep hungry bugs away from the picnic.';
-    byId('modeInstructions').innerHTML=heist?'<div class="instruction"><strong>GRAB &amp; STASH</strong>Carry up to 3 crumbs, then bring them to the leafy HOME burrow.</div><div class="instruction"><strong>STAY SNEAKY</strong>Red circles warn of a swat. Hide under leaves or dash away. Gold crumbs give a bubble shield.</div>':'<div class="instruction"><strong>TAP OR SWIPE</strong>Squish bugs on your own or share the screen.</div><div class="instruction"><strong>COUNT THE DOTS</strong>Each dot takes one tap. Giant centipedes need a whole bunch.</div>';
+    byId('modeInstructions').innerHTML=heist?'<div class="instruction"><strong>Grab &amp; stash</strong>Carry up to 3 crumbs, then bring them to the leafy HOME burrow.</div><div class="instruction"><strong>Stay sneaky</strong>Red circles warn of a swat. Hide under leaves or dash away. Gold crumbs give a bubble shield.</div>':'<div class="instruction"><strong>Tap or swipe</strong>Squish bugs on your own or share the screen.</div><div class="instruction"><strong>Count the dots</strong>Each dot takes one tap. Giant centipedes need a whole bunch.</div>';
     byId('modeKeys').textContent=heist?(heistPlayers===2?'Drag each bug · P1: WASD + Space · P2: arrows + Shift':'Drag to steer · Arrows or WASD · Space to dash'):'Left player: blue · Right player: pink';
     byId('modeNote').textContent=heist?'Fill the burrow to reach the next picnic. Getting caught drops your bag.':'Squish them before they gobble the snacks. Food refills every picnic, and nobody loses.';
-    ui.startBtn.textContent=heist?'START THE HEIST':'START SQUISHING';
+    ui.startBtn.textContent=heist?'Start the heist':'Start squishing';
     if(heist)HeistGame.syncUI();
   }
   function choose(mode){active().pause();playMode=mode;modeUI();active().reset({preview:true});}

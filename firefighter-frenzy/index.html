@@ -329,13 +329,50 @@ h1{
 
 
 </style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+/* Start screen: navy, ruled; the pause menu stays white paper */
+html:not(#_):not(#_) body #startOverlay .panel{background:var(--ts-night)!important;color:var(--ts-ink)!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
+html:not(#_):not(#_) body #startOverlay .panel h1,html:not(#_):not(#_) body #startOverlay .panel h2{color:var(--ts-ink)!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+html:not(#_):not(#_) body #startOverlay .tagline{color:var(--ts-ink)!important}
+html:not(#_):not(#_) body #startOverlay :is(.no-lose,.menu-note,.player-keys){color:var(--ts-muted)!important}
+html body .hero-art{border:2px solid var(--ts-rule)!important;border-radius:0!important;background:var(--ts-night)!important;box-shadow:none!important}
+html body .instruction{border:0!important;border-top:2px solid var(--ts-rule)!important;border-radius:0!important;background:transparent!important;color:var(--ts-ink)!important}
+html body .instruction strong{color:var(--ts-band)!important;text-transform:none!important;letter-spacing:0!important}
+html body .player-dot{box-shadow:none!important}
+html:not(#_):not(#_) body #startOverlay .panel .ui-btn.compact{background:transparent!important;color:var(--ts-ink)!important;border:2px solid var(--ts-ink)!important}
+html:not(#_):not(#_) body #startOverlay .mode-choices .ui-btn{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important;border-radius:0!important}
+html:not(#_):not(#_) body #startOverlay .mode-choices .ui-btn[aria-pressed="true"]{background:var(--ts-band)!important;border-color:var(--ts-band)!important}
+html:not(#_):not(#_) body #startOverlay .mode-choices .ui-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #startOverlay .panel :is(.big-btn,.shared-menu-action){background:transparent!important;color:var(--ts-ink)!important;border:2px solid var(--ts-ink)!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#_):not(#_) body #startOverlay .panel .big-btn.arcade-primary-action{background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #startOverlay .panel :is(.big-btn,.shared-menu-action):is(:hover,:focus-visible){background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #startOverlay .panel .arcade-online-button{color:var(--ts-ink)!important;border-color:var(--ts-ink)!important;background:transparent!important}
+/* Pause menu on paper */
+html:not(#_):not(#_) body #menuOverlay h1{color:var(--ts-letter)!important;text-shadow:none!important;-webkit-text-fill-color:currentColor!important}
+html:not(#_):not(#_) body #menuOverlay :is(.no-lose,.menu-note){color:var(--ts-pencil)!important}
+html:not(#_):not(#_) body #menuOverlay .panel{color:var(--ts-letter)!important}
+html:not(#_):not(#_) body #menuOverlay :is(.tagline,h2){color:var(--ts-letter)!important;text-shadow:none!important}
+html:not(#_):not(#_) body #menuOverlay :is(.big-btn,.shared-menu-action){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#_):not(#_) body #menuOverlay #resumeBtn{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #menuOverlay .big-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+/* In play */
+html body .pill{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html body .tip-banner{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
+html body :is(.tip-banner.gold,.tip-banner.pink){color:var(--ts-letter)!important}
+html body .tip-banner.gold{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body .progress-track{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
+html body .progress-fill{border-radius:0!important;background:var(--ts-good)!important;box-shadow:none!important}
+html body .topbar .ui-btn{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+</style>
 </head>
 <body>
 <div id="app">
   <header class="topbar">
     <button id="arcadeBtn" class="ui-btn compact" type="button" aria-label="Back to Arcade">← <span class="wide-label">Arcade</span></button>
     <div class="hud" aria-label="Team progress">
-      <div id="roundPill" class="pill">READY</div>
+      <div id="roundPill" class="pill">Ready</div>
       <div class="progress-track" aria-hidden="true"><div id="progressFill" class="progress-fill"></div></div>
       <div id="countPill" class="pill">TEAM</div>
     </div>
@@ -375,12 +412,12 @@ h1{
 </svg>
 </div>
     <div class="instruction-grid">
-      <div class="instruction"><strong>HOLD TO SPRAY</strong>Press and hold on a flame. Drag to follow moving smoke.</div>
-      <div class="instruction"><strong>GRAB POWER DROPS</strong>Hit the glowing drop for two enormous super hoses.</div>
+      <div class="instruction"><strong>Hold to spray</strong>Press and hold on a flame. Drag to follow moving smoke.</div>
+      <div class="instruction"><strong>Grab power drops</strong>Hit the glowing drop for two enormous super hoses.</div>
     </div>
     <div class="player-keys"><span class="player-key"><span class="player-dot blue"></span>Left player</span><span class="player-key"><span class="player-dot pink"></span>Right player</span></div>
     <div class="no-lose">Play alone or share the screen. Two hoses put out big fires faster.</div>
-    <button id="startBtn" class="big-btn arcade-primary-action" type="button">START RESCUE</button>
+    <button id="startBtn" class="big-btn arcade-primary-action" type="button">Start rescue</button>
   </section>
 </div>
 
@@ -388,15 +425,15 @@ h1{
   <section class="panel" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
     <div class="panel-head">
       <div class="spacer" aria-hidden="true"></div>
-      <h1 id="menuTitle">PAUSED</h1>
+      <h1 id="menuTitle">Paused</h1>
       <div class="spacer" aria-hidden="true"></div>
     </div>
     <div class="tagline">Take a break whenever you need one.</div>
     <div class="menu-stack">
-      <button id="resumeBtn" class="big-btn" type="button">RESUME</button>
-      <button id="restartBtn" class="big-btn" type="button">RESTART GAME</button>
+      <button id="resumeBtn" class="big-btn" type="button">Resume</button>
+      <button id="restartBtn" class="big-btn" type="button">Restart game</button>
       <button id="soundBtn" class="big-btn" type="button">Sound: On</button>
-      <button id="menuBackBtn" class="big-btn" type="button">BACK TO ARCADE</button>
+      <button id="menuBackBtn" class="big-btn" type="button">Back to Arcade</button>
     </div>
     <div class="menu-note">Progress is shared. There are no individual scores.</div>
   </section>
