@@ -321,6 +321,26 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   .actionRow button:focus-visible{outline:2px solid #fff;outline-offset:2px}
   .actionRow button:disabled{opacity:.45}
 </style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<style data-arcade-restyle>
+html:not(#_) body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html:not(#_) body .paperShell{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
+html:not(#_) body .paperFrame{border-radius:0!important}
+html:not(#_) body :is(.toolbar,.paletteWrap){background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
+html:not(#_) body .control{background:transparent!important;border:0!important;border-bottom:2px solid var(--ts-rule)!important;border-radius:0!important}
+html:not(#_) body :is(.control label,.subValue){color:var(--ts-muted)!important}
+html:not(#_) body input[type="range"]::-webkit-slider-runnable-track{border-radius:0!important;background:var(--ts-rule)!important}
+html:not(#_) body input[type="range"]::-moz-range-track{border-radius:0!important;background:var(--ts-rule)!important}
+html:not(#_) body input[type="range"]::-webkit-slider-thumb{background:var(--ts-cursor)!important;box-shadow:none!important}
+html:not(#_) body input[type="range"]::-moz-range-thumb{background:var(--ts-cursor)!important;box-shadow:none!important}
+html:not(#_) body button.actionBtn{border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html:not(#_) body button.actionBtn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body button.actionBtn:disabled{opacity:.45!important}
+html:not(#_) body :is(.swatchBtn,.swatchFill){border-radius:0!important}
+html:not(#_) body .swatchFill{border:2px solid var(--ts-night)!important;box-shadow:none!important}
+html:not(#_) body .swatchBtn.selected .swatchFill,html:not(#_) body .swatchBtn:focus-visible .swatchFill{border-color:var(--ts-cursor)!important;box-shadow:0 0 0 3px var(--ts-cursor)!important}
+@media (min-width:561px){html:not(#_) body .toolbar{grid-template-columns:1fr 1fr!important}html:not(#_) body .actionRow{grid-column:1 / -1!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important}}
+</style>
 </head>
 <body>
 <a class="arcade-home-link" href="../index.html">← Arcade</a>
@@ -345,11 +365,11 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         <div class="subValue">Current brush: <span id="currentWetValue">62%</span></div>
       </div>
       <div class="actionRow">
-        <button id="rinseBtn" class="actionBtn secondary" type="button">Rinse Brush</button>
+        <button id="rinseBtn" class="actionBtn secondary" type="button">Rinse brush</button>
         <button id="saveBtn" class="actionBtn secondary" type="button">Save</button>
         <button id="loadBtn" class="actionBtn secondary" type="button">Load</button>
         <button id="undoBtn" class="actionBtn secondary" type="button" disabled>↶ Undo</button>
-        <button id="clearBtn" class="actionBtn" type="button">Fresh Paper</button>
+        <button id="clearBtn" class="actionBtn" type="button">Fresh paper</button>
       </div>
     </div>
 
