@@ -42,40 +42,7 @@
   #moveControl>.move-help{display:none}
   .precision-step{min-height:30px}
 }
-</style><link rel="stylesheet" href="battle-view.css"><link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<style data-arcade-restyle>
-html:not(#_) body{font-family:var(--ts-font)!important}
-html:not(#_) body :is(input:not([type=range]),select){border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important;font-family:var(--ts-font)!important}
-html:not(#_) body input[type=range]{accent-color:var(--ts-cursor)!important}
-html:not(#_) body .setup-row input{text-transform:none!important}
-html:not(#_) body .score-card{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
-html:not(#_) body .score-card.current{background:transparent!important;border-color:var(--tank-color,var(--ts-band))!important;box-shadow:inset 0 0 0 2px var(--tank-color,var(--ts-band))!important}
-html:not(#_) body #statusBar{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important}
-html:not(#_) body #message{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
-html:not(#_) body #arena{border-radius:0!important;border:2px solid var(--ts-rule)!important}
-html:not(#_) body #controls{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important}
-html:not(#_) body #weapon{background:var(--ts-paper)!important;color:var(--ts-letter)!important}
-html:not(#_) body .control-head input[type=number]{border-radius:0!important}
-html:not(#_) body #fire{border-radius:0!important;background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-cursor)!important;box-shadow:none!important}
-html:not(#_) body :is(#lobby,#result){background:rgba(19,32,58,.92)!important}
-html:not(#_) body .lobby-member{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
-html:not(#_) body .result-card{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
-html:not(#_) body .result-card :is(h1,h2,h3,p){color:var(--ts-letter)!important;text-shadow:none!important}
-html:not(#_) body .result-card .arcade-btn:not(.gold):not(.primary){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border-color:var(--ts-letter)!important}
-html:not(#_) body #setup{background:var(--ts-night)!important}
-html:not(#_) body .setup-card{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
-html:not(#_) body .setup-card h1{color:var(--ts-ink)!important;text-shadow:none!important}
-html:not(#_) body dialog.modal{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
-html:not(#_) body dialog.modal::backdrop{background:rgba(19,32,58,.86)!important}
-html:not(#_) body dialog.modal :is(p,li,small){color:var(--ts-pencil)!important}
-html:not(#_) body dialog.modal .arcade-btn:not(.gold):not(.primary){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border-color:var(--ts-letter)!important}
-html:not(#_) body .weapon-card{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
-html:not(#_) body .weapon-card.selected{border-color:var(--ts-band)!important;box-shadow:inset 0 0 0 2px var(--ts-band)!important}
-html:not(#_) body .weapon-card:hover{background:transparent!important;border-color:var(--ts-cursor)!important}
-html:not(#_) body :is(.terrain-swatch,.precision-step,.weapon-stats span,#viewNotice,#moveNote,#roomBar,.weapon-entry){border-radius:0!important}
-html:not(#_) body .precision-step{background:transparent!important;border:2px solid var(--ts-ink)!important}
-</style>
-</head>
+</style><link rel="stylesheet" href="battle-view.css"></head>
 <body class="arcade-shell">
 <main class="arcade-app">
 <header class="arcade-top"><button id="home" class="arcade-btn arcade-home" aria-label="Arcade home">🏠<span class="label">Arcade</span></button><h1 class="arcade-title">Tank Tactics</h1><div class="arcade-actions"><button id="landscape" class="arcade-btn" aria-label="Toggle landscape view" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h3M6 9v3m12 3h-3m3 0v-3"/></svg><span>Landscape</span></button><button id="newGame" class="arcade-btn" aria-label="New game">↻</button><button id="settings" class="arcade-btn" aria-label="Settings and rules">⚙</button></div></header>

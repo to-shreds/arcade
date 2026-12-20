@@ -872,63 +872,9 @@ html body #startOverlay .make10-start-main{flex:1 1 100%!important;min-height:52
 html body #startOverlay .make10-more-toggle{display:block;margin:12px auto 0;background:transparent;border:1px dashed currentColor;color:inherit;font:600 14px/1.2 var(--ts-font,system-ui,sans-serif);padding:9px 14px;min-height:40px;cursor:pointer;opacity:.85}
 html body #startOverlay #make10More[hidden]{display:none!important}
 </style>
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<style data-arcade-restyle>
-/* 2.16 restyle (approved mockup): rules card on paper, play surface ruled on navy, number cards as white tiles. */
-html,html body{background:var(--ts-night)!important;background-image:none!important}
-html body.make10-game :is(button){border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;font-weight:700!important}
-html body.make10-game :is(button.good,#collectBtn){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html body.make10-game :is(button:disabled){opacity:.4}
-html body.make10-game :is(.topbar,.footer,.status,.scorebar,.controls,.sumbar){border-radius:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--ts-rule)!important}
-html body.make10-game :is(.topbar){border-bottom:2px solid var(--ts-ink)!important;padding-top:8px!important;padding-bottom:8px!important}
-html body.make10-game :is(.title){font-weight:850!important;font-size:1.5rem!important}
-html body.make10-game :is(.subtitle){color:var(--ts-muted)!important;font-weight:400!important}
-html body.make10-game :is(.turnpill,.turnpanel){border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important}
-html body.make10-game :is(.turnpanel){border-width:0 0 0 4px!important;border-color:var(--ts-cursor)!important}
-html body.make10-game :is(.turnpanel .label,.sumlabel){text-transform:none!important;letter-spacing:0!important;color:var(--ts-muted)!important;font-weight:600!important}
-html body.make10-game :is(.controls){padding:6px 0!important}
-html body.make10-game :is(.scorechip){border-radius:0!important;background:transparent!important;border:0!important;border-right:1px solid var(--ts-rule)!important}
-html body.make10-game :is(.scorechip.active){outline:0!important;box-shadow:inset 0 -4px 0 var(--ts-cursor)!important}
-html body.make10-game :is(.totalbox){border-radius:0!important;background:var(--ts-paper)!important;border:0!important}
-html body.make10-game :is(.total){color:var(--ts-letter)!important;font-weight:850!important}
-html body.make10-game :is(.totalbox.good){background:var(--ts-cursor)!important}
-html body.make10-game :is(.total.good,.total.bad){color:var(--ts-letter)!important}
-html body.make10-game :is(.totalbox.bad){background:#f6c3b5!important}
-html body.make10-game :is(.table){gap:3px!important}
-html body.make10-game :is(.card){border-radius:0!important;border:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
-html body.make10-game :is(.card.selected){transform:none!important;background:var(--ts-cursor)!important}
-html body.make10-game :is(.corner){color:var(--ts-pencil)!important;font-weight:650!important}
-html body.make10-game :is(.centerValue){font-weight:850!important}
-html body.make10-game :is(.overlay){background:rgba(19,32,58,.92)!important}
-html body.make10-game :is(.panel){border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:0!important;padding:28px!important}
-html body.make10-game :is(.panel h1){font-size:2.2rem!important;font-weight:850!important;color:var(--ts-letter)!important}
-html body.make10-game :is(.panel h2){font-weight:800!important;color:var(--ts-letter)!important;border-bottom:2px solid var(--ts-letter);padding-bottom:6px}
-html body.make10-game :is(.panel p){color:var(--ts-pencil)!important}
-html body.make10-game :is(.rules){gap:0!important;border-top:2px solid var(--ts-letter);border-bottom:1px solid var(--ts-line)}
-html body.make10-game :is(.rulecard){border-radius:0!important;background:transparent!important;border:0!important;border-right:1px solid var(--ts-line)!important;color:var(--ts-pencil)}
-html body.make10-game :is(.rulecard:last-child){border-right:0!important}
-html body.make10-game :is(.rulecard strong){color:var(--ts-letter)}
-html body.make10-game :is(.settingcard){border-radius:0!important;background:transparent!important;border:0!important;border-bottom:1px solid var(--ts-line)!important;padding:4px 0 14px!important;color:var(--ts-letter)}
-html body.make10-game :is(.settingvalue){color:var(--ts-letter)!important;font-weight:800!important;background:var(--ts-cursor);padding:0 6px}
-html body.make10-game :is(.panel button){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
-html body.make10-game :is(.panel button.selected){background:var(--ts-band)!important;outline:0!important}
-html body.make10-game :is(.panel button.good){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
-html body.make10-game :is(.panel input[type=text]){border-radius:0!important;background:#fff!important;border:2px solid var(--ts-letter)!important;color:var(--ts-letter)!important}
-html body.make10-game :is(.panel .arcade-ai-setup,.panel .shared-menu-action){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
-html body.make10-game :is(input[type=range]){accent-color:var(--ts-letter)}
-html body.make10-game :is(#feedbackContent){color:var(--ts-cursor)!important;text-shadow:none!important;font-weight:850!important}
-/* The kid-friendly start screen marks its one start button: it stays yellow */
-html body.make10-game :is(.arcade-primary-action,.panel .arcade-primary-action){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html body.make10-game .panel .arcade-online-button{border-width:1px!important}
-html body.make10-game :is(button):focus-visible{outline:3px solid var(--ts-cursor)!important;outline-offset:2px!important}
-html body.make10-game .panel :is(button):focus-visible{outline-color:var(--ts-letter)!important}
-html body.make10-game,html body.make10-game :is(button,input,select,textarea){font-family:var(--ts-font)!important;letter-spacing:0!important;text-shadow:none!important}
-html:not(#_):not(#_) body.make10-game :is(.panel,button,input,select,.card,.totalbox,.turnpill){border-radius:0!important}
-html body.make10-game :is(.panel,.card,.totalbox,button){box-shadow:none!important}
-</style>
 </head>
 <body class="make10-game">
-<a class="arcade-home-link" href="../index.html">← Arcade</a>
+<a class="arcade-home-link" href="../index.html">← ARCADE</a>
 <div class="app">
   <div class="topbar">
     <div class="titleblock">
@@ -942,7 +888,7 @@ html body.make10-game :is(.panel,.card,.totalbox,button){box-shadow:none!importa
     <div class="controls">
       <button class="secondary" id="undoBtn" disabled>↶ Undo</button>
       <button class="secondary" id="hintBtn">Hint</button>
-      <button class="secondary" id="newRowBtn">New row</button>
+      <button class="secondary" id="newRowBtn">New Row</button>
       <button class="secondary" id="saveBtn">Save</button>
       <button class="secondary" id="loadBtn">Load</button>
     </div>
@@ -988,8 +934,8 @@ html body.make10-game :is(.panel,.card,.totalbox,button){box-shadow:none!importa
     <div class="optionrow" id="playerButtons"></div>
     <div class="names" id="nameInputs"></div>
     <div class="optionrow">
-      <button class="good arcade-primary-action make10-start-main" id="startBtn">Start game</button>
-      <button class="secondary" id="loadStartBtn">Load saved game</button>
+      <button class="good arcade-primary-action make10-start-main" id="startBtn">Start Game</button>
+      <button class="secondary" id="loadStartBtn">Load Saved Game</button>
     </div>
     <button type="button" class="make10-more-toggle" id="make10MoreToggle" data-more-toggle aria-controls="make10More" aria-expanded="false">Rules and game length</button>
     <div id="make10More" hidden>
@@ -1033,8 +979,8 @@ html body.make10-game :is(.panel,.card,.totalbox,button){box-shadow:none!importa
     <div class="endscores" id="endScores"></div>
     <div class="optionrow">
       <button class="secondary" id="endUndoBtn">↶ Undo Last Turn</button>
-      <button class="good" id="playAgainBtn">Play again</button>
-      <button class="secondary" id="changePlayersBtn">Change players</button>
+      <button class="good" id="playAgainBtn">Play Again</button>
+      <button class="secondary" id="changePlayersBtn">Change Players</button>
     </div>
   </div>
 </div>

@@ -363,24 +363,6 @@
       *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<style data-arcade-restyle>
-html:not(#_) body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
-html:not(#_) body :is(button,input,select){font-family:var(--ts-font)!important}
-html:not(#_) body .top-phase{text-transform:none!important;letter-spacing:0!important}
-html:not(#_) body .tool{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;box-shadow:none!important}
-html:not(#_) body .tool:hover:not(:disabled){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html:not(#_) body .progress-layer{background:rgba(19,32,58,.9)!important}
-html:not(#_) body .progress-card{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
-html:not(#_) body .story-card{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important;box-shadow:none!important}
-html:not(#_) body .story-card :is(h1,h2,h3,p,li){color:var(--ts-letter)!important;text-shadow:none!important}
-html:not(#_) body .page-button{border-radius:0!important;background:var(--ts-paper)!important;border:2px solid var(--ts-letter)!important;color:var(--ts-letter)!important}
-html:not(#_) body .page-button:is(:hover,:focus-visible):not(:disabled){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
-html:not(#_) body :is(.choice,.ending-choice){border-radius:0!important;background:var(--ts-paper)!important;border:2px solid var(--ts-letter)!important;color:var(--ts-letter)!important;box-shadow:none!important}
-html:not(#_) body :is(.choice,.ending-choice):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
-html:not(#_) body .choice-number{border-radius:0!important;background:var(--ts-band)!important;color:var(--ts-letter)!important}
-html:not(#_) body .noscript{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
-</style>
 </head>
 <body>
   <main class="app" aria-label="Logan and Jenkins choose your own adventure">
@@ -426,7 +408,7 @@ html:not(#_) body .noscript{border-radius:0!important;background:var(--ts-paper)
     <section class="progress-card" role="dialog" aria-modal="true" aria-labelledby="restartHeading">
       <h2 id="restartHeading">Start a new adventure?</h2>
       <p>This replaces your saved place. Your old choices will be gone.</p>
-      <div class="progress-actions"><button class="tool" id="cancelRestartButton" type="button">Keep this one</button><button class="tool" id="confirmRestartButton" type="button">Start new</button></div>
+      <div class="progress-actions"><button class="tool" id="cancelRestartButton" type="button">Keep this one</button><button class="tool" id="confirmRestartButton" type="button">Start New</button></div>
     </section>
   </div>
 

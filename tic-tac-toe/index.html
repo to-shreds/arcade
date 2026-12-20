@@ -1637,43 +1637,6 @@ html body #ttt-menu.overlay{padding-top:calc(env(safe-area-inset-top,0px) + 58px
 #g-tictactoe .ttt-sub{display:none!important}
 }
 </style>
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<link rel="stylesheet" href="../arcade-classic.css">
-<style data-arcade-restyle>
-/* 2.16 restyle: the board is a printed grid of white squares on navy. Pieces unchanged. */
-html body #g-tictactoe .ttt-top{background:transparent!important;border-bottom:1px solid var(--ts-rule)!important}
-html body #g-tictactoe .ttt-pill{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:750!important}
-html body #g-tictactoe .ttt-score{font-family:var(--ts-font)!important;color:var(--ts-cursor)!important}
-html body #g-tictactoe .ttt-board{background:var(--ts-night)!important;border:3px solid var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important;gap:3px!important;padding:0!important;background-color:var(--ts-ink)!important}
-html body #g-tictactoe .ttt-cell{background:var(--ts-paper)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-html body #g-tictactoe .ttt-cell:hover{background:#eef4ff!important}
-html body #g-tictactoe .ttt-cell:focus-visible{outline:4px solid var(--ts-cursor)!important;outline-offset:-4px!important}
-html body #g-tictactoe :is(.ttt-x,.ttt-o){text-shadow:none!important}
-html body #g-tictactoe .ttt-x{color:var(--ts-alarm)!important}
-html body #g-tictactoe .ttt-o{color:#2f6fd6!important}
-html body #g-tictactoe .ttt-win{background:var(--ts-cursor)!important;box-shadow:none!important}
-html body #g-tictactoe .ttt-sub{color:var(--ts-muted)!important}
-html body #g-tictactoe .ttt-diff-btn[aria-pressed="true"]{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
-/* Start screen: ruled sections on navy */
-html body #ttt-menu div[style*="color:#aaa"]{color:var(--ts-muted)!important;letter-spacing:.02em!important}
-html body #g-tictactoe :is(.ttt-shape-panel,.ttt-online-card){background:transparent!important;border:0!important;border-top:2px solid var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
-html body #g-tictactoe :is(.ttt-shape-label,.ttt-online-title){color:var(--ts-ink)!important;text-shadow:none!important}
-html body #g-tictactoe :is(.ttt-shape-note,.ttt-online-status){color:var(--ts-muted)!important}
-html body #g-tictactoe .ttt-piece-btn{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important;box-shadow:none!important}
-html body #g-tictactoe .ttt-piece-text{color:var(--ts-ink)!important;text-transform:none!important}
-html body #g-tictactoe .ttt-online-input{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important;border-radius:0!important}
-html body #g-tictactoe .ttt-online-action.primary{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html body #g-tictactoe .ttt-room-code{color:var(--ts-cursor)!important;font-family:var(--ts-font)!important;text-shadow:none!important}
-/* Piece picker: paper dialog */
-html body #g-tictactoe .ttt-picker-overlay{background:rgba(19,32,58,.9)!important;backdrop-filter:none!important}
-html body #g-tictactoe .ttt-picker-panel{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:0!important;border-radius:0!important;box-shadow:none!important}
-html body #g-tictactoe .ttt-picker-title{color:var(--ts-letter)!important;font-weight:850!important;text-shadow:none!important}
-html body #g-tictactoe .ttt-picker-panel .ttt-btn{border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
-html body #g-tictactoe .ttt-picker-foot{color:var(--ts-pencil)!important}
-html body #g-tictactoe .ttt-shape-btn{color:var(--ts-letter)!important;border-radius:0!important;border:2px solid var(--ts-line)!important;background:var(--ts-paper)!important;box-shadow:none!important}
-html body #g-tictactoe .ttt-shape-btn:is(.selected,.active,[aria-pressed="true"]){border-color:var(--ts-letter)!important;background:var(--ts-band)!important}
-html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important}
-</style>
 </head>
 <body>
 
@@ -1687,7 +1650,7 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">Settings</div>
+                <div class="settings-title">SETTINGS</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1732,7 +1695,7 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
 
     
     <div id="g-tictactoe" class="game-view active">
-        <button class="back-btn" onclick="goToMenu()">← Menu</button>
+        <button class="back-btn" onclick="goToMenu()">← MENU</button>
         <div class="ttt-top">
             <div class="ttt-top-row">
                 <div class="ttt-pill" id="ttt-status" aria-live="polite">TURN: <span class="ttt-score" id="ttt-turn">X</span></div>
@@ -1762,11 +1725,11 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
             <div style="display:flex; flex-direction:column; gap:16px; width:100%; align-items:center;">
 
                 <div style="width:100%; max-width:640px;">
-                    <div style="font-size:12px;color:#aaa;font-weight:900;margin-bottom:10px;letter-spacing:0.7px; text-align:center;">Choose your pieces</div>
+                    <div style="font-size:12px;color:#aaa;font-weight:900;margin-bottom:10px;letter-spacing:0.7px; text-align:center;">CHOOSE YOUR PIECES</div>
 
                     <div class="ttt-shape-panel">
                         <div class="ttt-piece-row">
-                            <div class="ttt-shape-label">Player 1</div>
+                            <div class="ttt-shape-label">PLAYER 1</div>
                             <button class="ttt-piece-btn" onclick="TicTacToe.openPiecePicker('X')" aria-label="Choose Player 1 piece">
                                 <span class="ttt-piece-emoji" id="tttShapeX">💩</span>
                                 <span class="ttt-piece-text">choose your piece</span>
@@ -1774,7 +1737,7 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
                         </div>
 
                         <div class="ttt-piece-row" style="margin-top:12px;">
-                            <div class="ttt-shape-label">Player 2 / computer</div>
+                            <div class="ttt-shape-label">PLAYER 2 / CPU</div>
                             <button class="ttt-piece-btn" onclick="TicTacToe.openPiecePicker('O')" aria-label="Choose Player 2 piece">
                                 <span class="ttt-piece-emoji" id="tttShapeO">🦄</span>
                                 <span class="ttt-piece-text">choose your piece</span>
@@ -1800,7 +1763,7 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
 <button class="btn-large-opt arcade-primary-action" onclick="TicTacToe.start('cpu')">1 Player (vs Computer)</button>
 
                 <div style="width:100%; max-width:520px; margin-top:-8px;">
-                    <div style="font-size:12px;color:#aaa;font-weight:700;margin-bottom:8px;letter-spacing:0.5px; text-align:center;">Computer difficulty</div>
+                    <div style="font-size:12px;color:#aaa;font-weight:700;margin-bottom:8px;letter-spacing:0.5px; text-align:center;">CPU DIFFICULTY</div>
                     <div style="display:flex; gap:6px; justify-content:center;" role="group" aria-label="CPU difficulty">
                         <button class="ttt-btn ttt-diff-btn" id="tttDiffKid" data-difficulty="kid" aria-label="Level 1" onclick="TicTacToe.setCpuDifficulty('kid')">1</button>
                         <button class="ttt-btn ttt-diff-btn" id="tttDiffEasy" data-difficulty="easy" aria-label="Level 2" onclick="TicTacToe.setCpuDifficulty('easy')">2</button>
@@ -1814,33 +1777,33 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
                 <button class="btn-large-opt" onclick="TicTacToe.start('pvp')">2 Players (same device)</button>
 
 
-                <button class="btn-large-opt" style="background:#245f8f" onclick="TicTacToe.loadGame()">Load saved game</button>
+                <button class="btn-large-opt" style="background:#245f8f" onclick="TicTacToe.loadGame()">Load Saved Game</button>
                 <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
 
                 <button type="button" class="arcade-online-button" id="ttt-online-toggle" data-online-toggle aria-controls="ttt-online-panel" aria-expanded="false">Online multiplayer</button>
                 <section class="ttt-online-card arcade-online-panel" id="ttt-online-panel" aria-label="Online multiplayer" hidden>
-                    <div class="ttt-online-title">Online multiplayer</div>
+                    <div class="ttt-online-title">ONLINE MULTIPLAYER</div>
                     <div class="ttt-online-status" id="ttt-transport-status" aria-live="polite">Internet</div>
                     <div class="ttt-online-row" id="ttt-online-actions">
                         <input class="ttt-online-input" id="ttt-online-name" maxlength="20" autocomplete="nickname" enterkeyhint="done" placeholder="Your username" aria-label="Your multiplayer username" />
-                        <button type="button" class="ttt-btn ttt-online-action primary" onclick="TicTacToe.createOnline()">Create room</button>
-                        <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.showOnlineJoin()">Join room</button>
+                        <button type="button" class="ttt-btn ttt-online-action primary" onclick="TicTacToe.createOnline()">Create Room</button>
+                        <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.showOnlineJoin()">Join Room</button>
                     </div>
                     <div class="ttt-online-row" id="ttt-online-join-row" hidden>
                         <input class="ttt-online-input code" id="ttt-online-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ROOM CODE" aria-label="Six-character room code" />
                         <button type="button" class="ttt-btn ttt-online-action primary" onclick="TicTacToe.joinOnline()">Join</button>
                         <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.hideOnlineJoin()">Cancel</button>
                     </div>
-                    <button type="button" class="ttt-btn ttt-online-action" id="ttt-online-resume" data-online-active onclick="TicTacToe.resumeOnline()" hidden>Resume room</button>
+                    <button type="button" class="ttt-btn ttt-online-action" id="ttt-online-resume" data-online-active onclick="TicTacToe.resumeOnline()" hidden>Resume Room</button>
                     <div class="ttt-online-status" id="ttt-online-status" aria-live="polite">Create a room or join with a six-character code.</div>
                     <div class="ttt-online-lobby" id="ttt-online-lobby" data-online-active hidden>
-                        <div style="font-size:11px;font-weight:900;color:#aaa;letter-spacing:.7px">Room code</div>
+                        <div style="font-size:11px;font-weight:900;color:#aaa;letter-spacing:.7px">ROOM CODE</div>
                         <div class="ttt-room-code" id="ttt-online-room-code">------</div>
                         <div class="ttt-members" id="ttt-online-members"></div>
                         <div class="ttt-online-row">
-                            <button type="button" class="ttt-btn ttt-online-action primary" id="ttt-online-start" onclick="TicTacToe.startOnlineRoom()" hidden>Start multiplayer game</button>
+                            <button type="button" class="ttt-btn ttt-online-action primary" id="ttt-online-start" onclick="TicTacToe.startOnlineRoom()" hidden>Start Multiplayer Game</button>
                             <button type="button" class="ttt-btn ttt-online-action primary" id="ttt-online-return" onclick="TicTacToe.returnToOnlineGame()" hidden>Return to Game</button>
-                            <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.leaveOnline()">Leave room</button>
+                            <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.leaveOnline()">Leave Room</button>
                         </div>
                     </div>
                 </section>

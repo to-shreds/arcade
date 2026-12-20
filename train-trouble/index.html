@@ -11,56 +11,13 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../arcade-ui.css">
   <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<style data-arcade-restyle>
-html body .menu-card{background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
-html body .menu-card p,html body .small{color:var(--ts-muted)!important}
-html body .menu-card h2,html body .menu-card .tagline{color:var(--ts-cursor)!important}
-html body .yard-art{border-bottom:2px solid var(--ts-rule)!important;background:var(--ts-night)!important}
-html body .yard-word{color:var(--ts-band)!important;text-transform:none!important;letter-spacing:0!important}
-html body .hero-train{filter:none!important}
-html body .mode-buttons .trolley-mode{background:transparent!important;border-color:var(--ts-ink)!important}
-html body .start-footer span,html body .job-choice strong{color:var(--ts-cursor)!important}
-html body .job-choice.current{border-color:var(--ts-band)!important;background:var(--ts-band)!important;color:var(--ts-letter)!important}
-html body .job-choice.current :is(strong,span,small){color:var(--ts-letter)!important}
-html body .overlay{background:rgba(19,32,58,.86)!important}
-html body .job-bar{background:transparent!important;border:2px solid var(--ts-rule)!important;border-radius:0!important}
-html body .job-bar strong{color:var(--ts-cursor)!important}
-html body .job-bar span,html body .clock small,html body .train-status,html body .event-text,html body .paint-label{color:var(--ts-muted)!important}
-html body .board-wrap{border:2px solid var(--ts-rule)!important;border-radius:0!important}
-html body .board-badge{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important}
-html body .toolbar .active{border-color:var(--ts-band)!important;background:var(--ts-band)!important;color:var(--ts-letter)!important}
-html body .tip{background:transparent!important;border-left:3px solid var(--ts-band)!important;color:var(--ts-ink)!important}
-html body .train-card{border-radius:0!important;background:transparent!important;border-color:var(--ts-rule)!important}
-html body .train-card.selected{background:transparent!important;box-shadow:inset 0 0 0 2px var(--ts-band)!important}
-html body .points-panel{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
-html body .route-buttons .chosen{border-color:var(--ts-cursor)!important;background:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html body .junction-buttons button{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
-html body .junction-buttons .chosen{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html body .paint-label select{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important}
-html body .result-stars{color:var(--ts-cursor)!important}
-html body .crash-card video{border-radius:0!important;border:2px solid var(--ts-rule)!important}
-/* Trolley Trouble: same navy page, ruled, no purple wash */
-html body .trolley-card{background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
-html body .eyebrow{color:var(--ts-muted)!important;letter-spacing:0!important;text-transform:none!important}
-html body .trolley-card h2,html body .track-card strong,html body .trolley-outcome h3,html body .track-action{color:var(--ts-cursor)!important}
-html body .story,html body .trolley-outcome p{color:var(--ts-ink)!important}
-html body .fact-list li{border-left:3px solid var(--ts-band)!important;background:transparent!important;color:var(--ts-ink)!important}
-html body .track-card{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
-html body :is(.track-card p,.track-description,.trolley-heading,.trolley-footer){color:var(--ts-muted)!important}
-html body .trolley-choices button,html body .trolley-choices button:last-child{background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;border-radius:0!important}
-html body .trolley-outcome{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
-html body #trolleyCanvas{border-radius:0!important;border:2px solid var(--ts-rule)!important}
-html body button.track-card:not(:disabled):hover{background:var(--ts-paper)!important;border-color:var(--ts-cursor)!important}
-html body button.track-card:not(:disabled):hover :is(strong,p,.track-description,.track-action){color:var(--ts-letter)!important}
-</style>
 </head>
 <body class="arcade-shell">
 <main id="app" class="arcade-app">
   <header class="arcade-top"><button id="menuBtn" class="arcade-btn">☰ Menu</button><h1 class="arcade-title">Train Trouble</h1><button id="homeBtn" class="arcade-btn">Arcade</button></header>
   <section id="startScreen" class="screen">
     <div class="menu-card start-card">
-      <div class="yard-art" aria-hidden="true"><span class="smoke">○ ○ ○</span><span class="hero-train">🚂</span><span class="yard-word">You run<br>the railway.</span></div>
+      <div class="yard-art" aria-hidden="true"><span class="smoke">○ ○ ○</span><span class="hero-train">🚂</span><span class="yard-word">YOU RUN<br>THE RAILWAY.</span></div>
       <h2>Mind the points. Send the trains.</h2>
       <p>Deliver cargo, rescue wagons, and keep a very small railway out of very big trouble.</p>
       <div class="mode-buttons"><button id="campaignBtn" class="arcade-btn primary" aria-controls="jobsPanel" aria-expanded="false">🚂 Dispatch jobs <small>28 jobs, from first whistle to full yard</small></button><button id="endlessBtn" class="arcade-btn">♾ Fresh tracks <small>A different, checked railway every time</small></button><button id="trolleyBtn" class="arcade-btn trolley-mode">⑂ Trolley Trouble <small>Two tracks. A difficult decision.</small></button></div>

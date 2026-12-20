@@ -62,39 +62,6 @@
     .pushSettings{display:grid;gap:10px}.pushSettings p{margin:0;line-height:1.45}.pushSettings .smallBtn,.pushSettings .primaryBtn{padding:9px 12px;min-height:44px}.pushSettings label{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14px;line-height:1.45}.pushSettings input[type=checkbox]{width:20px;height:20px;flex:none}.pushSettings input[type=time]{min-height:42px;padding:6px 10px;background:#171f3b;color:var(--ink);border:1px solid var(--line);border-radius:10px}.pushSettings .pushNote{font-size:12px;color:var(--muted)}.pushSettings .pushStatus{padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(93,231,255,.06);overflow-wrap:anywhere}.pushSettings button:disabled{opacity:.5;cursor:default}
     .iphoneInstallHelp{margin:10px 0;padding:10px;text-align:left;border:1px solid var(--line);border-radius:13px;background:rgba(93,231,255,.06);font-size:13px;line-height:1.45}.iphoneInstallHelp summary{font-weight:900;color:var(--cyan);cursor:pointer}.iphoneInstallHelp p,.iphoneInstallHelp ol{margin:8px 0 0;color:var(--muted)}.iphoneInstallHelp ol{padding-left:20px}.iphoneInstallHelp li+li{margin-top:5px}
   </style>
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<style data-arcade-restyle>
-html:not(#_) body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
-html:not(#_) body :is(button,input,select,textarea){font-family:var(--ts-font)!important}
-html:not(#_) body .stars{display:none!important}
-html:not(#_) body header{background:var(--ts-night)!important;border-bottom:2px solid var(--ts-rule)!important;backdrop-filter:none!important;box-shadow:none!important}
-html:not(#_) body :is(.home,.iconBtn,.smallBtn,.secondaryBtn,.attachBtn,.removeImage,.replyDraft button,.emojiGrid button,.choices button){border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;box-shadow:none!important}
-html:not(#_) body .preferenceBtn[aria-pressed="true"]{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
-html:not(#_) body :is(.primaryBtn,.sendBtn){border-radius:0!important;background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-cursor)!important;box-shadow:none!important}
-html:not(#_) body .pill{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
-html:not(#_) body .panel{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
-html:not(#_) body .roomLabel{text-transform:none!important;letter-spacing:0!important;color:var(--ts-muted)!important}
-html:not(#_) body .member{border-radius:0!important;background:transparent!important;border-bottom:1px solid var(--ts-rule)!important}
-html:not(#_) body :is(.avatar,.miniAvatar){border-radius:0!important;background:var(--ts-band)!important;color:var(--ts-letter)!important}
-html:not(#_) body .bubble{border-radius:0!important;box-shadow:none!important}
-html:not(#_) body .bubble:not([data-color]){background:var(--ts-rule)!important}
-html:not(#_) body .mine .bubble:not([data-color]){background:#2f6fd6!important}
-html:not(#_) body .composer{background:var(--ts-night)!important;border-top:2px solid var(--ts-rule)!important;backdrop-filter:none!important}
-html:not(#_) body :is(.composer input,.field input,.botEntry input,.botParent textarea,.botParent input[type=password],.botSetup select,.pushSettings input[type=time],#chatSearch){border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important}
-html:not(#_) body :is(.imageDraft,.imageDraft img,.chatImageButton,.messageMenu,.messageReply,.reactionRow button,.replyDraft,.drawingCanvas,.botQuestion,.botScores span,.pushSettings .pushStatus,.iphoneInstallHelp){border-radius:0!important}
-html:not(#_) body .imageViewerCard{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important}
-/* Join screen: navy and ruled */
-html:not(#_) body .overlay{background:rgba(19,32,58,.9)!important;backdrop-filter:none!important}
-html:not(#_) body .card{border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
-html:not(#_) body .heroIcon{border-radius:0!important;background:var(--ts-band)!important;box-shadow:none!important}
-html:not(#_) body .resumeBtn{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-cursor)!important;color:var(--ts-cursor)!important}
-html:not(#_) body .toast{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
-html:not(#_) body #gameBotBar{background:transparent!important;border-top:2px solid var(--ts-rule)!important}
-html:not(#_) body #gameBotBar button{background:transparent!important;border:2px solid var(--ts-ink)!important;border-radius:0!important;color:var(--ts-ink)!important}
-html:not(#_) body .botGameGrid button[aria-pressed=true]{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
-html:not(#_):not(#_) body .card :is(.shared-menu-action,.arcade-online-button){color:var(--ts-ink)!important;border-color:var(--ts-ink)!important;background:transparent!important}
-html:not(#_) body :is(.choices .primaryBtn,.choices button.primaryBtn){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-</style>
 </head>
 <body>
   <div class="stars"></div>
