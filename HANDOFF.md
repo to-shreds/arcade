@@ -1,3 +1,9 @@
+## Arcade Chat 2.17.3 | Live | December 20, 2026 ET
+
+[Chat](https://arcade.toshreds.com/arcade/chat-room/) now keeps a tap-to-copy room code in the header. Refresh existing clients. Paired Chromium sessions with a local room Worker verified create, join, and resume. Layout, clipboard, and exit checks passed. [Web release](https://github.com/to-shreds/arcade/actions/runs/50694351936) from 826b1eb matched the expected live HTML and manifest. No APK or room Worker changes.
+
+Next publish guards are web version ec9d94b3-0a32-4298-9465-1fbc921a823f and manifest 2.17.3-chat.1-cf-580d656982d4c4af. Rollback web 96eef372-1617-4c02-993f-d39cc04efb24.
+
 ## Guess Who 2.17.2 | Live | December 20, 2026 ET
 
 [Web release](https://github.com/to-shreds/arcade/actions/runs/50694094003) from e67e97f on migration/arcade-cloudflare replaces the 24 portraits, including six bald characters, and adds 11 expression questions. All answers and eliminations stay manual. Refresh both devices. No room Worker, APK or Pages changes.
