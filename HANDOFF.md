@@ -1,3 +1,7 @@
+## Short invitations | December 20, 2026
+
+All three online allocators call nextRoomCode in retro-rooms.js. A reserved name uses one of the existing bounded retries before any room binding. Keep ARCADE and REDACT reserved and add any new conflicting six-character paths here. Older rooms still resolve through the full invitation path. The web and homepage Workers handle the redirects separately. No wildcard DNS or per-room records. Run cloudflare/chess-worker/test/reserved-codes.test.js and the Worker suite for allocation changes.
+
 ## Play Together server | December 20, 2026
 
 The multiplayer Worker and its shared rules are aligned with Arcade candidate 47e8acb. Keep src/party.js in the local Worker fixtures. Group messages carry only invitation, roster and public touch data. Keep existing room admission, protected game views and the original Classic action schema. The Pages client remains on its previous interface. Its 2.15.0-room-compat.1 offline manifest covers the three updated shared model and engine files. The new Home field and game screens are on migration/arcade-cloudflare. See its cloudflare/web/HANDOFF.md for release status. The legacy-client preflight passed 342 tests plus offline validation.

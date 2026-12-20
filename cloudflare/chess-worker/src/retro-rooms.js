@@ -14,7 +14,15 @@ const now = () => Date.now();
 const fail = (status, message) => { throw Object.assign(new Error(message), { status }); };
 const json = (value, status = 200, headers = {}) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...headers } });
 const random = (length = 24) => Array.from(crypto.getRandomValues(new Uint8Array(length)), b => b.toString(16).padStart(2, '0')).join('');
-const code = () => Array.from(crypto.getRandomValues(new Uint8Array(6)), b => ALPHABET[b % ALPHABET.length]).join('');
+// Shared by Arcade, Chess and Retro. Apply only when allocating a new code.
+// Keep existing rooms reachable even when a new site name is reserved.
+// Family, Sports and Torbox already contain I or O, excluded from the alphabet.
+const reservedNames = new Set(['ARCADE', 'REDACT']);
+export function nextRoomCode(randomSource = crypto) {
+  const bytes = randomSource.getRandomValues(new Uint8Array(6));
+  const candidate = Array.from(bytes, b => ALPHABET[b % ALPHABET.length]).join('');
+  return reservedNames.has(candidate) ? null : candidate;
+}
 const tokenFrom = request => /^Bearer ([a-f0-9]{48})$/i.exec(request.headers.get('authorization') || '')?.[1] || '';
 const text = (value, length = 80) => String(value ?? '').trim().replace(/[\x00-\x1f\x7f]/g, '').slice(0, length);
 const configured = env => !!(env.RETRO_TURN_KEY_ID && env.RETRO_TURN_API_TOKEN);
@@ -58,7 +66,8 @@ export async function handleRetroRequest(request, env, cors) {
       const allowed = await limiter.fetch('https://retro.internal/limit', { method: 'POST', body: JSON.stringify({ key: digest }) });
       if (!allowed.ok) return json({ ok: false, error: 'Too many new rooms. Wait a few minutes and try again.' }, 429, cors);
       for (let attempt = 0; attempt < 5; attempt++) {
-        const roomCode = code();
+        const roomCode = nextRoomCode();
+        if (!roomCode) continue;
         const stub = env.RETRO_ROOMS.get(env.RETRO_ROOMS.idFromName(roomCode));
         const response = await stub.fetch('https://retro.internal/create', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...body, code: roomCode }) });
         if (response.status === 409) continue;

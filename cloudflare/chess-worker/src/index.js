@@ -1,13 +1,11 @@
 import { openParty, closeParty, relayParty } from "./party.js";
-import { handleRetroRequest } from "./retro-rooms.js";
+import { handleRetroRequest, nextRoomCode } from "./retro-rooms.js";
 export { RetroRoom } from "./retro-rooms.js";
 import { RoomModel } from "../../../multiplayer/models/room-model.js";
 import { teamInput } from "../../../multiplayer/models/shared-activity-validator.js";
 import { GenericRoomModel, roomRoute, chooseRoute } from "../../../multiplayer/models/generic-room-model.js";
 import { ChatPush, PUSH_KEY_OBJECT } from "./chat-push.js";
 
-const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-const CODE_LENGTH = 6;
 const CODE_PATTERN = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
 
 function json(value, status = 200, headers = {}) {
@@ -69,14 +67,6 @@ function corsFor(request, env) {
   };
 }
 
-function randomCode() {
-  const bytes = new Uint8Array(CODE_LENGTH);
-  crypto.getRandomValues(bytes);
-  let code = "";
-  for (const byte of bytes) code += CODE_ALPHABET[byte % CODE_ALPHABET.length];
-  return code;
-}
-
 function normalizeCode(value) {
   const code = String(value || "").trim().toUpperCase();
   return CODE_PATTERN.test(code) ? code : null;
@@ -131,7 +121,8 @@ export default {
         const body = await readJson(request);
         if (!body || typeof body !== "object" || Array.isArray(body)) return json({ ok: false, error: "Request body must be an object" }, 400, cors);
         for (let attempt = 0; attempt < 8; attempt++) {
-          const code = randomCode();
+          const code = nextRoomCode();
+          if (!code) continue;
           const response = await arcadeRoomStub(env, code).fetch("https://room.internal/create", {
             method: "POST",
             headers: { "content-type": "application/json" },
@@ -207,7 +198,8 @@ export default {
       }
       if (url.pathname === "/api/chess/rooms" && request.method === "POST") {
         for (let attempt = 0; attempt < 8; attempt++) {
-          const code = randomCode();
+          const code = nextRoomCode();
+          if (!code) continue;
           const response = await roomStub(env, code).fetch("https://room.internal/create", {
             method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ code })
           });
