@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-room-compat.1",
-  "generatedAt": "2026-12-20T14:16:35.386Z",
+  "version": "2.15.0-room-compat.2",
+  "generatedAt": "2026-12-20T23:40:13.766Z",
   "fileCount": 682,
-  "totalBytes": 37778272,
+  "totalBytes": 37780320,
   "files": [
     {
       "path": "adventure/game.json",
@@ -1072,8 +1072,8 @@
     },
     {
       "path": "multiplayer/models/generic-room-model.js",
-      "bytes": 32748,
-      "sha256": "e76cb3abb7a472dd4b602dc54dcb9bdf51f2458a71b41c1565bbc877301df802"
+      "bytes": 33007,
+      "sha256": "d3231fbf376bbb3512ab6fd1686d7c0e37a04ab936fedcd5078ce41c5d2ac8b4"
     },
     {
       "path": "multiplayer/models/generic-transition-validators.js",
@@ -1082,13 +1082,13 @@
     },
     {
       "path": "multiplayer/models/guess-who-authority.js",
-      "bytes": 7645,
-      "sha256": "7d2e037c034db98a16f588c80f1f3f4a1b332634e387cd0826510c8d84634b0d"
+      "bytes": 8636,
+      "sha256": "e766b13e07672ec56a9aca713d91a1acaffe2addfaf081824f167a501370a116"
     },
     {
       "path": "multiplayer/models/guess-who-data.js",
-      "bytes": 4429,
-      "sha256": "0d83649799c82569c89e419b2b4864caa5c4e2b6a886bcccf043208fb121d6be"
+      "bytes": 5227,
+      "sha256": "579d13b862a560582875000be496c092bbb12a8732f98a4d98a102a6d1bf9126"
     },
     {
       "path": "multiplayer/models/monopoly-authority.js",

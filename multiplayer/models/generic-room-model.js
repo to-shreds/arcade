@@ -241,7 +241,7 @@ export class GenericRoomModel {
     if (collision) throw httpError(409, "That username is already in use in this room");
   }
 
-  async create({ code, game: gameValue, username: usernameValue, maxPlayers: requestedMaxPlayers, state = null, cloudChat = false }) {
+  async create({ code, game: gameValue, username: usernameValue, maxPlayers: requestedMaxPlayers, state = null, facePool = null, cloudChat = false }) {
     const game = normalizeGame(gameValue);
     const username = normalizeUsername(usernameValue);
     const expandedChat = game === "chat" && cloudChat === true;
@@ -267,6 +267,7 @@ export class GenericRoomModel {
       hostPlayerId: playerId,
       minPlayers: GAME_TYPES[game].minPlayers,
       maxPlayers,
+      ...(game === "guess-who" && facePool === 1 ? {facePool:1} : {}),
       ...(expandedChat ? { chatFeatures: 2, roomName: "Arcade Chat", locked: false, pinnedMessageId: null } : {}),
       members: [{
         playerId,
@@ -290,12 +291,13 @@ export class GenericRoomModel {
     return { code, token, playerId, seat: 0, room: this.public(room, playerId) };
   }
 
-  async join({ username: usernameValue, reconnectToken = null, activity = null }) {
+  async join({ username: usernameValue, facePool = null, reconnectToken = null, activity = null }) {
     const preparedToken = reconnectToken || randomToken();
     const preparedHash = await tokenHash(preparedToken);
     const room = await this.load();
     if (!room) throw httpError(404, "Room not found");
     if (room.game === "shared-activity" && activity !== null && activity !== room.state?.activity) throw httpError(409, "This room belongs to another activity");
+    if (room.game === "guess-who" && room.facePool === 1 && facePool !== 1) throw httpError(409, "Refresh Arcade to join this shuffled Guess Who game.");
     if (reconnectToken) {
       const member = this.memberForHash(room, preparedHash);
       if (!member) throw httpError(401, "Reconnect token is not valid for this room");

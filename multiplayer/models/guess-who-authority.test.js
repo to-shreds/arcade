@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { GenericRoomModel } from './generic-room-model.js';
 import { MemoryStorage } from './room-model.js';
-import { CHARACTERS, QUESTIONS, characterById, questionById, matchesQuestion } from './guess-who-data.js';
+import { FACE_NAMES, faceName, CHARACTERS, QUESTIONS, characterById, questionById, matchesQuestion } from './guess-who-data.js';
 import { NearbyRoomService } from '../nearby-room-service.js';
 
 async function fixture(start = true) {
@@ -170,4 +170,35 @@ test('Nearby Guess Who uses the same private canonical room authority and locked
   assert.equal(guessed.ok,true);assert.equal(guessed.room.result.winnerPlayerId,actor==='alice'?a.playerId:b.playerId);
   const guestState=await http('bob',`/${a.code}/state`,undefined,b.token);
   assert.equal(guestState.room.state.revealed[a.playerId],'ada');
+});
+
+test('shuffled boards are shared, reconnectable and exhaust the pool before repeats',async()=>{
+  assert.equal(FACE_NAMES.length,120);
+  assert.equal(new Set(FACE_NAMES).size,120);
+  const model = new GenericRoomModel(new MemoryStorage());
+  const a = await model.create({code:'ABC234',game:'guess-who',username:'Alice',facePool:1});
+  await assert.rejects(model.join({username:'Old'}),/Refresh Arcade/);
+  const b = await model.join({username:'Bob',facePool:1});
+  const act = async (who,type,fields={}) => model.act(who.token,{type,...fields,expectedVersion:(await model.load()).version});
+  await act(a,'start');
+  let last=[], cycle=[];
+  for(let n=0;n<15;n++){
+    const {board,deck}=(await model.state(a.token)).state;
+    assert.equal(deck,undefined);
+    assert.equal(board.length,24);
+    assert.ok(board.every(i=>FACE_NAMES[i] && !last.includes(i)));
+    assert.deepEqual(board,(await model.join({facePool:1,reconnectToken:b.token})).room.state.board);
+    cycle.push(...board);
+    if(n%5===4){ assert.equal(new Set(cycle).size,120);cycle=[]; }
+    last=board;
+    await act(a,'choose',{characterId:'ada'});
+    await act(b,'choose',{characterId:'ada'});
+    const turn=(await model.load()).turn.playerId===a.playerId?a:b;
+    await assert.rejects(act(turn,'ask',{questionId:'hat'}),/other player/);
+    await act(turn,'guess',{characterId:'ada'});
+    const end=await model.state(a.token);
+    assert.equal(end.state.history.at(-1).text,'Is it '+faceName('ada',board)+'?');
+    assert.equal(end.result.winnerPlayerId,turn.playerId);
+    await act(a,'rematch');await act(b,'rematch');
+  }
 });

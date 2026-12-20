@@ -131,6 +131,7 @@ export default {
               game: body.game,
               username: body.username,
               maxPlayers: body.maxPlayers,
+              facePool: body.facePool,
               cloudChat: body.game === "chat" && body.chatProtocol === 2,
               state: Object.hasOwn(body, "state") ? body.state : null
             })
@@ -162,7 +163,7 @@ export default {
           const response = await stub.fetch("https://room.internal/join", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ username: body.username, reconnectToken: body.reconnectToken || null, activity: body.activity ?? null })
+            body: JSON.stringify({ username: body.username, facePool: body.facePool, reconnectToken: body.reconnectToken || null, activity: body.activity ?? null })
           });
           return proxiedJson(response, cors);
         }
