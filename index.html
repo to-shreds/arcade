@@ -56,6 +56,40 @@ button:active{transform:scale(.97);background:rgba(255,255,255,.16)}
 @media(max-width:480px){.count{display:none}.filters{gap:4px;grid-template-columns:repeat(3,minmax(0,.85fr)) minmax(82px,1.2fr) minmax(92px,1.32fr)}.filter,#category{font-size:10px;padding:5px 3px}}
 @media(max-width:400px){.filters{grid-template-columns:repeat(6,minmax(0,1fr))}.filter[data-filter]{grid-column:span 2}#playerFilter,#category{grid-column:span 3}.filter,#category{font-size:12px}}
 @media(min-width:900px) and (min-height:521px){.grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));grid-auto-rows:124px}.card{grid-template-rows:64px minmax(34px,auto)}.card img{width:60px;height:60px}.name{font-size:14px}}
+/* Keep the badges in their own row, including on Android with a saved game. */
+.grid:not(.loading){grid-template-columns:repeat(auto-fill,minmax(106px,1fr));grid-auto-rows:122px}
+.grid .card{grid-template-rows:19px minmax(0,1fr) 34px;grid-template-columns:minmax(0,1fr);padding:6px;gap:3px;border-radius:15px;background:#1b2135;box-shadow:none}
+.card:before{display:none}
+.card .players{position:static;grid-row:1;grid-column:1;line-height:1.1;font-size:10px;padding:3px 4px;white-space:nowrap}
+.card img{grid-row:2;grid-column:1;max-height:100%;max-width:100%}
+.card .name{grid-row:3;grid-column:1;min-height:0;line-height:1.13;font-size:13px}
+.card .saved{top:5px;left:4px;font-size:0;border-radius:50%;padding:0;width:18px;height:18px;box-shadow:none}
+.card .saved::after{content:"↺";font:900 15px/18px system-ui}
+.card:has(.saved,.chat-unread-badge) .players{justify-self:end}
+.card .chat-unread-badge{top:5px!important;left:4px;font-size:10px;padding:2px 4px;max-width:43px}
+.card:has(.chat-unread-badge:not([hidden])) .saved{display:none}
+#nearbyCallout:has(form){display:flex;flex-wrap:wrap;align-items:center;min-height:0;padding:0;border:0;background:none;gap:6px}
+#nearbyCallout:has(form) .mascot,#nearbyCallout:has(form) div:has(h2){display:none}
+#nearbyCalloutBtn{min-height:40px;padding:4px 9px;background:#202d45;border:1px solid #485978;color:white;font-size:12px}
+#enterRoom{margin:0;display:flex;gap:5px;flex:1;min-width:0;flex-wrap:wrap}
+#enterRoom input{width:0;flex:1;min-width:0;color:white;background:#131b30;border:1px solid #52617f;font:650 15px system-ui}
+#enterRoom input::placeholder{color:#bdc8df;opacity:1}
+#enterRoom button{font-size:14px;min-height:40px;background:var(--gold)}
+#enterRoom [hidden]{display:none}
+#roomNotice:not(:empty){flex-basis:100%;color:#ffe5a1;font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+#roomNotice:empty{display:none}
+@media(max-width:500px){#nearbyCallout:has(form) #nearbyCalloutBtn{display:none}.card .name{font-size:12px}}
+@media(min-width:750px) and (min-height:521px){.grid:not(.loading){grid-template-columns:repeat(auto-fill,minmax(135px,1fr));grid-auto-rows:132px}.card .name{font-size:14px}}
+@media(max-height:520px){.grid:not(.loading){grid-auto-rows:104px}.card .name{font-size:12px}.grid .card{gap:1px;padding:4px}.app.arcade-shell-ready:not(.arcade-legacy-upgrade){grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr)}.app.arcade-shell-ready:not(.arcade-legacy-upgrade) .grid{grid-column:1/-1}.app #nearbyCallout:has(form) #nearbyCalloutBtn{display:none}.app .filters{grid-template-columns:repeat(3,minmax(0,1fr))}.app #category{grid-column:span 2}.app .filters>*{min-height:26px;padding:2px;font-size:11px}.app .browse{align-items:center}.app #sort{width:85px}.app .head-actions{gap:3px}.app .count{display:none}}
+#nextStep{grid-area:1/1;min-width:0;position:relative;z-index:1;display:flex;align-items:center;gap:6px;background:#101929;border-bottom:1px solid #34425a;color:white;font:650 clamp(14px,1.8vw,17px)/1.25 system-ui;padding:2px max(4px,env(safe-area-inset-right)) 2px max(4px,env(safe-area-inset-left))}
+#nextStep[hidden]{display:none}
+#nextStep span{flex:1;text-align:center;overflow-wrap:anywhere;max-height:5em;overflow:auto}
+#nextStep button{padding:0;width:42px;min-height:40px;flex:none;border:0;border-radius:10px;font-size:19px;background:#263858;color:white}
+#nextStep button:last-child{background:none;color:#cad7e9}
+#nextStep.folded{padding:0;justify-content:end}
+#nextStep.folded span,#nextStep.folded button:first-child{display:none}
+#nextStep.folded button:last-child{min-height:20px;line-height:20px}
+@media(max-height:460px){#nextStep{font-size:14px;padding-block:0}#nextStep button{min-height:34px}}
 </style>
 </head>
 <body>
@@ -154,7 +188,7 @@ shown.forEach((item,i)=>{
 const b=document.createElement('button');b.type='button';b.className='card';b.dataset.arcadeFolder=item.folder;b.setAttribute('aria-label',saves[item.folder]?item.title+', saved game':item.title);b.style.setProperty('--accent',accents[i%accents.length]);b.addEventListener('click',()=>launch(item));
 const together=['balloons','bug-squish','firefighter-frenzy','monster-dentist','orb-slicer','paint-lab','jigsaw','minesweeper','music-maker'].includes(item.folder);
 const p=document.createElement('span');p.className='players';p.textContent=playerLabel(item)+(item.onlineMode==='shared'?(together?' · Co-op':' · Shared'):'');p.title=together?'Play at the same time on separate devices':item.onlineMode==='shared'?'Local play or shared online controls for up to '+item.onlinePlayersMax+' people':item.onlineMode==='competitive'?'Local play or online multiplayer':item.onlineMode==='chat'?'Online chat':'';
-if(saves[item.folder]){const s=document.createElement('span');s.className='saved';s.textContent='↺ SAVED';b.append(s);}
+if(saves[item.folder]){const s=document.createElement('span');s.className='saved';s.title='Saved game';s.textContent='↺ SAVED';b.append(s);}
 const img=document.createElement('img');img.src=item.folder+'/'+item.icon;img.alt='';img.addEventListener('error',()=>{img.style.display='none'});
 const n=document.createElement('span');n.className='name';n.textContent=item.title;
 b.append(p,img,n);cards.append(b);
@@ -240,6 +274,9 @@ navigator.serviceWorker.register('sw.js',{scope:'./'}).then(async reg=>{await re
 })();
 </script>
 <script src="multiplayer/arcade-multiplayer.js"></script>
+<script src="arcade-speech.js"></script>
+<script type="module" src="multiplayer/next-step.mjs"></script>
 <script type="module" src="arcade-shell.js"></script>
+<script type="module" src="multiplayer/home-join.mjs"></script>
 </body>
 </html>

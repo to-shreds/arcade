@@ -35,6 +35,7 @@ test("two independent clients create, join, reconnect and synchronize through Mi
       { type: "ESModule", path: new URL("../src/index.js", import.meta.url).pathname },
       { type: "ESModule", path: new URL("../src/retro-rooms.js", import.meta.url).pathname },
       { type: "ESModule", path: new URL("../src/chat-push.js", import.meta.url).pathname },
+      { type: "ESModule", path: new URL("../src/party.js", import.meta.url).pathname },
       { type: "ESModule", path: new URL("../../../multiplayer/models/room-model.js", import.meta.url).pathname },
       { type: "ESModule", path: new URL("../../../multiplayer/models/generic-room-model.js", import.meta.url).pathname },
       { type: "ESModule", path: new URL("../../../multiplayer/models/chat-game-bot.js", import.meta.url).pathname },

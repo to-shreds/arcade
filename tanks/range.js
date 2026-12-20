@@ -53,7 +53,17 @@ function render(now = performance.now()) {
   drawBattle(canvas,preview,{aims,guide,time:now,displayScale:scale});
 }
 
+let readingGoal=false;
+$('readGoal').onclick=()=>{
+  const onerror=()=>{ $('readGoal').textContent='Voice unavailable'; };
+  $('readGoal').textContent='🔊';
+  readingGoal=window.ArcadeSpeech?.speak($('objective').textContent,{onerror})||false;
+  if(!readingGoal)onerror();
+};
 function updateControls() {
+  if(readingGoal)window.ArcadeSpeech?.cancel();
+  readingGoal=false;
+  $('readGoal').textContent='🔊';
   fireButton.disabled = !!animation || finished();
   weaponSelect.disabled = !!animation || !!challenge;
   $('angle').disabled = $('power').disabled = !!animation;
@@ -61,7 +71,7 @@ function updateControls() {
   if (challenge) {
     $('objective').textContent = `${challenge.description} ${hits}/${challenge.hits} hits · ${challenge.shots-attempts} shots left.`;
   } else {
-    $('objective').textContent = 'Try any weapon, fire as often as you like, and reset the terrain anytime.';
+    $('objective').textContent = 'Choose a weapon, set angle and power, then tap Fire. Try as many shots as you like.';
   }
 }
 

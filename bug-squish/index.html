@@ -393,7 +393,7 @@ h1{
     <div id="heistPlayers" class="mode-choices" role="group" aria-label="Player bugs" hidden><button id="oneBug" class="ui-btn" type="button" aria-pressed="true">1 bug</button><button id="twoBugs" class="ui-btn" type="button" aria-pressed="false">2 bugs together</button></div>
     <div class="player-keys" id="modeKeys"><span class="player-key"><span class="player-dot blue"></span>Left player</span><span class="player-key"><span class="player-dot pink"></span>Right player</span></div>
     <div class="no-lose" id="modeNote">Squish them before they gobble the snacks. Food refills every picnic, and nobody loses.</div>
-    <button id="startBtn" class="big-btn arcade-primary-action" type="button">START SQUISHING</button>
+    <button id="startBtn" class="big-btn arcade-primary-action" type="button">Start Game</button>
   </section>
 </div>
 
@@ -861,7 +861,6 @@ const Game=(()=>{
     byId('modeInstructions').innerHTML=heist?'<div class="instruction"><strong>GRAB &amp; STASH</strong>Carry up to 3 crumbs, then bring them to the leafy HOME burrow.</div><div class="instruction"><strong>STAY SNEAKY</strong>Red circles warn of a swat. Hide under leaves or dash away. Gold crumbs give a bubble shield.</div>':'<div class="instruction"><strong>TAP OR SWIPE</strong>Squish bugs on your own or share the screen.</div><div class="instruction"><strong>COUNT THE DOTS</strong>Each dot takes one tap. Giant centipedes need a whole bunch.</div>';
     byId('modeKeys').textContent=heist?(heistPlayers===2?'Drag each bug · P1: WASD + Space · P2: arrows + Shift':'Drag to steer · Arrows or WASD · Space to dash'):'Left player: blue · Right player: pink';
     byId('modeNote').textContent=heist?'Fill the burrow to reach the next picnic. Getting caught drops your bag.':'Squish them before they gobble the snacks. Food refills every picnic, and nobody loses.';
-    ui.startBtn.textContent=heist?'START THE HEIST':'START SQUISHING';
     if(heist)HeistGame.syncUI();
   }
   function choose(mode){active().pause();playMode=mode;modeUI();active().reset({preview:true});}

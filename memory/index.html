@@ -766,13 +766,15 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
    fit one screen, the main Play button is obvious and the way back to the
    Arcade sits beside the title instead of squeezed into a corner. */
 html body.memory-game #startOverlay .panel-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding-right:0!important;min-height:0!important;margin-bottom:8px!important}
-html body.memory-game #startOverlay .panel-head h1{order:-1!important;margin:0!important;text-align:left!important}
-html body.memory-game #startOverlay .panel-top-back{position:static!important;max-width:none!important;white-space:nowrap!important}
+html body.memory-game #startOverlay .panel-head h1{min-width:0;order:-1!important;margin:0!important;text-align:left!important}
+html body.memory-game #startOverlay .panel-top-back{flex:none;position:static!important;max-width:none!important;white-space:nowrap!important}
 html body.memory-game #startBtn.memory-play-main{background:var(--ts-cursor,#ffd23f)!important;border-color:var(--ts-cursor,#ffd23f)!important;color:var(--ts-letter,#13203a)!important;font-weight:900!important}
 @media (max-width:520px),(max-height:720px){
   html body.memory-game #startOverlay{align-items:flex-start!important;justify-content:center!important;overflow-y:auto!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 8px 16px!important}
   html body.memory-game #startOverlay .panel{max-height:calc(100svh - 24px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;margin:0 auto!important;padding:12px!important}
-  html body.memory-game #startOverlay .panel-head h1{font-size:24px!important}
+  html body.memory-game #startOverlay .panel-head h1{font-size:clamp(19px,5.6vw,24px)!important}
+  html body.memory-game #startOverlay .panel-head{flex-wrap:wrap}
+  html body.memory-game #startOverlay #startBackBtn{margin:0 0 0 auto!important;min-height:40px!important}
   html body.memory-game #startOverlay .panel-top-back{padding:9px 12px!important;font-size:13px!important}
   html body.memory-game #startOverlay .opt{padding:10px!important}
   html body.memory-game #startOverlay .opt label,html body.memory-game #startOverlay .names-label{font-size:13px!important;margin-bottom:6px!important}
@@ -796,6 +798,21 @@ html:not(#_) body.memory-game #board .card.wrong-flash{border-color:#ff3b30!impo
 html:not(#_) body.memory-game .topbar :is(.pill,.chip,.chip *,.mono){font-weight:400!important}
 #turnOverlay .turn-name .turn-who,#turnOverlay .turn-name .turn-tally{display:block}
 #turnOverlay .turn-name .turn-tally{font-size:0.55em;font-weight:600;margin-top:8px;color:rgba(255,255,255,0.85);text-shadow:none}
+</style>
+<style>
+/* A solo game has no hand-off rule. Keep the local preference when switching modes. */
+html body.memory-game #turnRuleOptions[hidden]{display:none!important}
+@media(max-width:350px){
+  html body.memory-game #startOverlay .panel-head h1{font-size:18px!important}
+  html body.memory-game #startOverlay #startBackBtn{padding:6px!important;font-size:11px!important}
+  html body.memory-game #startOverlay .opt{padding:6px!important}
+}
+@media(min-width:521px) and (max-height:500px){
+  html body.memory-game #startOverlay .row{grid-template-columns:1fr 1.45fr 1fr!important;gap:6px!important}
+  html body.memory-game #startOverlay .size-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  html body.memory-game #startOverlay .opt{padding:6px!important}
+  html body.memory-game #startOverlay .opt .choice-btn{min-width:0!important;min-height:36px!important;padding:5px 1px!important;font-size:12px!important}
+}
 </style>
 </head>
 <body class="memory-game">
@@ -912,10 +929,10 @@ html:not(#_) body.memory-game .topbar :is(.pill,.chip,.chip *,.mono){font-weight
           </div></div>
       </div>
 
-      <div class="opt" style="margin:8px 0"><label for="turnRuleSel">Turn rule (local games)</label><select id="turnRuleSel" style="width:100%;padding:8px"><option value="miss">Keep playing after a match</option><option value="always">Alternate every turn</option></select></div>
+      <div class="opt" id="turnRuleOptions" style="margin:8px 0"><label for="turnRuleSel">Turn rule (local games)</label><select id="turnRuleSel" style="width:100%;padding:8px"><option value="miss">Keep playing after a match</option><option value="always">Alternate every turn</option></select></div>
 
       <div class="panel-footer"><div class="hr"></div>
-      <button class="btn-large memory-play-main" id="startBtn">PLAY</button>
+      <button class="btn-large memory-play-main" id="startBtn">Start Game</button>
       <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">LOAD SAVED GAME</button>
       <button type="button" class="btn-large" id="memoryAiSetup" style="margin-top:8px">AI SETUP</button>
       <button type="button" class="arcade-online-button" id="memoryOnlineToggle" data-online-toggle aria-controls="memoryOnlineSetup" aria-expanded="false">Online multiplayer</button>
@@ -1595,6 +1612,7 @@ html:not(#_) body.memory-game .topbar :is(.pill,.chip,.chip *,.mono){font-weight
   function refreshPlayerTeamUI(){
     const n = Math.max(1, Math.min(8, parseInt(playersSel.value, 10) || 1));
     if(namesWrap) namesWrap.classList.toggle("hidden", n <= 1);
+    $("turnRuleOptions").hidden = n <= 1;
     if(teamWrap) teamWrap.classList.toggle("hidden", n <= 2);
     if(extraPlayersChoices) extraPlayersChoices.classList.toggle("show-extra-players", n > 4);
     if(morePlayersBtn) morePlayersBtn.textContent = (n > 4 ? "Hide Extra Players" : "More Players");

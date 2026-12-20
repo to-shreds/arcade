@@ -1,4 +1,4 @@
-import { GAME_TYPES, GENERIC_ROOM_LIMITS, GenericRoomModel, normalizeUsername } from "./models/generic-room-model.js";
+import { GAME_TYPES, GENERIC_ROOM_LIMITS, GenericRoomModel, normalizeUsername, roomRoute, chooseRoute } from "./models/generic-room-model.js";
 import { GENERIC_GAME_AUTHORITY, authorityForGenericGame, validateGenericGameAction } from "./models/generic-transition-validators.js";
 import { canonicalizeMonopolyStartRandomness } from "./models/monopoly-authority.js";
 import { MemoryStorage, RoomModel, tokenHash } from "./models/room-model.js";
@@ -144,7 +144,7 @@ function parseRoute(pathValue, allowSocket = false) {
   try { url = new URL(pathValue, "https://nearby.arcade.invalid"); }
   catch { throw serviceError(400, "Invalid Nearby room path"); }
   if (url.origin !== "https://nearby.arcade.invalid" || url.hash) throw serviceError(400, "Invalid Nearby room path");
-  const match = /^\/api\/(chess|arcade)\/rooms(?:\/([^/]+)\/(join|state|actions|ws))?$/.exec(url.pathname);
+  const match = /^\/api\/(chess|arcade)\/rooms(?:\/([^/]+)\/(join|state|actions|ws|resolve))?$/.exec(url.pathname);
   if (!match) throw serviceError(404, "Not found");
   const kind = match[1];
   const operation = match[3] || "create";
@@ -399,6 +399,16 @@ export class NearbyRoomService {
           if (method !== "POST") throw serviceError(405, "Method not allowed");
           const body = parseJsonBody(request.body, route.kind !== "chess");
           result = await this._createRoom(member, route.kind, body);
+        } else if (route.operation === "resolve") {
+          if (method !== "GET" || route.kind !== "arcade") throw serviceError(405, "Method not allowed");
+          const entries = await Promise.all(["arcade", "chess"].map(async kind => {
+            const entry = this.rooms.get(roomKey(kind, route.code));
+            if (!entry) return null;
+            const info = roomRoute(await entry.model.load(), kind);
+            if (info && entry.bindings.has(member.memberId)) info.unavailable = null;
+            return info;
+          }));
+          result = chooseRoute(entries);
         } else if (route.operation === "join") {
           if (method !== "POST") throw serviceError(405, "Method not allowed");
           result = await this._joinRoom(member, route.kind, route.code, parseJsonBody(request.body, false));

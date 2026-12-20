@@ -379,6 +379,7 @@
   }
 
   function observeRoom(room, gameHint){
+    if (room?.code) notifyShell({event:"roster",code:room.code,members:room.members?.map?.(({username,connected,playerId})=>({name:username,connected,id:playerId}))});
     const detail = describeTurn(room, gameHint);
     if(!detail) return false;
     maybeOfferTurnNotifications();
@@ -636,6 +637,33 @@
     return actionType === "leave" && response && (response.ok || [401, 403, 404, 410].includes(Number(response.status)));
   }
 
+  // Read only successful room admissions, never private cards or checkpoints.
+  // Notification to the same-origin shell is synchronous with the active frame.
+  function notifyShell(detail){
+    try{ if(root!==root.parent) root.parent.ArcadeShell?.roomEvent?.(root,detail); }catch{}
+  }
+  async function roomResult(url,response,transport,actionType){
+    const match=/^\/api\/(arcade|chess)\/rooms(?:\/([^/]+)\/join)?$/.exec(url.pathname);
+    if(!match){
+      if(terminalLeaveResponse(actionType,response))notifyShell({event:"left",code:url.pathname.split("/")[4]});
+      return response;
+    }
+    try{
+      const body=await response.clone().json();
+      const code=cleanRoomCode(body.room?.code || body.code || match[2]);
+      if(response.ok && code && body.token){
+        const id=body.playerId||body.side;
+        const player=body.room?.members?.find(m=>m.playerId===id);
+        notifyShell({event:"joined",kind:match[1],code,created:!match[2],transport,
+          token:body.token,name:player?.username||({w:"White",b:"Black"})[id]||"Player"});
+        root.dispatchEvent(new CustomEvent("arcade:joined",{detail:{code}}));
+      }else if(!response.ok){
+        root.dispatchEvent(new CustomEvent("arcade:join-error",{detail:{code,error:body.error||"Could not join."}}));
+      }
+    }catch{}
+    return response;
+  }
+
   async function arcadeFetch(input, init){
     const url = isRoomUrl(input);
     if(!url || !nativeFetch) return nativeFetch(input, init);
@@ -648,7 +676,7 @@
       try{ actionType = bodyActionType(await requestBody(input, options)); }catch(_error){}
       const response = await nativeFetch(input, init);
       if(terminalLeaveResponse(actionType, response)) resetRoomTransport();
-      return response;
+      return roomResult(url,response,"cloudflare",actionType);
     }
     const parts = await requestParts(input, options);
     if(parts.signal && parts.signal.aborted) throw abortError(parts.signal);
@@ -673,7 +701,7 @@
       headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
     });
     if(terminalLeaveResponse(bodyActionType(parts.body), response)) resetRoomTransport();
-    return response;
+    return roomResult(url,response,"nearby",bodyActionType(parts.body));
   }
 
   class NearbyWebSocket {

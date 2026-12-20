@@ -32,6 +32,8 @@ function stationTask(t,spec){if(t.done)return '✓ All cargo delivered';const ta
 function trainColor(spec){return spec.id==='t1'?paints[progress.paint].color:spec.color;}
 function render(){
   show('startScreen',view==='start');show('playScreen',view==='play');show('trolleyScreen',view==='trolley');show('menuOverlay',menuOpen);show('helpOverlay',helpOpen);
+  const next=progress.stars.findIndex(stars=>!stars);
+  text('nextJobLabel',next<0?'Play job 1 again':'Job '+(next+1)+' · '+E.CAMPAIGN[next].title);
   text('progressLabel',`${totalStars()} stars · ${progress.stars.filter(Boolean).length}/28 jobs`);
   html('jobsGrid',E.CAMPAIGN.map(j=>`<button id="job-${j.index}" class="arcade-btn job-choice ${j.index===levelIndex?'current':''}" data-job="${j.index}"><strong>${j.index+1}. ${esc(j.title)}</strong><span>${progress.stars[j.index]?'★'.repeat(progress.stars[j.index]):'○ ○ ○'}</span></button>`).join(''));
   if(view==='play')renderRail();
@@ -139,6 +141,7 @@ function openHelp(){helpReturn=menuOpen;helpOpen=true;menuOpen=false;pauseVideo(
 function closeHelp(){helpOpen=false;menuOpen=helpReturn;render();$(helpReturn?'menuHowBtn':'howBtn').focus();touch();}
 function openMenu(){window.ArcadeSpeech?.cancel();menuOpen=true;pauseVideo();render();$('resumeBtn').focus();touch();}
 function nextJob(){if(endless){endlessIndex++;setupLevel();}else if(levelIndex<27){levelIndex++;setupLevel();}else{startJob(0,true);return;}render();touch();}
+$('startJobBtn').onclick=()=>startJob(Math.max(0,progress.stars.findIndex(stars=>!stars)));
 $('campaignBtn').onclick=()=>{
   if(spectator)return;
   const open=$('jobsPanel').hidden;

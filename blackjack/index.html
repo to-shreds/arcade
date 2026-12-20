@@ -882,6 +882,11 @@ body.swap-corners .bj-savebar{right:calc(env(safe-area-inset-right,0px) + 92px)!
 @media(orientation:landscape) and (max-height:380px){#g-blackjack{grid-template-columns:minmax(0,1fr) 210px;--card-w:46px;--card-h:66px;--card-x-step:6px;--card-y-step:6px}#g-blackjack #table{grid-template-rows:40px 101px minmax(0,1fr)}#g-blackjack .hand-container{height:91px;width:58px}#g-blackjack .card{font-size:11px}#g-blackjack .p-bet{display:none}#g-blackjack .visual-chips{display:none}#g-blackjack .dealer-label{font-size:9px;padding:2px 7px}.dealer-rule-text{display:none}}
 body.reduce-motion #g-blackjack .debt-pill{animation:none}
 </style>
+<style>
+#setup-screen .bj-player-count{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(330px,92vw);gap:8px}
+#setup-screen .bj-player-count .btn-large{width:100%;min-width:0!important;min-height:42px!important}
+#setup-screen .bj-player-count .arcade-primary-action{grid-column:1/-1}
+</style>
 </head>
 <body>
 
@@ -951,8 +956,8 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
       <h1 style="color:#ffd700; font-size: 3rem; margin:0;">BLACKJACK</h1>
       <p style="color:#eee; margin:0; max-width:26ch; text-align:center">Get closer to 21 than the dealer without going over.</p>
       <p style="color:#aaa; margin:0;">Select players</p>
-      <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-        <button class="btn-large" onclick="BJGame.init(1)">1 Player</button>
+      <div class="bj-player-count">
+        <button class="arcade-primary-action btn-large" onclick="BJGame.init(1)">Start Game · 1 player</button>
         <button class="btn-large" onclick="BJGame.init(2)">2 Players</button>
         <button class="btn-large" onclick="BJGame.init(3)">3 Players</button>
       </div>

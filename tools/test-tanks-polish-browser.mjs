@@ -55,7 +55,16 @@ try{
  assert.equal(new Set(catalogue).size,132);
  await page.click('#weapon');
  assert.equal(await page.locator('#weaponGrid [data-weapon]').count(),10,'Choose from current ten shots only');
+ const demoBefore=await page.evaluate(()=>TanksGame.capture());
+ assert.equal(await page.locator('.demoButton').count(),10);
+ await page.locator('.demoButton').last().click();
+ assert.equal(await page.locator('#weaponDemo').isVisible(),true);
+ await page.click('#demoAgain');
+ await page.waitForTimeout(150);
+ await page.click('#demoBack');
+ assert.deepEqual(await page.evaluate(()=>TanksGame.capture()),demoBefore);
  await page.click('#modalClose');
+ checks.push('Preview uses a separate battlefield and leaves ammo, aim and selection intact');
  checks.push('No weapon pool settings, 132 individual weapon icons, normal per-turn selection');
  const aim0=Number(await page.inputValue('#angle'));
  await page.click('#angleMinus');assert.equal(Number(await page.inputValue('#angle')),aim0-1);
@@ -64,6 +73,7 @@ try{
  const power0=Number(await page.inputValue('#power'));
  await page.click('#powerPlus');assert.equal(Number(await page.inputValue('#powerNumber')),power0+1);
  await page.click('#powerMinus');assert.equal(Number(await page.inputValue('#power')),power0);
+ await page.click('#moveToggle');
  await page.click('#moveMinus');assert.equal(await page.inputValue('#moveDistance'),'4');
  assert.match(await page.locator('#moveAmount').textContent(),/4 tank lengths/);
  await page.click('#movePlus');assert.equal(await page.inputValue('#moveDistance'),'5');

@@ -207,3 +207,50 @@
 @media(prefers-reduced-motion:reduce){
   .damage-number.reduced{animation:none!important}
 }
+
+/* Classic remains one tap away. Keep tuning options folded initially. */
+#setup{grid-template-columns:minmax(0,1fr)}
+#setup .setup-card{min-width:0;max-width:100%;max-height:calc(100dvh - 24px)}
+#setup .setup-fields,#setup .setup-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+#setup .field,#setup .setup-fields select,#setup .setup-color{min-width:0}
+#teamField{grid-column:1/-1}
+#quickPlay{min-height:52px;font-size:19px}
+.match-divider{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;color:#c5d6ea;margin:16px auto 12px}
+.match-divider::before,.match-divider::after{content:"";height:1px;background:#475370;flex:1}
+.setup-card #matchRule{font-size:14px;color:#f2f5fb;margin:10px 0}
+#localStart{min-height:43px}
+#customize{margin:6px 0 0}
+#customize summary{cursor:pointer;padding:10px;color:#cbeaff;font-weight:700;font-size:14px}
+#windField{display:flex;align-items:center;justify-content:center;gap:6px;align-self:end;height:42px}
+#windField #wind{width:22px;height:22px;accent-color:var(--arcade-cyan)}
+#setup .setup-foot{margin-top:2px}
+.scores.team-strip{grid-template-columns:repeat(var(--seats),minmax(0,1fr));width:min(680px,calc(100% - 12px));gap:4px}
+.team-strip .score-card{gap:3px;padding:3px 4px}
+.team-strip .score-card>div:first-child,.team-strip .match-meta,.team-strip .score-gain{display:none}
+.team-strip .score-name,.team-strip .score-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team-strip .score-value{font-size:clamp(13px,3vw,20px)}
+.team-strip .score-meta{font-size:10px}
+.damage-number.health-loss{color:#ffba9f}
+.score-card{position:relative}
+.score-card.up-next::after{content:"NEXT";font:bold 9px system-ui;position:absolute;top:-6px;right:6px;color:#14233b;background:#b9e4f4;padding:1px 4px;border-radius:4px}
+.score-card.out{opacity:.45}
+.result-tanks{flex-wrap:wrap}
+#result .result-card{max-height:90dvh}
+#result .result-tanks>div{min-width:0;overflow:hidden;overflow-wrap:anywhere}
+@media (max-width:480px) {
+  .team-strip .score-meta{font-size:9px;letter-spacing:-.2px}
+  .team-strip .score-name{font-size:10px}
+  #setup .setup-options{grid-template-columns:1fr}
+}
+@media (orientation:landscape) and (max-height:600px) {
+  .team-strip .score-value{font-size:clamp(13px,1.8vw,19px)}
+  .team-strip .score-meta{font-size:9px}
+  #setup .setup-card{width:min(710px,100%);padding:12px 14px}
+  #setup .setup-art{display:none}
+  #setup .setup-card>h1{font-size:24px;margin:0}
+  #quickPlay{min-height:42px;font-size:16px}
+  #setup .setup-card>p,.match-divider{margin:5px 0}
+  #setup .setup-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #teamField{grid-column:auto}
+  #customize summary{padding:6px}
+}

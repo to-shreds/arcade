@@ -187,6 +187,9 @@ test("host start, turn gating, completed-turn snapshots, hydration, and reconnec
     controlled.state.pawns[0].pos = 4;
     SorryGame.online.applyRoom(controlled);
     room = controlled;
+    assert.equal(document.querySelector("#endpointLayer .endpoint-marker"),null,"destinations wait for pawn selection");
+    document.querySelector('.pawn[data-id="0"]').click();
+    assert.equal(SorryGame.getState().pawns[0].pos,4,"selection previews without committing");
     const marker = Array.from(document.querySelectorAll("#endpointLayer .endpoint-marker")).find(node => /move forward 3/i.test(node.getAttribute("aria-label") || ""));
     assert.ok(marker, "a legal endpoint is rendered for the active online seat");
     marker.click();
@@ -267,6 +270,9 @@ test("a same-seat 409 applies the newer authoritative decision instead of retryi
     controlled.state.deck.splice(controlled.state.deck.indexOf("3"), 1);
     controlled.state.pawns[0].zone = "track"; controlled.state.pawns[0].pos = 4;
     room = controlled; SorryGame.online.applyRoom(controlled);
+    assert.equal(document.querySelector("#endpointLayer .endpoint-marker"),null,"destinations wait for pawn selection");
+    document.querySelector('.pawn[data-id="0"]').click();
+    assert.equal(SorryGame.getState().pawns[0].pos,4,"selection previews without committing");
     const marker = Array.from(document.querySelectorAll("#endpointLayer .endpoint-marker")).find(node => /move forward 3/i.test(node.getAttribute("aria-label") || ""));
     assert.ok(marker); marker.click(); await wait(dom.window, 500);
 
@@ -316,6 +322,9 @@ test("a failed uncommitted state POST force-restores the same-version authoritat
     controlled.state.deck.splice(controlled.state.deck.indexOf("3"), 1);
     controlled.state.pawns[0].zone = "track"; controlled.state.pawns[0].pos = 4;
     room = controlled; SorryGame.online.applyRoom(controlled);
+    assert.equal(document.querySelector("#endpointLayer .endpoint-marker"),null,"destinations wait for pawn selection");
+    document.querySelector('.pawn[data-id="0"]').click();
+    assert.equal(SorryGame.getState().pawns[0].pos,4,"selection previews without committing");
     const marker = () => Array.from(document.querySelectorAll("#endpointLayer .endpoint-marker")).find(node => /move forward 3/i.test(node.getAttribute("aria-label") || ""));
     assert.ok(marker()); marker().click(); await wait(dom.window, 500);
 
@@ -327,6 +336,7 @@ test("a failed uncommitted state POST force-restores the same-version authoritat
     assert.equal(SorryGame.online.canAct(), true);
 
     failStatePost = false;
+    document.querySelector('.pawn[data-id="0"]').click();
     assert.ok(marker()); marker().click(); await wait(dom.window, 500);
     assert.equal(statePosts, 2, "only an explicit fresh retry submits again");
     assert.equal(SorryGame.getState().pawns[0].pos, 7);
@@ -394,6 +404,9 @@ test("a three-player game retains a departed middle identity and skips its vacan
     room = controlled; SorryGame.online.applyRoom(controlled);
     assert.equal(SorryGame.online.canAct(), true);
 
+    assert.equal(document.querySelector("#endpointLayer .endpoint-marker"),null,"destinations wait for pawn selection");
+    document.querySelector('.pawn[data-id="0"]').click();
+    assert.equal(SorryGame.getState().pawns[0].pos,4,"selection previews without committing");
     const marker = Array.from(document.querySelectorAll("#endpointLayer .endpoint-marker")).find(node => /move forward 3/i.test(node.getAttribute("aria-label") || ""));
     assert.ok(marker); marker.click(); await wait(dom.window, 500);
     assert.ok(completedAction);
@@ -527,7 +540,7 @@ test("terminal 410 while leaving Sorry clears the saved room and authority pin",
 });
 
 for(const scenario of [{card:"4",phase:"noMove",sole:false},{card:"3",phase:"action",sole:true}]){
-test(`an online ${scenario.phase} card is visible before its automatic action and waits for acknowledgement`, async () => {
+test(`an online ${scenario.phase} card is visible before resolution and waits for acknowledgement`, async () => {
   let room = lobby({ready:true,members:[{playerId:"p0",seat:0,username:"Alex",connected:true},{playerId:"p1",seat:1,username:"Sam",connected:true}],presence:{p0:true,p1:true}});
   let releaseReveal, revealPayload; const statePosts = [];
   const deferred = new Promise(resolve => {releaseReveal = resolve;});
@@ -570,6 +583,12 @@ test(`an online ${scenario.phase} card is visible before its automatic action an
     assert.equal(g.document.querySelector('#boardCardValue').textContent,scenario.card,"the other seat sees the drawn card");
     if(!scenario.sole)assert.match(g.document.querySelector('#message').textContent,/no legal move/);
     releaseReveal(response({ok:true,room}));
+    if(scenario.sole){
+      await wait(h,500);
+      assert.equal(h.SorryGame.getState().phase,"action","a single legal move still belongs to the player");
+      h.document.querySelector('.pawn[data-id="0"]').click();
+      h.document.querySelector('.endpoint-marker').click();
+    }
     await wait(h,800);
     assert.equal(statePosts.length,2,JSON.stringify({phase:h.SorryGame.getState().phase,session:h.SorryGame.online.getSession(),position:h.SorryGame.getState().pawns[0].pos}));
     assert.equal(statePosts[1].nextSeat,1);
@@ -597,4 +616,80 @@ test("Sorry ignores late messages from a replaced socket and snapshots for anoth
     assert.equal(dom.window.SorryGame.online.getRoom().version,1);
     assert.equal(errors.length,0);
   }finally{dom.window.close();}
+});
+
+test("guided play previews moves, supports split 7 without endpoints, and never speaks on its own", async () => {
+  const {dom,errors}=await loadSorry();
+  try {
+    const w=dom.window,d=w.document;
+    const read=[];
+    let cancelled=0;
+    w.ArcadeSpeech={speak:text=>read.push(text),cancel:()=>cancelled++};
+    const tap=selector=>d.querySelector(selector).click();
+    const button=label=>Array.from(d.querySelectorAll('#choices button')).find(b=>b.textContent===label).click();
+    const message=()=>d.querySelector('#message').textContent;
+    const setUp=card=>{
+      w.SorryGame.newGame();
+      const s=w.SorryGame.getState();
+      for(const [id,pos] of [[0,4],[1,13],[3,20]])Object.assign(s.pawns[id],{zone:'track',pos});
+      s.deck.push(card);
+      tap('#boardCard');
+      return s;
+    };
+    const split=setUp('7');
+    assert.equal(read.length,0);
+    assert.equal(d.querySelectorAll('.endpoint-marker').length,0);
+    button('Split 7');
+    tap('.pawn[data-id="0"]');
+    button('1');
+    assert.match(message(),/6 left/);
+    tap('#readStep');
+    assert.equal(read.length,1);
+    assert.ok(read[0].includes(message()));
+    const before=cancelled;
+    tap('.pawn[data-id="1"]');
+    assert.ok(cancelled>before);
+    assert.equal(split.moveNo,0);
+    assert.equal(d.querySelectorAll('.planned-route').length,1);
+    button("Cancel selection");
+    assert.equal(d.querySelectorAll('.planned-route').length,0);
+    split.showEndpoints=false;
+    button('Split 7');button('1');button('1');button('2');
+    assert.equal(d.querySelectorAll('.endpoint-marker').length,0);
+    button('Move both');
+    assert.equal(split.moveNo,1);
+    assert.equal(split.pawns[0].pos,5);
+    assert.equal(split.pawns[1].pos,19);
+    const ten=setUp('10');
+    button('Back 1');button('1');
+    assert.equal(ten.moveNo,0);
+    button('Move here');
+    assert.equal(ten.pawns[0].pos,3);
+    const eleven=setUp('11');
+    button('Swap pawns');button('1');
+    assert.match(message(),/opponent to swap/);
+    tap('.pawn.targetable');
+    assert.equal(eleven.moveNo,0);
+    button('Swap pawns');
+    assert.equal(eleven.pawns[0].pos,20);
+    assert.equal(eleven.pawns[3].pos,4);
+    const sorry=setUp('S');
+    button('Bump a pawn');button('3');
+    assert.match(message(),/opponent to bump/);
+    button('1');button('Bump pawn');
+    assert.equal(sorry.pawns[3].zone,"start");
+    assert.equal(sorry.pawns[2].pos,20);
+    const ice=setUp('1');
+    assert.match(message(),/Ice/);
+    tap('.pawn.targetable');
+    assert.equal(ice.icePawnId,3);
+    assert.match(message(),/red pawn/);
+    const fire=setUp('2');
+    assert.match(message(),/Fire/);
+    button('2');
+    assert.equal(fire.firePawnId,1);
+    assert.equal(fire.phase,"action");
+    assert.equal(read.length,1);
+    assert.deepEqual(errors,[]);
+  } finally {dom.window.close();}
 });

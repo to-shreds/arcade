@@ -1760,7 +1760,7 @@ html body #ttt-menu.overlay{padding-top:calc(env(safe-area-inset-top,0px) + 58px
                     </div>
                 </div>
 
-<button class="btn-large-opt arcade-primary-action" onclick="TicTacToe.start('cpu')">1 Player (vs Computer)</button>
+<button class="btn-large-opt arcade-primary-action" onclick="TicTacToe.start('cpu')">Start Game · vs. computer</button>
 
                 <div style="width:100%; max-width:520px; margin-top:-8px;">
                     <div style="font-size:12px;color:#aaa;font-weight:700;margin-bottom:8px;letter-spacing:0.5px; text-align:center;">CPU DIFFICULTY</div>
@@ -2856,6 +2856,7 @@ const FeedbackSys = (function(){
 
         function updateHud(){
             
+            turnEl.dataset.step = mode === 'cpu' && turn === 'O' ? 'computer' : 'player';
             turnEl.textContent = symbolFor(turn);
             turnEl.style.color = (turn==='X') ? '#ff5252' : '#00e5ff';
             scoreEl.textContent = `${symX} ${scoreX} - ${scoreO} ${symO}`;

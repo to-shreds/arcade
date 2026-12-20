@@ -472,6 +472,10 @@ html body #cat-menu{padding-top:calc(env(safe-area-inset-top,0px) + 92px)!import
 html body #cat-menu>*{flex-shrink:0!important}
 @media (min-width:700px) and (min-height:600px){html body #cat-menu{padding-top:calc(env(safe-area-inset-top,0px) + 64px)!important}}
 </style>
+<style>
+#cat-menu .cat-btn.arcade-primary-action{background:#ffd23f!important;border-color:#ffd23f!important;color:#13203a!important;text-shadow:none!important}
+#cat-menu .cat-btn:not(.arcade-primary-action) small{color:#ddd;opacity:1}
+</style>
 </head>
 <body>
 
@@ -524,7 +528,7 @@ html body #cat-menu>*{flex-shrink:0!important}
             <button class="cat-btn" onclick="Game.start('spelling')">📝 Spelling<small>Sentences & Riddles</small></button>
             <button class="cat-btn" onclick="Game.start('vocab')">📖 Words<small>Definitions & Opposites</small></button>
             <button class="cat-btn" onclick="Game.start('general')">🌍 General<small>World, Movies, Fun</small></button>
-            <button class="cat-btn" onclick="Game.start('all')" style="background: linear-gradient(45deg, #444, #222); border-color:#ffd700;">🎲 MIX IT UP!<small>Anything goes!</small></button>
+            <button class="cat-btn arcade-primary-action" onclick="Game.start('all')">Start Game<small style="color:inherit;opacity:1">Mixed questions</small></button>
         </div>
         <button class="cat-btn load-game-btn" style="width:100%;" onclick="Game.load()">LOAD SAVED GAME<small>Continue in this browser</small></button>
     </div>

@@ -22,6 +22,7 @@ body{margin:0;background:#090d1e;color:#f1f5f9;font-family:system-ui,sans-serif}
 .practice-choices{display:flex;gap:8px;flex-wrap:wrap}
 .practice-choices button[aria-pressed=true],#trajectoryGuide[aria-pressed=true]{border-color:#21dcff;background:#173950;color:#e6fbff}
 .practice-choices button{min-height:40px}
+.range-objective{display:flex;align-items:center;gap:8px;justify-content:space-between}.range-objective button{min-width:42px;min-height:42px;padding:6px}
 #objective{font-size:14px;color:#bfd6ec;margin:8px 0 0}
 [hidden]{display:none!important}
 @media(max-width:550px){.range-controls{grid-template-columns:1fr 1fr}.range-controls label:first-child{grid-column:1/-1}.range-shell{padding:8px}}
@@ -31,7 +32,7 @@ body{margin:0;background:#090d1e;color:#f1f5f9;font-family:system-ui,sans-serif}
 <nav><a class="arcade-btn" id="backToBattle" href="index.html">Back to battle</a><a class="arcade-btn gold arcade-home-link" href="../index.html">🏠 Arcade home</a></nav></header>
 <section class="arcade-panel" aria-label="Solo practice">
 <div class="practice-choices" id="practiceModes"></div>
-<p id="objective"></p>
+<div class="range-objective"><p id="objective"></p><button class="arcade-btn" type="button" id="readGoal" aria-label="Read practice instructions">🔊</button></div>
 </section>
 <canvas id="field" class="range-canvas" width="1000" height="560" aria-label="Practice battlefield"></canvas>
 <section class="arcade-panel"><div class="range-weapon" id="weaponInfo"></div><div class="range-controls">
@@ -39,4 +40,4 @@ body{margin:0;background:#090d1e;color:#f1f5f9;font-family:system-ui,sans-serif}
 <label for="angle">Angle <span id="angleOut">45°</span><input type="range" id="angle" min="0" max="180" value="45"></label>
 <label for="power">Power <span id="powerOut">55%</span><input type="range" id="power" min="1" max="100" value="55"></label>
 </div><div class="range-actions"><button class="arcade-btn gold" id="fire">FIRE</button><button class="arcade-btn" id="reset">Reset terrain</button><button class="arcade-btn" id="trajectoryGuide" aria-pressed="false">Trajectory guide</button></div><div class="range-status" id="status" role="status"></div></section>
-</main><script src="../arcade-save.js"></script><script type="module" src="range.js"></script></body></html>
+</main><script src="../arcade-save.js"></script><script src="../arcade-speech.js"></script><script type="module" src="range.js"></script></body></html>

@@ -846,6 +846,13 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 <style id="arcade-landscape-playable">
 body.make10-game .topbar{padding-left:140px!important}
 @media (max-width:520px),(max-height:720px){body.make10-game .topbar{padding-left:108px!important}}
+@media (orientation:portrait) and (max-height:650px){
+body.make10-game .controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.make10-game .scorebar{grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
+body.make10-game .sumcore{flex-direction:row}
+body.make10-game .main{overflow-y:auto;touch-action:pan-y}
+body.make10-game .table{min-height:100px}
+}
 @media (orientation:landscape) and (max-height:500px){
 body.make10-game .main{grid-template-columns:minmax(180px,.8fr) minmax(0,1.7fr)!important;grid-template-rows:auto auto minmax(0,1fr)!important;gap:6px!important}
 body.make10-game .scorebar{grid-column:1;grid-row:1}
@@ -858,7 +865,9 @@ body.make10-game .sumlabel{font-size:10px!important}
 body.make10-game .totalbox{min-height:40px!important}
 body.make10-game .total{font-size:30px!important}
 body.make10-game .table{grid-column:2;grid-row:3;min-height:0!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important}
-body.make10-game .card{min-height:44px!important}
+body.make10-game .card{min-height:35px!important}
+body.make10-game .card .corner{display:none!important}
+body.make10-game .card .centerValue{font-size:clamp(20px,7vh,30px)!important}
 }
 </style>
 <style id="arcade-setup-scroll">#startOverlay .panel{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}</style>

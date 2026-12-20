@@ -297,6 +297,74 @@ html body #setupOverlay .play-mode[data-value="local"]{height:auto!important;min
   html body #setupOverlay .panel{overflow-y:auto!important;max-height:calc(100svh - 12px)!important}
 }
 </style>
+<style id="guided-turn">
+#app{--active:#aaa}
+.turn-pill{border-color:var(--active);border-radius:11px;border-left-width:5px}
+#turnName{font-size:clamp(14px,2.2vmin,17px)}
+#turnSub{font-size:11px;color:#e7e7f1}
+#playArea{justify-content:center;align-items:center;gap:10px}
+#boardWrap{width:100%;flex:0 1 auto;overflow:visible}
+#board{width:min(100%,calc(100svh - 247px),760px);flex:none}
+#controlPanel{padding:8px;gap:6px 9px;flex:0 0 auto;min-height:162px;display:grid;grid-template: "card message speak" auto "options options options" auto "last last last" auto / 50px 1fr 44px;align-content:center;background:#171b25;border-color:#3e4350;border-top:3px solid var(--active);overflow:visible}
+#cardDisplay{grid-area:card;height:54px;align-self:center;box-shadow:none}
+#cardMini{font-size:8px;padding:3px 0;overflow-wrap:anywhere}
+#cardValue{font-size:21px}
+#cardDisplay.sorry-card #cardValue{font-size:11px}
+#message{grid-area:message;background:none;white-space:normal;overflow:visible;overflow-wrap:anywhere;border:none;font-size:clamp(15px,2.45vmin,20px);font-weight:720;line-height:1.22;padding:0}
+#readStep{grid-area:speak;width:44px;height:44px;align-self:center;background:#2d3546;border:1px solid #67799a;border-radius:50%;display:grid;place-items:center}
+#choices{grid-area:options;align-self:center;overflow:visible;min-height:44px;gap:5px}
+#choices .action-btn{min-height:44px;font-size:clamp(13px,2vmin,16px);padding:4px 6px;flex:1 1 70px;min-width:0}
+#choices .primary{background:#ffda42;color:#16130b}
+#choices .pawn-choice,#choices .distance{flex:0 0 clamp(38px,10vw,52px);height:44px;font-size:17px}
+#choices .pawn-choice{background:var(--piece);color:#080c15;border:2px solid #fffc;border-radius:50%;font-weight:900}
+#choices .cancel-choice{flex:1 1 86px;max-width:160px}
+#lastMove{grid-area:last;min-height:16px;font-size:12px;color:#c6cddc;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+#toast{white-space:normal;border-radius:10px;text-align:center;overflow-wrap:anywhere}
+#board .zone-count,.center-logo{display:none}
+#board .start-zone{width:20%;height:20%}
+#board .zone-label{position:absolute;top:108%;color:#fff;background:#171a21bd;border-radius:4px;padding:1px 3px;line-height:1.2}
+#board .start-zone[data-color="2"] .zone-label,#board .home-zone[data-color="3"] .zone-label{top:auto;bottom:108%}
+#board .start-zone[data-color="1"] .zone-label,#board .home-zone[data-color="2"] .zone-label{top:auto;right:104%}
+#board .start-zone[data-color="3"] .zone-label,#board .home-zone[data-color="0"] .zone-label{top:auto;left:104%}
+#board .zone.empty[data-color] .zone-label{inset:auto}
+#board .zone:not(.active-turn) .zone-label{opacity:.85}
+#board .pawn.top-track .power-badge{top:auto;bottom:-55%}
+#board .pawn.right-track .power-badge{left:-55%;right:auto}
+#board .pawn.left-track .power-badge{right:-55%;left:auto}
+#board .pawn.top-track .power-badge{top:auto;bottom:-55%}
+#board .pawn.selectable{outline:2px solid #fff;outline-offset:1px}
+#board .pawn.selectable.targetable{outline-color:#b5f4ff}
+#board .pawn.selected{outline:2px solid #ffdc31;outline-offset:1px}
+#board .pawn.waiting.selected{outline-color:#ffdc31}
+#board .pawn:not(.selectable,.selected){cursor:default}
+#board .pawn{--cue:#fff;cursor:pointer;width:5.15%;height:5.15%;padding:0;font-size:clamp(10px,2.9vmin,18px);font-weight:900;line-height:1;background:var(--pawn-color);color:#050608;text-shadow:none;border:1.5px solid #fff;box-shadow:0 0 0 1px #111!important;opacity:.76;animation:none;filter:none}
+#board .pawn:before{display:none}
+#board .pawn:after{content:"";position:absolute;inset:-10%;border-radius:50%}
+#board .pawn.current-turn{opacity:1}
+#board .pawn.selectable{opacity:1;box-shadow:0 0 0 1px #111,0 0 0 3px var(--cue),0 0 14px 5px var(--cue)!important;animation:glowStep .86s ease-in-out infinite alternate}
+#board .pawn.selectable:after{inset:-26%}
+#board .pawn.targetable{--cue:#82f6ff}
+#board[data-phase=ice] .pawn.selectable{--cue:#73dcff}
+#board[data-phase=fireToken] .pawn.selectable{--cue:#ff9839}
+#board .pawn.selected{opacity:1;transform:translate(-50%,-50%);box-shadow:0 0 0 1px #111,0 0 0 4px #ffda42,0 0 12px 3px #ffd900!important}
+#board.choosing .pawn:not(.selectable,.selected){opacity:.53}
+#board .power-badge{font-size:clamp(9px,2.1vmin,17px);padding:0;min-width:0;width:88%;height:88%;top:-50%;right:-42%;border:1px solid #fff;pointer-events:none}
+#board .power-badge.ice{left:-42%;right:auto}
+.planned-route{position:absolute;z-index:29;inset:0;width:100%;height:100%;pointer-events:none}
+#board .endpoint-marker,#board .pawn{transform:translate(-50%,-50%)}
+#board .endpoint-marker{min-width:0;width:6.25%;height:6.25%;font-size:clamp(12px,3vmin,19px);background:#78ffa8;color:#062810;padding:0;border:2px solid #062810;box-shadow:0 0 12px 5px #42f689;animation:glowStep .86s ease-in-out infinite alternate}
+@keyframes glowStep{from{filter:brightness(.96)}to{filter:brightness(1.26)}}
+#setupOverlay .panel{overflow:auto}
+@media (max-width:420px){#saveBtn,#loadBtn{display:none}}
+@media (orientation:landscape) and (min-aspect-ratio:6/5){
+  #playArea{flex-direction:row;gap:8px}
+  #boardWrap{width:auto;height:100%;flex:1 1 auto}
+  #board{width:min(100%,calc(100svh - 62px),760px)}
+  #controlPanel{flex:0 0 min(38vw,380px);min-height:0;max-height:100%;overflow-y:auto;align-self:center;align-content:start;grid-template:"card message speak" auto "options options options" auto "last last last" auto / 44px minmax(0,1fr) 44px}
+}
+@media (max-height:360px) and (orientation:landscape){#controlPanel{padding:5px}#message{font-size:14px}#choices .action-btn{min-height:38px}}
+@media (max-width:352px){#message{font-size:14px}#choices .action-btn{min-height:39px}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -318,7 +386,9 @@ html body #setupOverlay .play-mode[data-value="local"]{height:auto!important;min
     <div id="boardWrap"><div id="board"><div id="trackLayer"></div><svg id="pathLayer" class="board-paths" viewBox="0 0 16 16" aria-hidden="true"></svg><div id="safetyLayer"></div><div id="zoneLayer"></div><div class="center-well"><div class="center-logo">SORRY<span>!</span></div><div class="power-center" id="powerCenter">🔥 ❄️</div></div><button id="boardCard" type="button" aria-label="Draw a card"><span id="boardCardValue">SORRY!</span><span id="boardCardText">DRAW</span></button><div id="endpointLayer"></div><div id="pawnLayer"></div></div></div>
     <section id="controlPanel">
       <button id="cardDisplay" type="button" aria-label="Draw a card"><span id="cardValue">?</span><span id="cardMini">DRAW</span></button>
-      <div id="message">Set up a new game.</div>
+      <div id="message" role="status" aria-live="polite">Set up a new game.</div>
+      <button id="readStep" type="button" aria-label="Read instructions aloud"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9q3 3 0 6M19 6q6 6 0 12"/></svg></button>
+      <div id="lastMove"></div>
       <div id="choices"><button class="action-btn primary" id="openSetupBtn" type="button">New Game</button><button class="action-btn cyan" id="quickLoadBtn" type="button">Load Saved</button></div>
     </section>
   </main>
@@ -394,6 +464,7 @@ html body #setupOverlay .play-mode[data-value="local"]{height:auto!important;min
 </div>
 <div id="toast"></div>
 <script src="../multiplayer/arcade-multiplayer.js"></script>
+<script src="../arcade-speech.js"></script>
 <script src="../arcade-save.js"></script>
 <script>
 (function(){
@@ -424,22 +495,9 @@ const SLIDES=[
   {start:54,end:58,owner:"red",path:[54,55,56,57,58]}
 ];
 const FIRE_SPACES=[0,15,30,45];
-const CARD_TEXT={
-  "1":"Move Ice, then move forward 1 or leave Start.",
-  "2":"Move Fire, then move forward 2 or leave Start.",
-  "3":"Move forward 3 or leave Start.",
-  "4":"Move backward 4. A backward card cannot leave Start.",
-  "5":"Move forward 5 or leave Start.",
-  "7":"Move forward 7, split 7, or leave Start.",
-  "8":"Move forward 8 or leave Start.",
-  "10":"Move forward 10, back 1, or leave Start.",
-  "11":"Move forward 11, switch, or leave Start.",
-  "12":"Move forward 12 or leave Start.",
-  "S":"Move a Start pawn onto an opponent, or move forward 4."
-};
 const RULE_PAGES=[
-  {title:"Goal and Turn",html:"<p>Be the first player to move all three pawns from Start to Home. Draw a card and complete a legal move. If a move is available, you must make one.</p><p>Any positive number card may move a pawn from Start. The colored START circle counts as space 1, and the pawn continues clockwise for the rest of the card value. A backward 4 cannot leave Start.</p><p>Pawns move clockwise. You may jump over pawns, but two pawns of the same color cannot share a track or Safety Zone space.</p>"},
-  {title:"Cards 1 through 7",html:"<div class='rule-grid'><div class='rule-card'><b>1</b><br>Move Ice, then forward 1.</div><div class='rule-card'><b>2</b><br>Move Fire, then forward 2.</div><div class='rule-card'><b>3</b><br>Forward 3.</div><div class='rule-card'><b>4</b><br>Backward 4.</div><div class='rule-card'><b>5</b><br>Forward 5.</div><div class='rule-card'><b>7</b><br>Forward 7 or split all 7 between two pawns.</div></div><p>Every positive number card may move a pawn out of Start; the backward 4 may not. On a 7, tap a numbered landing spot: 7 moves one pawn, while 1 through 6 begins a split. A split must use two pawns and all seven spaces, and split portions cannot move a pawn out of Start.</p>"},
+  {title:"Goal and Turn",html:"<p>Be the first player to move all three pawns from Start to Home. Draw a card. Tap a glowing pawn or its matching number. Check the move, then tap the yellow button to play it. If a move is available, you must make one.</p><p>Any positive number card may move a pawn from Start. The colored START circle counts as space 1, and the pawn continues clockwise for the rest of the card value. A backward 4 cannot leave Start.</p><p>Pawns move clockwise. You may jump over pawns, but two pawns of the same color cannot share a track or Safety Zone space.</p>"},
+  {title:"Cards 1 through 7",html:"<div class='rule-grid'><div class='rule-card'><b>1</b><br>Move Ice, then forward 1.</div><div class='rule-card'><b>2</b><br>Move Fire, then forward 2.</div><div class='rule-card'><b>3</b><br>Forward 3.</div><div class='rule-card'><b>4</b><br>Backward 4.</div><div class='rule-card'><b>5</b><br>Forward 5.</div><div class='rule-card'><b>7</b><br>Forward 7 or split all 7 between two pawns.</div></div><p>Every positive number card may move a pawn out of Start; the backward 4 may not. For a split, pick a pawn, choose its distance, then pick a second pawn for the rest. Tap Move both to finish. A split must use two pawns and all seven spaces, and split portions cannot move a pawn out of Start.</p>"},
   {title:"Cards 8 through SORRY!",html:"<div class='rule-grid'><div class='rule-card'><b>8</b><br>Forward 8.</div><div class='rule-card'><b>10</b><br>Forward 10 or back 1.</div><div class='rule-card'><b>11</b><br>Forward 11 or switch open-track pawns.</div><div class='rule-card'><b>12</b><br>Forward 12.</div></div><p><b>SORRY!</b> Move a pawn from Start onto an opponent's open-track pawn, sending it back to Start. You may instead move one pawn forward 4.</p><p>An 11 cannot switch pawns in Start, Safety, or Home. Iced pawns cannot be switched.</p>"},
   {title:"Board Rules",html:"<p>Landing on an opponent sends that pawn to Start. You cannot land on your own pawn or an Iced pawn.</p><p>Land exactly on the triangle at the beginning of a slide that includes your color to follow the arrow to its end. Every movable pawn in the slide path, including your own, returns to Start.</p><p>Only your pawns may enter your Safety Zone. Backward moves may leave it. Home requires an exact count.</p>"},
   {title:"Fire and Ice",html:"<p><b>Ice:</b> After drawing 1, move Ice to a different opponent's open-track pawn. That pawn cannot move, be bumped, be switched, be targeted by SORRY!, be landed on, or be pulled Home. If there is no different target, Ice comes off the board.</p><p><b>Fire:</b> After drawing 2, move Fire to a different unfinished, non-Iced pawn of yours. If there is no different target, Fire comes off the board. Before drawing on a later turn, a Fire pawn may jump to the next fire space if the move is legal.</p><p>When a Fire pawn moves into Home, it may bring one other non-Iced pawn directly Home.</p>"},
@@ -824,6 +882,8 @@ function applyOnlineRoom(room,forceState){
     online.room=room;if(window.ArcadeMultiplayer&&typeof ArcadeMultiplayer.observeRoom==="function")ArcadeMultiplayer.observeRoom(room,"sorry");renderRoom();renderHeader();return;
   }
   const wasLobby=!online.room||online.room.status==="lobby";
+  const previous=wasLobby||forceHydrate||online.syncing?null:state;
+  if(wasLobby||forceHydrate)$("lastMove").textContent="";
   online.room=room;
   if(room.playerId)online.playerId=room.playerId;if(Number.isInteger(room.seat))online.seat=room.seat;
   if(validOnlineSnapshot(room.state)){
@@ -839,6 +899,27 @@ function applyOnlineRoom(room,forceState){
   }
   if(window.ArcadeMultiplayer&&typeof ArcadeMultiplayer.observeRoom==="function")ArcadeMultiplayer.observeRoom(room,"sorry");
   renderRoom();render();scheduleOnlineCardFollowup();
+  if(previous&&state&&previous.moveNo+1===state.moveNo&&previous.players.length===state.players.length){
+    // Only compare public board positions. Never inspect an opponent’s hand.
+    const moved=previous.pawns.filter(old=>{
+      const now=pawnById(old.id);return now&&(now.zone!==old.zone||now.pos!==old.pos);
+    });
+    const actor=previous.players[previous.turn];
+    const notes=[];
+    moved.forEach(old=>{
+      const now=pawnById(old.id);
+      let frames=[pawnScreenPosition(old),pawnScreenPosition(now)];
+      if(old.player===previous.turn&&previous.currentCard){
+        const plan=legalActionsForCard(previous,previous.currentCard,previous.turn).find(a=>
+          a.type==="move"&&a.pawnId===old.id&&a.dest.zone===now.zone&&a.dest.pos===now.pos);
+        if(plan)frames=moveFrames(old,plan);
+      }
+      animatePawnFrames(old.id,frames,0);
+      if(now.zone==="home")notes.push("Home!");
+      if(now.zone==="start")notes.push("Bump!");
+    });
+    if(moved.length)$("lastMove").textContent=actor.name+" moved"+(previous.currentCard?" with "+(previous.currentCard==="S"?"Sorry!":previous.currentCard+"."):".")+" "+notes.join(" ");
+  }
 }
 async function enterOnline(payload,restoredTransport){
   if(!payload||!payload.room||payload.room.game!=="sorry"){
@@ -932,14 +1013,13 @@ async function sendOnlineSnapshot(options){
 function scheduleOnlineCardFollowup(){
   if(!isOnlineGame()||!state||!canCurrentPlayerAct()||online.restoreRequired)return;
   const noMove=state.phase==="noMove";
-  const actions=state.phase==="action"&&!["7","11","S"].includes(state.currentCard)&&autoPlayerId===null?legalActionsForCard(state,state.currentCard,state.turn):[];
-  if(!noMove&&actions.length!==1)return;
+  if(!noMove)return;
   clearTimeout(animationTimer);
   const code=online.code,token=online.token,version=online.room.version,phase=state.phase;
   animationTimer=setTimeout(function(){
     if(!online.active||online.code!==code||online.token!==token||online.room.version!==version||!state||state.phase!==phase||!canCurrentPlayerAct()||online.restoreRequired)return;
-    if(noMove)finishCard();else performAction(actions[0]);
-  },noMove?700:350);
+    finishCard();
+  },700);
 }
 function syncOnlineDecisionPhase(){
   if(isOnlineGame()&&state&&state.phase!=="resolving")sendOnlineSnapshot();
@@ -995,6 +1075,7 @@ function undoMove(){
   if(isOnlineGame()){showToast("Undo is unavailable in an online room.");return;}
   if(!undoStack.length)return;
   clearTimeout(cpuTimer);clearTimeout(animationTimer);autoPlayerId=null;heldSave=null;
+  $("lastMove").textContent="Move undone.";
   state=undoStack.pop();selectedPawnId=null;selectedTargetId=null;selectedAmount=null;selectedMode=null;lastBoardCard=null;
   el.winOverlay.classList.add("hidden");el.menuOverlay.classList.add("hidden");
   render();autoSave();showToast("Last choice undone.");maybeCpu();
@@ -1139,17 +1220,6 @@ function getSplitActions(s,playerIndex){
   }
   return actions;
 }
-function countedDestination(s,pawnId,kind,amount){
-  const pawn=pawnById(pawnId,s);
-  if(!pawn)return null;
-  if(kind==="start"){
-    if(pawn.zone!=="start"||amount<1)return null;
-    const color=getColorByPlayer(pawn.player,s);
-    const entered={id:pawn.id,player:pawn.player,slot:pawn.slot,zone:"track",pos:color.start};
-    return amount===1?{zone:"track",pos:color.start}:destinationFor(s,entered,"forward",amount-1);
-  }
-  return destinationFor(s,pawn,kind,amount);
-}
 function materializeSplit(s,action){
   if(!action||action.type!=="split")return null;
   const copy=cloneGame(s);
@@ -1269,13 +1339,11 @@ function beginAction(){
   if(!actions.length){
     state.phase="noMove";
     render();
-    announce("No legal move. Turn forfeited.");
+    announce("No pawn can play this card. Passing the turn.");
     if(!isOnlineGame())animationTimer=setTimeout(function(){if(state&&state.phase==="noMove")finishCard();},700);
     return;
   }
   state.phase="action";
-  const needsBoardChoice=state.currentCard==="7"||state.currentCard==="11"||state.currentCard==="S";
-  if(!isOnlineGame()&&actions.length===1&&!needsBoardChoice&&!currentPlayer().cpu&&autoPlayerId===null){performAction(actions[0]);return;}
   render();autoSave();maybeCpu();
 }
 function moveIceTo(pawnId){
@@ -1337,7 +1405,7 @@ function animatePawnFrames(pawnId,frames,delay){
   if(!node||frames.length<2||typeof node.animate!=="function")return 0;
   const steps=frames.length-1;const duration=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches?40:Math.min(1320,210+steps*76);
   const keyframes=frames.map(function(pos,index){return{left:pos.left,top:pos.top,offset:index/(frames.length-1)};});
-  node.animate(keyframes,{duration:duration,delay:delay||0,easing:"linear"});
+  node.animate(keyframes,{duration:duration,delay:delay||0,easing:"linear",fill:"backwards"});
   return duration+(delay||0);
 }
 function animateResolvedAction(motion,before){
@@ -1402,7 +1470,7 @@ function performAction(action){
     applyMove(state,second);
   }
   state.moveNo++;
-  const summary=actionSummary(action,player);
+  const summary=actionSummary(action,player)+(motion.bumpIds.length&&action.type!=="sorry"?" Bumped "+motion.bumpIds.length+".":"")+(action.slide?" Slide!":"")+(action.enteredHome?" Home!":"");
   selectedPawnId=null;selectedTargetId=null;selectedAmount=null;selectedMode=null;
   state.phase="resolving";state.flow={animationText:summary};
   render();announce(summary);autoSave();
@@ -1423,14 +1491,16 @@ function firePullCandidates(){
 function pullPawnHome(pawnId){
   if(state.phase!=="firePull"||(isOnlineGame()&&!canCurrentPlayerAct()))return;
   pushUndo();
+  let from=null;
   if(pawnId!==null){
     const pawn=pawnById(pawnId);
     if(!pawn||firePullCandidates().every(function(p){return p.id!==pawnId;}))return;
-    pawn.zone="home";pawn.pos=0;
+    from=pawnScreenPosition(pawn);pawn.zone="home";pawn.pos=0;
     announce(pawnName(pawn)+" was pulled Home by Fire.");
   }else announce("Fire pull skipped.");
   state.pendingFirePull=false;
   finishCard();
+  if(from)animatePawnFrames(pawnId,[from,pawnScreenPosition(pawnById(pawnId))],0);
 }
 function finishCard(){
   if(!state||state.winner!==null)return;
@@ -1469,124 +1539,173 @@ function useFireJump(use){
   pushUndo();
   const fire=pawnById(state.firePawnId);
   const plan=fire?planFireJump(state,fire.id):null;
+  const from=use&&plan?pawnScreenPosition(fire):null;
   if(use&&plan){applyFireJump(state,plan);announce(pawnName(fire)+" jumped to the next fire space.");}
   state.phase=state.mode==="strategic"?"chooseCard":"draw";
   render();autoSave();maybeCpu();
   syncOnlineDecisionPhase();
+  if(from)animatePawnFrames(fire.id,[from,pawnScreenPosition(fire)],0);
 }
 function chooseActionMode(mode){selectedMode=mode;selectedPawnId=null;selectedTargetId=null;selectedAmount=null;render();}
-function handlePawnTap(id){
-  if(!state||!canCurrentPlayerAct())return;
-  if(state.phase==="ice"){moveIceTo(id);return;}
-  if(state.phase==="fireToken"){moveFireTo(id);return;}
-  if(state.phase==="firePull"){pullPawnHome(id);return;}
-  if(state.phase!=="action")return;
-  const actions=legalActionsForCard(state,state.currentCard,state.turn);
-  const card=state.currentCard;
-  if(card==="S"){
-    if(selectedMode==="forward4"){
-      const action=actions.find(function(a){return a.type==="move"&&a.kind==="forward"&&a.amount===4&&a.pawnId===id;});
-      if(action)performAction(action);
-      return;
-    }
-    const sorryActions=actions.filter(function(a){return a.type==="sorry";});
-    const forward=actions.find(function(a){return a.type==="move"&&a.kind==="forward"&&a.amount===4&&a.pawnId===id;});
-    const tapped=pawnById(id);
-    if(selectedMode==="sorry"){
-      if(selectedPawnId!==null){
-        const action=sorryActions.find(function(a){return a.pawnId===selectedPawnId&&a.targetId===id;});
-        if(action){performAction(action);return;}
-        if(tapped&&tapped.player!==state.turn&&sorryActions.some(function(a){return a.targetId===id;})){selectedTargetId=id;selectedPawnId=null;render();}
-        return;
-      }
-      if(selectedTargetId!==null){
-        const action=sorryActions.find(function(a){return a.targetId===selectedTargetId&&a.pawnId===id;});
-        if(action){performAction(action);return;}
-        if(tapped&&tapped.player===state.turn&&sorryActions.some(function(a){return a.pawnId===id;})){selectedPawnId=id;selectedTargetId=null;render();}
-        return;
-      }
-      if(tapped&&tapped.player!==state.turn&&sorryActions.some(function(a){return a.targetId===id;})){selectedTargetId=id;render();return;}
-      if(sorryActions.some(function(a){return a.pawnId===id;})){selectedPawnId=id;render();}
-      return;
-    }
-    if(tapped&&tapped.player!==state.turn&&sorryActions.some(function(a){return a.targetId===id;})){
-      selectedMode="sorry";selectedTargetId=id;render();return;
-    }
-    if(forward){performAction(forward);return;}
-    if(sorryActions.some(function(a){return a.pawnId===id;})){
-      selectedMode="sorry";selectedPawnId=id;render();return;
-    }
-    return;
-  }
-  if(card==="11"){
-    const switchActions=actions.filter(function(a){return a.type==="switch";});
-    const moves=actions.filter(function(a){return a.type==="move"&&a.pawnId===id;});
-    const tapped=pawnById(id);
-    if(selectedMode==="forward11"||selectedMode==="start"){
-      const action=moves.find(function(a){return selectedMode==="start"?a.kind==="start":a.kind==="forward"&&a.amount===11;});
-      if(action)performAction(action);
-      return;
-    }
-    if(selectedMode==="switch"){
-      if(selectedPawnId!==null){
-        const action=switchActions.find(function(a){return a.ownId===selectedPawnId&&a.targetId===id;});
-        if(action){performAction(action);return;}
-      }else if(selectedTargetId!==null){
-        const action=switchActions.find(function(a){return a.targetId===selectedTargetId&&a.ownId===id;});
-        if(action){performAction(action);return;}
-      }else if(tapped&&tapped.player!==state.turn&&switchActions.some(function(a){return a.targetId===id;})){
-        selectedTargetId=id;render();return;
-      }else if(switchActions.some(function(a){return a.ownId===id;})){
-        selectedPawnId=id;render();return;
-      }
-      return;
-    }
-    if(selectedPawnId!==null){
-      const action=switchActions.find(function(a){return a.ownId===selectedPawnId&&a.targetId===id;});
-      if(action){performAction(action);return;}
-    }
-    if(selectedTargetId!==null){
-      const action=switchActions.find(function(a){return a.targetId===selectedTargetId&&a.ownId===id;});
-      if(action){performAction(action);return;}
-    }
-    if(tapped&&tapped.player!==state.turn&&switchActions.some(function(a){return a.targetId===id;})){
-      selectedMode="switch";selectedTargetId=id;selectedPawnId=null;render();return;
-    }
-    if(tapped&&tapped.player===state.turn){
-      const ownSwitches=switchActions.filter(function(a){return a.ownId===id;});
-      if(moves.length===1&&!ownSwitches.length){performAction(moves[0]);return;}
-      if(!moves.length&&ownSwitches.length){selectedMode="switch";selectedPawnId=id;selectedTargetId=null;render();return;}
-      if(moves.length||ownSwitches.length){selectedPawnId=id;selectedTargetId=null;selectedMode=null;render();return;}
-    }
-    return;
-  }
-  if(card==="7"){
-    const splitActions=actions.filter(function(a){return a.type==="split";});
-    if(selectedPawnId!==null&&selectedAmount!==null){
-      const matches=splitActions.filter(function(a){return a.first.pawnId===selectedPawnId&&a.first.amount===selectedAmount&&a.second.pawnId===id;});
-      if(matches.length===1)performAction(matches[0]);
-      else if(matches.length>1)showToast("Tap the glowing landing spot.");
-      return;
-    }
-    if(getSelectablePawnIds().indexOf(id)>=0)showToast("Tap a numbered landing spot.");
-    return;
-  }
-  const filtered=actions.filter(function(a){
-    if(a.type!=="move"||a.pawnId!==id)return false;
-    if(selectedMode==="start")return a.kind==="start";
-    if(selectedMode==="forward")return a.kind==="forward";
-    if(selectedMode==="backward")return a.kind==="backward";
-    if(selectedMode==="forward7")return a.kind==="forward"&&a.amount===7;
-    if(selectedMode==="forward10")return a.kind==="forward"&&a.amount===10;
-    if(selectedMode==="back1")return a.kind==="backward"&&a.amount===1;
-    if(selectedMode==="forward11")return a.kind==="forward"&&a.amount===11;
-    if(selectedMode==="forward4")return a.kind==="forward"&&a.amount===4;
-    return true;
-  });
-  if(filtered.length===1)performAction(filtered[0]);
-  else if(filtered.length>1){selectedPawnId=id;selectedAmount=null;render();}
+// Derive guidance from the same legal plans as the engine. Never put an
+// unfinished selection, preview or hand choice into a multiplayer snapshot.
+function actionKind(plan) {
+  if(plan.type!=="move")return plan.type;
+  return plan.kind==="backward"?"backward":"forward";
 }
-function setSplitAmount(amount){selectedAmount=amount;render();}
+function ownId(plan){
+  return plan.type==="switch"?plan.ownId:plan.type==="split"?plan.first.pawnId:plan.pawnId;
+}
+function guideForTurn(){
+  const guide={ids:[],own:[],second:[],choices:[],splits:[],plan:null};
+  if(!canCurrentPlayerAct()||autoPlayerId!==null)return guide;
+  if(state.phase==="ice")guide.ids=iceTokenTargets().map(p=>p.id);
+  if(state.phase==="fireToken")guide.ids=fireTokenTargets().map(p=>p.id);
+  if(state.phase==="firePull")guide.ids=firePullCandidates().map(p=>p.id);
+  if(state.phase!=="action")return guide;
+  const plans=legalActionsForCard(state,state.currentCard,state.turn);
+  const modes=[...new Set(plans.map(actionKind))];
+  const pass=state.currentCard==="11"&&!modes.includes("forward")&&modes.includes("switch");
+  if(pass)modes.push("pass");
+  if(!selectedMode&&modes.length>1){
+    const titles={forward:"Move "+(state.currentCard==="S"?"4":state.currentCard),backward:"Back 1",split:"Split 7",switch:"Swap pawns",sorry:"Bump a pawn",pass:"Pass"};
+    guide.choices=modes.map(key=>({key,title:titles[key]}));
+    return guide;
+  }
+  guide.mode=selectedMode||modes[0];
+  const moves=plans.filter(a=>actionKind(a)===guide.mode);
+  guide.own=[...new Set(moves.map(ownId))].sort((a,b)=>a-b);
+  guide.ids=guide.own;
+  if(selectedPawnId===null)return guide;
+  const first=moves.filter(a=>ownId(a)===selectedPawnId);
+  if(guide.mode==="split"&&selectedAmount===null){
+    guide.splits=[...new Set(first.map(a=>a.first.amount))];
+    guide.ids=[];
+  }else if(guide.mode==="split"||guide.mode==="switch"||guide.mode==="sorry"){
+    const options=first.filter(a=>a.type!=="split"||a.first.amount===selectedAmount);
+    const target=a=>a.type==="split"?a.second.pawnId:a.targetId;
+    guide.second=options.map(target);
+    guide.ids=guide.second;
+    guide.plan=options.find(a=>target(a)===selectedTargetId);
+  }else{
+    guide.ids=[];
+    guide.plan=first[0];
+  }
+  if(guide.plan)guide.ids=[];
+  return guide;
+}
+function handlePawnTap(id){
+  if(!canCurrentPlayerAct()||autoPlayerId!==null)return;
+  const guide=guideForTurn();
+  if(state.phase==="action"&&guide.second.includes(id)){
+    selectedTargetId=id;
+    render();
+  }else if(state.phase==="action"&&guide.own.includes(id)){
+    selectedPawnId=id;
+    selectedTargetId=selectedAmount=null;
+    render();
+  }else if(guide.ids.includes(id)){
+    if(state.phase==="ice")moveIceTo(id);
+    else if(state.phase==="fireToken")moveFireTo(id);
+    else if(state.phase==="firePull")pullPawnHome(id);
+  }else{
+    const pawn=pawnById(id);
+    if(guide.choices.length||!["ice","fireToken","firePull","action"].includes(state.phase))showToast(el.message.textContent);
+    else if(isIced(state,id))showToast("Ice holds this pawn in place.");
+    else if(pawn.zone==="home")showToast("This pawn is already home.");
+    else if(guide.splits.length)showToast("Choose the first distance below.");
+    else if(guide.second.length)showToast("Choose a highlighted partner for this move.");
+    else if(pawn.player!==state.turn&&state.phase!=="ice")showToast("Choose one of your own pawns.");
+    else if(pawn.zone==="start")showToast("This move cannot leave Start.");
+    else showToast("No open landing for this pawn. Try a glowing pawn.");
+  }
+}
+function confirmPlan(){
+  const plan=guideForTurn().plan;
+  if(plan)performAction(plan);
+}
+function renderPreview(guide){
+  if(!state.showEndpoints||!guide.plan)return;
+  const action=guide.plan;
+  const svg=svgNode("svg",{viewBox:"0 0 100 100","aria-hidden":"true",class:"planned-route"});
+  el.pawnLayer.before(svg);
+  function route(frames) {
+    const points=frames.map(p=>parseFloat(p.left)+","+parseFloat(p.top)).join(" ");
+    svg.appendChild(svgNode("polyline",{points,stroke:"#101421","stroke-width":"1.25",fill:"none"}));
+    svg.appendChild(svgNode("polyline",{points,stroke:"#adffca","stroke-width":".84","stroke-dasharray":"0.25 1.6","stroke-linecap":"round",fill:"none"}));
+  }
+  let end;
+  if(action.type==="split"){
+    const parts=materializeSplit(state,action);
+    if(!parts)return;
+    route(moveFrames(pawnById(parts.first.pawnId),parts.first));
+    const second=moveFrames(pawnById(parts.second.pawnId,parts.afterFirst),parts.second);
+    route(second);end=second[second.length-1];
+  }else if(action.type==="move"){
+    const frames=moveFrames(pawnById(action.pawnId),action);
+    route(frames);end=frames[frames.length-1];
+  }else{
+    const target=pawnById(action.targetId);
+    const frames=[pawnScreenPosition(pawnById(ownId(action))),pawnScreenPosition(target)];
+    if(action.slide)action.slide.path.slice(1).forEach(pos=>frames.push(pawnScreenPosition({...target,pos})));
+    route(frames);
+    // Keep the other pawn visible so the player sees exactly who will move.
+    return;
+  }
+  const marker=document.createElement("button");
+  marker.className="endpoint-marker";marker.type="button";marker.textContent="✓";
+  marker.setAttribute("aria-label",action.type==="move"?"Move "+action.label:"Move both pawns");
+  marker.style.left=end.left;marker.style.top=end.top;
+  marker.addEventListener("click",confirmPlan);
+  el.endpointLayer.appendChild(marker);
+}
+function pawnButtons(ids) {
+  for(const id of ids){
+    const p=pawnById(id),color=getColorByPlayer(p.player);
+    const b=addButton(String(p.slot+1),"pawn-choice",()=>handlePawnTap(id));
+    b.setAttribute("aria-label",color.name+" pawn "+(p.slot+1));
+    b.style.setProperty("--piece",color.hex);
+    b.title=pawnName(p);
+  }
+}
+function renderMoveGuide(guide){
+  const color=getColorByPlayer(state.turn).key;
+  const buttonWord={switch:"Swap pawns",sorry:"Bump pawn",split:"Move both"};
+  const kind=guide.mode;
+  const card=state.currentCard;
+  const move=kind==="backward"?"back "+(card==="10"?1:4):"forward "+(card==="S"?4:card);
+  if(guide.choices.length){
+    el.message.textContent="Choose how to play "+(card==="S"?"Sorry!":"the "+card+".");
+    guide.choices.forEach(({key,title})=>addButton(title,key==="pass"?"":"cyan",()=>key==="pass"?skipEleven():chooseActionMode(key)));
+    return;
+  }
+  if(guide.plan){
+    const plan=guide.plan;
+    const command=buttonWord[kind]||"Move here";
+    const target=selectedTargetId===null?null:pawnById(selectedTargetId);
+    const name=target?getColorByPlayer(target.player).key+" "+(target.slot+1):"";
+    const own="Pawn "+(pawnById(selectedPawnId).slot+1);
+    const result=kind==="split"?selectedAmount+" + "+(7-selectedAmount)+" spaces":
+      kind==="switch"?own+" swaps with "+name:
+      kind==="sorry"?"Send "+name+" back to Start":own+" moves "+move;
+    el.message.textContent=result+(plan.slide?" and slides":"")+". Tap "+command+".";
+    addButton(command,"primary",confirmPlan);
+  }else if(guide.splits.length){
+    el.message.textContent="How many spaces for pawn "+(pawnById(selectedPawnId).slot+1)+"?";
+    guide.splits.forEach(n=>addButton(String(n),"distance",()=>{selectedAmount=n;render();}));
+  }else if(guide.second.length){
+    el.message.textContent=kind==="split"?(7-selectedAmount)+" left. Choose another "+color+" pawn.":
+      kind==="switch"?"Choose a glowing opponent to swap with.":"Choose a glowing opponent to bump.";
+    pawnButtons(guide.ids);
+  }else{
+    el.message.textContent=kind==="split"?"Choose your first "+color+" pawn.":
+      kind==="switch"?"Choose your "+color+" pawn to swap.":
+      kind==="sorry"?"Choose a "+color+" pawn in Start.":
+      "Choose a "+color+" pawn to move "+move+".";
+    pawnButtons(guide.ids);
+  }
+  if(selectedPawnId!==null||selectedMode!==null)addButton("Cancel selection","cancel-choice",()=>chooseActionMode(null));
+}
 function skipEleven(){
   if(!state||state.phase!=="action"||state.currentCard!=="11"||(isOnlineGame()&&!canCurrentPlayerAct()))return;
   const actions=legalActionsForCard(state,"11",state.turn);
@@ -1597,8 +1716,24 @@ function skipEleven(){
   finishCard();
 }
 function pawnName(pawn){return state.players[pawn.player].name+" pawn "+(pawn.slot+1);}
+let reading=false;
+function readStep(){
+  const quiet=()=>{reading=false;};
+  const missing=()=>{quiet();showToast("No voice available. Check speech settings.");};
+  if(!window.ArcadeSpeech)return missing();
+  const step=el.message.textContent;
+  const who=canCurrentPlayerAct()&&state.phase!=="draw"&&state.phase!=="chooseCard"&&state.phase!=="preFire"?currentPlayer().name+", ":"";
+  window.ArcadeSpeech.cancel();
+  reading=true;
+  window.ArcadeSpeech.speak(who+step,{rate:.92,onerror:missing,onend:quiet,oncancel:quiet});
+}
 function render(){
-  renderHeader();renderBoard();renderCard();renderControls();renderRoom();
+  const oldStep=el.message.textContent;
+  const guide=guideForTurn();
+  renderHeader();renderBoard(guide);renderCard();renderControls(guide);renderRoom();
+  if(oldStep!==el.message.textContent&&reading)window.ArcadeSpeech?.cancel();
+  $("app").style.setProperty("--active",state?getColorByPlayer(state.turn).hex:"#aaa");
+  $("readStep").disabled=!state||!el.message.textContent;
 }
 function renderHeader(){
   const onlineGame=isOnlineGame();
@@ -1611,38 +1746,14 @@ function renderHeader(){
     el.turnName.textContent=onlineGame?"Online Room":"Ready";el.turnSub.textContent=onlineGame?"Waiting for the host to start":"Start or load a game";el.turnDot.style.background=onlineGame?"#00e5ff":"#777";el.turnDot.style.color=onlineGame?"#00e5ff":"#777";el.board.classList.remove("turn-active");el.board.style.removeProperty("--turn-color");return;
   }
   const p=currentPlayer();const color=getColorByPlayer(p.id);
-  el.turnName.textContent=p.name+(p.cpu?" • CPU":"");
+  el.turnName.textContent=p.name+"’s turn"+(p.cpu?" • CPU":"");
   const home=state.pawns.filter(function(x){return x.player===p.id&&x.zone==="home";}).length;
   el.turnSub.textContent=color.name+" • "+home+" of 3 Home"+(onlineGame?(canCurrentPlayerAct()?" • YOUR TURN":" • ONLINE"):"");
   el.turnDot.style.background=color.hex;el.turnDot.style.color=color.hex;el.board.style.setProperty("--turn-color",color.hex);el.board.classList.add("turn-active");
 }
-function pawnBadgeText(pawn,isSelectable){
-  if(!state)return"";
-  if(selectedTargetId===pawn.id)return"CHOSEN";
-  if(state.currentCard==="7"&&selectedPawnId===pawn.id&&selectedAmount!==null)return"FIRST +"+selectedAmount;
-  if((state.currentCard==="S"||state.currentCard==="11")&&selectedPawnId===pawn.id)return"YOUR PAWN";
-  if(!isSelectable)return"";
-  if(pawn.player!==state.turn){
-    if(state.phase==="ice")return"ICE";
-    if(state.currentCard==="11")return selectedTargetId===pawn.id?"CHOSEN":"SWAP";
-    return selectedTargetId===pawn.id?"CHOSEN":"BUMP";
-  }
-  if(state.phase==="fireToken")return"FIRE";
-  if(state.phase==="firePull")return"HOME";
-  const card=state.currentCard;
-  if(pawn.zone==="start")return card==="S"?"SORRY":card?"+"+card:"OUT";
-  if(card==="4")return"-4";
-  if(card==="10"&&selectedMode==="back1")return"-1";
-  if(card==="11")return"SWAP / +11";
-  if(card==="7"){
-    if(selectedAmount!==null)return pawn.id===selectedPawnId?"+"+selectedAmount:"+"+(7-selectedAmount);
-    return"1–7";
-  }
-  if(card==="S")return pawn.zone==="start"?"SORRY":"+4";
-  return card?"+"+card:"";
-}
-function renderBoard(){
+function renderBoard(guide){
   el.pawnLayer.innerHTML="";el.endpointLayer.innerHTML="";
+  el.board.querySelector(".planned-route")?.remove();
   const activeColor=state?getColorByPlayer(state.turn):null;
   const activeColorIndex=activeColor?COLORS.indexOf(activeColor):-1;
   Array.from(el.zoneLayer.querySelectorAll(".zone")).forEach(function(zone){zone.classList.toggle("active-turn",Number(zone.dataset.color)===activeColorIndex);});
@@ -1650,98 +1761,33 @@ function renderBoard(){
     const assigned=state?state.players.find(function(player){return getColorByPlayer(player.id)===color;}):null;
     const startCount=assigned?state.pawns.filter(function(p){return p.player===assigned.id&&p.zone==="start";}).length:0;
     const homeCount=assigned?state.pawns.filter(function(p){return p.player===assigned.id&&p.zone==="home";}).length:0;
-    const startNode=$("startCount"+i);const homeNode=$("homeCount"+i);if(startNode)startNode.textContent=startCount?startCount+" pawns":"";if(homeNode)homeNode.textContent=homeCount?homeCount+" home":"";
+    const startNode=$("startCount"+i);const homeNode=$("homeCount"+i);if(startNode)startNode.parentNode.classList.toggle("empty",!startCount);
+    if(homeNode)homeNode.parentNode.classList.toggle("empty",!homeCount);
   });
   if(!state){el.powerCenter.textContent="🔥 ❄️";return;}
-  const selectable=getSelectablePawnIds();
+  const selectable=guide.ids;
+  el.board.dataset.phase=state.phase;
+  el.board.classList.toggle("choosing",selectable.length>0||selectedPawnId!==null);
   state.pawns.forEach(function(pawn){
     const node=document.createElement("button");
     const isSelectable=selectable.indexOf(pawn.id)>=0;
     node.type="button";node.className="pawn";node.dataset.id=String(pawn.id);node.style.setProperty("--pawn-color",getColorByPlayer(pawn.player).hex);node.textContent=String(pawn.slot+1);node.setAttribute("aria-label",pawnName(pawn));
     const pos=pawnScreenPosition(pawn);node.style.left=pos.left;node.style.top=pos.top;
+    if(parseFloat(pos.top)<6)node.classList.add("top-track");
+    if(parseFloat(pos.left)>94)node.classList.add("right-track");
+    if(parseFloat(pos.left)<6)node.classList.add("left-track");
     if(pawn.player===state.turn)node.classList.add("current-turn");else node.classList.add("waiting");
     if(isSelectable)node.classList.add("selectable");
     if(isSelectable&&pawn.player!==state.turn)node.classList.add("targetable");
     if(selectedPawnId===pawn.id||selectedTargetId===pawn.id)node.classList.add("selected");
     if(state.players[pawn.player].cpu)node.classList.add("cpu-pawn");
-    const badgeText=pawnBadgeText(pawn,isSelectable);if(badgeText){const badge=document.createElement("span");badge.className="move-badge";badge.textContent=badgeText;node.appendChild(badge);}
     if(state.firePawnId===pawn.id){node.classList.add("has-fire");const badge=document.createElement("span");badge.className="power-badge";badge.textContent="🔥";node.appendChild(badge);}
     if(state.icePawnId===pawn.id){node.classList.add("has-ice");const badge=document.createElement("span");badge.className="power-badge ice";badge.textContent="❄️";node.appendChild(badge);}
-    node.addEventListener("pointerup",function(event){
-      if(event.pointerType==="touch"){event.preventDefault();handlePawnTap(pawn.id);}
-    });
     node.addEventListener("click",function(){handlePawnTap(pawn.id);});
     el.pawnLayer.appendChild(node);
   });
-  renderEndpoints();
+  renderPreview(guide);
   el.powerCenter.textContent=(state.firePawnId===null?"🔥":"")+(state.firePawnId===null&&state.icePawnId===null?" ":"")+(state.icePawnId===null?"❄️":"");
-}
-function actionMatchesChoice(action){
-  if(action.type!=="move")return false;
-  if(selectedPawnId!==null&&action.pawnId!==selectedPawnId)return false;
-  if(selectedMode==="start")return action.kind==="start";
-  if(selectedMode==="forward")return action.kind==="forward";
-  if(selectedMode==="backward")return action.kind==="backward";
-  if(selectedMode==="forward7")return action.kind==="forward"&&action.amount===7;
-  if(selectedMode==="forward10")return action.kind==="forward"&&action.amount===10;
-  if(selectedMode==="back1")return action.kind==="backward"&&action.amount===1;
-  if(selectedMode==="forward11")return action.kind==="forward"&&action.amount===11;
-  if(selectedMode==="forward4")return action.kind==="forward"&&action.amount===4;
-  return selectedMode===null;
-}
-function renderEndpoints(){
-  if(!state||state.phase!=="action"||!canCurrentPlayerAct())return;
-  const alwaysForChoice=state.currentCard==="7"||selectedPawnId!==null&&(state.currentCard==="10"||state.currentCard==="11");
-  if(!state.showEndpoints&&!alwaysForChoice)return;
-  const seen={};
-  const spotCounts={};
-  function markerOffset(pos,pawn){
-    const x=parseFloat(pos.left),y=parseFloat(pos.top),left=x<6,right=x>94,top=y<6,bottom=y>94;
-    const lane=14+(Math.max(0,Math.min(2,Number(pawn.slot)||0))*22);
-    if(left)return[lane,0];
-    if(right)return[-lane,0];
-    if(top)return[0,lane];
-    if(bottom)return[0,-lane];
-    return[[0,-18],[18,13],[-18,13]][Math.max(0,Math.min(2,Number(pawn.slot)||0))];
-  }
-  function addMarker(pawn,dest,label,className,aria,onTap,key){
-    if(!pawn||!dest||seen[key])return;
-    seen[key]=true;
-    const marker=document.createElement("button");marker.type="button";marker.className="endpoint-marker"+(className?" "+className:"");marker.textContent=label;marker.setAttribute("aria-label",aria);
-    const pos=pawnScreenPosition({id:pawn.id,player:pawn.player,slot:pawn.slot,zone:dest.zone,pos:dest.pos});marker.style.left=pos.left;marker.style.top=pos.top;
-    const offset=markerOffset(pos,pawn);const spot=dest.zone+":"+dest.pos+":"+pawn.id;const duplicate=spotCounts[spot]||0;spotCounts[spot]=duplicate+1;
-    const spread=[0,22,-22,44,-44][duplicate%5];const x=parseFloat(pos.left),y=parseFloat(pos.top);
-    if(x<6||x>94)offset[1]+=spread;else if(y<6||y>94)offset[0]+=spread;else offset[1]+=spread;
-    marker.style.marginLeft=offset[0]+"px";marker.style.marginTop=offset[1]+"px";
-    marker.addEventListener("pointerup",function(event){if(event.pointerType==="touch"){event.preventDefault();event.stopPropagation();onTap();}});
-    marker.addEventListener("click",function(e){e.stopPropagation();onTap();});el.endpointLayer.appendChild(marker);
-  }
-  const actions=legalActionsForCard(state,state.currentCard,state.turn);
-  if(state.currentCard==="7"){
-    if(selectedPawnId!==null&&selectedAmount!==null){
-      actions.filter(function(action){return action.type==="split"&&action.first.pawnId===selectedPawnId&&action.first.amount===selectedAmount;}).forEach(function(action){
-        const parts=materializeSplit(state,action);if(!parts)return;
-        const pawn=pawnById(action.second.pawnId);const dest=countedDestination(parts.afterFirst,action.second.pawnId,"forward",action.second.amount);
-        addMarker(pawn,dest,String(action.second.amount),"split-finish","Finish the split by moving "+pawnName(pawn)+" "+action.second.amount+" spaces",function(){performAction(action);},"split2:"+action.first.pawnId+":"+action.first.amount+":"+action.second.pawnId);
-      });
-    }else{
-      actions.filter(function(action){return action.type==="move"&&action.amount===7;}).forEach(function(action){
-        const pawn=pawnById(action.pawnId);const dest=countedDestination(state,action.pawnId,action.kind,7);
-        addMarker(pawn,dest,"7","whole-seven","Move "+pawnName(pawn)+" all 7 spaces",function(){performAction(action);},"whole7:"+action.pawnId+":"+action.kind);
-      });
-      actions.filter(function(action){return action.type==="split";}).forEach(function(action){
-        const pawn=pawnById(action.first.pawnId);const dest=countedDestination(state,action.first.pawnId,"forward",action.first.amount);
-        addMarker(pawn,dest,String(action.first.amount),"split-step","Move "+pawnName(pawn)+" "+action.first.amount+" first, then split the remainder",function(){selectedMode="split";selectedPawnId=action.first.pawnId;selectedTargetId=null;selectedAmount=action.first.amount;render();},"split1:"+action.first.pawnId+":"+action.first.amount);
-      });
-    }
-    return;
-  }
-  actions.filter(actionMatchesChoice).forEach(function(action){
-    const pawn=pawnById(action.pawnId);if(!pawn||!action.dest)return;
-    const key=action.dest.zone+":"+action.dest.pos+":"+action.pawnId+":"+action.kind+":"+action.amount;
-    const label=action.kind==="backward"?"−"+action.amount:action.kind==="start"?"OUT +"+action.amount:"+"+action.amount;
-    addMarker(pawn,action.dest,label,action.kind==="backward"?"backward":"","Move "+action.label+" to this space",function(){performAction(action);},key);
-  });
 }
 function pawnScreenPosition(pawn){
   const color=getColorByPlayer(pawn.player);
@@ -1752,7 +1798,7 @@ function pawnScreenPosition(pawn){
     const p=color.safety[pawn.pos];return{left:pct(p.c),top:pct(p.r)};
   }
   const center=pawn.zone==="home"?color.home:color.startCenter;
-  const offsets=[[-.52,-.38],[.52,-.38],[0,.53]];const offset=offsets[pawn.slot];
+  const offsets=pawn.zone==="home"?[[-.5,-.36],[.5,-.36],[0,.5]]:[[-.65,-.44],[.65,-.44],[0,.67]];const offset=offsets[pawn.slot];
   return{left:((center.c+offset[0])*6.25+3.125)+"%",top:((center.r+offset[1])*6.25+3.125)+"%"};
 }
 function renderCard(){
@@ -1781,7 +1827,7 @@ function shortCardText(card){
   if(card==="11")return"+11 OR SWITCH";
   return"FORWARD "+card;
 }
-function renderControls(){
+function renderControls(guide){
   el.choices.innerHTML="";
   if(!state||!state.started){el.message.textContent="Set up a new game.";addButton("New Game","primary",function(){el.setupOverlay.classList.remove("hidden");});addButton("Load Saved","cyan",function(){loadGame(true);});return;}
   const p=currentPlayer();
@@ -1795,6 +1841,9 @@ function renderControls(){
     else if(online.status!=="connected")el.message.textContent="Connection interrupted. Reconnecting...";
     else el.message.textContent=state.phase==="noMove"?p.name+" has no legal move. Turn forfeited.":p.name+" is playing. Your seat is waiting.";
     addButton("ROOM & CHAT","cyan",function(){$("roomOverlay").classList.remove("hidden");});return;
+  }
+  if((p.cpu||autoPlayerId!==null)&&!["noMove","resolving"].includes(state.phase)){
+    el.message.textContent=p.name+" is playing. Watch the board.";return;
   }
   if(state.phase==="preFire"){
     el.message.textContent=p.name+": use the Fire jump before drawing?";
@@ -1811,166 +1860,21 @@ function renderControls(){
     el.choices.appendChild(row);return;
   }
   if(state.phase==="ice"){
-    el.message.textContent="Move Ice to a different opponent pawn.";return;
+    el.message.textContent="Put Ice on a glowing opponent’s pawn.";pawnButtons(guide.ids);return;
   }
   if(state.phase==="fireToken"){
-    el.message.textContent="Move Fire to a different one of your pawns.";return;
+    el.message.textContent="Put Fire on one of your glowing "+getColorByPlayer(state.turn).key+" pawns.";pawnButtons(guide.ids);return;
   }
   if(state.phase==="firePull"){
-    el.message.textContent="Fire may pull one other pawn Home.";
+    el.message.textContent="Choose a pawn to bring home, or skip.";pawnButtons(guide.ids);
     addButton("Skip Pull","",function(){pullPawnHome(null);});return;
   }
-  if(state.phase==="noMove"){el.message.textContent="No legal move. Turn forfeited.";return;}
+  if(state.phase==="noMove"){el.message.textContent="No pawn can play this card. Passing the turn.";return;}
   if(state.phase==="resolving"){el.message.textContent=state.flow&&state.flow.animationText?state.flow.animationText:"Moving...";return;}
   if(state.phase!=="action")return;
-  const actions=legalActionsForCard(state,state.currentCard,state.turn);
-  el.message.textContent=actionPrompt(actions);
-  renderActionButtons(actions);
+  renderMoveGuide(guide);
 }
 function addButton(text,kind,fn){const b=document.createElement("button");b.type="button";b.className="action-btn"+(kind?" "+kind:"");b.textContent=text;b.addEventListener("click",fn);el.choices.appendChild(b);return b;}
-function actionPrompt(actions){
-  const card=state.currentCard;
-  if(card==="S"&&selectedMode==="sorry"){
-    if(selectedPawnId!==null)return"Now tap an opponent pawn to bump.";
-    if(selectedTargetId!==null)return"Now tap one of your Start pawns.";
-    return"Tap your Start pawn or the opponent you want to bump.";
-  }
-  if(card==="S"&&selectedMode==="forward4")return"Choose a pawn to move forward 4.";
-  if(card==="S")return"Tap your pawn for +4, or tap a Start pawn or opponent to use SORRY!";
-  if(card==="11"&&selectedMode==="switch"){
-    if(selectedPawnId!==null)return"Now tap the opponent pawn to switch with.";
-    if(selectedTargetId!==null)return"Now tap one of your open-track pawns.";
-    return"Tap either pawn in the switch.";
-  }
-  if(card==="11"&&selectedPawnId!==null)return"Tap an opponent to switch, or tap the glowing +11 destination.";
-  if(card==="11")return"Tap your pawn for +11, or tap an opponent pawn to start a switch.";
-  if(card==="7"&&selectedPawnId!==null&&selectedAmount!==null)return"Split started: tap a green "+(7-selectedAmount)+" landing spot for another pawn.";
-  if(card==="7")return"Tap 1–6 to split between two pawns, or tap 7 to move one pawn.";
-  if(selectedMode==="start")return"Choose a Start pawn to move "+state.currentCard+" spaces.";
-  if(selectedPawnId!==null&&state.currentCard==="10")return"Choose one of the two glowing destinations.";
-  if(selectedMode)return"Choose a highlighted pawn.";
-  const modes=availableModes(actions);
-  if(modes.length>1)return CARD_TEXT[card];
-  return"Choose a highlighted pawn.";
-}
-function availableModes(actions){
-  const set=[];
-  function add(v){if(set.indexOf(v)<0)set.push(v);}
-  actions.forEach(function(a){
-    if(a.type==="split")add("split");
-    else if(a.type==="switch")add("switch");
-    else if(a.type==="sorry")add("sorry");
-    else if(a.kind==="start")add("start");
-    else if(a.kind==="forward")add("forward"+a.amount);
-    else if(a.kind==="backward")add("back"+a.amount);
-  });
-  return set;
-}
-function renderActionButtons(actions){
-  const card=state.currentCard;
-  const modes=availableModes(actions);
-  if(card==="10"&&selectedPawnId!==null&&selectedMode===null){
-    actions.filter(function(a){return a.type==="move"&&a.pawnId===selectedPawnId;}).forEach(function(a){addButton(a.kind==="backward"?"Go Back 1":"Go Forward 10",a.kind==="backward"?"":"primary",function(){performAction(a);});});
-    addButton("Choose Another Pawn","",function(){selectedPawnId=null;render();});return;
-  }
-  if(card==="7"){
-    if(selectedPawnId!==null&&selectedAmount!==null)addButton("Cancel Split","",function(){selectedMode=null;selectedPawnId=null;selectedTargetId=null;selectedAmount=null;render();});
-    return;
-  }
-  if(card==="11"&&selectedPawnId!==null&&selectedMode===null){
-    const move=actions.find(function(a){return a.type==="move"&&a.pawnId===selectedPawnId;});
-    if(move)addButton(move.kind==="start"?"Leave Start +11":"Move Forward 11","primary",function(){performAction(move);});
-    addButton("Choose Another","",function(){selectedPawnId=null;selectedTargetId=null;render();});return;
-  }
-  if(selectedMode){
-    addButton("Back","",function(){selectedMode=null;selectedPawnId=null;selectedTargetId=null;selectedAmount=null;render();});
-    return;
-  }
-  if(modes.some(function(m){return m==="start";}))addButton("From Start "+card,"cyan",function(){chooseActionMode("start");});
-  if(card==="10"){
-    if(modes.indexOf("forward10")>=0)addButton("Forward 10","primary",function(){chooseActionMode("forward10");});
-    if(modes.indexOf("back1")>=0)addButton("Back 1","",function(){chooseActionMode("back1");});
-  }else if(card==="11"){
-    if(modes.indexOf("forward11")>=0)addButton("Forward 11","primary",function(){chooseActionMode("forward11");});
-    if(modes.indexOf("switch")>=0)addButton("Switch","danger",function(){chooseActionMode("switch");});
-    const canForward=actions.some(function(a){return a.type==="move"&&(a.kind==="forward"||a.kind==="start");});
-    if(!canForward&&modes.indexOf("switch")>=0)addButton("Pass","",skipEleven);
-  }else if(card==="S"){
-    if(modes.indexOf("sorry")>=0)addButton("SORRY!","danger",function(){chooseActionMode("sorry");});
-    if(modes.indexOf("forward4")>=0)addButton("Forward 4","primary",function(){chooseActionMode("forward4");});
-  }else{
-    const movement=modes.find(function(m){return m!=="start";});
-    const labels={"1":"Forward 1","2":"Forward 2","3":"Forward 3","4":"Back 4","5":"Forward 5","8":"Forward 8","12":"Forward 12"};
-    if(movement)addButton(labels[card]||"Move","primary",function(){chooseActionMode(modeToSelection(movement,card));});
-  }
-}
-function modeToSelection(mode,card){
-  if(mode==="start")return"start";
-  if(mode==="split")return"split";
-  if(mode==="switch")return"switch";
-  if(mode==="sorry")return"sorry";
-  if(card==="S"&&mode==="forward4")return"forward4";
-  if(mode==="forward7")return"forward7";
-  if(mode==="forward10")return"forward10";
-  if(mode==="forward11")return"forward11";
-  if(mode==="back1")return"back1";
-  if(mode.indexOf("back")===0)return"backward";
-  return"forward";
-}
-function getSelectablePawnIds(){
-  if(!state||!canCurrentPlayerAct())return[];
-  if(state.phase==="ice")return iceTokenTargets().map(function(p){return p.id;});
-  if(state.phase==="fireToken")return fireTokenTargets().map(function(p){return p.id;});
-  if(state.phase==="firePull")return firePullCandidates().map(function(p){return p.id;});
-  if(state.phase!=="action")return[];
-  const actions=legalActionsForCard(state,state.currentCard,state.turn);
-  const ids=[];function add(id){if(ids.indexOf(id)<0)ids.push(id);}
-  if(state.currentCard==="S"){
-    const sorryActions=actions.filter(function(a){return a.type==="sorry";});
-    if(selectedMode==="forward4")actions.filter(function(a){return a.type==="move"&&a.kind==="forward"&&a.amount===4;}).forEach(function(a){add(a.pawnId);});
-    else if(selectedMode==="sorry"&&selectedPawnId!==null)sorryActions.filter(function(a){return a.pawnId===selectedPawnId;}).forEach(function(a){add(a.targetId);});
-    else if(selectedMode==="sorry"&&selectedTargetId!==null)sorryActions.filter(function(a){return a.targetId===selectedTargetId;}).forEach(function(a){add(a.pawnId);});
-    else{
-      sorryActions.forEach(function(a){add(a.pawnId);add(a.targetId);});
-      actions.filter(function(a){return a.type==="move"&&a.kind==="forward"&&a.amount===4;}).forEach(function(a){add(a.pawnId);});
-    }
-    return ids;
-  }
-  if(state.currentCard==="11"){
-    const switches=actions.filter(function(a){return a.type==="switch";});
-    if(selectedMode==="forward11")actions.filter(function(a){return a.type==="move"&&a.kind==="forward"&&a.amount===11;}).forEach(function(a){add(a.pawnId);});
-    else if(selectedMode==="start")actions.filter(function(a){return a.type==="move"&&a.kind==="start";}).forEach(function(a){add(a.pawnId);});
-    else if(selectedPawnId!==null){
-      add(selectedPawnId);switches.filter(function(a){return a.ownId===selectedPawnId;}).forEach(function(a){add(a.targetId);});
-    }else if(selectedTargetId!==null)switches.filter(function(a){return a.targetId===selectedTargetId;}).forEach(function(a){add(a.ownId);});
-    else{
-      actions.filter(function(a){return a.type==="move";}).forEach(function(a){add(a.pawnId);});
-      switches.forEach(function(a){add(a.ownId);add(a.targetId);});
-    }
-    return ids;
-  }
-  if(state.currentCard==="7"){
-    if(selectedPawnId!==null&&selectedAmount!==null)actions.filter(function(a){return a.type==="split"&&a.first.pawnId===selectedPawnId&&a.first.amount===selectedAmount;}).forEach(function(a){add(a.second.pawnId);});
-    else{
-      actions.filter(function(a){return a.type==="move"&&a.amount===7;}).forEach(function(a){add(a.pawnId);});
-      actions.filter(function(a){return a.type==="split";}).forEach(function(a){add(a.first.pawnId);});
-    }
-    return ids;
-  }
-  actions.filter(function(a){
-    if(a.type!=="move")return false;
-    if(selectedMode==="start")return a.kind==="start";
-    if(selectedMode==="forward")return a.kind==="forward";
-    if(selectedMode==="backward")return a.kind==="backward";
-    if(selectedMode==="forward7")return a.kind==="forward"&&a.amount===7;
-    if(selectedMode==="forward10")return a.kind==="forward"&&a.amount===10;
-    if(selectedMode==="back1")return a.kind==="backward"&&a.amount===1;
-    if(selectedMode==="forward11")return a.kind==="forward"&&a.amount===11;
-    if(selectedMode==="forward4")return a.kind==="forward"&&a.amount===4;
-    return true;
-  }).forEach(function(a){add(a.pawnId);});
-  return ids;
-}
 function scoreState(s,playerIndex){
   let score=0;
   s.pawns.forEach(function(p){const v=positionProgress(s,p);score+=p.player===playerIndex?v*4:-v*1.2;});
@@ -2068,7 +1972,7 @@ function cpuStep(){
     if(action)performAction(action);else finishCard();
   }
 }
-function announce(text){el.message.textContent=text;showToast(text);sound(430,.045);}
+function announce(text){$("lastMove").textContent=text;sound(430,.045);}
 function showToast(text){clearTimeout(toastTimer);el.toast.textContent=text;el.toast.classList.add("show");toastTimer=setTimeout(function(){el.toast.classList.remove("show");},1500);}
 function sound(freq,duration){
   try{
@@ -2109,7 +2013,7 @@ function applyLoadedGame(saved,show){
   if(!state.flow||typeof state.flow!=="object")state.flow={};
   selectedPawnId=null;selectedTargetId=null;selectedAmount=null;selectedMode=null;lastBoardCard=null;
   el.setupOverlay.classList.add("hidden");el.menuOverlay.classList.add("hidden");el.rulesOverlay.classList.add("hidden");el.winOverlay.classList.add("hidden");blurActiveInput();
-  render();if(show)showToast("Saved game loaded.");
+  $("lastMove").textContent="";render();if(show)showToast("Saved game loaded.");
   if(state.phase==="noMove")animationTimer=setTimeout(function(){if(state&&state.phase==="noMove")finishCard();},500);
   else if(state.phase==="resolving")animationTimer=setTimeout(completeResolvedAction,300);
   else maybeCpu();
@@ -2188,6 +2092,7 @@ function cyclePlayerColor(playerIndex){
   setup.colors[playerIndex]=nextColor;if(owner>=0&&owner!==playerIndex)setup.colors[owner]=oldColor;updateSetupColors();
 }
 function bind(){
+  $("readStep").addEventListener("click",readStep);
   $("playModeChoices").addEventListener("click",function(e){const b=e.target.closest(".play-mode");if(!b)return;setup.playMode=b.dataset.value;updateSetupMode();});
   [$("playerCountChoices"),$("onlinePlayerCountChoices")].forEach(function(container){container.addEventListener("click",function(e){const b=e.target.closest(".choice");if(!b)return;setup.count=Number(b.dataset.value);syncSetupChoices();updateSetupRows();});});
   [$("modeChoices"),$("onlineModeChoices")].forEach(function(container){container.addEventListener("click",function(e){const b=e.target.closest(".choice");if(!b)return;setup.mode=b.dataset.value;syncSetupChoices();});});

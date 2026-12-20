@@ -10,9 +10,9 @@
 .nearby-callout p{margin:3px 0 0;color:#bfc9e8;font-size:10px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nearby-callout button{min-height:37px;font-size:11px;padding:6px 10px;background:linear-gradient(135deg,#21dcff,#5e7bff);border:0;color:#071126}
 .nearby-callout.active{border-color:rgba(114,239,128,.4);background:linear-gradient(125deg,rgba(114,239,128,.12),rgba(33,220,255,.08))}
-.shell-game-layer{position:fixed;z-index:2000000000;inset:0;background:#050814;display:grid;overflow:hidden}
+.shell-game-layer{grid-template: auto minmax(0,1fr) / minmax(0,1fr);position:fixed;z-index:2000000000;inset:0;background:#050814;display:grid;overflow:hidden}
 .shell-game-layer[hidden]{display:none!important}
-.shell-game-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#050814;color-scheme:dark}
+.shell-game-frame{grid-area:2/1;position:relative;min-height:0;min-width:0;width:100%;height:100%;border:0;background:#050814;color-scheme:dark}
 .shell-game-loading{position:absolute;z-index:2;inset:0;display:grid;place-items:center;padding:16px;text-align:center;background:radial-gradient(circle at center,rgba(33,220,255,.12),transparent 45%),#090d1e;color:#d9e7ff;font-weight:950;letter-spacing:.4px}
 .shell-game-loading button{min-height:44px}
 .shell-game-loading[hidden]{display:none}
@@ -80,3 +80,35 @@
 .arcade-chat-banner-close{width:44px;padding:0!important;font-size:23px!important}
 .chat-install-guide{display:block;font-size:13px;line-height:1.45}.chat-install-guide summary{cursor:pointer;font-weight:900;color:#5de7ff}.chat-install-guide p,.chat-install-guide ol{margin:10px 0 0;color:#d7e3ff}.chat-install-guide ol{padding-left:21px}.chat-install-guide li+li{margin-top:6px}
 @media(max-width:360px){.arcade-chat-banner{gap:5px;padding:8px}.arcade-chat-banner button{padding:6px 8px}.arcade-chat-banner-copy span{font-size:11px}}
+
+/* Game invitations and short-lived public playfield feedback. */
+.partyTab[hidden],.partySheet [hidden]{display:none!important}
+.partyTab{position:absolute;right:0;top:48%;width:29px;min-height:44px;padding:0;display:grid;place-items:center;background:#111827dc;color:#fff;border:1px solid #ffffff55;border-radius:9px;z-index:3;touch-action:manipulation}
+.partyTab.joined{color:#ffda57}
+.partySheet,.partyInvite{font:500 16px/1.35 system-ui,sans-serif;color:#fafafa;background:#141921;border:1px solid #505869;border-radius:15px;box-shadow:0 8px 32px #0005}
+.partySheet{padding:0;width:min(350px,94vw);max-height:92vh;max-height:92dvh;overflow:auto;touch-action:pan-y}
+.partySheet::backdrop{background:#080b12ae}
+.partySheet section{padding:16px;display:grid;gap:12px}
+.partySheet header,.partyRow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.partySheet header strong{font-size:1.24rem}
+.partySheet p,.partySheet ul{padding:0;margin:0}
+.partySheet button,.partySheet input,.partyInvite button{font:700 15px/1.2 system-ui,sans-serif;border:1px solid #59606b;border-radius:9px;background:#262d39;color:#fff;min-height:44px;padding:8px 12px;touch-action:manipulation}
+.partySheet input{min-width:0;width:100%;box-sizing:border-box}
+.partySheet canvas{background:white;display:block;width:min(230px,100%);margin:auto}
+.partySheet .partyStart,.partyInvite .partyStart{color:#181922;background:#ffda57;border-color:transparent}
+.partyRow button{flex:1}
+.partySheet li{padding:3px;list-style:none;overflow-wrap:anywhere}
+.partySheet li:before{content:'';background:var(--dot,#4bcc82);display:inline-block;vertical-align:middle;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.partyCode{font-size:2rem;letter-spacing:.15em;color:#ffda57}
+.partyStatus{color:#ffda57}.partyStatus:empty{display:none}
+.partyInvite{position:fixed;z-index:2147483510;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));padding:12px;display:flex;gap:8px;flex-wrap:wrap;width:min(94vw,480px);box-sizing:border-box;align-items:center}
+.partyInvite b{flex:1 1 140px;overflow-wrap:anywhere}
+.partyRipple{position:absolute;z-index:2;width:24px;height:24px;pointer-events:none;border:3px solid currentColor;border-radius:50%;animation:partyPing 500ms ease-out forwards}
+@keyframes partyPing{from{transform:translate(-50%,-50%) scale(.55);opacity:1}to{transform:translate(-50%,-50%) scale(2);opacity:0}}
+@media(prefers-reduced-motion:reduce){.partyRipple{animation:none;transform:translate(-50%,-50%)}}
+#nextStep #partyTab.joined{color:#ffda57}
+#nextStep.folded #partyTab{min-height:20px;background:none;height:22px}
+.partyTab b{display:none}
+#nextStep:not(.folded) #partyTab.offerGroup{width:auto;max-width:74px;padding:0 5px;font-size:13px;line-height:1.1;color:#ffda57}
+#nextStep:not(.folded) #partyTab.offerGroup b{display:block}
+#nextStep:not(.folded) #partyTab.offerGroup svg{display:none}

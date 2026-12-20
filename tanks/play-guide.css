@@ -1,0 +1,117 @@
+/* Keep the primary controls in reach. Movement gets a separate, full-width
+   rail so its slider never collapses between the two direction buttons. */
+#controls {
+  grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr)) minmax(62px,.4fr) minmax(68px,.48fr);
+  grid-template-areas:"weapon angle power move fire" "rail rail rail rail rail";
+  row-gap:0;
+}
+#controls #weapon {grid-area:weapon;min-width:0}
+#controls #angleControl {grid-area:angle}
+#controls #powerControl {grid-area:power}
+#controls #moveToggle {grid-area:move;align-self:stretch;min-height:40px;padding:4px 6px;font-size:13px}
+#moveToggle[aria-expanded=true] {color:var(--arcade-cyan);border-color:currentColor}
+#controls #fire {grid-area:fire;align-self:stretch;height:auto;min-height:42px;padding:5px}
+#controls #moveControl:not([hidden]) {
+  display:grid;grid-area:rail;
+  grid-template-columns:auto minmax(0,1fr) minmax(164px,28%) auto;
+  align-items:center;gap:3px 10px;margin-top:6px;padding:6px 0 0;
+  border-top:1px solid var(--arcade-line);
+}
+#controls #moveControl > * {grid-column:auto;width:auto;margin:0}
+#controls #moveControl .control-head {font-size:12px}
+#controls #moveControl .control-head label {display:none}
+#controls #moveControl #moveAmount {font-size:12px;white-space:nowrap}
+#controls #moveControl .precision-slider {width:100%;min-width:0}
+#controls #moveControl .move-buttons {display:flex;gap:5px}
+#controls #moveControl .move-buttons button {flex:1;min-height:39px;padding:3px;font-size:12px}
+#controls #moveControl #movesLeft {display:block;font-size:11px;color:#c7d5ec}
+#controls #moveControl #moveNote {position:absolute;bottom:100%;background:#071529;right:2px;padding:3px 7px;border-radius:4px;pointer-events:none;font-size:12px}
+#battlefield {cursor:crosshair}
+#battlefield.tank-drag {cursor:grabbing}
+#statusBar {
+  width:min(635px,calc(100% - 14px));
+  grid-template-columns:auto minmax(0,1fr) auto auto;
+  gap:2px 7px;
+}
+#statusBar #headline {grid-column:2;grid-row:1;font-size:13px}
+#aimStep {grid-row:1;grid-column:3;font-size:13px;color:#fff0ae;font-weight:650}
+#aimRead {grid-row:1;grid-column:4;padding:2px;width:40px;min-height:36px;font-size:16px}
+#statusBar .battle-note,#previousShot {grid-column:2/-1;font-size:12px;line-height:1.2}
+#previousShot {color:#ffdc77;font-weight:700}
+#weaponGrid .weapon-entry {
+  display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;
+}
+#weaponGrid .weapon-entry details {grid-column:1/-1;grid-row:2;min-width:0}
+#weaponGrid .demoButton {grid-column:2;grid-row:1;font-size:12px;min-height:41px;margin:5px 6px;padding:5px 7px;color:#a7ecff}
+#weaponGrid .weapon-card {display:flex;align-items:center;gap:8px}
+#weaponGrid .weapon-card .details {min-width:0;overflow-wrap:anywhere}
+#weaponDemo {width:min(95vw,540px);max-height:95dvh;overflow:auto;color:white;background:#111e33;border:1px solid #546482;border-radius:14px;padding:14px}
+#weaponDemo::backdrop {background:#030c21dd}
+#weaponDemo h3 {color:var(--arcade-gold);margin:0 0 10px}
+#weaponDemo canvas {display:block;width:100%;height:auto;max-height:55dvh;object-fit:contain}
+#weaponDemo p {margin:10px 0;font-size:14px}
+#weaponDemo>div {display:flex;gap:8px}
+#weaponDemo button {flex:1;min-height:40px}
+@media(max-width:680px) {
+  #controls {gap:0 5px;grid-template-columns:minmax(0,1fr) repeat(2, minmax(57px,22%)) minmax(0,1fr);
+    grid-template-areas:"weapon weapon move fire" "angle angle power power" "rail rail rail rail"}
+  #controls #angleControl,#controls #powerControl {padding-top:5px}
+  #controls #weapon {min-height:45px;padding:4px}
+  #controls #weaponIcon svg {width:28px;height:28px}
+  #weaponName {font-size:12px}
+  #weaponCount {font-size:10px;margin:0}
+  #controls #moveControl:not([hidden]) {grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 10px}
+  #controls #moveControl>.control-head {grid-column:1;grid-row:1}
+  #controls #moveControl>.precision-slider {grid-column:1;grid-row:2}
+  #controls #moveControl>.move-buttons {grid-column:2;grid-row:2}
+  #controls #moveControl #movesLeft {grid-column:2;grid-row:1;text-align:center}
+  #statusBar {grid-template-columns:auto minmax(0,1fr) auto;gap:3px 7px}
+  #aimStep {grid-row:2;grid-column:2}
+  #aimRead {grid-column:3;grid-row:1/3}
+  #statusBar .battle-note,#previousShot {grid-column:2/-1}
+}
+@media(orientation:landscape) and (max-height:600px) {
+  #statusBar {width:calc(100% - 16px);grid-template-columns:auto minmax(0,1fr) auto auto;padding:1px 6px}
+  #statusBar #headline,#aimStep {font-size:11px}
+  #aimStep {grid-row:1;grid-column:3}
+  #aimRead {grid-row:1;grid-column:4;width:34px;min-height:29px}
+  #statusBar .battle-note,#previousShot {font-size:10px;line-height:1.05}
+  #controls {grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr)) 56px 60px;
+    grid-template-areas:"weapon angle power move fire" "rail rail rail rail rail"}
+  #controls #angleControl,#controls #powerControl {padding-top:0}
+  #controls #moveControl:not([hidden]) {grid-template-columns:auto minmax(0,1fr) 146px auto;margin-top:3px;padding:2px 0 0}
+  #controls #moveControl>.precision-slider,#controls #moveControl>.move-buttons,#controls #moveControl #movesLeft {grid-area:auto}
+  #controls #moveControl .move-buttons button {min-height:33px}
+  #weaponDemo {padding:8px}
+  #weaponDemo h3,#weaponDemo p {margin:4px 0}
+  #weaponDemo canvas {max-height:48dvh}
+  #weaponDemo p {font-size:12px}
+}
+@media(orientation:landscape) and (max-width:620px) {
+  #controls {padding:4px;gap:0 5px;grid-template-columns:minmax(0,.78fr) repeat(2,minmax(0,1fr)) 48px 46px}
+  #controls #weaponIcon,#weaponCount,#controls #weapon .chevron {display:none}
+  #controls #weaponName {white-space:normal;overflow-wrap:anywhere;line-height:1.02;font-size:11px}
+  #controls #moveToggle,#controls #fire {font-size:12px;padding:3px}
+}
+/* Extend the illustrated sky and lower ground to the portrait screen edges.
+   Keep the angular scale of the playable world intact. */
+@media(orientation:portrait) {
+  #arena {background:linear-gradient(to bottom,#07172f 50%,#132c2b 50%)}
+  #battlefield {box-shadow:none}
+}
+@media(orientation:landscape) and (max-height:600px) {
+  .arcade-top .arcade-btn{min-height:27px;padding:3px 6px}
+  .arcade-top {padding-block:0}
+  .scores {top:calc(max(5px,env(safe-area-inset-top)) + 38px)}
+}
+@media(orientation:landscape) and (min-width:760px) and (max-height:600px) {
+  .arcade-app .scores {left:max(7px,env(safe-area-inset-left));transform:none;width:45%}
+  #statusBar {top:calc(max(5px,env(safe-area-inset-top)) + 38px);left:auto;right:max(7px,env(safe-area-inset-right));width:50%;transform:none}
+  #statusBar #aimStep {white-space:normal;max-width:22ch}
+  #statusBar #aimRead {width:40px;min-height:32px}
+  #statusBar #headline {white-space:normal;overflow-wrap:anywhere}
+}
+
+.ruleReadout{display:flex;align-items:center;justify-content:center;gap:6px;margin-block:6px}
+.ruleReadout #readRule{min-width:40px;min-height:40px;padding:3px 5px;font-size:15px;flex:none}
+.setup-card .ruleReadout #matchRule{margin:0;line-height:1.35}

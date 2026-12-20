@@ -1460,7 +1460,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                     <button class="ui-btn orb-diff-btn" data-orb-diff="ninja">Ninja</button>
                 </div>
             </div>
-            <button id="orb-ov-btn" class="btn-large-opt arcade-primary-action">PLAY</button>
+            <button id="orb-ov-btn" class="btn-large-opt arcade-primary-action">Start Game</button>
             <div class="orb-sub" id="orb-ov-sub">Swipe to slice! Slice two overlapping orbs in one swipe to heal ❤️. Avoid bombs 💣.</div>
         </div>
     </div>
@@ -2274,7 +2274,7 @@ const FeedbackSys = (function(){
 
         ovTitle.textContent = "ORB SLICER";
         ovTitle.style.color = "#ffffff";
-        ovBtn.textContent = "PLAY";
+        ovBtn.textContent = "Start Game";
         syncDifficultyUI();
         overlay.style.display = 'flex';
 
@@ -2415,7 +2415,7 @@ const FeedbackSys = (function(){
             ovBtn.textContent=`SCORE: ${score} - RETRY`;ovBest.textContent=String(best());syncDifficultyUI();
         }else if(gameState==='start'){
             ovTitle.textContent='ORB SLICER';ovTitle.style.color='#ffffff';
-            ovBtn.textContent='PLAY';ovBest.textContent=String(best());syncDifficultyUI();
+            ovBtn.textContent='Start Game';ovBest.textContent=String(best());syncDifficultyUI();
         }
         updateUI();drawScene();startLoop();
         return true;

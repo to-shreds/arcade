@@ -1718,6 +1718,17 @@ html body #ck-menu .ck-play-main{background:var(--ts-cursor,#ffd23f)!important;b
 html body #ck-menu .ck-online-card{width:min(420px,92vw)!important}
 html body #ck-menu .btn-large-opt{font-size:16px!important;padding:12px 14px!important;min-height:46px!important}
 </style>
+<style>
+@media(max-width:860px){
+  #g-checkers .ck-top{padding-left:94px!important;padding-right:60px!important;flex-wrap:wrap;justify-content:center;gap:4px!important}
+  #g-checkers .ck-top .ck-pill{flex-wrap:nowrap!important}
+}
+@media(max-width:560px){
+  #g-checkers .ck-top{padding:8px 5px 5px!important;flex-direction:column;gap:6px!important}
+  #g-checkers .ck-top>div:last-child{justify-content:center}
+  #g-checkers .ck-top .ck-btn{min-height:30px!important;padding:5px 7px!important}
+}
+</style>
 </head>
 <body>
 
@@ -1800,7 +1811,7 @@ html body #ck-menu .btn-large-opt{font-size:16px!important;padding:12px 14px!imp
         <div id="ck-menu" class="overlay">
             <h1 class="splash-title">CHECKERS</h1>
             <div style="display:flex; flex-direction:column; gap:16px; width:100%; align-items:center;">
-                <button class="btn-large-opt ck-play-main" onclick="CheckersGame.start('cpu')">1 Player (vs Computer)</button>
+                <button class="btn-large-opt ck-play-main" onclick="CheckersGame.start('cpu')">Start Game · vs. computer</button>
                 <div class="ck-row" style="width:min(360px,92vw); background:rgba(255,255,255,0.08);">
                     <div class="ck-lab">
                         <div class="ck-name">CPU difficulty</div>
@@ -3178,7 +3189,8 @@ const FeedbackSys = (function(){
             const colorName = (turn===1) ? "RED" : "BLACK";
             turnEl.textContent = mode === 'online' && online.room ? colorName + ' · ' + onlineSeatName(seatForTurn(turn)) : colorName;
             const c = (turn===1) ? redColor : blackColor;
-            turnEl.style.color = c;
+            // A dark piece color disappears against the turn badge.
+            turnEl.style.color = luminance(c) < 0.3 ? (turn===1 ? '#ffaaaa' : '#f5f5f5') : c;
         }
 
         function setEndTurnEnabled(on){
@@ -3493,6 +3505,8 @@ const FeedbackSys = (function(){
 
         function draw(){
             if(currentGameId !== 'checkers') return;
+            const step = mode === 'cpu' && turn === -1 ? 'computer' : selected && legal.length ? 'destination' : 'piece';
+            if(canvas.dataset.step !== step) canvas.dataset.step = step;
             if(!Array.isArray(board) || board.length !== 8){
                 board = Array.from({length:8}, ()=>Array(8).fill(0));
             }

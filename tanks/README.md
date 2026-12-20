@@ -1,16 +1,28 @@
 # Tank Tactics
 
-An original artillery game for Arcade. Two tanks fire ten single-use weapons each, taking turns on destructible terrain without wind. Damage adds points. Self-damage awards points to the other tank. The higher score wins after all twenty shots.
+An original artillery game for Arcade. **Quick Play** starts the original Classic duel against a Normal computer on hilly terrain with no wind. **Start Game** uses the selected mode, teams and battle settings.
+
+## Modes and teams
+
+- **Classic** gives each tank ten shots. Highest individual score wins, including in uneven matches. Damage to yourself or an ally awards points to an opponent.
+- **Deathmatch** gives each tank 500 HP. Eliminate the opposing team to win. Tanks get fresh ammunition every ten shots.
+- **Survival** sends waves of stronger opponents. Each wave adds 40 enemy HP, from 180 to a maximum of 500. Clearing a wave reloads the team, restores up to 100 HP per tank and revives downed allies with 100 HP.
+
+Solo players can take on one or two computers. In 1 vs 2, the player fires once, then each computer fires once. Two people can duel or team up against one or two computers on one device or in a room. Each CPU has its own difficulty setting. Internet and Nearby rooms keep two authenticated human seats. The room computes computer shots and rejects player-supplied CPU aim or damage.
+
+Health modes include friendly fire, 20% extra damage for direct explosive hits, mine chain reactions and fall damage. Eliminated tanks drop out of the turn order. Optional wind changes after each shot.
 
 ## Play
 
 Choose computer play, two players on one device, or a multiplayer room. Select colors and flat, hilly, or random terrain. Internet and Nearby rooms use the current Arcade transport, the same room codes, invitations and turn notifications as Arcade's other competitive games.
 
-Select a weapon, set an angle from 0 to 180 degrees and power from 1 to 100, then fire. Zero degrees aims right, 90 up, and 180 left. Each tank also has four optional moves per game, each up to five tank lengths. Moving does not pass the turn. If a move would exceed the battlefield boundary or reach the opposing tank, the tank travels as far as it safely can and stops. An attempted move when already at that boundary does not consume a move.
+Preview a weapon in the ammunition list, then choose it. Drag from your tank or set the angle and power directly, then tap Fire. Zero degrees aims right, 90 up, and 180 left. The previous shot stays visible when the tank has kept its position. Tap the speaker to hear the current instruction.
+
+Each tank has four optional moves per game or Survival wave, each up to five tank lengths. Moving keeps the turn unless a mine eliminates the tank. If a move would exceed the battlefield boundary or reach another tank, the tank travels as far as it safely can and stops. An attempted move when already at that boundary does not consume a move.
 
 ## Solo battles
 
-The five levels are Easy, Casual, Normal, Skilled, and Hard. Easy and Casual
+The five levels are Easy, Casual, Normal, Skilled, and Hard. In a standard Classic duel, Easy and Casual
 suggest a first shot for you. With each step the computer considers more
 choices, aims more consistently, and is more willing to move for a small
 advantage. Hard also weighs the next exchange before changing the terrain

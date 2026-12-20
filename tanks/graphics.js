@@ -377,7 +377,10 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     drawTank(ctx,{...tank,x,y},aims[movePreview.seat]?.angle??45,false,time);
     ctx.restore();
   }
-  const shooting=!!animation;for(let i=0;i<tanks.length;i++){const tank=tanks[i],a=shot?.actor===i?shot.angle:(aims[i]?.angle??(i?135:45));const recoil=shot?.actor===i&&tick>=(shot.launchTick||0)&&tick<(shot.launchTick||0)+9?Math.sin((tick-(shot.launchTick||0))/9*Math.PI)*3:0;drawTank(ctx,{...tank,x:tank.x-Math.cos(a*Math.PI/180)*recoil},a,!shooting&&!game.finished&&game.turn===i,time);ctx.font=`800 ${Math.min(32,12/displayScale)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#eff6ff';ctx.shadowColor='#081529';ctx.shadowBlur=4;ctx.fillText(`${i+1} · ${tank.name}`,tank.x,tank.y+16/displayScale,WIDTH*.31);ctx.shadowBlur=0;}
+  const shooting=!!animation;for(let i=0;i<tanks.length;i++){if((animation?.before||game).tanks[i].hp===0)continue;const tank=tanks[i],a=shot?.actor===i?shot.angle:(aims[i]?.angle??(i?135:45));const recoil=shot?.actor===i&&tick>=(shot.launchTick||0)&&tick<(shot.launchTick||0)+9?Math.sin((tick-(shot.launchTick||0))/9*Math.PI)*3:0;drawTank(ctx,{...tank,x:tank.x-Math.cos(a*Math.PI/180)*recoil},a,!shooting&&!game.finished&&game.turn===i,time);ctx.font=`800 ${Math.min(32,12/displayScale)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#eff6ff';ctx.shadowColor='#081529';ctx.shadowBlur=4;const team=tanks.length>2;
+    const label=team?`${tank.team?'B':'A'}${i+1}`:`${i+1} · ${tank.name}`;
+    const room=Math.max(34,Math.min(310,2*Math.min(tank.x,WIDTH-tank.x)-4));
+    ctx.fillText(label,tank.x,tank.y+16/displayScale,team?Math.min(50,room):room);ctx.shadowBlur=0;}
   if(shot){const w=weaponById(shot.weaponId);for(let i=0;i<shot.paths.length;i++)drawProjectile(ctx,shot.paths[i],tick,i,viewportTop,displayScale,w);for(let i=0;i<shot.effects.length;i++)drawEffect(ctx,shot.effects[i],tick,i,weaponById(shot.effects[i].weaponId)||w);}
   if(animation?.move){const move=animation.move;for(let i=0;i<(move.effects||[]).length;i++)drawEffect(ctx,move.effects[i],tick,i,weaponById(move.effects[i].weaponId));}
   // Each score event is a separate lightweight number. Numbers keep rising

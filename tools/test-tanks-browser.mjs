@@ -86,6 +86,7 @@ async function chooseWeapon(page, weaponId) {
 }
 async function localStart(page, mode = 'hotseat', terrain = 'flat') {
   await page.locator('#mode').selectOption(mode);
+  if (!await page.locator('#terrain').isVisible()) await page.locator('#customize summary').click();
   await page.locator('#terrain').selectOption(terrain);
   await page.locator('#color0').fill('#258df3');
   await page.locator('#color1').fill('#ef8543');
@@ -181,6 +182,7 @@ try {
     try {
       await localStart(page);
       await fastAnimations(page);
+      await page.locator('#moveToggle').click();
       const layout = await geometry(page);
       await snapshot(page, `playing-${viewport.width}x${viewport.height}`);
       assert.ok(layout.scrollWidth <= layout.width + 1, 'Game has no horizontal document overflow');
@@ -208,8 +210,10 @@ try {
       assert.equal(initial.terrainType, 'flat'); assert.equal(new Set(initial.terrain).size, 1, 'Flat terrain is flat');
       assert.equal(initial.tanks[0].color, '#258df3'); assert.equal(initial.tanks[1].color, '#ef8543');
       for (const tank of initial.tanks) { assert.equal(tank.inventory.length, 10); assert.equal(new Set(tank.inventory).size, 10); assert.equal(tank.movesLeft, 4); assert.equal(tank.shots, 0); assert.equal(tank.score, 0); assert.equal('health' in tank, false, 'This is an accumulating-score game'); }
+      await page.locator('#moveToggle').click();
       await changeRange(page, '#moveDistance', 5);
       for (let index = 0; index < 4; index++) {
+        if(index)await page.locator('#moveToggle').click();
         const before = await state(page); await page.locator('#moveRight').click(); await page.waitForFunction(() => TanksGame.getDebug().animating); await settled(page); const after = await state(page);
         assert.equal(after.turn, before.turn); assert.equal(after.shotsTotal, 0); assert.equal(after.tanks[0].movesLeft, 3 - index);
         assert.equal(after.tanks[0].x - before.tanks[0].x, 150, 'A move reaches the chosen five tank lengths');

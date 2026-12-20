@@ -70,6 +70,12 @@ try {
   await offlinePage.waitForFunction(() => navigator.serviceWorker.controller);
   await offlinePage.locator('#offlineBadge').click();
   await offlinePage.waitForFunction(() => document.getElementById('offlineBadgeText')?.textContent === 'Offline Ready', null, { timeout: 120000 });
+  await Promise.all([
+    offlinePage.waitForEvent('load', {timeout:60000}),
+    offlinePage.locator('#reload').click()
+  ]);
+  await offlinePage.waitForFunction(() => !!window.ArcadeShell);
+  console.log('Explicit refresh waited for the verified snapshot and reloaded the home screen.');
   await offlineContext.setOffline(true);
   await offlinePage.reload();
   await offlinePage.waitForFunction(count => document.querySelectorAll('.card').length === count && window.ArcadeShell, available.length);

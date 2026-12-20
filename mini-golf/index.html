@@ -1502,7 +1502,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                     </div>
 
 <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
-                        <button class="btn-large-opt arcade-primary-action" id="mg-play-main" onclick="MiniGolf.startOrContinue()">PLAY</button>
+                        <button class="btn-large-opt arcade-primary-action" id="mg-play-main" onclick="MiniGolf.startOrContinue()">Start Game</button>
                         <button class="btn-large-opt" onclick="MiniGolf.loadGame()">LOAD SAVED ROUND</button>
                         <button class="btn-large-opt" id="mg-save-round" onclick="MiniGolf.saveGame()">SAVE ROUND</button>
                         <button class="btn-large-opt" id="mg-restart-round" onclick="MiniGolf.restartRound()">RESTART ROUND</button>
@@ -3707,7 +3707,7 @@ const cup = cur.cup;
             // Save and Restart wait until a round is under way.
             const inRound = !!started;
             ['mg-save-round','mg-restart-round'].forEach(function(id){ const b = document.getElementById(id); if(b) b.style.display = inRound ? '' : 'none'; });
-            const play = document.getElementById('mg-play-main'); if(play) play.textContent = inRound ? 'KEEP PLAYING' : 'PLAY';
+            const play = document.getElementById('mg-play-main'); if(play) play.textContent = inRound ? 'KEEP PLAYING' : 'Start Game';
             holeOv.style.display = 'none';
             roundOv.style.display = 'none';
             stickDragging = false;

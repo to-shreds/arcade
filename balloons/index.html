@@ -1123,7 +1123,7 @@ body.reduce-motion.unicorn-mega #g-balloons, body.reduce-motion.unicorn-mega #g-
         [id$="-menu"].overlay, #menuOverlay, #startOverlay, #cat-menu, #g-balloons .b-start-overlay{ background: rgba(0,0,0,0.95) !important; }
         #cat-menu .menu-title, #startOverlay .panel h1, #g-balloons .b-start-overlay h1{ color:#ffd700 !important; text-shadow:0 0 18px rgba(255,215,0,0.35) !important; }
         #startOverlay .big-btn, #startOverlay .small, #cat-menu .cat-btn, #g-balloons .b-start-overlay .btn-large-opt{ background:#333 !important; border:2px solid #555 !important; border-radius:15px !important; color:#fff !important; font-weight:900 !important; box-shadow:none !important; }
-        #g-balloons .b-start-overlay .btn-large-opt{ font-size: 1.9rem !important; padding: 20px 28px !important; max-width: 320px; width: 80%; }
+        #g-balloons .b-start-overlay .btn-large-opt{ font-size: 18px !important; padding: 12px 16px !important; max-width: 320px; width: 80%; }
     </style>
 <style id="arcade-fit-fix">
 *,*::before,*::after{box-sizing:border-box}
@@ -1391,6 +1391,11 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 /* Kid UX: the title clears the floating Menu and settings buttons on small phones. */
 html body #b-start-screen{padding-top:calc(env(safe-area-inset-top,0px) + 56px)!important;overflow-y:auto!important}
 html body #b-start-screen>*{flex-shrink:0!important}
+html body #b-start-screen{justify-content:safe center!important;padding-bottom:12px}
+#g-balloons #b-start-title{text-align:center;margin:4px 0}
+#g-balloons #b-start-copy{text-align:center;max-width:94%;font-size:clamp(15px,4.5vw,19px)!important}
+#g-balloons #b-start-screen .arcade-primary-action{background:#ffd23f!important;border-color:#ffd23f!important;color:#13203a!important;text-shadow:none!important;margin:10px 0 8px}
+#g-balloons #b-start-screen .btn-large-opt:not(.arcade-primary-action){font-size:15px!important}
 </style>
 </head>
 <body>
@@ -1482,7 +1487,7 @@ html body #b-start-screen>*{flex-shrink:0!important}
                 <div id="b-speed-label" style="font-weight:900; color:#fff; opacity:0.9;">Normal</div>
             </div>
 
-            <button class="btn-large-opt arcade-primary-action" onclick="BalloonGame.start()">PLAY</button>
+            <button class="btn-large-opt arcade-primary-action" onclick="BalloonGame.start()">Start Game</button>
             <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
         </div>
     </div>

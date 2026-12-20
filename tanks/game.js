@@ -1,4 +1,5 @@
-import { createGame, applyAction, validateGame, cpuLevel, moveDestination, groundAt, WIDTH, HEIGHT, TANK_WIDTH } from './engine.js';
+import { initPlayGuide } from './play-guide.js';
+import { nextSeat, createGame, applyAction, validateGame, cpuLevel, moveDestination, groundAt, WIDTH, HEIGHT, TANK_WIDTH } from './engine.js';
 import { terrainAtTick } from './terrain-rules.js';
 import { WEAPONS, weaponById } from './weapons.js';
 import { drawBattle, tankSvg, weaponSvg, terrainSummary, terrainPreviewSvg, tankImpactAtTick } from './graphics.js';
@@ -13,14 +14,14 @@ const NAME = /^[\p{L}\p{N}][\p{L}\p{N} _.'-]{0,23}$/u;
 const clone = value => JSON.parse(JSON.stringify(value));
 const read = key => { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } };
 const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch { return false; } };
-const initialAims = game => [0,1].map(seat=>({angle:seat?135:45,power:55,weaponId:game?.tanks[seat].inventory[0]||null,moveLength:5}));
+const initialAims = game => (game?.tanks || [{},{}]).map((t,seat)=>({angle:(t.team??seat)?135:45,power:55,weaponId:game?.tanks[seat].inventory[0]||null,moveLength:5}));
 let localGame = null, soloStart = null, saveReady, playMode = 'cpu', difficulty = 'normal', aims = initialAims();
 let session = null, room = null, busy = false, joining = false, generation = 0;
 let socket = null, reconnectTimer = null, pollTimer = null, cpuTimer = null, retries = 0, refreshing = false, suspended = false;
 let cpuWorker = null, cpuRequest = null, lastRoomContact = 0, roomRequestFailed = false;
 let openingHint = '', movePreviewDirection = 0;
 let animation = null, floatingDamage = [], frame = 0, renderedTurn = '', scoreFrom = [0,0], scoreStarted = 0, soundContext = null, canvasDirty = true, lastDraw = 0, localAimsBackup = null;
-let preferences = { sound:true, speed:'normal' }, modalKind = '', lobbyDraftKey = '', camera = {height:HEIGHT,top:0}, chosenOwnColor = false;
+let preferences = { sound:true, speed:'normal' }, modalKind = '', lobbyDraftKey = '', camera = {height:HEIGHT,top:0}, chosenOwnColor = false, chosenSecondColor = false;
 const prefs = read('arcade.tanks.preferences.v1');
 if (prefs && typeof prefs === 'object') preferences = {sound:prefs.sound !== false,speed:['normal','fast'].includes(prefs.speed)?prefs.speed:'normal'};
 
@@ -42,12 +43,17 @@ function message(value='', setup=false) {
   if(!setup)el.hidden=!value;
 }
 function node(tag, value, className='') { const el=document.createElement(tag);el.textContent=value;if(className)el.className=className;return el; }
-function ownTurn() { const game=currentGame();return !!game && !game.finished && !suspended && (session ? room?.status==='active' && room.state.phase==='playing' && room.turn?.playerId===session.playerId : playMode==='hotseat'||game.turn===0); }
+function computerTurn(game) {
+  if(!game||game.finished||game.waveCleared)return false;
+  return game.rules ? game.tanks[game.turn].cpu : !session && playMode==='cpu' && game.turn===1 && difficulty;
+}
+function ownTurn() { const game=currentGame();return !!game && !game.finished && !game.waveCleared && !computerTurn(game) && !suspended && (session ? room?.status==='active' && room.state.phase==='playing' && room.turn?.playerId===session.playerId : true); }
 function canAct() { return $('setup').hidden && ownTurn() && !busy && !animation && !(session?.transport==='cloudflare'&&navigator.onLine===false); }
 function seed() { const n=new Uint32Array(1);try{crypto.getRandomValues(n);}catch{n[0]=Date.now()>>>0;}return n[0]||1; }
 function validName(value, fallback) { return String(value||fallback).trim().replace(/\s+/g,' ').slice(0,24)||fallback; }
 function ensureAim(game) {
-  for(let i=0;i<2;i++) { const a=aims[i];if(!game.tanks[i].inventory.includes(a.weaponId))a.weaponId=game.tanks[i].inventory[0]||null; }
+  if(aims.length!==game.tanks.length)aims=initialAims(game);
+  for(let i=0;i<game.tanks.length;i++) { const a=aims[i];if(!game.tanks[i].inventory.includes(a.weaponId))a.weaponId=game.tanks[i].inventory[0]||null; }
 }
 function capture() {
   return localGame ? {schema:1,mode:playMode,difficulty,game:clone(localGame),aims:clone(aims),
@@ -92,18 +98,28 @@ async function saveBattle() {
 async function beginLocal(game) {
   cancelCpu();stopAnimation();localGame=game;aims=initialAims(game);openingHint='';movePreviewDirection=0;
   soloStart=playMode==='cpu'?clone(game):null;
-  if(playMode==='cpu'&&(difficulty==='easy'||difficulty==='casual')&&game.turn===0){
+  if(!game.rules&&playMode==='cpu'&&(difficulty==='easy'||difficulty==='casual')&&game.turn===0){
     const {angle,power,weaponId}=openingSuggestion(game);
     Object.assign(aims[0],{angle,power,weaponId});
     openingHint=`Suggested first shot: ${weaponById(weaponId).name} at ${angle}° and ${power}%.`;
   }
-  scoreFrom=[0,0];scoreStarted=0;renderedTurn='';$('setup').hidden=true;
+  scoreFrom=game.tanks.map(t=>t.score);scoreStarted=0;renderedTurn='';$('setup').hidden=true;
   save?.setExternalSession(false);render();await saveBattle();scheduleCpu();
 }
-async function startLocal() {
+function setupRules(){
+  const mode=$('battleMode').value, formation=$('formation').value, wind=$('wind').checked;
+  if(mode==='classic' && formation==='1v1' && !wind)return null;
+  return {mode,formation,wind,levels:[$('difficulty').value,$('difficulty2').value]};
+}
+async function startLocal(quick=false) {
   if(session||busy||joining)return;
-  playMode=$('mode').value==='hotseat'?'hotseat':'cpu';difficulty=$('difficulty').value;
-  await beginLocal(createGame({seed:seed(),terrainType:$('terrain').value,names:[validName($('nameInput0').value,'Player 1'),validName($('nameInput1').value,playMode==='cpu'?'Computer':'Player 2')],colors:[$('color0').value,$('color1').value],starter:0}));
+  playMode=!quick&&$('mode').value==='hotseat'?'hotseat':'cpu';
+  difficulty=quick?'normal':$('difficulty').value;
+  const rules=quick?null:setupRules();
+  const solo=playMode==='cpu';
+  const names=[validName($('nameInput0').value,'Player 1'),quick?'Computer':validName($('nameInput1').value,solo?'Computer':'Player 2')];
+  if(solo&&rules?.formation==='1v2'&&names[1]==='Computer')names[1]='CPU 1';
+  await beginLocal(createGame({seed:seed(),terrainType:quick?'hilly':$('terrain').value,names,colors:[$('color0').value,$('color1').value],starter:0,solo,rules}));
 }
 
 function setScoreAnimation(before,after) { scoreFrom=before?.tanks.map(t=>t.score)||after.tanks.map(t=>t.score);scoreStarted=performance.now(); }
@@ -133,7 +149,8 @@ function positionDamageNumber(item) {
 }
 function showDamageNumber(item) {
   const layer=$('damageFloats');
-  const span=node('span','+'+item.amount,'damage-number'+(item.reduced?' reduced':''));
+  const span=node('span',(item.hp?'−':'+')+item.amount,'damage-number'+(item.reduced?' reduced':''));
+  if(item.hp)span.classList.add('health-loss');
   item.element=span;
   positionDamageNumber(item);
   layer.append(span);
@@ -153,7 +170,7 @@ function collectDamageNumbers(playback, now, instant=false) {
     playback.numberSeen.add(i);
     const terrain=terrainAtTick(playback.before.terrain,effects,effect.tick);
     for(const [seat,amount] of effect.damageHits){
-      if(playback.points)playback.points[1-seat]+=amount;
+      if(playback.points && !playback.before.rules)playback.points[1-seat]+=amount;
       const initialX=playback.move && seat===playback.move.actor
         ? (playback.move.intendedTo??playback.move.to)
         : playback.before.tanks[seat].x;
@@ -161,7 +178,7 @@ function collectDamageNumbers(playback, now, instant=false) {
       const ground=groundAt({terrain},impact.x);
       const item={
         x:effect.pushes?.find(p=>p[0]===seat)?.[1]??impact.x,
-        y:Math.min(ground-32,HEIGHT-34),amount,
+        y:Math.min(ground-32,HEIGHT-34),amount,hp:playback.before.tanks[seat].hp!==undefined,
         offset:((i+seat*3)%5-2)*18,born:now,reduced:instant
       };
       floatingDamage.push(item);
@@ -172,6 +189,7 @@ function collectDamageNumbers(playback, now, instant=false) {
   if(floatingDamage.length>64)floatingDamage=floatingDamage.slice(-64);
 }
 function animate(before,after,kind='fire') {
+  guide.record(before,after,kind);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced||document.hidden||suspended){
     stopAnimation();
@@ -189,7 +207,7 @@ function animate(before,after,kind='fire') {
   scoreStarted=0;sound(kind,shot?.weaponId);render();
 }
 async function localAction(intent, cpu=false) {
-  if(busy||animation||!localGame||localGame.finished||session||(!cpu&&!canAct())||(cpu&&(playMode!=='cpu'||localGame.turn!==1)))return;
+  if(busy||animation||!localGame||localGame.finished||session||(!cpu&&!canAct())||(cpu&&!computerTurn(localGame)))return;
   busy=true;movePreviewDirection=0;message('');updateButtons();
   try { const before=localGame;localGame=applyAction(localGame,intent,localGame.turn);ensureAim(localGame);renderedTurn='';
     if(intent.type==='fire')openingHint='';
@@ -198,7 +216,7 @@ async function localAction(intent, cpu=false) {
   }catch(error){message(error.message);}finally{busy=false;render();scheduleCpu();}
 }
 function cpuCanAct() {
-  return !session&&playMode==='cpu'&&localGame&&!localGame.finished&&localGame.turn===1&&
+  return !session&&computerTurn(localGame)&&
     !busy&&!animation&&!suspended&&!document.hidden&&$('setup').hidden;
 }
 function cancelCpu() {
@@ -206,15 +224,26 @@ function cancelCpu() {
   cpuWorker?.terminate();cpuWorker=null;cpuRequest=null;
 }
 function scheduleCpu() {
+  // Both clients see the same authoritative snapshot. A delayed second
+  // request covers a disconnected host, and the version check deduplicates.
+  if(session && computerTurn(currentGame()) && room?.status==='active' && !busy && !animation && !suspended && !document.hidden && !cpuTimer){
+    const version=room.version;
+    cpuTimer=setTimeout(()=>{
+      cpuTimer=null;
+      if(version===room?.version && !animation && !busy && !suspended && !document.hidden && computerTurn(currentGame())) action('cpu');
+      else if(session && version!==room?.version) scheduleCpu();
+    },room.hostPlayerId===session.playerId?550:1950);
+    return;
+  }
   if(cpuTimer||cpuRequest||!cpuCanAct())return;
   cpuTimer=setTimeout(()=>{
     cpuTimer=null;
     if(!cpuCanAct())return;
-    const request={game:localGame,difficulty}, played=intent=>{
+    const request={game:localGame,difficulty:computerTurn(localGame)}, played=intent=>{
       if(cpuRequest!==request)return;
       cpuRequest=null;
       if(request.game!==localGame||!cpuCanAct())return;
-      if(intent.type==='fire')Object.assign(aims[1],{angle:intent.angle,power:intent.power,weaponId:intent.weaponId});
+      if(intent.type==='fire')Object.assign(aims[localGame.turn],{angle:intent.angle,power:intent.power,weaponId:intent.weaponId});
       localAction(intent,true);
     };
     const fallback=()=>setTimeout(()=>{
@@ -261,7 +290,7 @@ async function enter(kind) {
     save?.setExternalSession(true);$('setup').hidden=true;$('roomBar').hidden=false;
     $('lobbyFeedback').hidden=true;$('lobbyFeedback').textContent='';
     accept(result.room);persistRoom();connectSocket();startPolling();
-    if(!saved&&room.status==='lobby') { const ownSeat=room.members.find(m=>m.playerId===session.playerId)?.seat??0;const fields={color:chosenOwnColor?$('color0').value:room.state.colors[ownSeat],...(room.hostPlayerId===session.playerId?{terrainType:$('terrain').value}:{})};$('lobbyColor').value=fields.color;if(fields.terrainType)$('lobbyTerrain').value=fields.terrainType;await action('configure',fields); }
+    if(!saved&&room.status==='lobby') { const ownSeat=room.members.find(m=>m.playerId===session.playerId)?.seat??0;const fields={color:chosenOwnColor?$('color0').value:room.state.colors[ownSeat],...(room.hostPlayerId===session.playerId?{terrainType:$('terrain').value}:{})};$('lobbyColor').value=fields.color;if(fields.terrainType){$('lobbyTerrain').value=fields.terrainType;if(setupRules())fields.rules=setupRules();}await action('configure',fields); }
   }catch(error){message(error.message,!session);if(!session){mp?.resetRoomTransport();save?.setExternalSession(false);}}
   finally{joining=false;updateTransport();updateButtons();}
 }
@@ -273,14 +302,14 @@ function accept(snapshot) {
   const before=room?.state?.game,previousRound=room?.state?.round,previousVersion=room?.version;room=snapshot;
   const after=currentGame();
   if(after){
-    if(previousRound!==undefined&&previousRound!==room.state.round){stopAnimation();aims=initialAims(after);closeModal();}
+    if(!before||before.seed!==after.seed||previousRound!==room.state.round){stopAnimation();aims=initialAims(after);closeModal();}
     ensureAim(after);
-    const next=before&&previousRound===room.state.round&&snapshot.version===previousVersion+1;
+    const next=before&&before.seed===after.seed&&previousRound===room.state.round&&snapshot.version===previousVersion+1;
     if(next&&after.shotsTotal===before.shotsTotal+1)animate(before,after,'fire');
     else if(next&&after.lastMove&&(after.lastMove.from!==before.lastMove?.from||after.lastMove.to!==before.lastMove?.to||after.tanks[after.turn].movesLeft!==before.tanks[before.turn].movesLeft))animate(before,after,'move');
     else if(!before||snapshot.version>previousVersion){stopAnimation();scoreFrom=after.tanks.map(t=>t.score);scoreStarted=0;}
   }
-  mp?.observeRoom(room,'tanks');persistRoom();render();return true;
+  mp?.observeRoom(room,'tanks');persistRoom();render();scheduleCpu();return true;
 }
 async function refresh(force=false) {
   if(!session||suspended||(refreshing&&!force))return;const credentials=session,epoch=generation;refreshing=true;renderConnection();
@@ -306,14 +335,14 @@ function stopNetwork() { clearTimeout(reconnectTimer);clearInterval(pollTimer);r
 async function action(type,fields={}) {
   if(busy||!session||!room)return false;busy=true;message('');updateButtons();const epoch=generation;
   try{const result=await request(`/${session.code}/actions`,{type,...fields,expectedVersion:room.version});if(epoch!==generation)return false;accept(result.room);return true;}
-  catch(error){if(epoch!==generation)return false;await refresh(true);message(error.status===409?`${error.message}. The battlefield is refreshed; try again.`:error.message);return false;}
-  finally{if(epoch===generation){busy=false;render();}}
+  catch(error){if(epoch!==generation)return false;await refresh(true);if(type==='cpu'&&error.status===409)return false;message(error.status===409?`${error.message}. The battlefield is refreshed; try again.`:error.message);return false;}
+  finally{if(epoch===generation){busy=false;render();scheduleCpu();}}
 }
 async function leaveRoom() {
   if(!session||busy)return;busy=true;updateButtons();
   try {
     try{await request(`/${session.code}/actions`,{type:'leave'});}catch(error){if(![401,404,410].includes(error.status))throw error;}
-    try{localStorage.removeItem(roomKey(session.transport));}catch{}generation++;stopNetwork();stopAnimation();mp?.forgetRoomAlert?.('tanks',session.code);session=room=null;if(localAimsBackup)aims=localAimsBackup;localAimsBackup=null;busy=false;save?.setExternalSession(false);mp?.resetRoomTransport();$('roomBar').hidden=true;showSetup();render();
+    try{localStorage.removeItem(roomKey(session.transport));}catch{}generation++;stopNetwork();stopAnimation();cancelCpu();mp?.forgetRoomAlert?.('tanks',session.code);session=room=null;if(localAimsBackup)aims=localAimsBackup;localAimsBackup=null;busy=false;save?.setExternalSession(false);mp?.resetRoomTransport();$('roomBar').hidden=true;showSetup();render();
   }catch(error){message(error.message);}finally{busy=false;updateButtons();}
 }
 function renderConnection() {
@@ -335,11 +364,39 @@ function updateTransport() {
   $('invite').hidden=!session||session.transport!=='nearby';renderConnection();
 }
 
+function ruleText(mode,formation){
+  const description={
+    classic:'10 shots each. Highest individual score wins.',
+    deathmatch:'500 HP each. Last team standing wins.',
+    survival:'Beat waves of computers. Recover 100 HP between waves.'
+  }[mode];
+  const teams={
+    '1v1':'',
+    '1v2':'You fire once, then each computer fires.',
+    '2v1':'You and a friend against one computer.',
+    '2v2':'You and a friend against two computers.'
+  };
+  return [description,teams[formation]].filter(Boolean).join(' ');
+}
 function updateSetup() {
-  const network=$('mode').value==='network',cpu=$('mode').value==='cpu';$('networkControls').hidden=!network;$('localStart').hidden=network;$('secondPlayer').hidden=network;$('difficultyField').hidden=!cpu;$('secondNameLabel').textContent=cpu?'Computer':'Second player';
+  const network=$('mode').value==='network',cpu=$('mode').value==='cpu';$('networkControls').hidden=!network;$('localStart').hidden=network;$('secondPlayer').hidden=network;$('secondNameLabel').textContent=cpu?'Computer':'Second player';
   if(cpu&&$('nameInput1').value==='Player 2')$('nameInput1').value='Computer';if(!cpu&&$('nameInput1').value==='Computer')$('nameInput1').value='Player 2';
+  const mode=$('battleMode').value, survival=mode==='survival';
+  const formation=$('formation');
+  for(const option of formation.options){
+    const blocked=cpu?option.value.startsWith('2'):option.value==='1v2'||(survival && option.value==='1v1');
+    option.disabled=option.hidden=blocked;
+  }
+  if(formation.selectedOptions[0].disabled)formation.value=cpu||!survival?'1v1':'2v1';
+  $('matchRule').textContent=ruleText(mode,formation.value);
+  $('quickRule').hidden=$('quickPlay').hidden=network;
+  const allies=formation.value.startsWith('2');
+  if(!chosenSecondColor)$('color1').value=allies?'#65eab2':'#ff6b6b';
+  $('difficultyField').hidden=!cpu && formation.value==='1v1';
+  $('secondSkill').hidden=!formation.value.endsWith('2');
+  $('skillLabel').textContent=$('secondSkill').hidden?'Computer skill':'CPU 1 skill';
   $('resumeLocal').hidden=!!session||(!localGame&&!save?.hasSave());
-  $('setupArt').innerHTML=tankSvg($('color0').value)+`<span>VS</span>`+tankSvg($('color1').value,-1);updateTransport();
+  $('setupArt').innerHTML=tankSvg($('color0').value)+`<span>${allies?'+':'VS'}</span>`+tankSvg($('color1').value,allies?1:-1);updateTransport();
 }
 function setNote(id,text) {
   const element=$(id);
@@ -350,10 +407,16 @@ function describeShot(game) {
   const shot=game.lastShot;
   const move=game.lastMove;
   if(move?.effects.length){
+    if(game.tanks[move.actor].hp!==undefined)return 'Mine detonated';
     const points=move.scoreGain.flatMap((amount,seat)=>amount?[`P${seat+1} +${amount}`]:[]);
     return points.length?`Mine detonated · ${points.join(' · ')}`:'Mine detonated · No points';
   }
   if(!shot)return !session?openingHint:'';
+  if(game.rules&&game.rules.mode!=='classic'){
+    const critical=shot.effects.some(e=>e.critical);
+    const fall=shot.effects.some(e=>e.kind==='fall');
+    return [weaponById(shot.weaponId).name,critical?'Critical hit':'',fall?'Fall damage':''].filter(Boolean).join(' · ');
+  }
   const weapon=weaponById(shot.weaponId);
   const prefix=`${weapon.name} · ${shot.angle}° / ${shot.power}%`;
   const points=shot.scoreGain.flatMap((amount,seat)=>amount?[`P${seat+1} +${amount}`]:[]);
@@ -377,15 +440,24 @@ function render() {
     const visibleSeat=playback?.actor??game.turn;
     const tank=(animation?.before||game).tanks[visibleSeat];
     const aim=aims[visibleSeat];
-    for(let i=0;i<2;i++){
+    const scores=document.querySelector('.scores'), multi=game.tanks.length>2;
+    scores.classList.toggle('team-strip',multi);
+    scores.style.setProperty('--seats',game.tanks.length);
+    for(let i=2;i<4;i++) $('score'+i).hidden=i>=game.tanks.length;
+    const hp=game.rules&&game.rules.mode!=='classic';
+    const next=nextSeat(game);
+    for(let i=0;i<game.tanks.length;i++){
       const t=(animation?.before||game).tanks[i];
-      $('name'+i).textContent=`${i+1} · ${t.name}`;
-      $('tankIcon'+i).innerHTML=tankSvg(t.color,i?-1:1);
+      $('name'+i).textContent=multi?t.name:`${i+1} · ${t.name}`;
+      $('name'+i).title=t.name;
+      $('score'+i).classList.toggle('out',t.hp===0);
+      $('score'+i).classList.toggle('up-next',multi&&i===next&&!animation&&!game.finished&&!game.waveCleared);
+      $('tankIcon'+i).innerHTML=tankSvg(t.color,(t.team??i)?-1:1);
       $('score'+i).style.setProperty('--tank-color',t.color);
       $('score'+i).classList.toggle('current',(!game.finished||!!animation)&&visibleSeat===i);
-      $('meta'+i).textContent=`${t.inventory.length} shots · ${t.movesLeft} moves`;
+      $('meta'+i).textContent=multi?`${t.team?'B':'A'}${i+1} · ${hp?(t.hp?'HP':'Out'):`${t.inventory.length} left`}`:hp?`HP · ${t.movesLeft} moves`:`${t.inventory.length} shots · ${t.movesLeft} moves`;
     }
-    $('shotCount').textContent=`${game.shotsTotal} / 20`;
+    $('shotCount').textContent=hp?game.rules.mode==='survival'?`Wave ${game.rules.wave}`:'HP':`${game.shotsTotal} / ${game.tanks.length*10}`;
     $('terrainLabel').textContent=game.terrainType.toUpperCase();
     const turnKey=`${game.seed}:${visibleSeat}:${game.shotsTotal}:${playback?'playing':'ready'}`;
     if(renderedTurn!==turnKey){
@@ -405,7 +477,13 @@ function render() {
     else if(game.finished) $('headline').textContent=game.winner===null?'It is a tie!':`${game.tanks[game.winner].name} wins!`;
     else if(session&&room.status==='finished') $('headline').textContent='This room has ended';
     else if(session) $('headline').textContent=ownTurn()?'Your turn':`${tank.name}’s turn`;
-    else $('headline').textContent=playMode==='cpu'&&game.turn===1?'Computer is lining up a shot':`P${visibleSeat+1} · ${tank.name}’s turn`;
+    else $('headline').textContent=computerTurn(game)?`${tank.name} is lining up a shot`:`P${visibleSeat+1} · ${tank.name}’s turn`;
+    if(!playback && !game.finished && !game.waveCleared){
+      const extras=[];
+      if(game.rules?.mode==='survival'&&multi)extras.push(`Wave ${game.rules.wave}`);
+      if(game.rules?.wind)extras.push(game.wind===0?'Calm':`Wind ${game.wind<0?'←':'→'} ${Math.abs(game.wind)}`);
+      if(extras.length)$('headline').textContent=extras.join(' · ')+' · '+$('headline').textContent;
+    }
     $('statusDot').style.background=tank.color;
     $('statusDot').style.boxShadow=`0 0 12px ${tank.color}`;
     setNote('shotRecap',playback?'':describeShot(game));
@@ -428,6 +506,8 @@ function renderLobby() {
   if(!active)return;
   const host=room.hostPlayerId===session.playerId,members=room.members.slice().sort((a,b)=>a.seat-b.seat),me=members.find(m=>m.playerId===session.playerId);
   $('lobbyText').textContent=members.length===2?'Both tanks are here. Choose your colors.':'Waiting for a second player.';
+  const r=room.state.rules;
+  setNote('lobbyRules',r?ruleText(r.mode,r.formation)+(r.wind?' Wind on.':''):'');
   $('lobbyCode').textContent=`Copy code ${session.code}`;
   $('lobbyMembers').replaceChildren(...[0,1].map(seat=>{
     const member=members.find(m=>m.seat===seat),el=node('div','','lobby-member'),art=node('div','');
@@ -444,7 +524,8 @@ function renderLobby() {
 }
 function renderResult() {
   const game=currentGame(), ended=!!session&&room?.status==='finished'&&!game?.finished;
-  const show=$('setup').hidden&&!animation&&(ended||!!game?.finished);
+  const wave=game?.waveCleared&&!ended;
+  const show=$('setup').hidden&&!animation&&(ended||wave||!!game?.finished);
   $('result').hidden=!show;
   if(!show)return;
   $('resultTitle').textContent=ended?'Room ended':game.winner===null?'It is a tie!':`${game.tanks[game.winner].name} wins!`;
@@ -454,6 +535,15 @@ function renderResult() {
     art.innerHTML=tankSvg(tank.color,i?-1:1);
     el.append(art,node('strong',String(tank.score)),node('span',`P${i+1} · ${tank.name}`));return el;
   }));
+  if(!ended && game?.rules){
+    const {mode}=game.rules, w=game.winner;
+    if(mode==='classic')$('resultText').textContent='Ten shots each. Highest individual score wins.';
+    else {
+      $('resultTitle').textContent=wave?`Wave ${game.rules.wave} cleared!`:w===null?'It is a tie!':game.tanks.length>2?`Team ${game.tanks[w].team?'B':'A'} wins!`:`${game.tanks[w].name} wins!`;
+      $('resultText').textContent=wave?'Recover 100 HP and reload for the next wave.':mode==='survival'?`Waves cleared: ${game.rules.wave-1}`:'Last team standing';
+      $('resultTanks').querySelectorAll('strong').forEach((el,i)=>el.textContent=game.tanks[i].hp+' HP');
+    }
+  }
   const hasOpponent=!session||room.members.length===2;
   const voted=session&&room.state.rematchVotes?.includes(session.playerId);
   $('playAgain').hidden=ended||!hasOpponent;
@@ -461,6 +551,11 @@ function renderResult() {
   $('playAgain').textContent=session?(voted?'Rematch requested':'Request rematch'):'Play again';
   setNote('rematchNote',ended||!session?'':!hasOpponent?'The other player left the room.':
     voted?'Waiting for the other player to request a rematch.':'Both players must request a rematch.');
+  if(wave){
+    $('playAgain').textContent='Next wave';
+    $('playAgain').disabled=busy;
+    setNote('rematchNote','');
+  }
   $('retryBattle').hidden=!!session||!soloStart;
 }
 function moveTarget(game, direction) {
@@ -481,15 +576,22 @@ function updateButtons() {
   updatePrecisionButtons();
   $('create').disabled=$('join').disabled=$('resumeRoom').disabled=joining||busy||!!session;
   $('nickname').disabled=$('joinCode').disabled=joining;
-  $('localStart').disabled=$('resumeLocal').disabled=busy||joining||!!session;
+  $('quickPlay').disabled=$('localStart').disabled=$('resumeLocal').disabled=busy||joining||!!session;
   $('leave').disabled=$('lobbyLeave').disabled=$('configureRoom').disabled=$('lobbyColor').disabled=busy;
   $('newGame').disabled=busy||joining;
   if(modalKind==='weapons')for(const button of $('modalBody').querySelectorAll('[data-weapon]'))button.disabled=!allowed;
+  guide.update();
 }
 function drawScores(now) {
   const game=currentGame();if(!game)return;
   const fraction=scoreStarted?Math.min(1,(now-scoreStarted)/850):1;
-  for(let i=0;i<2;i++){
+  for(let i=0;i<game.tanks.length;i++){
+    if(game.tanks[i].hp!==undefined){
+      const health=(animation?.before||game).tanks[i].hp;
+      if($('points'+i).textContent!==String(health))$('points'+i).textContent=String(health);
+      if($('gain'+i).textContent)$('gain'+i).textContent='';
+      continue;
+    }
     const final=game.tanks[i].score,from=scoreFrom[i]||0;
     const shown=animation?Math.min(animation.points[i],final):Math.floor(from+(final-from)*(1-Math.pow(1-fraction,3)));
     const gain=!animation&&final>from&&fraction>0&&fraction<1?`+${final-from}`:'';
@@ -507,7 +609,7 @@ function resizeCanvas() {
   const lowest=terrains.length?Math.max(...terrains.flat()):480;
   const highest=terrains.length?Math.min(...terrains.flat()):300;
   const portrait=stageHeight>stageWidth;
-  const minimum=portrait?460:stageHeight<530?340:430;
+  const minimum=portrait?560:stageHeight<530?340:430;
   const viewHeight=Math.round(Math.min(HEIGHT,Math.max(minimum,lowest-highest+115)));
   const midpoint=(highest+lowest)/2-20;
   camera.height=viewHeight;
@@ -522,7 +624,7 @@ function resizeCanvas() {
   const controls=$('controls').getBoundingClientRect();
   const bottom=Math.min(rect.bottom-10,controls.top-7);
   const availableHeight=Math.max(72,bottom-top);
-  const width=Math.min(Math.max(1,stageWidth-16),availableHeight*WIDTH/viewHeight);
+  const width=Math.min(Math.max(1,stageWidth-4),availableHeight*WIDTH/viewHeight);
   const height=width*viewHeight/WIDTH;
   const canvas=$('battlefield');
   const x=stageWidth/2,y=Math.max(0,(top+bottom)/2-rect.top);
@@ -549,7 +651,7 @@ function tick(now) {
     drawBattle($('battlefield'),game,{aims,animation,time:now,viewportTop:camera.top,
       displayScale:Math.max(.2,$('battlefield').clientWidth/WIDTH),
       movePreview:preview?.allowed?{seat:game.turn,x:preview.x}:null});
-    lastDraw=now;canvasDirty=false;
+    guide.paint(game);lastDraw=now;canvasDirty=false;
   }drawScores(now);
 }
 
@@ -620,7 +722,7 @@ function weaponPicker(catalog=false) {
         preview.innerHTML=terrainPreviewSvg(weapon);
         details.append(stats,node('small',terrainSummary(weapon),'terrain-note'),preview);
       };
-      row.append(pick,details);
+      row.append(pick,details);guide.preview(row,weapon);
       return row;
     }));
   }
@@ -635,7 +737,11 @@ function rules() {
   for(const value of [
     'Each tank gets ten random, different weapons. Every weapon can be fired once.',
     'Take turns firing. Angle 0° points right, 90° points straight up, and 180° points left. Power controls launch speed.',
-    'Damage adds points. Hitting yourself gives points to your opponent. Tanks stay in play until all twenty shots are fired. Highest score wins.',
+    'Classic: ten shots each. Highest individual score wins. Damage to yourself or a teammate gives points to an opponent.',
+    'Deathmatch: each tank starts with 500 HP. Keep firing until one team remains. Fresh weapons arrive after every ten shots.',
+    'Survival: fight stronger waves. Recover up to 100 HP and reload each wave. Downed teammates return with 100 HP.',
+    'In health battles, friendly fire hurts, direct blasts hit 20% harder, mines can chain and big drops cost health. Stay clear of your teammate!',
+    'Wind is optional. The arrow shows which way the wind pushes your shot.',
     'Before firing, you may move left or right. Each tank gets four moves for the whole game, each up to five tank lengths. Moving keeps your turn.',
     'Terrain sketches show the solid resulting ground against the dashed original surface. Bedrock limits depth, and tunnels collapse into open trenches.',
     'Every weapon launches in an arc. Energy rounds release their effect on impact. Other weapons roll, bounce, dig, build or leave mines. Mines can explode after later shots or when a tank moves close.',
@@ -754,14 +860,17 @@ async function copyRoomCode() {
   catch{modal('Room code',[node('p',session.code)],[{label:'Done',run:closeModal}],'code');}
 }
 
-$('localStart').onclick=startLocal;$('mode').onchange=updateSetup;
+$('difficulty2').innerHTML=$('difficulty').innerHTML;
+$('localStart').onclick=()=>startLocal();
+$('quickPlay').onclick=()=>startLocal(true);
+for(const id of ['mode','battleMode','formation'])$(id).onchange=updateSetup;
 $('resumeLocal').onclick=resumeLocal;
 for(const [id,challenge] of [['setupRange',false],['setupChallenge',true]]){
   $(id).onclick=event=>{event.preventDefault();openPractice(challenge);};
 }
-$('terrain').onchange=updateSetup;for(const id of ['color0','color1'])$(id).oninput=()=>{if(id==='color0')chosenOwnColor=true;updateSetup();};
+$('terrain').onchange=updateSetup;for(const id of ['color0','color1'])$(id).oninput=()=>{if(id==='color0')chosenOwnColor=true;else chosenSecondColor=true;updateSetup();};
 $('create').onclick=()=>enter('create');$('join').onclick=()=>enter('join');$('resumeRoom').onclick=()=>enter('resume');$('joinCode').oninput=()=>{$('joinCode').value=$('joinCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');};$('joinCode').onkeydown=e=>{if(e.key==='Enter')enter('join');};
-$('configureRoom').onclick=()=>action('configure',{color:$('lobbyColor').value,...(room?.hostPlayerId===session?.playerId?{terrainType:$('lobbyTerrain').value}:{})});$('startRoom').onclick=async()=>{if(await action('configure',{color:$('lobbyColor').value,terrainType:$('lobbyTerrain').value}))await action('start');};
+$('configureRoom').onclick=()=>action('configure',{color:$('lobbyColor').value,...(room?.hostPlayerId===session?.playerId?{terrainType:$('lobbyTerrain').value}:{})});$('startRoom').onclick=async()=>{if(await action('configure',{color:$('lobbyColor').value,terrainType:$('lobbyTerrain').value,...(!room?.state?.rules&&setupRules()?{rules:setupRules()}:{})}))await action('start');};
 $('weapon').onclick=()=>weaponPicker();$('fire').onclick=fire;$('moveLeft').onclick=()=>move(-1);$('moveRight').onclick=()=>move(1);$('moveDistance').oninput=updateMoveDistance;
 for(const [id,direction] of [['moveLeft',-1],['moveRight',1]]){
   $(id).addEventListener('pointerenter',()=>previewMove(direction));
@@ -777,7 +886,14 @@ for(const kind of ['angle','power']){
   $(numberId).onblur = () => aimInput(kind,numberId);
 }
 $('newGame').onclick=confirmNew;$('settings').onclick=settings;$('setupHelp').onclick=rules;$('modalClose').onclick=closeModal;$('modal').addEventListener('close',()=>{modalKind='';});
-$('playAgain').onclick=()=>{if(session)action('rematch');else showSetup();};
+$('playAgain').onclick=async()=>{
+  if(currentGame()?.waveCleared){
+    if(session)return action('nextWave');
+    if(busy)return;
+    localGame=applyAction(localGame,{type:'nextWave'});aims=initialAims(localGame);stopAnimation();render();await saveBattle();scheduleCpu();return;
+  }
+  if(session)action('rematch');else showSetup();
+};
 $('retryBattle').onclick=()=>{if(!session&&soloStart&&!busy)beginLocal(clone(soloStart));};
 $('resultSetup').onclick=()=>session?askLeave():showSetup();
 $('leave').onclick=$('lobbyLeave').onclick=askLeave;
@@ -802,6 +918,12 @@ window.addEventListener('keydown',event=>{
 Object.defineProperty(window,'TanksGame',{value:Object.freeze({getState:()=>currentGame()?clone(currentGame()):null,getDebug:()=>({mode:session?'network':playMode,animating:!!animation,busy,camera:{top:camera.top,height:camera.height},damageNumbers:floatingDamage.map(d=>({x:d.x,y:d.y,amount:d.amount,ageMs:Math.max(0,performance.now()-d.born)})),session:session?{code:session.code,playerId:session.playerId,transport:session.transport}:null,room:room?clone(room):null}),getWeapons:()=>clone(WEAPONS),capture:()=>capture()}),writable:false});
 const query=new URLSearchParams(location.search),joinCode=(query.get('room')||query.get('join')||query.get('code')||'').toUpperCase().slice(0,6);$('joinCode').value=joinCode;if(joinCode||query.get('online')==='1')$('mode').value='network';
 if(joinCode||query.get('online')==='1')save?.setExternalSession(true);
+for(const seat of [2,3]){
+  const el=$('score0').cloneNode(true);el.hidden=true;el.id='score'+seat;
+  for(const child of el.querySelectorAll('[id]'))child.id=child.id.slice(0,-1)+seat;
+  document.querySelector('.scores').append(el);
+}
+const guide=initPlayGuide({currentGame,canAct,resizeCanvas,previewMove,getCamera:()=>camera});
 initBattleView(resizeCanvas);updateSetup();render();frame=requestAnimationFrame(tick);
 mp?.onStatus(updateTransport);
 if(mp)mp.ready().then(async()=>{
@@ -816,6 +938,6 @@ if(mp)mp.ready().then(async()=>{
   }
 }).catch(()=>message('The Arcade connection is not ready. Local play is available.',true));
 if(save){
-  saveReady=save.register({id:'tanks',title:'Tank Tactics',version:1,capture,restore,meaningful:()=>!!localGame||save.hasSave(),summary:()=>localGame?`${localGame.tanks[0].name} ${localGame.tanks[0].score} · ${localGame.tanks[1].name} ${localGame.tanks[1].score}. ${localGame.shotsTotal}/20 shots fired.`:'',startFresh:showSetup});
+  saveReady=save.register({id:'tanks',title:'Tank Tactics',version:1,capture,restore,meaningful:()=>!!localGame||save.hasSave(),summary:()=>localGame?localGame.tanks.map(t=>t.name+' '+(t.hp===undefined?t.score:t.hp+' HP')).join(' · '):'',startFresh:showSetup});
   saveReady.then(updateSetup);
 }

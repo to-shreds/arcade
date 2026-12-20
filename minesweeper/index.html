@@ -594,6 +594,16 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   .cell.flagged::after{font-size:clamp(10px,calc(var(--cell) * .62),28px)}
   .cell:focus-visible{outline:2px solid #ffe488;outline-offset:-2px;z-index:1}
 </style>
+<style>
+#startOverlay .big-btn.arcade-primary-action{background:#ffd23f!important;border-color:#ffd23f!important;color:#13203a!important;text-shadow:none!important}
+/* Reserve the sides for Menu and Save/Load so counters stay legible. */
+#app .topbar{grid-template-columns:1fr auto 1fr;padding-left:calc(96px + env(safe-area-inset-left,0px))!important;padding-right:calc(150px + env(safe-area-inset-right,0px))!important}
+@media(max-width:600px){
+  #app .topbar{padding:calc(46px + env(safe-area-inset-top,0px)) 16px 4px!important;height:auto}
+  #app .face{width:42px;height:42px;font-size:24px}
+  #app .counter,#app .timer{width:78px;height:36px;font-size:21px}
+}
+</style>
 </head>
 <body>
   <button class="ui-btn back-btn" id="menuBtn">← MENU</button>
@@ -626,9 +636,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
           </div>
 
           <div class="choices">
-            <button class="big-btn" data-diff="easy">
-              EASY
-              <span class="mini">9 × 9 • 10 mines</span>
+            <button class="big-btn arcade-primary-action" data-diff="easy">
+              Start Game
+              <span class="mini" style="color:inherit;opacity:1">Easy · 9 × 9 · 10 mines</span>
             </button>
             <button class="big-btn" data-diff="medium">
               MEDIUM

@@ -592,3 +592,28 @@ export const GENERIC_ROOM_LIMITS = Object.freeze({
   CHAT_BURST_WINDOW_MS,
   CHAT_BURST_LIMIT
 });
+
+// Only return routing metadata. Joining and resuming still go through the
+// selected game's normal seat, identity, lock and reconnect checks.
+export function roomRoute(room, kind) {
+  if (!room) return null;
+  if (kind === 'chess') {
+    return { game: 'chess', unavailable: room.closedAt || room.game.result?.over ? 'closed' :
+      room.blackHash ? 'full' : null };
+  }
+  const shared = room.game === 'shared-activity';
+  const chat = room.game === 'chat';
+  const occupied = room.members.filter(member => !member.leftAt).length;
+  const unavailable = !occupied || room.status === 'finished' ? 'closed'
+    : chat && room.locked ? 'locked'
+    : room.chatFeatures !== 2 && occupied >= room.maxPlayers ? 'full'
+    : !shared && !chat && room.status !== 'lobby' ? 'started' : null;
+  return { game: room.game, ...(shared ? {activity: room.state?.activity} : {}), unavailable };
+}
+
+export function chooseRoute(entries) {
+  const found = entries.filter(Boolean);
+  if (!found.length) throw Object.assign(new Error('This room was not found. Check the code or ask for a new one.'), {status:404});
+  if (found.length > 1) throw Object.assign(new Error('More than one game uses this code. Join inside the game instead.'), {status:409});
+  return { ok: true, ...found[0] };
+}

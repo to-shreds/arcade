@@ -936,6 +936,15 @@ html body #setupModal .chess-play-main{background:var(--ts-cursor,#ffd23f)!impor
 html body #setupModal #chessOnlinePanel{margin-top:10px}
 html body #setupModal .modalPanel{overflow-y:auto!important;overscroll-behavior:contain}
 </style>
+<style>
+#setupModal #modeCpu,#setupModal #modePvp{min-height:40px!important}
+@media(orientation:portrait) and (max-width:600px){
+  .wrap .layout{touch-action:pan-y;overflow-x:hidden!important}
+  .side .panel .phead,.side .panel .row.nowrap{flex-wrap:wrap!important;gap:5px!important}
+  .side .phead .row.nowrap{max-width:100%;justify-content:center}
+  .side .phead .ui-btn{padding:6px 8px!important;min-height:34px!important}
+}
+</style>
 </head>
 <body>
   <button id="menuBtn" class="back-btn" title="Return to the Arcade menu (drag me if I block something)">← MENU</button>
@@ -1021,7 +1030,7 @@ html body #setupModal .modalPanel{overflow-y:auto!important;overscroll-behavior:
             <div class="seg"><button id="sideWhite" class="sel">White</button><button id="sideBlack">Black</button></div>
             <label class="tiny" for="diffRange">Difficulty <span class="kpi" id="diffLabel">5</span> of 10</label>
             <input id="diffRange" type="range" min="1" max="10" value="5" />
-            <button id="modeCpu" class="ui-btn primary chess-play-main">Play</button>
+            <button id="modeCpu" class="ui-btn primary chess-play-main">Start Game</button>
           </section>
           <section class="startCard">
             <h2>Two players</h2><p>Share this screen and pass the device after each move.</p>
@@ -3603,6 +3612,12 @@ clearSelection();
     onlineAction("move",{uci});
   }
 
+  // Called only by the Arcade shell's explicit Leave Room control.
+  window.leaveArcadeChessRoom = async function(){
+    if(settings.mode!=="online" || !await leaveOnlineBeforeModeSwitch())return false;
+    window.ArcadeMultiplayer?.goHome?.();
+    return true;
+  };
   async function leaveOnlineBeforeModeSwitch(){
     if(settings.mode !== "online") return true;
     if(!online.room || !online.code || !online.token){

@@ -1,0 +1,41 @@
+name: Verify Play Together candidate
+on:
+  push:
+    branches: [review/play-together-217]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'to-shreds/arcade' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      ARCADE_CHROMIUM: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit
+      - run: npm ci --ignore-scripts --no-audit --prefix cloudflare/chess-worker
+      - name: Check offline files and build Cloudflare assets
+        run: |
+          node tools/test-offline-runtime.mjs
+          python3 cloudflare/web/build.py
+      - name: Verify the packaged site in desktop Chrome
+        run: |
+          export CHROMIUM_PATH="$ARCADE_CHROMIUM"
+          cloudflare/chess-worker/node_modules/.bin/wrangler dev --local -c cloudflare/web/wrangler.toml --ip 127.0.0.1 --port 8357 > /tmp/arcade-web.log 2>&1 &
+          worker=$!
+          trap 'kill "$worker" || true' EXIT
+          curl -fsS --retry 12 --retry-delay 2 --retry-connrefused -o /dev/null http://127.0.0.1:8357/arcade/
+          node cloudflare/web/test.mjs
+      - name: Test read-aloud and invitations in desktop Chrome
+        run: |
+          node tools/test-step-changes.mjs
+          node tools/test-in-game-invites.mjs
+          node tools/test-join-live.mjs
+          node tools/test-party.mjs

@@ -89,7 +89,7 @@ try {
       };
     });
     assert.ok(layout.documentWidth <= viewport.width + 1 && layout.bodyWidth <= viewport.width + 1, `${label} has no page horizontal overflow`);
-    assert.ok(layout.browse.top >= layout.filters.bottom - 1, `${label} search and ordering controls do not overlap filters`);
+    assert.ok(layout.browse.top >= layout.filters.bottom - 1 || layout.browse.left >= layout.filters.right - 1, `${label} search and ordering controls do not overlap filters`);
     assert.ok(layout.grid.top >= layout.browse.bottom - 1, `${label} activity grid does not overlap search and ordering controls`);
     assert.ok(layout.grid.top >= Math.max(...layout.controls.map(control => control.bottom)) - 1, `${label} activity grid starts below every visible control`);
     assert.ok(layout.grid.width > 0 && layout.grid.height >= 100 && layout.grid.bottom <= viewport.height + 1, `${label} retains a usable on-screen activity grid`);

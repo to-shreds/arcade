@@ -32,6 +32,7 @@ try {
   const page = await openBattle(context);
   const workers = [];
   page.on('worker',worker=>workers.push(worker.url()));
+  if(!await page.locator('#difficulty').isVisible())await page.locator('#customize summary').click();
   await page.locator('#difficulty').selectOption('easy');
   await page.locator('#localStart').click();
   await readyForShot(page,0);
@@ -74,6 +75,7 @@ try {
   const frame = shell.frameLocator('#shellGameFrame');
   await frame.locator('#mode').selectOption('hotseat');
   await frame.locator('#localStart').click();
+  if(!await frame.locator('#moveMinus').isVisible())await frame.locator('#moveToggle').click();
   await frame.locator('#moveMinus').click();
   await frame.locator('#moveMinus').click();
   assert.equal(await frame.locator('#moveAmount').innerText(),'3 tank lengths');
@@ -87,10 +89,12 @@ try {
   await shell.keyboard.down('Space');
   await shell.keyboard.up('Space');
   assert.equal((await local.evaluate(()=>TanksGame.getState())).shotsTotal,1);
+  if(!await frame.locator('#moveMinus').isVisible())await frame.locator('#moveToggle').click();
   await frame.locator('#moveMinus').click();
   assert.equal(await frame.locator('#moveAmount').innerText(),'4 tank lengths');
   await frame.locator('#fire').click();
   await readyForShot(local,2);
+  await frame.locator('#moveToggle').click();
   assert.equal(await frame.locator('#moveAmount').innerText(),'3 tank lengths');
   const beforeRange = await local.evaluate(()=>TanksGame.capture());
   await frame.locator('#settings').click();

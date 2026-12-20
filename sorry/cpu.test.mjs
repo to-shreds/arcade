@@ -15,7 +15,7 @@ function game(seed = 104729) {
   const window = {};
   const document = {getElementById: () => ({classList: {add() {}, remove() {}}})};
   const fixture = `
-    render=announce=showToast=autoSave=maybeCpu=confetti=sound=animateResolvedAction=()=>{};
+    render=announce=showToast=autoSave=maybeCpu=confetti=sound=animatePawnFrames=animateResolvedAction=()=>{};
     window.cpu={
       create(mode,skill,count=2) {
         state=buildGameState(Array.from({length:count},()=>({cpu:true})),{mode,skill});

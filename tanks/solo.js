@@ -63,6 +63,7 @@ export function planSoloTurn(game, difficulty) {
   const level = cpuLevel(difficulty);
   const actor = game.turn, tank = game.tanks[actor];
   const direct = chooseCpuAction(game, difficulty);
+  if (game.rules) return direct;
   const before = netPoints(applyAction(game, direct).lastShot, actor);
   const movedThisTurn = game.lastMove?.actor === actor;
   if (!movedThisTurn && tank.movesLeft && before < level.moveBelow) {

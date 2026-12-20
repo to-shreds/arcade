@@ -1767,6 +1767,22 @@ html body #g-dots #dotsModeOnline.dots-sel{opacity:1;border-width:2px!important}
   html body #g-dots .grid-options{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 </style>
+<style>
+html body #g-dots .dots-grid-card .grid-btn{height:auto!important;white-space:normal!important;line-height:1.15!important}
+html body #g-dots .dots-grid-card .grid-options .grid-btn:last-child{grid-column:1/-1}
+@media(max-width:560px){
+  #g-dots .top>.row:nth-child(2){display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+  #g-dots #scoreDisp,#g-dots .status-pill{width:100%!important;min-width:0!important;min-height:30px!important;gap:4px!important}
+  #g-dots #scoreDisp{flex-wrap:wrap!important;padding:4px!important;font-size:13px!important;overflow-wrap:anywhere}
+  #g-dots #scoreDisp span:nth-child(even){display:none}
+  #g-dots #scoreDisp span:nth-child(odd){flex:1 1 auto}
+  #g-dots .turn-chip{max-width:65%}
+  #g-dots .turn-chip #turnText{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  #g-dots #statusText{white-space:normal!important}
+  #g-dots .top>.row:first-child>div:last-child{justify-content:center!important;gap:3px!important}
+  #g-dots .top>.row:first-child>div:last-child button{font-size:12px!important;padding:5px 6px!important;margin:0!important}
+}
+</style>
 </head>
 <body>
 
@@ -1875,7 +1891,7 @@ html body #g-dots #dotsModeOnline.dots-sel{opacity:1;border-width:2px!important}
                                 <div class="dots-sec-title">TAP A BOARD TO START</div>
                                 <div class="grid-options">
                                     <button class="grid-btn" onclick="DotsGame.startGame(5,5)">5 x 5 (Quick)</button>
-                                    <button class="grid-btn" onclick="DotsGame.startGame(8,8)">8 x 8 (Standard)</button>
+                                    <button class="grid-btn arcade-primary-action" onclick="DotsGame.startGame(8,8)">Start Game · 8×8</button>
                                     <button class="grid-btn" onclick="DotsGame.startGame(10,10)">10 x 10 (Large)</button>
                                     <button class="grid-btn" onclick="DotsGame.startGame(13,8)">8 x 13 (Full Screen)</button>
                                     <button class="grid-btn" onclick="DotsGame.loadGame()">Load Saved Game</button>

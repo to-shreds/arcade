@@ -519,6 +519,16 @@ html body #modalBack #shuffleMore{margin-top:10px}
 html body #modalBack #btnApply{min-height:48px!important;min-width:160px!important;font-size:17px!important}
 html body #modalBack .modal{overflow-y:auto!important}
 </style>
+<style>
+/* The dialog contains its own Home action. Keep the floating Home behind it. */
+#modalBack.show{z-index:10000}
+#scoreStrip{grid-auto-columns:minmax(0,1fr);grid-template-columns:none;grid-auto-flow:column}
+@media(max-width:480px){
+  #scoreStrip .scoreCard{padding:6px 4px}
+  #scoreStrip .scoreName{white-space:normal;overflow-wrap:anywhere}
+  #scoreStrip .scoreTop{gap:3px}
+}
+</style>
 </head>
 <body>
 <a class="arcade-home-link" href="../index.html">← ARCADE</a>
@@ -596,7 +606,7 @@ html body #modalBack .modal{overflow-y:auto!important}
       </div>
 
       <div class="footerActions">
-        <button class="primary arcade-primary-action" id="btnApply">Start game</button>
+        <button class="primary arcade-primary-action" id="btnApply">Start Game</button>
       </div>
     </div>
   </div>

@@ -1,3 +1,4 @@
+import { PlayTogether } from "./multiplayer/party.mjs";
 import { ArcadeChatAlerts, savedCloudRooms } from "./multiplayer/chat-alerts.mjs";
 import { AVATARS, REACTIONS, byteLength, offlineRuntimeReady, safeGameInvitation, sillyName, surpriseGame, validateFrameMessage } from "./multiplayer/arcade-shell-core.mjs";
 import { createNearbyStorage } from "./multiplayer/nearby-storage.mjs";
@@ -91,6 +92,7 @@ export class ArcadeShellController {
     this.session.setCheckpointProvider(() => this.roomService ? this.roomService.exportCheckpoint() : this.session.checkpoint?.roomService || null);
     this._buildUi();
     this.chatAlerts = new ArcadeChatAlerts(this);
+    this.party = new PlayTogether(this);
     this.app?.classList.add("arcade-shell-ready");
     this._wireUi();
     this._wireSession();
@@ -105,6 +107,12 @@ export class ArcadeShellController {
       handleNativeBack: () => this.handleNativeBack(),
       refresh: () => this.refresh(),
       openSettings: () => this.openSettings(),
+      openParty: () => this.party.open(),
+      roomEvent: (frame,detail) => this.party.roomEvent(frame,detail),
+      resolveNearbyCode: code => {
+        if (!/^[A-Z2-9]{6}$/.test(code)) throw Error("Invalid code");
+        return this.session.requestRoomRpc("http",{method:"GET",url:`/api/arcade/rooms/${code}/resolve`});
+      },
       getNearbyState: () => this.session.snapshot()
     });
     try{
@@ -121,9 +129,12 @@ export class ArcadeShellController {
     await this._offlineStatus();
     this._renderSession(this.session.snapshot());
     const initialGame = new URL(location.href).searchParams.get("game");
-    if(initialGame) this.openGame(initialGame, new URL(location.href).searchParams.get("room") || "", { history: false });
+    const resuming=this.party.start();
+    if(initialGame && !resuming) this.openGame(initialGame, new URL(location.href).searchParams.get("room") || "", { history: false });
     this.chatAlerts.start();
     this.app?.classList.add("arcade-shell-ready");
+    if(this.app)this.app.dataset.initialized="true";
+    window.dispatchEvent(new Event("arcade:shell-ready"));
   }
 
   async _loadCatalog(){
@@ -139,14 +150,39 @@ export class ArcadeShellController {
   }
 
   async refresh(){
-    const tasks = [this._loadCatalog(), this._offlineStatus()];
-    if(!this.session.snapshot().active){
-      tasks.push(navigator.serviceWorker?.getRegistration?.().then(registration => registration?.update?.()).catch(() => null));
+    if(this.refreshing) return false;
+    this.refreshing = true;
+    const reload = $("#reload");
+    if(reload) reload.disabled = true;
+    const canReload = () => !this.currentItem && !this.session.snapshot().active &&
+      !document.hidden && !document.querySelector("dialog[open],#enterRoom [type=submit]:disabled");
+    try{
+      await Promise.all([this._loadCatalog(), this._offlineStatus()]);
+      this._renderSession(this.session.snapshot());
+      if(!this.session.snapshot().active && navigator.serviceWorker?.controller && navigator.onLine !== false){
+        this.toast("Checking for game updates…");
+        await navigator.serviceWorker.getRegistration?.().then(reg => reg?.update?.()).catch(() => null);
+        if(!canReload()) return true;
+        // The worker first acknowledges the request, then reports the verified
+        // snapshot. An old usable cache can be 'ready' during a failed update.
+        const result = await this._swRequest("REFRESH_CORE", {}, 120000, true);
+        if(!result.ready || result.progress?.phase === "error"){
+          this.toast("Could not update. Your previous games are still available.");
+          return false;
+        }
+        if(canReload() && !$("#roomCode")?.value) location.reload();
+        else this.toast("Update ready. Reopen Arcade to use it.");
+        return true;
+      }
+      this.toast(this.legacyAndroidUpgrade ? "Arcade library refreshed. App update available." : "Arcade library refreshed.");
+      return true;
+    }catch(_error){
+      this.toast("Could not confirm the update. Try again when online.");
+      return false;
+    }finally{
+      this.refreshing = false;
+      if(reload) reload.disabled = false;
     }
-    await Promise.all(tasks);
-    this._renderSession(this.session.snapshot());
-    this.toast(this.legacyAndroidUpgrade ? "Arcade library refreshed. App update available." : "Arcade library refreshed.");
-    return true;
   }
 
   _buildUi(){
@@ -314,6 +350,7 @@ export class ArcadeShellController {
       this._sendTransportState();
       this._setNetworkMode(state.active ? "nearby" : "online");
       this.chatAlerts.contextChanged();
+      this.party.refreshConnections();
       if(state.role === "host"){
         this._ensureRoomService(state);
         this._acquireWakeLock();
@@ -628,6 +665,7 @@ export class ArcadeShellController {
         }
       }catch(_error){}
       loading.hidden = true;
+      this.party.attached(frame,item);
       try{ frame.contentWindow?.focus(); }catch(_error){}
     });
     frame.addEventListener("error", () => {
@@ -655,6 +693,7 @@ export class ArcadeShellController {
   closeGame({ history: useHistory = true } = {}){
     if(!this.currentItem || this.frameClosing) return false;
     this.frameClosing = true;
+    this.party.detached();
     const frame = $("#shellGameFrame");
     if(this.currentFrameId) this._closeFrameSockets(this.currentFrameId);
     try{ frame?.contentWindow?.postMessage({ scope: "arcade-shell", version: 1, type: "pause" }, location.origin); }catch(_error){}
@@ -749,6 +788,7 @@ export class ArcadeShellController {
   }
 
   handleNativeBack(){
+    if(this.party.dismiss()) return true;
     if(!$("#arcadeSettingsOverlay").hidden){ this.closeSettings(); return true; }
     if(!$("#pairOverlay").hidden){ this.closePairing(); return true; }
     if(!$("#nearbyDrawer").hidden){ this.closeDrawer(); return true; }
@@ -1648,14 +1688,17 @@ export class ArcadeShellController {
     return Promise.race([ready, timeout]);
   }
 
-  async _swRequest(type, data = {}, timeoutMs = 6000){
+  async _swRequest(type, data = {}, timeoutMs = 6000, awaitSnapshot = false){
     const worker = await this._serviceWorker();
     if(!worker) throw new Error("Offline preparation needs the installed Arcade website over HTTPS.");
     const requestId = `request_${protocol.randomUrlSafeId(12)}`;
     return new Promise((resolve, reject) => {
       const channel = new MessageChannel();
-      const timer = setTimeout(() => reject(new Error("Arcade offline service did not respond.")), timeoutMs);
-      channel.port1.onmessage = event => { clearTimeout(timer); resolve(event.data || {}); };
+      const timer = setTimeout(() => { channel.port1.close(); reject(new Error("Arcade offline service did not respond.")); }, timeoutMs);
+      channel.port1.onmessage = event => {
+        if(awaitSnapshot && event.data?.type === "ARCADE_OFFLINE_ACCEPTED") return;
+        clearTimeout(timer); channel.port1.close(); resolve(event.data || {});
+      };
       worker.postMessage({ type, requestId, ...data }, [channel.port2]);
     });
   }

@@ -287,7 +287,9 @@ if(selected.has('chess'))await run('chess',async({a,b})=>{
 if(selected.has('sorry'))await run('sorry',async({a,b})=>{
   for(const page of [a,b])await page.locator('#playModeChoices [data-value="online"]').click({force:true});await a.locator('#onlineModeChoices [data-value="classic"]').click({force:true});await a.locator('#onlineName').fill('Alice');await a.locator('#createOnlineBtn').click({force:true});await waitRoom(a,()=>!!window.__session?.token);const code=(await room(a)).code;
   await b.locator('#onlineName').fill('Bob');await b.locator('#showJoinBtn').click({force:true});await b.locator('#onlineJoinCode').fill(code);await b.locator('#joinOnlineBtn').click({force:true});await waitRoom(a,()=>window.__room?.ready);
-  await a.evaluate(()=>{window.__sorryStarterDeck=['1','7','10','1','12','3','4','10','S','3','7','5','4','10','11','8','1','7','1','2','11','12','1','S','4','S','4','12','12','3','2','2','5','11','3','7','5','S','2','10','5','11','8','8','8'];});
+  // First legal pawn in board order. Blue lands on 35 after a slide and
+  // one more step. Red's 5 then puts the green destination on that pawn.
+  await a.evaluate(()=>{window.__sorryStarterDeck=['S','7','10','1','12','11','4','10','S','3','7','5','4','10','11','8','1','7','1','10','11','12','1','S','4','S','4','12','12','3','2','2','5','11','3','7','5','1','2','2','5','3','8','8','8'];});
   await a.locator('#startOnlineBtn').click({force:true});await waitRoom(b,()=>window.__room?.status==='active');await security(a,b);
   for(const page of [a,b])if(await page.locator('#closeRoomBtn').isVisible())await page.locator('#closeRoomBtn').click({force:true});
   let draws=0,movements=0,overlapVerified=false;const deadline=Date.now()+50000;
@@ -298,6 +300,9 @@ if(selected.has('sorry'))await run('sorry',async({a,b})=>{
     else if(phase==='action'){
       const overlapCase=current.state.currentCard==='5'&&current.state.moveNo===8;
       if(overlapCase){
+        assert.equal(await page.locator('.endpoint-marker').count(),0,'Choose a pawn before a landing can be tapped');
+        await page.locator('.pawn.selectable').first().click({force:true});
+        assert.equal((await room(page)).version,previous,'Selecting a pawn must not commit');
         const hit=await page.evaluate(()=>{const marker=document.querySelector('.endpoint-marker:not(.split-step)'),box=marker.getBoundingClientRect(),x=box.x+box.width/2,y=box.y+box.height/2,stack=document.elementsFromPoint(x,y);return {endpointReceivesClick:stack[0]===marker||marker.contains(stack[0]),waitingPawnUnder:stack.some(element=>element.matches('.pawn.waiting')),x,y,label:marker.getAttribute('aria-label')};});
         assert.equal(hit.waitingPawnUnder,true,'Captured card5 endpoint overlaps an inactive opponent pawn');
         assert.equal(hit.endpointReceivesClick,true,'The visible endpoint must receive the pointer above the inactive pawn');
@@ -307,7 +312,7 @@ if(selected.has('sorry'))await run('sorry',async({a,b})=>{
       // Pawn/mode selection and the first split endpoint are local substeps.
       // Complete the visible choice before requiring its committed room move.
       for(let substep=0;(await room(page)).version===previous&&substep<8;substep++){
-        // A single legal move can auto-commit between the loop check and this wait.
+        // Room events can arrive between the loop check and this wait.
         await page.waitForFunction(version=>window.__room.version>version||SorryGame.online.canAct(),previous);
         if((await room(page)).version>previous)break;
         const beforeUi=await page.evaluate(()=>document.getElementById('board').innerHTML+document.getElementById('choices').innerHTML);

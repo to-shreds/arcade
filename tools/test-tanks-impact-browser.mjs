@@ -57,6 +57,7 @@ try{
  assert.equal(await page.inputValue('#powerNumber'),'26');
  await page.click('#powerMinus');
  assert.equal(await page.inputValue('#powerNumber'),'25');
+ await page.click('#moveToggle');
  await page.click('#moveMinus');
  assert.equal(await page.inputValue('#moveDistance'),'4');
  await page.click('#movePlus');
@@ -111,6 +112,7 @@ try{
    ArcadeSave.getAdapter().restore({schema:1,mode:'hotseat',difficulty:'normal',game,
      aims:[{angle:45,power:50},{angle:135,power:55}]});
  });
+ if(!await page.isVisible('#moveDistance'))await page.click('#moveToggle');
  await page.locator('#moveDistance').evaluate(el=>{el.value='3';el.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(await page.inputValue('#moveDistance'),'3');
  await page.click('#moveRight');
@@ -121,6 +123,7 @@ try{
  assert.equal(move.tanks[0].movesLeft,3);
  checks.push('Walking into an armed mine throws the tank without spending a shot');
  await page.waitForFunction(()=>!TanksGame.getDebug().animating,null,{timeout:10000});
+ if(!await page.isVisible('#moveDistance'))await page.click('#moveToggle');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(200);
   const bounds=await page.evaluate(()=>{
@@ -141,6 +144,7 @@ try{
    ArcadeSave.getAdapter().restore({schema:1,mode:'hotseat',difficulty:'normal',game,
      aims:[{angle:45,power:55,weaponId:game.tanks[0].inventory[0]}]});
  });
+ if(!await page.isVisible('#moveDistance'))await page.click('#moveToggle');
  await page.locator('#moveDistance').evaluate(el=>{el.value='5';el.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.locator('#moveLeft').click();
  await page.waitForFunction(()=>TanksGame.getState()?.lastMove?.to===45);
