@@ -172,6 +172,7 @@ try {
   await b.waitForFunction(n=>window.__room?.chat.length===n+1,count);
   await b.waitForFunction(()=>!document.querySelector('#typingBanner').textContent);
   assert.equal(await b.locator('.message .bubble[data-color=green][data-font=mono][data-size=large]').count(),1);
+  await a.waitForFunction(()=>window.__room?.chat.at(-1)?.text==="Typing test 🦖");
   const newId=await a.evaluate(()=>window.__room.chat.at(-1).id);
   await b.locator('[data-message-key="'+newId+'"] .messageMenu').click();
   await b.locator('#extraContent button').filter({hasText:/^👍$/}).click();

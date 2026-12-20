@@ -1,3 +1,9 @@
+## Arcade Chat 2.17.4 | Live | December 20, 2026 ET
+
+[Chat](https://arcade.toshreds.com/arcade/chat-room/) requires a fresh name for online entry, invites, saved rooms, and notifications. Resume updates the room membership before opening chat. Preserve locked Nearby identities and the tap-to-copy header. Paired local browser tests verified blank and duplicate name handling, changed sender name, and the broader chat suite. [Release](https://github.com/to-shreds/arcade/actions/runs/50694823067) from 5c07003 matched the expected live HTML and manifest.
+
+Next publish guards are web version dd362a92-2357-4b3e-bd3c-801909d96934 and manifest 2.17.4-chat.1-cf-85c782696e70e24a. Rollback web ec9d94b3-0a32-4298-9465-1fbc921a823f. Refresh existing clients. No APK or room Worker changes.
+
 ## Arcade Chat 2.17.3 | Live | December 20, 2026 ET
 
 [Chat](https://arcade.toshreds.com/arcade/chat-room/) now keeps a tap-to-copy room code in the header. Refresh existing clients. Paired Chromium sessions with a local room Worker verified create, join, and resume. Layout, clipboard, and exit checks passed. [Web release](https://github.com/to-shreds/arcade/actions/runs/50694351936) from 826b1eb matched the expected live HTML and manifest. No APK or room Worker changes.
