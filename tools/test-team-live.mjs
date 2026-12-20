@@ -2,6 +2,19 @@
 import {chromium} from 'playwright';
 const browser=await chromium.launch({channel:'chrome'});
 const pages=[];
+async function until(page,fn,value){
+  for(let i=0;i<120;i++){
+    if(await page.evaluate(fn,value))return;
+    await page.waitForTimeout(100);
+  }
+  console.log(await page.evaluate(()=>{
+    const {connected,controller,room,appliedSequence}=ArcadeSharedActivity.getState();
+    return {connected,controller,players:room?.members.length,version:room?.version,appliedSequence,
+      socket:ArcadeSharedActivity.getClient().getConnectionState(),pops:BalloonGame.captureState().cUnicorn,
+      error:document.getElementById('shared-error').textContent};
+  }));
+  throw Error('Timed out at '+fn.toString());
+}
 try{
   for(const width of [1100,870]){
     const page=await browser.newPage({viewport:{width,height:720},hasTouch:true});
@@ -15,7 +28,7 @@ try{
     return ArcadeSharedActivity.getState().room.code;
   });
   await guest.evaluate(async code=>{await ArcadeSharedActivity.join({username:'TeamBlue',code});},code);
-  for(const page of pages)await page.waitForFunction(()=>ArcadeSharedActivity.getState().connected&&ArcadeSharedActivity.getState().room.members.length===2,null,{polling:100});
+  for(const page of pages)await until(page,()=>ArcadeSharedActivity.getState().connected&&ArcadeSharedActivity.getState().room.members.length===2,null);
   await host.evaluate(()=>{
     BalloonGame.start();
     const a=BalloonGame.captureState();
@@ -23,7 +36,7 @@ try{
     a.spawnRate=99999;
     BalloonGame.restoreState(a);
   });
-  await guest.waitForFunction(()=>BalloonGame.captureState().balloons.some(b=>b.id===121),null,{polling:100});
+  await until(guest,()=>BalloonGame.captureState().balloons.some(b=>b.id===121),null);
   async function tap(page,i){
     const [x,y]=await page.evaluate(id=>{
       const a=BalloonGame.captureState(),b=a.balloons.find(t=>t.id===id),r=document.querySelector('#c-bal').getBoundingClientRect();
@@ -34,7 +47,7 @@ try{
   for(const [a,b,total] of [[0,1,2],[2,2,3]]){
     const taps=await Promise.all([tap(host,a),tap(guest,b)]);
     await Promise.all(taps.map(fn=>fn()));
-    for(const page of pages)await page.waitForFunction(n=>BalloonGame.captureState().cUnicorn===n,total,{polling:100});
+    for(const page of pages)await until(page,n=>BalloonGame.captureState().cUnicorn===n,total);
     console.log('Both devices agree on',total,'pops');
   }
 }finally{

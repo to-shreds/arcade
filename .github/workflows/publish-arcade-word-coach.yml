@@ -27,7 +27,7 @@ jobs:
           node tools/test-offline-runtime.mjs
           python3 cloudflare/web/build.py
           node --test tools/team-input.test.mjs
-      - name: Check simultaneous touches in a temporary Balloons room
+      - name: Verify simultaneous touches in a temporary Balloons room
         run: |
           npm ci
           python3 -m http.server 8787 --bind 127.0.0.1 --directory cloudflare/web/dist/arcade >/dev/null 2>&1 &
