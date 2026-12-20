@@ -1,0 +1,60 @@
+name: Arcade Live Windows Home
+on:
+  push:
+    branches: ['work/arcade-live-home*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 8
+    steps:
+      - name: Preserve the repository's hashed runtime bytes
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.404'
+      - name: Publish live launcher only
+        run: |
+          dotnet restore windows-wrapper/Arcade.Live --locked-mode
+          if ($LASTEXITCODE) { exit 1 }
+          dotnet publish windows-wrapper/Arcade.Live -c Release --no-restore -o windows-wrapper/out/Arcade-Windows-x64
+          if ($LASTEXITCODE) { exit 1 }
+          python windows-wrapper/package-windows.py --live --source-commit $env:GITHUB_SHA
+      - name: Ensure the runner has Microsoft WebView2
+        run: |
+          $id = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+          $paths = @("HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$id",
+                     "HKCU:\Software\Microsoft\EdgeUpdate\Clients\$id")
+          $runtime = $paths | ForEach-Object { Get-ItemPropertyValue -LiteralPath $_ -Name pv -ErrorAction SilentlyContinue } |
+            Where-Object { $_ -and $_ -ne '0.0.0.0' }
+          if (!$runtime) {
+            $setup = Join-Path $env:RUNNER_TEMP MicrosoftEdgeWebview2Setup.exe
+            Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $setup
+            $signature = Get-AuthenticodeSignature $setup
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notlike '*O=Microsoft Corporation*') {
+              throw 'WebView2 setup signature is invalid.'
+            }
+            $install = Start-Process $setup -ArgumentList '/silent', '/install' -Wait -PassThru
+            if ($install.ExitCode -ne 0) { throw "WebView2 setup exited with $($install.ExitCode)." }
+          }
+      - name: Exercise actual Windows app and live home
+        run: |
+          $app = Start-Process windows-wrapper/out/Arcade-Windows-x64/ArcadeLive.exe -ArgumentList '--check' -PassThru -WorkingDirectory $pwd
+          if (!$app.WaitForExit(90000)) { throw 'Timeout' }
+          if (Test-Path checked.txt) { Get-Content checked.txt }
+          if (Test-Path check-error.txt) { Get-Content check-error.txt }
+          if ($app.ExitCode -ne 0 -or !(Test-Path checked.txt)) { throw 'Smoke check failed' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Arcade-Live-Windows-x64
+          compression-level: 0
+          path: windows-wrapper/out/Arcade-Live-Windows-x64.*

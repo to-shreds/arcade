@@ -7,8 +7,10 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 args = argparse.ArgumentParser()
+args.add_argument("--live", action="store_true")
 args.add_argument("--source-commit", required=True)
-source_commit = args.parse_args().source_commit
+options = args.parse_args()
+source_commit = options.source_commit
 if len(source_commit) not in (40, 64) or any(char not in "0123456789abcdef" for char in source_commit):
     raise SystemExit("Pass the complete lowercase source commit SHA.")
 
@@ -22,11 +24,14 @@ required = {
     "Microsoft.Web.WebView2.Core.dll", "Microsoft.Web.WebView2.WinForms.dll", "WebView2Loader.dll",
     "coreclr.dll", "hostfxr.dll", "hostpolicy.dll",
 }
+if options.live:
+    required = {name.replace("Arcade.", "ArcadeLive.", 1) if name in {"Arcade.exe", "Arcade.dll", "Arcade.runtimeconfig.json"} else name for name in required}
+    target = output / "Arcade-Live-Windows-x64.zip"
 missing = [name for name in sorted(required) if not (publish / name).is_file()]
 if missing:
     raise SystemExit(f"The Windows publish folder is incomplete: {', '.join(missing)}")
 
-with (publish / "Arcade.exe").open("rb") as exe:
+with (publish / ("ArcadeLive.exe" if options.live else "Arcade.exe")).open("rb") as exe:
     header = exe.read(64)
     if header[:2] != b"MZ":
         raise SystemExit("Arcade.exe is missing its executable header.")
@@ -39,10 +44,10 @@ files = [
     (file.relative_to(publish).as_posix(), file) for file in publish.rglob("*")
     if file.is_file() and file.suffix.lower() != ".pdb"
 ]
-files.append(("README.md", wrapper / "README.md"))
-assets = json.loads((wrapper / "Arcade.Windows" / "obj" / "project.assets.json").read_text(encoding="utf-8"))
+files.append(("README.txt", wrapper / "Arcade.Live/README.txt") if options.live else ("README.md", wrapper / "README.md"))
+assets = json.loads((wrapper / ("Arcade.Live" if options.live else "Arcade.Windows") / "obj" / "project.assets.json").read_text(encoding="utf-8"))
 packages = {key.partition("/")[0].lower(): key.rsplit("/", 1)[-1] for key in assets["libraries"]}
-runtime = json.loads((publish / "Arcade.runtimeconfig.json").read_text(encoding="utf-8"))
+runtime = json.loads((publish / ("ArcadeLive.runtimeconfig.json" if options.live else "Arcade.runtimeconfig.json")).read_text(encoding="utf-8"))
 for framework in runtime["runtimeOptions"]["includedFrameworks"]:
     packages[framework["name"].lower() + ".runtime.win-x64"] = framework["version"]
 notices = {
@@ -84,8 +89,9 @@ try:
 finally:
     temporary.unlink(missing_ok=True)
 
-with ZipFile(snapshot) as bundle:
-    snapshot_policy = json.loads(bundle.read("child-snapshot.json"))
+if not options.live:
+    with ZipFile(snapshot) as bundle:
+        snapshot_policy = json.loads(bundle.read("child-snapshot.json"))
 
 def sha256(file):
     with file.open("rb") as stream:
@@ -95,9 +101,11 @@ provenance = {
     "filename": target.name,
     "bytes": target.stat().st_size,
     "sha256": sha256(target),
+    **({"url": "https://arcade.toshreds.com/arcade/"} if options.live else {
     "snapshot": snapshot_policy["version"],
     "snapshotSha256": sha256(snapshot),
     "activities": len(snapshot_policy["activities"]),
+    }),
     "packagedFiles": len(files),
     "sourceCommit": source_commit,
 }
