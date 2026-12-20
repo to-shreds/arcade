@@ -12,7 +12,8 @@ const UI = Object.fromEntries([
   'prevPage','nextPage','pageSlider','pageCounter','modal','closeMenu','fitMode','readingMode',
   'direction','bookmarkBtn','showBookmarks','keepOffline','removeOffline','menuLibrary',
   'menuHome','menuStatus','bookmarkModal','bookmarksList','closeBookmarks','pageModal',
-  'pageInput','pageForm','closePageInput','r2StorageSettings'
+  'pageInput','pageForm','closePageInput','r2StorageSettings',
+  'chooseDrive','driveDialog','driveHint','driveHelp','closeDrive','pickFolder','pickDriveBooks','driveFolder','driveFiles'
 ].map(id => [id, $(id)]));
 const PREF_KEY = 'arcade.comics.preferences.v1';
 const PROGRESS_KEY = 'arcade.comics.progress.v1';
@@ -168,7 +169,12 @@ function renderShelf(returnBookId) {
   if (!list.length) {
     const empty = document.createElement('div'); empty.className = 'empty-shelf';
     const message = document.createElement('p'); message.className = 'status';
-    message.textContent = term ? 'No comics match your search.' : 'Choose Open CBZ or PDF to read a comic from this device.';
+    message.textContent = term ? 'No comics match your search.' : 'Choose Local files or Google Drive to open a CBZ or PDF.';
+    if (!term) {
+      const icon = document.createElement('img');
+      icon.src = 'icon.svg'; icon.alt = '';
+      empty.append(icon);
+    }
     empty.append(message);
     if (term) {
       const clear = document.createElement('button'); clear.type = 'button'; clear.textContent = 'Show all comics';
@@ -195,7 +201,7 @@ function renderShelf(returnBookId) {
     const title = document.createElement('span'); title.className='title'; title.textContent=book.title;
     const info = document.createElement('span'); info.className='meta';
     const savedLabel=meta?.saved?(book.r2Item&&meta.r2Version!==book.r2Item.version?' · Update available':' · Saved'):'';
-    info.textContent = `${book.kind.toUpperCase()} · ${book.source==='local' ? 'Device' : book.source==='r2'?'Private storage':'GitHub'}${savedLabel}${book.size ? ' · '+formatSize(book.size) : ''}`;
+    info.textContent = `${book.kind.toUpperCase()} · ${book.source==='local' ? 'Device' : book.source==='drive' ? 'Google Drive' : book.source==='r2'?'Private storage':'GitHub'}${savedLabel}${book.size ? ' · '+formatSize(book.size) : ''}`;
     button.append(cover,title,info);
     const s = progress[book.id];
     if (s && Number.isInteger(s.page) && s.count > 1) {
@@ -211,12 +217,13 @@ function privateBook(item){
   const name=item.key.split('/').at(-1);if(!supportedFile(name))return null;
   return {id:'r2:'+item.endpoint+':'+item.key,name,title:name.replace(/\.(cbz|pdf)$/i,'').replace(/_+/g,' '),kind:extensionOf(name),source:'r2',size:item.size,r2Item:item};
 }
-async function refreshLibrary() {
+async function refreshLibrary(checkGitHub = false) {
   if(libraryRequest)libraryRequest.abort();
   const controller=new AbortController();libraryRequest=controller;
   UI.refresh.disabled=true;status('Checking libraries…');
   const config=readConfig();
   async function github(){
+    if(!checkGitHub)return books.filter(b=>b.source==='github');
     if(!storageInternetAllowed())return [];
     const response=await fetch(GITHUB_API,{signal:controller.signal,headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
     if(response.status===404)return [];
@@ -227,9 +234,14 @@ async function refreshLibrary() {
   try {
     const [gh,cloud]=await Promise.allSettled([github(),config&&storageInternetAllowed()?Promise.all([listCollection(config,'comics',{signal:controller.signal}),listCollection(config,'books',{signal:controller.signal})]).then(lists=>lists.flat().map(privateBook).filter(Boolean)):Promise.resolve([])]);
     if(controller.signal.aborted||libraryRequest!==controller)return;
-    books=[...books.filter(b=>b.source==='local'),...(gh.status==='fulfilled'?gh.value:books.filter(b=>b.source==='github')),...(cloud.status==='fulfilled'?cloud.value:[])];
+    books=[...books.filter(b=>b.source==='local'||b.source==='drive'),...(gh.status==='fulfilled'?gh.value:books.filter(b=>b.source==='github')),...(cloud.status==='fulfilled'?cloud.value:[])];
     const githubCount=books.filter(b=>b.source==='github').length;
-    const messages=[githubCount+' book'+(githubCount===1?'':'s')+' available on GitHub',...(config&&storageInternetAllowed()?[books.filter(b=>b.source==='r2').length+' private books']:[]),gh.status==='rejected'?gh.reason?.message:'',cloud.status==='rejected'?cloud.reason?.message:''].filter(Boolean);
+    const messages = [
+      githubCount > 0 && githubCount+' book'+(githubCount===1?'':'s')+' available on GitHub',
+      config && storageInternetAllowed() && books.filter(b=>b.source==='r2').length+' private books',
+      gh.status==='rejected' && gh.reason?.message,
+      cloud.status==='rejected' && cloud.reason?.message
+    ].filter(Boolean);
     status(messages.join(' · '),gh.status==='rejected'||cloud.status==='rejected');
   }finally{if(libraryRequest===controller){libraryRequest=null;UI.refresh.disabled=false;renderShelf();}}
 }
@@ -646,18 +658,74 @@ function applySettings() {
   savePreferences(); resetZoom();
   if(activeBook&&count){ UI.continuous.hidden=true;renderCurrent(); }
 }
+function pickBooks(input, source, folder = false) {
+  const files = Array.from(input.files || []);
+  input.value = '';
+  if (!files.length) return;
+  const selected = new Map();
+  for (const file of files) {
+    const book = localBook(file);
+    if (!book || file.webkitRelativePath?.split('/').some(part=>part.startsWith('.') || part==='__MACOSX')) continue;
+    book.source = source;
+    if (file.webkitRelativePath) {
+      book.id = source + ':' + file.webkitRelativePath + ':' + file.size + ':' + file.lastModified;
+      const series = file.webkitRelativePath.split('/').slice(1,-1).join(' / ');
+      if (series) book.title = series + ' · ' + book.title;
+    }
+    else if (source === 'drive') book.id = 'drive:' + book.id.slice(6);
+    selected.set(book.id,book);
+  }
+  if (!selected.size) {
+    status(folder ? 'No CBZ or PDF files in this folder. Try another folder.' : 'Please select a CBZ or PDF file.',true);
+    return;
+  }
+  UI.search.value = '';
+  books = [...books.filter(book=>!selected.has(book.id)), ...selected.values()];
+  renderShelf();
+  UI.books.scrollTop = 0;
+  const skipped = files.length - selected.size;
+  status(selected.size + (selected.size===1 ? ' book' : ' books') + ' on the shelf from ' +
+    (source==='drive' ? 'Google Drive' : 'this device') + (skipped ? ' · ' + skipped + ' skipped' : ''));
+  if (files.length===1 && (!folder || !files[0].webkitRelativePath)) openBook(selected.values().next().value);
+}
+
+function bindDrive() {
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+  const folderSupport = 'webkitdirectory' in UI.driveFolder;
+  UI.pickFolder.hidden = !folderSupport;
+  if (mobile || !folderSupport) {
+    UI.pickDriveBooks.classList.add('primary');
+    UI.pickFolder.classList.remove('primary');
+    UI.pickDriveBooks.parentElement.prepend(UI.pickDriveBooks);
+    UI.driveHint.textContent = 'Open the file picker’s menu, choose Drive, then open your folder and select one or more CBZ or PDF files.';
+    if (folderSupport) UI.driveHint.textContent += ' If your device allows it, you can also choose a whole folder.';
+  }
+  if (mobile) UI.driveHelp.textContent = 'If Drive is missing, sign in to the Drive app and open it in Files, or download the books and use Local files.';
+  UI.chooseDrive.addEventListener('click',()=>{
+    if (typeof UI.driveDialog.showModal==='function') {
+      UI.driveDialog.showModal();
+      UI.driveDialog.querySelector('.primary').focus();
+    } else {
+      status('Choose Drive in the file picker, then select your comics.');
+      UI.driveFiles.click();
+    }
+  });
+  UI.closeDrive.addEventListener('click',()=>UI.driveDialog.close());
+  for (const [button,input] of [[UI.pickDriveBooks,UI.driveFiles],[UI.pickFolder,UI.driveFolder]]) {
+    button.addEventListener('click',()=>{
+      UI.driveDialog.close();
+      input.click();
+    });
+    input.addEventListener('change',()=>pickBooks(input,'drive',input===UI.driveFolder));
+  }
+}
 function bind() {
+  bindDrive();
   UI.arcadeHome.addEventListener('click',home);UI.menuHome.addEventListener('click',home);
   UI.chooseFile.addEventListener('click',()=>UI.filePicker.click());
-  UI.filePicker.addEventListener('change', async ()=>{
-    const file=UI.filePicker.files?.[0];UI.filePicker.value='';
-    if(!file)return;
-    if(!supportedFile(file.name)){status('Please select a CBZ or PDF file.',true);return;}
-    const book=localBook(file);
-    books=[book,...books.filter(b=>b.id!==book.id)];
-    await openBook(book);
-  });
-  UI.refresh.addEventListener('click',refreshLibrary);UI.search.addEventListener('input',renderShelf);
+  UI.filePicker.addEventListener('change',()=>pickBooks(UI.filePicker,'local'));
+  UI.refresh.addEventListener('click',()=>refreshLibrary(true));UI.search.addEventListener('input',renderShelf);
   mountStorageSettings(UI.r2StorageSettings,{onChange:privateStorageChanged});
   window.addEventListener('storage',event=>{if(event.key==='arcade.content-storage.v1'||event.key===null)privateStorageChanged();});
   window.addEventListener('offline',restrictPrivateInternet);window.addEventListener('arcademultiplayerchange',restrictPrivateInternet);
