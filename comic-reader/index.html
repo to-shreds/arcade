@@ -7,6 +7,31 @@
 <title>Comic Library | Arcade</title>
 <link rel="stylesheet" href="../arcade-ui.css">
 <link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<style data-arcade-restyle>
+html:not(#_) body{--bg:#13203a;--gold:#eef1f7;--cyan:#ffd23f;background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html:not(#_) body :is(button,select,input){border-radius:0!important;font-family:var(--ts-font)!important;box-shadow:none!important}
+html:not(#_) body button{background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+html:not(#_) body :is(select,input){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important}
+html:not(#_) body select option{background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html:not(#_) body button.primary{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body button:not(:disabled):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body .screen{background:var(--ts-night)!important}
+html:not(#_) body .topbar h1{color:var(--ts-ink)!important}
+html:not(#_) body .book{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important}
+html:not(#_) body .book .meta{color:var(--ts-pencil)!important}
+html:not(#_) body .cover{border-radius:0!important;background:var(--ts-band)!important}
+html:not(#_) body .cover .placeholder{color:var(--ts-letter)!important}
+html:not(#_) body .book .progress{border-radius:0!important;background:var(--ts-line)!important}
+html:not(#_) body .book .progress span{background:var(--ts-letter)!important}
+html:not(#_) body #stage{border-radius:0!important}
+html:not(#_) body .reader-status{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html:not(#_) body .modal{background:rgba(19,32,58,.86)!important}
+html:not(#_) body .dialog{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body .dialog h2{color:var(--ts-letter)!important}
+html:not(#_) body .dialog button:not(.primary){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
+html:not(#_) body #arcadeHome svg.house{display:none!important}
+</style>
 </head>
 <body>
 <main id="shelf" class="screen" aria-label="Comic library">
