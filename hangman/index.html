@@ -1522,7 +1522,7 @@ html body #g-hangman button.key.wrong{background:#f6c3b5!important;opacity:.45!i
             <div style="margin-top:14px; display:flex; flex-direction:column; gap:10px; align-items:center;">
                 <button class="cat-btn hm-play-main" style="width:min(340px, 92vw);" onclick="HangmanGame.startRandom()">🎲 Play</button>
                 <button class="cat-btn" style="background:#2d4f7c; width:min(340px, 92vw);" onclick="HangmanGame.setupCustom()">Play with a friend (you pick the word)</button>
-                <button class="cat-btn" style="background:#444; width:min(340px, 92vw);" onclick="HangmanGame.loadGame()">Load Saved Game</button>
+                <button class="cat-btn" style="background:#444; width:min(340px, 92vw);" onclick="HangmanGame.loadGame()">Load saved game</button>
                 <div id="hm-start-status" role="status" hidden></div>
                 <div style="color:#aaa; font-size:13px; max-width:340px; text-align:center;">The category shows at the top while you play.</div>
             </div>
@@ -1533,7 +1533,7 @@ html body #g-hangman button.key.wrong{background:#f6c3b5!important;opacity:.45!i
         <div id="msg-overlay" class="overlay" style="display:none">
             <h1 id="msg-title">YOU WIN!</h1>
             <p id="msg-word" style="font-size:32px; font-family:monospace; letter-spacing:4px; color:#ffc107;">APPLE</p>
-            <button class="btn-green" onclick="HangmanGame.openMenu()">Play Again</button>
+            <button class="btn-green" onclick="HangmanGame.openMenu()">Play again</button>
         </div>
         <div id="custom-overlay" class="overlay" style="display:none">
             <h1>Play with a friend</h1>

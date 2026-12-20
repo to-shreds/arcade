@@ -73,6 +73,14 @@ Batch 4 (creative labs) is on `restyle/games-4`, manifest 2.16.0-labs.1: Paint L
 * Regex Lab's pattern sits on white paper, so its syntax colors are darker versions of the originals.
 * Contraption Maker's phone header uses a flexible grid so Play and Menu no longer cover the title; "Use starter machine" is outlined so 50-Puzzle Lab is the one yellow choice.
 
+Batch 5 (big apps) is on `restyle/games-5`: Automation Lab, Arcade Chat, Music Maker, Upwords, Tank Tactics, Monopoly, Trivia and Guess Who.
+* Automation Lab maps its `--bg`, `--panel`, `--text`, `--muted`, `--line` and `--accent` variables to the tokens and covers the compact layout's hard-coded grays. Palette category chips are light gray and block tiles white, so they stay distinct (`test-automation-lab-learning.mjs` checks this). `tools/automation-lab-grown-up.mjs` parks the mouse before its hold, because a resting pointer over the toggle fires pointerleave and cancels the hold.
+* Monopoly's board, deeds, card decks (Chance, Community Chest) and the board's center logo are game art and keep their look; every other label is sentence case.
+* Trivia links the classic layer; its question sits on white paper and the score bar moves below the save controls on phones.
+* `tools/test-tanks-solo-browser.mjs` waits for `TanksGame` after a navigation instead of throwing.
+
+Batch 6 (the rest) is on `restyle/games-6`, manifest 2.16.0-rest.1: Adventure (story on white paper), Comic Library, Retro Vault, plus sentence case for the remaining title-case buttons across the earlier games (labels that tests or scripts match, such as "End Turn", "Load Saved", "Select All" and Music Maker's loop buttons, were left as they are). TV and Mouse Lab already matched.
+
 Restyle each game's own CSS with the `--ts-*` tokens. Keep element ids, classes and test hooks. Do not change gameplay, sprites, icons, saves or TV navigation. The original Pages copy on main is not part of this work.
 
 ## Word game touch controls and beginner rules | December 18, 2026

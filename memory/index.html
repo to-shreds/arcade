@@ -881,7 +881,7 @@ html:not(#_):not(#_) body.memory-game :is(button,.panel,select,input,.pill,.chip
             <button type="button" class="choice-btn" data-value="3">3P</button>
             <button type="button" class="choice-btn" data-value="4">4P</button>
           </div>
-          <div class="more-players-row"><button type="button" class="choice-btn" id="morePlayersBtn">More Players</button></div>
+          <div class="more-players-row"><button type="button" class="choice-btn" id="morePlayersBtn">More players</button></div>
           <div class="choice-grid cols-4 player-extra" id="extraPlayersChoices" aria-label="More players">
             <button type="button" class="choice-btn" data-value="5">5P</button>
             <button type="button" class="choice-btn" data-value="6">6P</button>
@@ -965,23 +965,23 @@ html:not(#_):not(#_) body.memory-game :is(button,.panel,select,input,.pill,.chip
         <div class="memory-online-status" id="multiplayerTransportStatus" aria-live="polite">Internet</div>
         <div class="memory-online-row" id="memoryOnlineActions">
           <input id="memoryOnlineName" maxlength="20" autocomplete="nickname" enterkeyhint="done" placeholder="Your username" aria-label="Your multiplayer username" />
-          <button type="button" class="ui-btn online-action primary" id="memoryOnlineCreate">Create Room</button>
-          <button type="button" class="ui-btn online-action" id="memoryOnlineJoin">Join Room</button>
+          <button type="button" class="ui-btn online-action primary" id="memoryOnlineCreate">Create room</button>
+          <button type="button" class="ui-btn online-action" id="memoryOnlineJoin">Join room</button>
         </div>
         <div class="memory-online-row" id="memoryOnlineJoinRow" hidden>
           <input id="memoryOnlineCode" class="room-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ROOM CODE" aria-label="Six-character room code" />
           <button type="button" class="ui-btn online-action primary" id="memoryOnlineConnect">Join</button>
           <button type="button" class="ui-btn online-action" id="memoryOnlineJoinCancel">Cancel</button>
         </div>
-        <button type="button" class="ui-btn online-action" id="memoryOnlineResume" data-online-active hidden>Resume Room</button>
+        <button type="button" class="ui-btn online-action" id="memoryOnlineResume" data-online-active hidden>Resume room</button>
         <div class="memory-online-status" id="memoryOnlineStatus" aria-live="polite">Create a room or join with a six-character code.</div>
         <div class="memory-lobby" id="memoryOnlineLobby" data-online-active hidden>
           <div style="font-size:11px;font-weight:900;color:#aaa;letter-spacing:.7px">ROOM CODE</div>
           <div class="memory-room-code" id="memoryOnlineRoomCode">------</div>
           <div class="memory-members" id="memoryOnlineMembers"></div>
           <div class="memory-online-row">
-            <button type="button" class="ui-btn online-action primary" id="memoryOnlineStart" hidden>Start Multiplayer Game</button>
-            <button type="button" class="ui-btn online-action" id="memoryOnlineLeave">Leave Room</button>
+            <button type="button" class="ui-btn online-action primary" id="memoryOnlineStart" hidden>Start multiplayer game</button>
+            <button type="button" class="ui-btn online-action" id="memoryOnlineLeave">Leave room</button>
           </div>
         </div>
       </section>
@@ -1637,7 +1637,7 @@ html:not(#_):not(#_) body.memory-game :is(button,.panel,select,input,.pill,.chip
     if(namesWrap) namesWrap.classList.toggle("hidden", n <= 1);
     if(teamWrap) teamWrap.classList.toggle("hidden", n <= 2);
     if(extraPlayersChoices) extraPlayersChoices.classList.toggle("show-extra-players", n > 4);
-    if(morePlayersBtn) morePlayersBtn.textContent = (n > 4 ? "Hide Extra Players" : "More Players");
+    if(morePlayersBtn) morePlayersBtn.textContent = (n > 4 ? "Hide extra players" : "More players");
     const fields = [name1,name2,name3,name4,name5,name6,name7,name8];
     const teamFields = [team1,team2,team3,team4,team5,team6,team7,team8];
     fields.forEach((el, idx) => {
@@ -2814,7 +2814,7 @@ function renderScoreBar(){
     if(!extraPlayersChoices) return;
     const showing = extraPlayersChoices.classList.contains("show-extra-players");
     extraPlayersChoices.classList.toggle("show-extra-players", !showing);
-    if(morePlayersBtn) morePlayersBtn.textContent = showing ? "More Players" : "Hide Extra Players";
+    if(morePlayersBtn) morePlayersBtn.textContent = showing ? "More players" : "Hide extra players";
   });
 
   bindPress(startBtn, startNewGame);

@@ -1814,7 +1814,7 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
                 <button class="btn-large-opt" onclick="TicTacToe.start('pvp')">2 Players (same device)</button>
 
 
-                <button class="btn-large-opt" style="background:#245f8f" onclick="TicTacToe.loadGame()">Load Saved Game</button>
+                <button class="btn-large-opt" style="background:#245f8f" onclick="TicTacToe.loadGame()">Load saved game</button>
                 <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
 
                 <button type="button" class="arcade-online-button" id="ttt-online-toggle" data-online-toggle aria-controls="ttt-online-panel" aria-expanded="false">Online multiplayer</button>
@@ -1823,24 +1823,24 @@ html body #g-tictactoe .ttt-member{border-radius:0!important;border:1px solid va
                     <div class="ttt-online-status" id="ttt-transport-status" aria-live="polite">Internet</div>
                     <div class="ttt-online-row" id="ttt-online-actions">
                         <input class="ttt-online-input" id="ttt-online-name" maxlength="20" autocomplete="nickname" enterkeyhint="done" placeholder="Your username" aria-label="Your multiplayer username" />
-                        <button type="button" class="ttt-btn ttt-online-action primary" onclick="TicTacToe.createOnline()">Create Room</button>
-                        <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.showOnlineJoin()">Join Room</button>
+                        <button type="button" class="ttt-btn ttt-online-action primary" onclick="TicTacToe.createOnline()">Create room</button>
+                        <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.showOnlineJoin()">Join room</button>
                     </div>
                     <div class="ttt-online-row" id="ttt-online-join-row" hidden>
                         <input class="ttt-online-input code" id="ttt-online-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" placeholder="ROOM CODE" aria-label="Six-character room code" />
                         <button type="button" class="ttt-btn ttt-online-action primary" onclick="TicTacToe.joinOnline()">Join</button>
                         <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.hideOnlineJoin()">Cancel</button>
                     </div>
-                    <button type="button" class="ttt-btn ttt-online-action" id="ttt-online-resume" data-online-active onclick="TicTacToe.resumeOnline()" hidden>Resume Room</button>
+                    <button type="button" class="ttt-btn ttt-online-action" id="ttt-online-resume" data-online-active onclick="TicTacToe.resumeOnline()" hidden>Resume room</button>
                     <div class="ttt-online-status" id="ttt-online-status" aria-live="polite">Create a room or join with a six-character code.</div>
                     <div class="ttt-online-lobby" id="ttt-online-lobby" data-online-active hidden>
                         <div style="font-size:11px;font-weight:900;color:#aaa;letter-spacing:.7px">Room code</div>
                         <div class="ttt-room-code" id="ttt-online-room-code">------</div>
                         <div class="ttt-members" id="ttt-online-members"></div>
                         <div class="ttt-online-row">
-                            <button type="button" class="ttt-btn ttt-online-action primary" id="ttt-online-start" onclick="TicTacToe.startOnlineRoom()" hidden>Start Multiplayer Game</button>
+                            <button type="button" class="ttt-btn ttt-online-action primary" id="ttt-online-start" onclick="TicTacToe.startOnlineRoom()" hidden>Start multiplayer game</button>
                             <button type="button" class="ttt-btn ttt-online-action primary" id="ttt-online-return" onclick="TicTacToe.returnToOnlineGame()" hidden>Return to Game</button>
-                            <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.leaveOnline()">Leave Room</button>
+                            <button type="button" class="ttt-btn ttt-online-action" onclick="TicTacToe.leaveOnline()">Leave room</button>
                         </div>
                     </div>
                 </section>
