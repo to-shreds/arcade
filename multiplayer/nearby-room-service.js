@@ -451,6 +451,7 @@ export class NearbyRoomService {
       game: body.game,
       username: member.nickname,
       maxPlayers: body.maxPlayers,
+      facePool: body.facePool,
       state: Object.hasOwn(body, "state") ? body.state : null
     });
     const entry = { kind, code, game: created.room.game, storage, model, bindings: new Map(), completionKey: null };
@@ -477,7 +478,7 @@ export class NearbyRoomService {
       try {
         const restored = kind === "chess"
           ? await entry.model.join(existing.token)
-          : await entry.model.join({ reconnectToken: existing.token, activity: body.activity ?? null });
+          : await entry.model.join({ reconnectToken: existing.token, facePool: body.facePool, activity: body.activity ?? null });
         await this._broadcastRoom(entry);
         return { ok: true, ...restored, room: await this._publicRoom(entry, member.memberId) };
       } catch (error) {
@@ -498,7 +499,7 @@ export class NearbyRoomService {
     const candidateStorage = new MemoryStorage();
     await candidateStorage.put("room", current);
     const candidateModel = new GenericRoomModel(candidateStorage);
-    const joined = await candidateModel.join({ username: member.nickname, activity: body.activity ?? null });
+    const joined = await candidateModel.join({ username: member.nickname, facePool: body.facePool, activity: body.activity ?? null });
     const binding = {
       memberId: member.memberId,
       token: joined.token,

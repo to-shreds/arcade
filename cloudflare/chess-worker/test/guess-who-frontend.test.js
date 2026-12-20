@@ -93,7 +93,7 @@ test('Guess Who saves the seat and notebook, not secrets; failed leave preserves
  const restored=client(t,server,{storage:{'arcade.guessWho.cloudflare.v1':saved}});
  assert.equal(restored.$('resume').hidden,false);await restored.click('resume');await wait(()=>restored.$('setup').hidden,'resumed');
  assert.equal(restored.w.document.querySelectorAll('.person.down').length,1);
- await restored.click('mySecret');assert.equal(restored.$('modalTitle').textContent,'Your secret: Ben');await restored.click('modalClose');
+ await restored.click('mySecret');assert.equal(restored.$('modalTitle').textContent,'Your secret: '+b.w.document.querySelector('[data-character="ben"] .person-name').textContent);await restored.click('modalClose');
  server.fail=true;await restored.click('leave');restored.w.document.querySelector('#modalActions button:last-child').click();
  await wait(()=>!restored.$('leave').disabled,'failed leave settled');assert.ok(restored.w.localStorage.getItem('arcade.guessWho.cloudflare.v1'));assert.equal(restored.$('setup').hidden,true);
  server.fail=false;restored.w.document.querySelector('#modalActions button:last-child').click();await wait(()=>!restored.$('setup').hidden,'leave');

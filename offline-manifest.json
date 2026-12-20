@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.4-chat.1",
-  "generatedAt": "2026-12-20T23:28:31.078Z",
-  "fileCount": 691,
-  "totalBytes": 38450532,
+  "version": "2.17.5-guess-pool.1",
+  "generatedAt": "2026-12-20T23:41:40.837Z",
+  "fileCount": 695,
+  "totalBytes": 40209937,
   "files": [
     {
       "path": "adventure/game.json",
@@ -746,9 +746,29 @@
       "sha256": "c4f3a209e01f5afd445ce97ffab49434b70deeb8a8e4157944a384df66a9e2da"
     },
     {
+      "path": "guess-who/faces2.webp",
+      "bytes": 437592,
+      "sha256": "e2df19598eb981583f7ab07f9a0cc460f8b6a01df63857f9d872055f9eb8e143"
+    },
+    {
+      "path": "guess-who/faces3.webp",
+      "bytes": 451128,
+      "sha256": "5fa0cb9676ed78061d978d915aecf501786ad5ff1f593d60100657b2eeaa3ca8"
+    },
+    {
+      "path": "guess-who/faces4.webp",
+      "bytes": 415240,
+      "sha256": "c1128043b4e4fe8fd9db949ca4246bc28e265a3e8689ed562b729e8135b50cae"
+    },
+    {
+      "path": "guess-who/faces5.webp",
+      "bytes": 452098,
+      "sha256": "e01ec89414c75d2c301c1e4ff7aa60fa1edec71cace5c685ccf60f5538ce55d6"
+    },
+    {
       "path": "guess-who/game.js",
-      "bytes": 34499,
-      "sha256": "faf9d29f88fb93caac3a2d3bbdd0ed700c4b8dc5b1ca6237cef6ac32ba287950"
+      "bytes": 35101,
+      "sha256": "c12f1c9be81591cb20d027779f3feee7edf22e87171d7a3a2ead893194ae6e08"
     },
     {
       "path": "guess-who/game.json",
@@ -762,18 +782,18 @@
     },
     {
       "path": "guess-who/index.html",
-      "bytes": 20906,
-      "sha256": "8ade7631de5c77e845a160c1de5aff2591224cfe82345dc0bc5d27e113481701"
+      "bytes": 20907,
+      "sha256": "76d590f77a0785f1375cd935286448b6752deccd206aedf4f9728cbd23d42095"
     },
     {
       "path": "guess-who/portraits.js",
-      "bytes": 521,
-      "sha256": "b8addda43d91370c4678533f4111f9bfd54c399e08c5c936c882b54bfe3ab844"
+      "bytes": 737,
+      "sha256": "adf9b87d936102311ec73a46846f117f6f84d0d7d1340863414e57e46556a1e8"
     },
     {
       "path": "guess-who/README.md",
-      "bytes": 4344,
-      "sha256": "00a08754bd61aedc1aaab2fe2d0540d6cfa5d58537d61f063a9fc7f60fcdc30c"
+      "bytes": 4743,
+      "sha256": "0f35e14db317f9db5aad9920b74ed6aa0dea21c84713484a936335eba7efd5fc"
     },
     {
       "path": "hangman/game.json",
@@ -1092,8 +1112,8 @@
     },
     {
       "path": "multiplayer/models/generic-room-model.js",
-      "bytes": 32748,
-      "sha256": "e76cb3abb7a472dd4b602dc54dcb9bdf51f2458a71b41c1565bbc877301df802"
+      "bytes": 33007,
+      "sha256": "d3231fbf376bbb3512ab6fd1686d7c0e37a04ab936fedcd5078ce41c5d2ac8b4"
     },
     {
       "path": "multiplayer/models/generic-transition-validators.js",
@@ -1102,13 +1122,13 @@
     },
     {
       "path": "multiplayer/models/guess-who-authority.js",
-      "bytes": 7645,
-      "sha256": "7d2e037c034db98a16f588c80f1f3f4a1b332634e387cd0826510c8d84634b0d"
+      "bytes": 8636,
+      "sha256": "e766b13e07672ec56a9aca713d91a1acaffe2addfaf081824f167a501370a116"
     },
     {
       "path": "multiplayer/models/guess-who-data.js",
-      "bytes": 4429,
-      "sha256": "0d83649799c82569c89e419b2b4864caa5c4e2b6a886bcccf043208fb121d6be"
+      "bytes": 5227,
+      "sha256": "579d13b862a560582875000be496c092bbb12a8732f98a4d98a102a6d1bf9126"
     },
     {
       "path": "multiplayer/models/monopoly-authority.js",
@@ -1147,8 +1167,8 @@
     },
     {
       "path": "multiplayer/nearby-room-service.js",
-      "bytes": 49087,
-      "sha256": "b6fb3c7a6eeec614361b0a3eef5aa32ebd0a2a9f82d6db8985ee99ead2e2e67e"
+      "bytes": 49168,
+      "sha256": "f43c968242064aa665e99c35aae69cfbe9a8db960b54df51b31bbc065b6a80d5"
     },
     {
       "path": "multiplayer/nearby-session.mjs",

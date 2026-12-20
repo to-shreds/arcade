@@ -1,4 +1,4 @@
-import { CHARACTERS, QUESTIONS, characterById } from '../multiplayer/models/guess-who-data.js';
+import { CHARACTERS, QUESTIONS, characterById, faceName } from '../multiplayer/models/guess-who-data.js';
 import { portrait } from './portraits.js';
 
 const $ = id => document.getElementById(id);
@@ -13,7 +13,10 @@ const cards = new Map();
 
 function emptyNotes(round = 0) { return { round, down: [], undo: [] }; }
 function text(tag, value, className = '') { const el = document.createElement(tag); el.textContent = value; if (className) el.className = className; return el; }
-function image(id) { const el = document.createElement('div'); el.innerHTML = portrait(id); return el; } // Fixed local roster only.
+function displayedFace(id) {
+  return characterById(id) ? {id,name:faceName(id,room?.state.board)} : null;
+}
+function image(id) { const el = document.createElement('div'); el.innerHTML = portrait(id,room?.state.board); return el; } // Fixed local roster only.
 function storeKey(transport) { return `arcade.guessWho.${transport}.v1`; }
 function transport() { return mp?.getStatus().effectiveTransport || 'cloudflare'; }
 function safeRead(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch { return null; } }
@@ -100,8 +103,8 @@ async function enter(kind) {
     const code = saved?.session.code || $('joinCode').value.trim().toUpperCase();
     if (kind !== 'create' && !CODE.test(code)) throw new Error('Enter the six-character room code.');
     const result = kind === 'create'
-      ? await request('', {game:'guess-who', username:name, maxPlayers:2}, null)
-      : await request(`/${code}/join`, saved ? { reconnectToken:saved.session.token } : {username:name}, null);
+      ? await request('', {game:'guess-who', username:name, maxPlayers:2,facePool:1}, null)
+      : await request(`/${code}/join`, saved ? { reconnectToken:saved.session.token,facePool:1 } : {username:name,facePool:1}, null);
     if (result.room?.game !== 'guess-who') {
       if (!saved && result.token) await request(`/${result.code}/actions`, {type:'leave'}, {token:result.token}).catch(() => {});
       throw new Error('That room belongs to another game. Use a Guess Who room code.');
@@ -121,7 +124,17 @@ function accept(snapshot) {
   if (!session || !snapshot || snapshot.game !== 'guess-who' || snapshot.code !== session.code || snapshot.playerId !== session.playerId || !snapshot.state) return false;
   if (room && (snapshot.version < room.version || (snapshot.version === room.version && snapshot.revision < room.revision))) return false;
   const previousRound = room?.state.round, previousPhase = room?.state.phase;
+  const changedBoard = !room || previousRound !== snapshot.state.round;
   room = snapshot;
+  if (changedBoard) {
+    for (const {id} of CHARACTERS) {
+      const button = cards.get(id);
+      button.innerHTML = portrait(id,room.state.board);
+      button.append(text('span',faceName(id,room.state.board),'person-name'));
+    }
+    $('mySecret').dataset.face = '';
+    $('mySecret').replaceChildren();
+  }
   if (notes.round !== room.state.round) { notes = emptyNotes(room.state.round); mode = 'flip'; }
   if (previousRound !== undefined && previousRound !== room.state.round) closeModal();
   if (dialogKey?.startsWith('guess:') && !ownTurn()) closeModal();
@@ -278,7 +291,7 @@ function makeBoard() {
     for (const q of prompts.filter(q => q.group === group)) { const option = text('option',q.text); option.value = q.id; optgroup.append(option); }
     $('question').append(optgroup);
   }
-  $('preview').innerHTML = ['ada','hugo','nova'].map(portrait).join('');
+  $('preview').innerHTML = ['ada','hugo','nova'].map(id=>portrait(id)).join('');
 }
 function cardClick(id) {
   if (!room) return;
@@ -300,7 +313,7 @@ function renderBoard() {
     button.hidden = compact && down;
     button.classList.toggle('down',down);
     button.setAttribute('aria-pressed',String(down));
-    button.setAttribute('aria-label', `${c.name}${down ? ', ruled out' : ''}. ${selecting && !room.state.myCharacterId ? 'Choose secret character' : mode === 'guess' ? 'Guess this character' : mode === 'inspect' ? 'Inspect character' : 'Flip card'}`);
+    button.setAttribute('aria-label', `${faceName(c.id,room?.state.board)}${down ? ', ruled out' : ''}. ${selecting && !room.state.myCharacterId ? 'Choose secret character' : mode === 'guess' ? 'Guess this character' : mode === 'inspect' ? 'Inspect character' : 'Flip card'}`);
     button.disabled = !room || (busy && selecting);
   }
   fitBoard();
@@ -346,10 +359,10 @@ function render() {
   for (const [name,active] of Object.entries({lobby,picking,locked,responding})) {
     $('gameView').classList.toggle(name,!!active);
   }
-  const secret = characterById(state?.myCharacterId);
+  const secret = displayedFace(state?.myCharacterId);
   if ($('mySecret').dataset.face !== (secret?.id || '')) {
     $('mySecret').dataset.face = secret?.id || '';
-    $('mySecret').innerHTML = secret ? portrait(secret.id) : '';
+    $('mySecret').innerHTML = secret ? portrait(secret.id,state.board) : '';
     if (secret) $('mySecret').append(text('span','My secret\n'+secret.name));
   }
   $('questions').hidden = !ownTurn();
@@ -388,7 +401,7 @@ function renderResult() {
   $('resultTitle').textContent = valid ? (room.result.winnerPlayerId === session.playerId ? 'You win! 🎉' : `${playerName(room.result.winnerPlayerId)} wins`) : 'Round ended';
   $('resultText').textContent = !valid ? 'A player left, so this round was not scored.' : room.result.reason === 'wrong-guess' ? `${playerName(room.result.guesserPlayerId)} made a wrong final guess.` : room.result.reason === 'resigned' ? `${playerName(room.result.resignedPlayerId)} resigned the round.` : 'The secret character was guessed correctly.';
   $('reveals').replaceChildren(...(valid ? room.members.map(p => {
-    const id = room.state.revealed?.[p.playerId], c = characterById(id); const el = document.createElement('div'); el.className = 'reveal';
+    const id = room.state.revealed?.[p.playerId], c = displayedFace(id); const el = document.createElement('div'); el.className = 'reveal';
     if (c) el.append(image(id)); el.append(text('strong', c?.name || 'Not chosen'),text('span',p.playerId === session.playerId ? 'Your secret' : `${p.username}’s secret`)); return el;
   }) : []));
   $('rematch').hidden = !valid;
@@ -417,7 +430,7 @@ function closeModal() { if ($('modal').open) $('modal').close(); dialogKey = nul
 function modal(title, body, actions = [], key = null) {
   closeModal(); $('modalActions').classList.toggle('sizes', key === 'sizes'); dialogKey = key; $('modalTitle').textContent = title; $('modalBody').replaceChildren(...body);
   $('modalActions').replaceChildren(...actions.map(({label,style='',run}) => { const button = text('button',label,`arcade-btn ${style}`); button.type = 'button'; button.onclick = run; return button; }));
-  const face = characterById(room?.state.myCharacterId);
+  const face = displayedFace(room?.state.myCharacterId);
   const badge = $('modalSecret');
   badge.hidden = !face || key === 'secret';
   badge.replaceChildren();
@@ -425,7 +438,7 @@ function modal(title, body, actions = [], key = null) {
   $('modal').showModal(); updateButtons();
 }
 function characterModal(id, kind) {
-  const c = characterById(id); if (!c) return;
+  const c = displayedFace(id); if (!c) return;
   const body = [image(id)];
   if (kind === 'choose') {
     body.push(text('p','Keep this face secret. Your choice cannot change until the next round.'));

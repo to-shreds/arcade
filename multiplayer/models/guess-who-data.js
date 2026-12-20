@@ -65,3 +65,16 @@ export function describeCharacter(c) {
     c.facial !== 'none' ? c.facial : '', c.earrings ? 'earrings' : '', c.freckles ? 'freckles' : '',
     `${c.shirt === 'gold' ? 'yellow' : c.shirt} shirt`].filter(Boolean).join(' · ');
 }
+
+// Permanent artwork order, 24 portraits per sheet. Wire IDs remain board slots.
+export const FACE_NAMES = Object.freeze([
+  ...CHARACTERS.map(c => c.name),
+  ...'Zara Gus Lou Nia Omar Lia Bea Rio Faye Abe Mei Max Joy Fox Cal Rosa Luis Ivy Taj Dot Nico Eve Lux Hank'.split(' '),
+  ...'Bo Ruby Jade Enzo Tess Walt June Ken Ravi Zia Hana Ray Ash Yuki Mac Maya Mae Ned Ace Fern Sue Leo Plum Jay'.split(' '),
+  ...'Ruth Wes Dae Rose Rex Kim Mo Liv Teal Sam Nell Drew Kit Gil Paz Ed Cam Elle Jin Nan Jules Will Ike Mira'.split(' '),
+  ...'Pearl Brad Ron Poppy Alf Jo Art Mia Kay Ty Roy Fran Vic Isa Dean Sage Len Coco Lin Ari Gwen Sol Lola Sid'.split(' ')
+]);
+export function faceName(id, board) {
+  const index = CHARACTERS.findIndex(c => c.id === id);
+  return FACE_NAMES[board?.[index] ?? index];
+}

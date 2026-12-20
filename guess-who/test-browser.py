@@ -12,6 +12,9 @@ async def prepare_capture(page):
  # viewport capture at the same board position without changing runtime behavior.
  await page.evaluate("""() => {for(const id of ['boardScroll','sidebar']) {const el=document.getElementById(id);el.scrollTop=0;el.scrollLeft=0;}}""")
  await page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+async def roster(page):
+ await page.wait_for_selector('.picking .person')
+ return await page.locator('.person').evaluate_all('els=>els.map(e=>[e.innerText,e.querySelector("image").getAttribute("href").slice(-32),e.querySelector("svg svg").getAttribute("viewBox")])')
 async def main():
  async with async_playwright() as p:
   browser=await p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH') or (None if os.environ.get('CI') else shutil.which('chromium')),headless=True,args=['--no-sandbox'])
@@ -30,6 +33,9 @@ async def main():
   assert not await b.locator('#start').is_visible()
   await a.screenshot(path=str(OUT/'guess-start.png'))
   await a.wait_for_function('!document.getElementById("start").disabled');await a.locator('#start').click()
+  first=await roster(a)
+  assert first==await roster(b) and len(set(row[0] for row in first))==24
+  assert len(set(row[1] for row in first))>1
   for page,character in [(a,'ada'),(b,'ben')]:
    await page.wait_for_function('document.getElementById("headline").textContent==="Pick your secret character"')
    assert await page.locator('.person:visible').count()==24
@@ -42,7 +48,7 @@ async def main():
   await prepare_capture(a);await prepare_capture(b);await a.screenshot(path=str(OUT/'guess-desktop.png'));await b.screenshot(path=str(OUT/'guess-mobile.png'))
   actor=a if await a.locator('#headline').inner_text()=='Your turn, detective!' else b
   other=b if actor==a else a
-  assert 'Ada' in await a.locator('#mySecret').inner_text() and 'Ben' in await b.locator('#mySecret').inner_text()
+  assert first[0][0] in await a.locator('#mySecret').inner_text() and first[1][0] in await b.locator('#mySecret').inner_text()
   for option in ['3 across','4 across','5 across','Fit remaining','Fit all']:
    await b.locator('#zoom').click()
    await b.locator('#modalActions button').get_by_text(option,exact=True).click()
@@ -85,8 +91,11 @@ async def main():
   await a.locator('#result').wait_for(state='visible');await b.locator('#result').wait_for(state='visible')
   assert await actor.locator('#resultTitle').inner_text()=='You win! 🎉'
   assert await a.locator('#reveals .reveal').count()==2
+  for row in first[:2]: assert row[0] in await a.locator('#reveals').inner_text()
   await a.locator('#rematch').click();await b.locator('#rematch').click()
   await a.wait_for_function('document.getElementById("headline").textContent==="Pick your secret character"')
+  second=await roster(a)
+  assert second==await roster(b) and not {row[0] for row in first}.intersection(row[0] for row in second)
   for page,ch in [(a,'cleo'),(b,'dex')]:
    assert await page.locator('.person:visible').count()==24
    await prepare_capture(page)
@@ -96,7 +105,9 @@ async def main():
   await b.locator('[data-character="wren"]').click();assert await b.locator('.person.down').count()==1
   await b.reload();await b.locator('#resume').wait_for(state='visible');await b.locator('#resume').click();await b.locator('#setup').wait_for(state='hidden')
   assert await b.locator('.person.down').count()==1
-  await b.locator('#mySecret').click();assert 'Dex' in await b.locator('#modalTitle').inner_text();await b.locator('#modalClose').click()
+  await b.locator('#mySecret').click();assert second[3][0] in await b.locator('#modalTitle').inner_text();await b.locator('#modalClose').click()
+  assert await b.locator('.person-name').all_text_contents()==[row[0] for row in second]
+  print('Identical deals, distinct rematch, stable reconnect:',[row[0] for row in first],[row[0] for row in second],flush=True)
   for width,height in [(320,568),(390,844),(844,390),(768,1024)]:
    await b.set_viewport_size({'width':width,'height':height});await prepare_capture(b);await b.screenshot(path=str(OUT/f'guess-{width}x{height}.png'))
    bounds=await b.evaluate('({width:document.documentElement.scrollWidth,view:innerWidth,board:document.getElementById("boardScroll").clientHeight,sidebar:document.getElementById("sidebar").clientHeight})')

@@ -1,9 +1,14 @@
 # Guess Who
 
 Two players use separate devices. Create a room, share its code, and start when
-both players have joined. Each player privately chooses one of 24 original
-characters. The choice locks for the round, and both players may choose the
+both players have joined. Each player privately chooses one of 24 characters dealt from 120. The choice locks for the round, and both players may choose the
 same character.
+
+New rooms use facePool 1. The room stores a shuffled deck and shares only the
+24 current portrait indices. The original IDs identify board slots. A cycle
+covers all 120 faces in five rounds, with no consecutive repeats across cycles.
+Old rooms keep their board. Clients without pool support must refresh before
+joining shuffled rooms. Keep the order of FACE_NAMES and the five sheets stable.
 
 The host taps Start Game when both players are present. Both devices show
 the full roster. Once both choices lock, play begins automatically. Each

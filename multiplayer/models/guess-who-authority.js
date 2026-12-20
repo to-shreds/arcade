@@ -1,4 +1,4 @@
-import { characterById, questionById, matchesQuestion } from './guess-who-data.js';
+import { FACE_NAMES, faceName, characterById, questionById, matchesQuestion } from './guess-who-data.js';
 
 export const GUESS_WHO_AUTHORITY = Object.freeze({
   id: 'guess-who-authority-v1', ruleValidated: true, completionVerified: true,
@@ -17,10 +17,29 @@ function onlyKeys(action, extra = []) {
 function nextTurn(room, member) {
   room.turn = { playerId: member.playerId, seat: member.seat, number: (room.turn?.number || 0) + 1 };
 }
+// Only the room draws. Keep the undealt faces private and persist them across rematches.
+function deal(previous) {
+  let deck = previous.deck?.slice() || [];
+  if (!deck.length) {
+    const excluded = new Set(previous.board);
+    const shuffle = list => {
+      const random = crypto.getRandomValues(new Uint32Array(list.length));
+      for (let i=list.length-1; i>0; i--) {
+        const j = Math.floor(random[i] / 4294967296 * (i+1));
+        [list[i],list[j]] = [list[j],list[i]];
+      }
+      return list;
+    };
+    const available = shuffle(FACE_NAMES.map((_,i)=>i).filter(i=>!excluded.has(i)));
+    const first = available.splice(0,24);
+    deck = first.concat(shuffle(available.concat([...excluded])));
+  }
+  return {board:deck.splice(0,24),deck};
+}
 function beginRound(room, players, restart = false) {
   const previous = room.state;
   const starterSeat = restart ? 1 - previous.starterSeat : (crypto.getRandomValues(new Uint8Array(1))[0] & 1);
-  room.state = { ...createGuessWhoState(), phase: 'selecting', round: (previous.round || 0) + 1, starterSeat,
+  room.state = { ...createGuessWhoState(), phase: 'selecting', ...(room.facePool === 1 ? deal(previous) : {}), round: (previous.round || 0) + 1, starterSeat,
     scores: Object.fromEntries(players.map(p => [p.playerId, previous.scores[p.playerId] || 0])) };
   room.status = 'active';
   room.turn = null;
@@ -92,6 +111,7 @@ export function applyGuessWhoAction(room, member, action) {
     requireValue(state.history.length < 80, 409, 'The question limit is reached. Make a guess.');
     const id = `q${room.version}`;
     if (Object.hasOwn(action, 'questionId')) {
+      requireValue(!state.board, 400, 'Ask the other player about their portrait');
       requireValue(!Object.hasOwn(action, 'text'), 400, 'Choose one question type');
       const question = questionById(action.questionId);
       requireValue(!!question, 400, 'Unknown question');
@@ -114,7 +134,7 @@ export function applyGuessWhoAction(room, member, action) {
     requireValue(!!character, 400, 'Choose a character from this board');
     const correct = character.id === state.secrets[other.playerId];
     state.history.push({ id: `q${room.version}`, kind: 'guess', askerId: member.playerId,
-      text: `Is it ${character.name}?`, characterId: character.id, answer: correct });
+      text: `Is it ${faceName(character.id,state.board)}?`, characterId: character.id, answer: correct });
     finish(room, correct ? member : other, { reason: correct ? 'correct-guess' : 'wrong-guess', guesserPlayerId: member.playerId, guess: character.id });
     return;
   }
@@ -128,6 +148,7 @@ export function publicGuessWhoState(room, viewerPlayerId) {
   const viewer = active.some(p => p.playerId === viewerPlayerId) ? viewerPlayerId : null;
   return {
     schema: 1, phase: room.status === 'finished' ? 'finished' : state.phase,
+    ...(state.board ? {board:state.board.slice()} : {}),
     round: state.round, starterSeat: state.starterSeat,
     ready: active.filter(p => !!state.secrets[p.playerId]).map(p => p.playerId),
     myCharacterId: viewer ? state.secrets[viewer] || null : null,
