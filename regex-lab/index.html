@@ -36,6 +36,78 @@
   #startOverlay .mode i{font-size:20px;margin-bottom:1px}
 }
 </style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<style data-arcade-restyle>
+html:not(#_) body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html:not(#_) body .app{background:var(--ts-night)!important}
+html:not(#_) body button,html:not(#_) body select{font-family:var(--ts-font)!important}
+html:not(#_) body header{background:var(--ts-night)!important;border-bottom:2px solid var(--ts-rule)!important}
+html:not(#_) body .logo{border-radius:0!important;background:var(--ts-cursor)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body :is(.brand p,.challenge-top p,.pattern-shell::before){color:var(--ts-muted)!important}
+html:not(#_) body .level-line{color:var(--ts-ink)!important}
+html:not(#_) body .xp-track{border-radius:0!important;background:var(--ts-rule)!important}
+html:not(#_) body .xp-fill{background:var(--ts-cursor)!important;border-radius:0!important}
+html:not(#_) body .head-btn{border:2px solid var(--ts-ink)!important;border-radius:0!important;background:transparent!important;color:var(--ts-ink)!important}
+html:not(#_) body .statusbar{background:var(--ts-night)!important;border-bottom:2px solid var(--ts-rule)!important}
+html:not(#_) body .mode-badge{background:transparent!important;border:2px solid var(--ts-rule)!important;border-radius:0!important}
+html:not(#_) body .progress{border-radius:0!important;background:var(--ts-rule)!important}
+html:not(#_) body .progress i{background:var(--ts-cursor)!important;border-radius:0!important}
+html:not(#_) body .round-stat{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
+html:not(#_) body :is(.round-stat span,.difficulty,.field label,.summary-grid span){text-transform:none!important;letter-spacing:0!important}
+html:not(#_) body .skill-icon{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
+html:not(#_) body .difficulty{border-radius:0!important;background:transparent!important;color:var(--ts-cursor)!important;border:2px solid var(--ts-rule)!important}
+html:not(#_) body .pattern-shell{border:2px solid var(--ts-paper)!important;border-radius:0!important;background:var(--ts-paper)!important;box-shadow:none!important}
+html:not(#_) body .pattern{color:var(--ts-letter)!important}
+html:not(#_) body .pattern .slash{color:var(--ts-pencil)!important}
+html:not(#_) body .pattern .anchor{color:#c4306a!important}
+html:not(#_) body .pattern .class{color:#9a6a00!important}
+html:not(#_) body .pattern .group{color:#6b3fc4!important}
+html:not(#_) body .pattern .escape{color:#1f6fb8!important}
+html:not(#_) body .pattern .quant{color:#2f7d3a!important}
+html:not(#_) body .copy-pattern{border-radius:0!important;border:2px solid var(--ts-letter)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html:not(#_) body .instruction{color:var(--ts-ink)!important}
+html:not(#_) body .choice{border:2px solid var(--ts-paper)!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body .choice:hover{border-color:var(--ts-cursor)!important;background:var(--ts-cursor)!important}
+html:not(#_) body .choice.selected{border-color:var(--ts-band)!important;background:var(--ts-band)!important;box-shadow:none!important}
+html:not(#_) body .choice.correct{border-color:var(--ts-good)!important;background:var(--ts-paper)!important;box-shadow:inset 0 0 0 3px var(--ts-good)!important}
+html:not(#_) body .choice.wrong{border-color:var(--ts-alarm)!important;background:var(--ts-paper)!important;box-shadow:inset 0 0 0 3px var(--ts-alarm)!important}
+html:not(#_) body .choice .check{border-radius:0!important;border:2px solid var(--ts-line)!important}
+html:not(#_) body .choice.selected .check{background:var(--ts-letter)!important;color:var(--ts-paper)!important;border-color:var(--ts-letter)!important}
+html:not(#_) body .choice-letter{border-radius:0!important;background:transparent!important;color:var(--ts-pencil)!important;border:1px solid var(--ts-line)!important}
+html:not(#_) body .choice.selected .choice-letter{background:var(--ts-letter)!important;color:var(--ts-paper)!important}
+html:not(#_) body .samples{border:2px solid var(--ts-rule)!important;border-radius:0!important}
+html:not(#_) body .sample-row{background:transparent!important;border-bottom:1px solid var(--ts-rule)!important}
+html:not(#_) body .sample-row span{border-radius:0!important}
+html:not(#_) body .runner-card{border:2px solid var(--ts-paper)!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html:not(#_) body .runner-card p{color:var(--ts-pencil)!important}
+html:not(#_) body .runner-answer{border-radius:0!important;font-family:var(--ts-font)!important}
+html:not(#_) body .runner-answer.no{background:var(--ts-alarm)!important}
+html:not(#_) body .runner-answer.yes{background:var(--ts-good)!important}
+html:not(#_) body .primary{border-radius:0!important;background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-cursor)!important;box-shadow:none!important}
+html:not(#_) body .feedback{border:2px solid var(--ts-paper)!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body .feedback p{color:var(--ts-pencil)!important}
+html:not(#_) body .feedback code{color:#1f6fb8!important}
+html:not(#_) body .feedback-icon{border-radius:0!important;background:transparent!important}
+/* Start screen: navy and ruled */
+html:not(#_) body .overlay{background:rgba(19,32,58,.9)!important;backdrop-filter:none!important}
+html:not(#_) body .modal{border:2px solid var(--ts-rule)!important;border-radius:0!important;background:var(--ts-night)!important;box-shadow:none!important}
+html:not(#_) body .modal p{color:var(--ts-muted)!important}
+html:not(#_) body .close{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+html:not(#_) body .mode{border:2px solid var(--ts-paper)!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body .mode :is(small,p,span){color:var(--ts-pencil)!important}
+html:not(#_) body .mode.selected{border-color:var(--ts-band)!important;background:var(--ts-band)!important}
+html:not(#_) body .mode:is(:hover,:focus-visible){border-color:var(--ts-cursor)!important;background:var(--ts-cursor)!important}
+html:not(#_) body .mode i{border-radius:0!important;background:transparent!important}
+html:not(#_) body .field{border:0!important;border-top:2px solid var(--ts-rule)!important;border-radius:0!important;background:transparent!important}
+html:not(#_) body .field label{color:var(--ts-muted)!important}
+html:not(#_) body .field select{border-radius:0!important;border:2px solid var(--ts-paper)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html:not(#_) body .diff{border:2px solid var(--ts-ink)!important;border-radius:0!important;background:transparent!important;color:var(--ts-ink)!important}
+html:not(#_) body .diff.selected{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
+html:not(#_) body :is(.summary-grid div,.stats-list div){border-radius:0!important;background:transparent!important;border:2px solid var(--ts-rule)!important}
+html:not(#_) body .cheat{border-radius:0!important;background:transparent!important;border-top:2px solid var(--ts-rule)!important}
+html:not(#_):not(#_) body .modal :is(.shared-menu-action,.arcade-online-button){color:var(--ts-ink)!important;border-color:var(--ts-ink)!important;background:transparent!important;border-radius:0!important}
+html:not(#_) body .subtle{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;box-shadow:none!important}
+</style>
 </head>
 <body>
 <main class="app">
