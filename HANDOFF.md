@@ -1,3 +1,9 @@
+## Comic Library file sources | December 19, 2026 ET
+
+The Cloudflare release branch carries the Comic Library styling from restyle/games-6 and the new Local files and Google Drive picker. Preserve both when merging remaining batches and regenerate the offline manifest from the merged tree. No native, OAuth, or hosting changes. Drive uses the system picker, with whole folders where supported and multiple files otherwise. Use Keep offline to retain a book across sessions. Preserve local IDs, IndexedDB and family storage. Legacy GitHub checks are manual to avoid the private path at startup. Cloudflare still suppresses that listing.
+
+Local tests passed for CBZ, PDF, the 160 MiB archive, Drive folder imports with nested duplicate names, multi-select, refresh, bookmark and offline resume at four sizes, R2 models, offline runtime and shell navigation. Physical Drive provider selection remains untested. Review cloudflare/web/HANDOFF.md for release guards before the next deployment.
+
 ## Kid-friendly start screens and layouts | December 19, 2026
 
 The owner asked for every Arcade game except Emulator City to be easier for children to start and set up, with clean phone and desktop layouts and online play behind one dedicated button. Released December 19, 2026 as 2.16.0-tiles-kidux.1-cf-69985ce7f8c17071 (PR 51, merge b0480b5; publish guard values for the next release are in `cloudflare/web/HANDOFF.md`). It sits on the restyled shared base, hub and Emulator City; the game restyle batches should start from this release. Gameplay, saves, room protocols, ids, test hooks and TV navigation are unchanged.
