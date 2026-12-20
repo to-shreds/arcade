@@ -1,7 +1,15 @@
 # Comic Library
 
-Comic Library reads CBZ and PDF files from the user's device and the public
-`to-shreds/Misc/cbz` folder. A file's size does not disqualify it from reading.
+Choose **Local files** or **Google Drive** to read CBZ and PDF books. One
+file opens immediately. Multiple books appear together on the shelf.
+Drive uses the system picker. Choose Drive from its sidebar or menu and
+select the books. On computers with Drive for desktop, choose a folder to
+include its subfolders. Some mobile pickers only support individual files.
+No public link, Google developer credentials, or direct Drive API are needed.
+
+The selection lasts for the session. Use **Keep offline** to save a book on
+this device. Reselect a folder to add new titles. This is not background sync.
+The family storage connection and existing saved books are still available.
 
 ## Large-book support
 
@@ -19,7 +27,8 @@ Comic Library reads CBZ and PDF files from the user's device and the public
 
 ## GitHub hosting
 
-- Ordinary `.cbz` and `.pdf` files uploaded to `Misc/cbz` show up automatically.
+- The legacy build only tries `Misc/cbz` on manual refresh. The Cloudflare
+  build keeps existing offline copies and never queries the private folder.
   GitHub limits browser uploads to 25 MiB per file and standard Git pushes to
   100 MiB per file.
 - To host a larger book **within that same folder**, split its original

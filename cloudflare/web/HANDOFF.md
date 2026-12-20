@@ -1,3 +1,9 @@
+## Comic Library live | December 19, 2026 ET
+
+Publish 50580987854 from 3a8af38 passed both deployment guards and exact manifest comparison. The next guards are Worker version 0428beb3-32f2-44de-86cc-2b1ffbc02fcc and manifest 2.16.0-comic-sources.1-cf-23576b4d16e3efcd. Confirm live again before changing the release workflow.
+
+This release changes four runtime files under comic-reader only. Merge these into subsequent restyle branches, keeping the picker and the batch 6 style block once, and regenerate the manifest after merging. The previous manifest was 2.16.0-word-learning.2-cf-a07cf8bf885fd0ec, version 1108a419-c953-4f6f-810f-7a5cae152816. The live page, manifest and phone-size browser test with fixture books passed. The Google Drive device provider still needs physical verification.
+
 ## Arcade restyle, batch 2 (word and learning games) | December 19, 2026
 
 Release 2.16.0-word-learning.2-cf-a07cf8bf885fd0ec (686 offline files) restyles Make 10, Hangman, Math and its Grade 2 page, Time, Typing, Patterns, Mad Libs, Insultinator, Build My Joke, Two Truths & a Lie, Robot Codebreaker, Picture Spelling, Dictionary and Encyclopedia. Pull request 53 merged as ddab040 after every check passed except catalog-and-offline, which fails on every pull request because Comic Library gets a 404 from `to-shreds/Misc/contents/cbz`. Publish run 50575382725 (commit fb3ef1c) passed its guards and deployed version 1108a419-c953-4f6f-810f-7a5cae152816; the live manifest matched the build. Make 10, Hangman and Dictionary were checked in a browser at 03:25 UTC on December 20.

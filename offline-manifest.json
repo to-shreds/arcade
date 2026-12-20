@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-big-apps.1",
-  "generatedAt": "2026-12-20T03:49:44.334Z",
+  "version": "2.16.0-big-apps.2",
+  "generatedAt": "2026-12-20T04:44:17.810Z",
   "fileCount": 686,
-  "totalBytes": 38045218,
+  "totalBytes": 38054260,
   "files": [
     {
       "path": "adventure/game.json",
@@ -602,23 +602,23 @@
     },
     {
       "path": "comic-reader/index.html",
-      "bytes": 5082,
-      "sha256": "662a6f36fde1a6520234057dcbc6eceb6cb0e5e7727a33dd4820c0a8e898f3e2"
+      "bytes": 8744,
+      "sha256": "ddb94b59bf2d0bf2a359aabcf56e1837e912fba7f296306a202ca2db551c6b5b"
     },
     {
       "path": "comic-reader/reader.css",
-      "bytes": 8015,
-      "sha256": "0bea83f9bcf9496727391eec41fdb947a580e465c3b4fdbad004ad6b4a9e00b6"
+      "bytes": 9569,
+      "sha256": "ac4309d35203aa702bffacdad7574e80adcd4c1efea2aaed365b4b9862937a45"
     },
     {
       "path": "comic-reader/reader.js",
-      "bytes": 38629,
-      "sha256": "1cc40b4df751cb3075dd54cbf1aa02a94f73494ea37dec36c688c4b1093de069"
+      "bytes": 41867,
+      "sha256": "0fbea67c03e2250b2b9b1a29d34190264e6eca75f193ef64f8503961a6037ad5"
     },
     {
       "path": "comic-reader/README.md",
-      "bytes": 3235,
-      "sha256": "fbc606f216b729505312ecfd36fc578781f69fe5d9b54496b47cbda68c3d98ff"
+      "bytes": 3823,
+      "sha256": "856d5bab7c71c01d5dedea3675a69da7c5ded93739b1d0763b328527497e7e43"
     },
     {
       "path": "comic-reader/split-book.py",
