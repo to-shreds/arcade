@@ -63,8 +63,8 @@ async function check(folder,viaLink){
     assert.ok(/^[A-Z0-9]{6}$/.test(code));
     await host.click('dialog[open] button:text("Close")');
     if(viaLink){
-      step('open www link on second device');
-      await go(guest,'https://www.toshreds.com/arcade/'+code.toLowerCase());
+      step('open '+viaLink+' on second device');
+      await go(guest,viaLink+code.toLowerCase());
     }else{
       step('enter code on phone home screen');
       await go(guest,base);
@@ -94,7 +94,9 @@ async function check(folder,viaLink){
 }
 try {
   await check('dots',false);
-  await check('balloons',true);
+  await check('balloons','https://arcade.toshreds.com/');
+  await check('dots','https://toshreds.com/');
+  await check('balloons','https://toshreds.com/arcade/');
 } catch (error) {
   console.error('Check failed at',steps.at(-1),error.name,error.stack?.match(/test-production-entry.mjs:\d+:\d+/)?.[0]);
   process.exitCode=1;
