@@ -66,6 +66,13 @@ Batch 3 (action and canvas games) is on `restyle/games-3`, manifest 2.16.0-actio
 * Labels changed to sentence case across these games, plus the shared Settings title, the legacy "Menu" button and the "Arcade" corner link in the games that carry them. In-game celebration callouts (Awesome!, Home run!, rescue banners) stay as they were.
 * Orb Slicer's end button now reads "Score N. Play again"; `tools/test-online-browser.mjs` expects that text and now retries its moving-object render check until an object is fully on screen (the old one-shot check failed when a balloon left the screen between two calls).
 
+Batch 4 (creative labs) is on `restyle/games-4`, manifest 2.16.0-labs.1: Paint Lab, Silly Face Lab, Monster Forge, Robot Workshop, Contraption Maker, Mouse Lab (already matched; unchanged), Regex Lab and Monster Dentist.
+* Monster Dentist shares the Bug Squish template and its restyle block. HUD labels in Bug Squish, Firefighter Frenzy and Monster Dentist are sentence case; the Heist HUD keeps "HOME" because that is the burrow's name, and `test:bug-heist` checks it.
+* Paint Lab's buttons sit in one row above 560 px; swatches keep their paint fills.
+* Monster Forge buttons that carry an inline color (swatches) keep it; the home button shows only its emoji.
+* Regex Lab's pattern sits on white paper, so its syntax colors are darker versions of the originals.
+* Contraption Maker's phone header uses a flexible grid so Play and Menu no longer cover the title; "Use starter machine" is outlined so 50-Puzzle Lab is the one yellow choice.
+
 Restyle each game's own CSS with the `--ts-*` tokens. Keep element ids, classes and test hooks. Do not change gameplay, sprites, icons, saves or TV navigation. The original Pages copy on main is not part of this work.
 
 ## Word game touch controls and beginner rules | December 18, 2026

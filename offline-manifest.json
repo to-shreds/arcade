@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-action.1",
-  "generatedAt": "2026-12-20T02:18:46.347Z",
+  "version": "2.16.0-labs.1",
+  "generatedAt": "2026-12-20T02:38:37.848Z",
   "fileCount": 686,
-  "totalBytes": 37986105,
+  "totalBytes": 38015935,
   "files": [
     {
       "path": "adventure/game.json",
@@ -478,7 +478,7 @@
     {
       "path": "bug-squish/heist.js",
       "bytes": 16820,
-      "sha256": "c009ec686fc709bb03589bca2d65db1404f6fc6c8172096eac3fd526100c87bc"
+      "sha256": "c02e6911ac6318bec8fcc85f9a58c66defe424e42f1ea83907d169319a4e3b23"
     },
     {
       "path": "bug-squish/icon.png",
@@ -488,7 +488,7 @@
     {
       "path": "bug-squish/index.html",
       "bytes": 52648,
-      "sha256": "c83647c75d898197c4ca091ac55fb28cd73c83960472866f10587d13cce505a0"
+      "sha256": "b93918e6b250be3a709ad54756e1a55b5d93489c140353a4d7e24bee2ebaaac2"
     },
     {
       "path": "build-my-joke/game.json",
@@ -657,8 +657,8 @@
     },
     {
       "path": "contraption-maker/index.html",
-      "bytes": 38306,
-      "sha256": "a3554916f6489ffb2444c5e9ac7ba45ebf299f5be3113c7f40de8ee701fbe2ab"
+      "bytes": 40339,
+      "sha256": "cfba089cbbfa1460dbb8a5a82cb385c0e4da76aca166eea6d3d25456d3148cc1"
     },
     {
       "path": "dictionary/definition.mjs",
@@ -743,7 +743,7 @@
     {
       "path": "firefighter-frenzy/index.html",
       "bytes": 59987,
-      "sha256": "81671d12af81d6b01970d8d8bb830cba13cfdc61de252a402429411e351f320f"
+      "sha256": "5cb9e7f29e694e44aa9242e2551d6b4ff26b9669c025e7deb96719aabf0cc7f5"
     },
     {
       "path": "fonts/bitter-latin-wght.woff2",
@@ -1002,8 +1002,8 @@
     },
     {
       "path": "monster-dentist/index.html",
-      "bytes": 59048,
-      "sha256": "dd19ab829274f745f416b01bff8548f83e4b1086f531f0d521d3a5bf2dcb9fd8"
+      "bytes": 63890,
+      "sha256": "c6d8282fa2f9e28b02eeeb10cecb9a572409ed81eace21e1202f468c1a416bd9"
     },
     {
       "path": "monster-forge/game.js",
@@ -1022,8 +1022,8 @@
     },
     {
       "path": "monster-forge/index.html",
-      "bytes": 8735,
-      "sha256": "5f543ada5979766b4a9382c56031c7617cbf91472922b7e176652f40fa847f24"
+      "bytes": 12830,
+      "sha256": "940b82adb3b8c6b0d3d19c6b767b80323388ac7b112ab51a5a438fb0bd0d5e3f"
     },
     {
       "path": "monster-forge/parts.js",
@@ -2057,8 +2057,8 @@
     },
     {
       "path": "paint-lab/index.html",
-      "bytes": 53322,
-      "sha256": "7bb3aef4c8c375590e39c076967fcf9d10e3af71129cd2d57f4151db462007de"
+      "bytes": 55713,
+      "sha256": "7b89195cbbf7af7eb5e897de7f01a996c60cd37b36995fbacb7acee4230ae8f6"
     },
     {
       "path": "patterns/game.json",
@@ -2607,8 +2607,8 @@
     },
     {
       "path": "regex-lab/index.html",
-      "bytes": 33535,
-      "sha256": "d52b5258a74b9329a699664b348418ac5a1ce29dbf9a7c7e16b055f2ec4ae1cb"
+      "bytes": 41605,
+      "sha256": "8d45159c1cf7c64c44ad71eb2acf582282ab2c15b36831cbdc78aadcd96e005a"
     },
     {
       "path": "retro-vault/icon.svg",
@@ -2887,8 +2887,8 @@
     },
     {
       "path": "robot-workshop/index.html",
-      "bytes": 4100,
-      "sha256": "1519187b6ab3a71a4829175ffc25824d4ea63f9ab31f8df429be1267d9631b86"
+      "bytes": 7423,
+      "sha256": "a82f5d4fd5892276a89ae1b94560b7797a6b6b5234a1d44853fcaae489332ed0"
     },
     {
       "path": "robot-workshop/README.md",
@@ -2927,8 +2927,8 @@
     },
     {
       "path": "silly-face-lab/index.html",
-      "bytes": 110623,
-      "sha256": "b4e98a496cd20f14f2eea8f68981b9e41f57c340719c613c72d57bbac1b687a4"
+      "bytes": 115699,
+      "sha256": "d93948dba2e4cab1ba01e0e1a6a5a336c5edd73c4abe0f0bd8893a56ec444a41"
     },
     {
       "path": "simon/game.json",
