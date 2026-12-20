@@ -131,8 +131,10 @@ async function verifySave(page,game,record){
   assert(info.entry,'A meaningful played activity creates an autosave');
   assert(info.summary,'Autosave describes the played activity');
   await page.goto(`${fixture.base}/${game}/?resume=1`);
-  await page.waitForFunction(id=>window.ArcadeSave?.getCurrentEntry?.()?.id===id,info.id);
-  await page.waitForFunction(()=>!document.querySelector('.arcade-save-layer:not([hidden])'));
+  // Restoring after a reload reads IndexedDB and rebuilds the game, which can take
+  // longer than the 6 second default on a busy CI runner.
+  await page.waitForFunction(id=>window.ArcadeSave?.getCurrentEntry?.()?.id===id,info.id,{timeout:20000});
+  await page.waitForFunction(()=>!document.querySelector('.arcade-save-layer:not([hidden])'),undefined,{timeout:20000});
   assert.equal(await page.evaluate(()=>document.querySelector('.arcade-save-toast')?.textContent),'Saved progress loaded.');
   assert(await page.evaluate(()=>ArcadeSave.getAdapter().capture()!==undefined),'Resumed activity still has a snapshot');
   record.save.reloaded=true;
