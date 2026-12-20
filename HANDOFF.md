@@ -1,3 +1,9 @@
+## Guess Who 2.17.2 | Live | December 20, 2026 ET
+
+[Web release](https://github.com/to-shreds/arcade/actions/runs/50694094003) from e67e97f on migration/arcade-cloudflare replaces the 24 portraits, including six bald characters, and adds 11 expression questions. All answers and eliminations stay manual. Refresh both devices. No room Worker, APK or Pages changes.
+
+Next publish guards are web version 96eef372-1617-4c02-993f-d39cc04efb24 and manifest 2.17.2-expressions.1-cf-697db600cb77b1ba (691 files). Rollback web eeae6846-65cc-411b-82ba-8cc0cbe4806d. Live manifest and all four game assets matched local bytes. 16 tests, offline validation, and paired browser runs against the local Worker passed for the game and bundled HTML. Two live browser sessions confirmed private cards and manual delivery and answering of the winking question. Physical devices untested.
+
 ## Guess Who 2.17.1 live | December 20, 2026 ET
 
 Cloudflare web only. The 24 illustrated portraits, full-screen lobby, private card, manual answers and magnifier are in guess-who/. Use the existing text question path for all prompts. Keep the room Worker compatible with cached clients. Refresh both devices before testing. No Android or Pages changes.
