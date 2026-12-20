@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-labs.2",
-  "generatedAt": "2026-12-20T03:26:52.342Z",
+  "version": "2.16.0-big-apps.1",
+  "generatedAt": "2026-12-20T03:49:44.334Z",
   "fileCount": 686,
-  "totalBytes": 38015935,
+  "totalBytes": 38045218,
   "files": [
     {
       "path": "adventure/game.json",
@@ -267,8 +267,8 @@
     },
     {
       "path": "automation-lab/index.html",
-      "bytes": 3511,
-      "sha256": "20a8a8826546acd67dc04c216a78e0b994e5619230496a93e9af490b5cf3a7ec"
+      "bytes": 8707,
+      "sha256": "7f9629c691e46b4a6a9ae5e4924b0ceb1b8d11f6ccc6a45ca6649153f8be2a07"
     },
     {
       "path": "automation-lab/README.md",
@@ -532,8 +532,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 118396,
-      "sha256": "c5ce785a85a180be8d5f65259a83d11f677e801ed727f0f5214b821557f17f01"
+      "bytes": 122905,
+      "sha256": "4eaf7ca97e6456aac56d652c136590e3b0c0965ff3630151a31ff47501cfef92"
     },
     {
       "path": "checkers/game.json",
@@ -772,8 +772,8 @@
     },
     {
       "path": "guess-who/index.html",
-      "bytes": 16506,
-      "sha256": "e50a4a1810baf577ac28321dbefc87aedb44e07f62501187544f801bfffc201e"
+      "bytes": 19214,
+      "sha256": "9b15414d9831e029db78e51263026207bfd54c4f71117337c62cbb3d0d859bde"
     },
     {
       "path": "guess-who/portraits.js",
@@ -987,8 +987,8 @@
     },
     {
       "path": "monopoly/index.html",
-      "bytes": 175127,
-      "sha256": "37913d68a72313ebc9ff87fb95f5963edceb21b1012ea25f39c4e793762bbcc3"
+      "bytes": 180505,
+      "sha256": "1ca12417a3be75f386ec008f5ab71a274e6cc538684fd525e23e2ddfa7174f44"
     },
     {
       "path": "monster-dentist/game.json",
@@ -1257,8 +1257,8 @@
     },
     {
       "path": "music-maker/index.html",
-      "bytes": 11290,
-      "sha256": "cf8398a208182ff77ff3ce08969a8b3e100bb870860da99198b1b876e05d858e"
+      "bytes": 12838,
+      "sha256": "4c1bf1ad5525931897159993b12d03006e66a4575da7fc748c7b211eaaf679f5"
     },
     {
       "path": "music-maker/music-maker.js",
@@ -3052,8 +3052,8 @@
     },
     {
       "path": "tanks/index.html",
-      "bytes": 26209,
-      "sha256": "5378b66735a49a5355e13739f24d8ea0dd729de1478a9de48d4ec1b2088955cf"
+      "bytes": 30113,
+      "sha256": "dfce2fa1ebb542404eaeace5e344d01bb2209f5201f89f7ea31fb71aaa2428fd"
     },
     {
       "path": "tanks/practice.js",
@@ -3262,8 +3262,8 @@
     },
     {
       "path": "trivia/index.html",
-      "bytes": 82388,
-      "sha256": "a3a357248a8a619e441e27ed65e95d431afc41e1646746f986e4dc1634f80465"
+      "bytes": 84978,
+      "sha256": "f2372e1e365c7fd3d0ca8dfc6462b563e1368e42ed1f5f5ce6ae4629a8b57186"
     },
     {
       "path": "trivia/kid-narration.js",
@@ -3387,8 +3387,8 @@
     },
     {
       "path": "upwords/index.html",
-      "bytes": 9388,
-      "sha256": "3602736361817d588d920c087fbfb3d6f0690704bffa42127d635a0c0669a4cb"
+      "bytes": 12838,
+      "sha256": "fe7b0bc11dc04449cbbb96483557301ffc86b194f8981f4f75a771f9f6d453d2"
     },
     {
       "path": "upwords/LICENSE.dictionary.txt",
