@@ -7,6 +7,31 @@
 <title>Comic Library | Arcade</title>
 <link rel="stylesheet" href="../arcade-ui.css">
 <link rel="stylesheet" href="reader.css">
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<style data-arcade-restyle>
+html:not(#_) body{--bg:#13203a;--gold:#eef1f7;--cyan:#ffd23f;background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html:not(#_) body :is(button,select,input){border-radius:0!important;font-family:var(--ts-font)!important;box-shadow:none!important}
+html:not(#_) body button{background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+html:not(#_) body :is(select,input){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important}
+html:not(#_) body select option{background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html:not(#_) body button.primary{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body button:not(:disabled):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body .screen{background:var(--ts-night)!important}
+html:not(#_) body .topbar h1{color:var(--ts-ink)!important}
+html:not(#_) body .book{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important}
+html:not(#_) body .book .meta{color:var(--ts-pencil)!important}
+html:not(#_) body .cover{border-radius:0!important;background:var(--ts-band)!important}
+html:not(#_) body .cover .placeholder{color:var(--ts-letter)!important}
+html:not(#_) body .book .progress{border-radius:0!important;background:var(--ts-line)!important}
+html:not(#_) body .book .progress span{background:var(--ts-letter)!important}
+html:not(#_) body #stage{border-radius:0!important}
+html:not(#_) body .reader-status{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html:not(#_) body .modal{background:rgba(19,32,58,.86)!important}
+html:not(#_) body .dialog{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body .dialog h2{color:var(--ts-letter)!important}
+html:not(#_) body .dialog button:not(.primary){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
+html:not(#_) body #arcadeHome svg.house{display:none!important}
+</style>
 </head>
 <body>
 <main id="shelf" class="screen" aria-label="Comic library">
@@ -16,15 +41,27 @@
     <button id="refresh" type="button" class="icon-action" title="Refresh libraries" aria-label="Refresh library">↻</button>
   </header>
   <section class="shelf-tools">
-    <button id="chooseFile" class="primary" type="button">Open CBZ or PDF</button>
-    <input id="filePicker" type="file" hidden aria-label="Choose a comic file">
+    <button id="chooseFile" class="primary" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6a2 2 0 0 1 2-2h6l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 10h20"/></svg>Local files</button>
+    <button id="chooseDrive" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8l7 13-4 6H5l-4-6ZM5 22 16 3M8 3l8 13M8 16h15"/></svg>Google Drive</button>
+    <input id="filePicker" type="file" multiple hidden aria-label="Choose local comics">
     <input id="search" type="search" placeholder="Find a comic" aria-label="Search books" autocomplete="off">
   </section>
   <div id="r2StorageSettings"></div>
-  <div id="libraryStatus" class="status" role="status" aria-live="polite">Loading libraries…</div>
+  <div id="libraryStatus" class="status" role="status" aria-live="polite"></div>
   <section id="books" class="book-grid" aria-label="Available books"></section>
-  <footer class="shelf-foot">Private storage and GitHub · CBZ and PDF</footer>
+  <footer class="shelf-foot">CBZ and PDF · Use Keep offline to save a copy</footer>
 </main>
+<dialog id="driveDialog" class="dialog" aria-labelledby="driveHeading">
+  <header><h2 id="driveHeading">Google Drive</h2><button type="button" id="closeDrive" aria-label="Close Google Drive">✕</button></header>
+  <p id="driveHint">Choose Google Drive in the file picker, then open your comics folder. Select the folder or pick individual books.</p>
+  <div class="drive-actions">
+    <button type="button" id="pickFolder" class="primary">Choose folder</button>
+    <button type="button" id="pickDriveBooks">Choose books</button>
+  </div>
+  <p id="driveHelp">If Drive is missing, sign in to Google Drive for desktop or use Local files to open downloaded books.</p>
+  <input type="file" id="driveFolder" webkitdirectory multiple hidden aria-label="Choose a Drive folder">
+  <input type="file" id="driveFiles" multiple hidden aria-label="Choose books from Drive">
+</dialog>
 <main id="reader" class="screen" hidden aria-label="Comic reader">
   <header id="readerHeader" class="topbar reader-head">
     <button id="backShelf" type="button" aria-label="Back to bookshelf">‹ Library</button>

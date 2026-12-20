@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { readFile, mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, browserLaunchOptions } from './browser-runtime.mjs';
@@ -54,6 +55,14 @@ const cbz=createCBZ(['pages/001.png','pages/002.png','pages/010.png','__MACOSX/0
 const pdf=createPDF();
 const listing=[{name:'Sample.cbz',path:'cbz/Sample.cbz',type:'file',download_url:'https://raw.githubusercontent.com/to-shreds/Misc/main/cbz/Sample.cbz',size:cbz.length,sha:'test1'},
   {name:'Sample.pdf',path:'cbz/Sample.pdf',type:'file',download_url:'https://raw.githubusercontent.com/to-shreds/Misc/main/cbz/Sample.pdf',size:pdf.length,sha:'test2'}];
+const temp = await mkdtemp(resolve(tmpdir(),'comic-selection-'));
+const folder = resolve(temp,'Comics');
+for (const series of ['Series 1','Series 2']) {
+  await mkdir(resolve(folder,series),{recursive:true});
+  await writeFile(resolve(folder,series,'Issue_1.cbz'),cbz);
+}
+await writeFile(resolve(folder,'Story.PDF'),pdf);
+await writeFile(resolve(folder,'notes.txt'),'ignore');
 const server=createServer(async(request,response)=>{
  try{
    const path=decodeURIComponent(new URL(request.url,'http://localhost').pathname);
@@ -75,7 +84,12 @@ try {
    await context.route('https://raw.githubusercontent.com/to-shreds/Misc/main/cbz/Sample.pdf',route=>route.fulfill({status:200,contentType:'application/pdf',headers:{'access-control-allow-origin':'*'},body:pdf}));
    const page=await context.newPage();
    page.on('pageerror',e=>errors.push(`${viewport.width}x${viewport.height}: ${e.message}`));
+   const external=[];
+   page.on('request',r=>{if(r.url().startsWith('https://api.github.com/')) external.push(r.url());});
    await page.goto(url);
+   await page.waitForSelector('#books .empty-shelf');
+   assert.equal(external.length,0,'no request to the missing GitHub directory on startup');
+   await page.locator('#refresh').click();
    await page.waitForFunction(()=>document.querySelectorAll('#books .book').length===2);
    // Android's document provider may not recognize the CBZ MIME type. Never filter at OS level.
    assert.equal(await page.locator('#filePicker').getAttribute('accept'),null,'show CBZ files as selectable in Android');
@@ -104,8 +118,49 @@ try {
    await page.waitForFunction(()=>!document.querySelector('#removeOffline').hidden);
    await page.locator('#closeMenu').click();await page.locator('#backShelf').click();
    await page.waitForFunction(()=>document.querySelectorAll('#books .book').length===3);
+   await page.locator('#search').fill('No such book');
+   await page.click('#chooseDrive');
+   await page.click('#closeDrive');
+   assert.equal(await page.inputValue('#search'),'No such book');
+   async function pick(action, files) {
+     await page.click('#chooseDrive');
+     const event=page.waitForEvent('filechooser');
+     await page.click(action);
+     const dialog=await event;
+     assert.equal(dialog.isMultiple(),true);
+     await dialog.setFiles(files);
+   }
+   await pick('#pickFolder',folder);
+   const drive=page.locator('#books .book').filter({hasText:'Google Drive'});
+   await drive.first().waitFor();
+   assert.equal(await drive.count(),3,'nested folders, duplicate names, unrelated text');
+   assert.equal(await page.inputValue('#search'),'');
+   await pick('#pickFolder',folder);
+   assert.equal(await drive.count(),3,'repeat folder selection does not duplicate books');
+   await drive.filter({hasText:'Story'}).click();
+   await page.waitForFunction(()=>document.querySelector('#pageCounter').textContent==='1 / 2'&&document.querySelector('#pages img')?.naturalWidth>0);
+   await page.click('#nextPage');
+   await page.click('#menuBtn');
+   await page.click('#bookmarkBtn');
+   await page.click('#keepOffline');
+   await page.waitForSelector('#removeOffline');
+   await page.click('#closeMenu');
+   await page.click('#backShelf');
+   await page.click('#refresh');
+   await page.waitForSelector('#refresh:enabled');
+   assert.equal(await drive.count(),3,'refresh retains folder');
+   await pick('#pickDriveBooks',[{name:'Other.cbz',mimeType:'application/octet-stream',buffer:cbz},{name:'extra.pdf',mimeType:'application/pdf',buffer:pdf}]);
+   assert.equal(await drive.count(),5);
+   await drive.filter({hasText:'Other'}).click();
+   await page.waitForFunction(()=>document.querySelector('#pageCounter').textContent==='1 / 3'&&document.querySelector('#pages img')?.naturalWidth>0);
+   await page.click('#backShelf');
+   await page.reload();
+   await drive.filter({hasText:'Story'}).click();
+   await page.waitForFunction(()=>document.querySelector('#pageCounter').textContent==='2 / 2'&&document.querySelector('#pages img')?.naturalWidth>0);
+   await page.click('#menuBtn');
+   assert.equal(await page.innerText('#bookmarkBtn'),'Remove bookmark');
    assert.deepEqual(errors,[],'no uncaught JS exceptions');
    await context.close();
-   console.log(`PASS Comic Library ${viewport.width}x${viewport.height}: CBZ, real PDF.js, library, bookmarks, local file, offline save`);
+   console.log(`PASS Comic Library ${viewport.width}x${viewport.height}: CBZ, real PDF.js, library, bookmarks, local file, Drive picker, folder, offline resume`);
  }
-} finally { if(browser)await browser.close(); await new Promise(resolve=>server.close(resolve)); }
+} finally { if(browser)await browser.close(); await new Promise(resolve=>server.close(resolve)); await rm(temp,{recursive:true,force:true}); }
