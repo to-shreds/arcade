@@ -49,7 +49,8 @@ try {
  const context=await browser.newContext({viewport:{width:390,height:844}});
  await context.route('https://api.github.com/repos/to-shreds/Misc/contents/cbz?ref=main',route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:'[]'}));
  const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(url);await page.waitForFunction(()=>document.querySelector('#libraryStatus')?.textContent.includes('available on GitHub'));
+ await page.goto(url);
+ await page.waitForSelector('#books .empty-shelf');
  await page.locator('#filePicker').setInputFiles(large);
  await page.waitForFunction(()=>document.querySelector('#pageCounter')?.textContent==='1 / 1' && document.querySelector('#pages img')?.naturalWidth>0, null, {timeout:45000});
  assert.equal(await page.locator('#readerTitle').textContent(),'Giant');
