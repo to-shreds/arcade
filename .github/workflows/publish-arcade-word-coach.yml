@@ -26,6 +26,14 @@ jobs:
           node --test cloudflare/web/library-download.test.mjs upwords/*.test.mjs reference/card.test.mjs cloudflare/web/coach.test.mjs multiplayer/models/upwords-authority.test.js
           node tools/test-offline-runtime.mjs
           python3 cloudflare/web/build.py
+          node --test tools/team-input.test.mjs
+      - name: Check simultaneous touches in a temporary Balloons room
+        run: |
+          npm ci
+          python3 -m http.server 8787 --bind 127.0.0.1 --directory cloudflare/web/dist/arcade >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          node tools/test-team-live.mjs
       - name: Confirm deployment before updating the existing Arcade site
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -34,8 +42,8 @@ jobs:
         run: |
           set -euo pipefail
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/toshreds-arcade/deployments"
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"0428beb3-32f2-44de-86cc-2b1ffbc02fcc","percentage":100}]' >/dev/null
-          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.16.0-comic-sources.1-cf-23576b4d16e3efcd"' >/dev/null
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"6a27ad83-8d7c-497b-b4d5-d371f141825a","percentage":100}]' >/dev/null
+          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.16.0-restyle-all.1-cf-19cd1602048305d8"' >/dev/null
           cloudflare/chess-worker/node_modules/.bin/wrangler deploy -c cloudflare/web/wrangler.toml --keep-vars
       - name: Confirm live manifest
         run: |

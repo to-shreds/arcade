@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-restyle-all.1",
-  "generatedAt": "2026-12-20T05:45:59.944Z",
+  "version": "2.16.0-team-play.1",
+  "generatedAt": "2026-12-20T06:47:30.338Z",
   "fileCount": 686,
-  "totalBytes": 38059316,
+  "totalBytes": 38071073,
   "files": [
     {
       "path": "adventure/game.json",
@@ -422,8 +422,8 @@
     },
     {
       "path": "balloons/index.html",
-      "bytes": 130980,
-      "sha256": "f7a15f095c33667d47f0c67df758c4efa3cccf71a2b4c572a081c3a1cdd2e645"
+      "bytes": 131672,
+      "sha256": "ef5bfd5fdf059f1529cb9fe0e587fb8d15c4e0f69e295c440b2573f52529753e"
     },
     {
       "path": "blackjack/game.json",
@@ -802,8 +802,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 19239,
-      "sha256": "1f4a7b3607d249d993580a82819e7e8fa33fe1c5ae38b990e2c26e65bb09d4b9"
+      "bytes": 19480,
+      "sha256": "27c5eb3c97fda14d71e86ee76704c7f31c63a0b5538d997ce6b406c66acd71bf"
     },
     {
       "path": "insultinator/game.json",
@@ -957,8 +957,8 @@
     },
     {
       "path": "minesweeper/index.html",
-      "bytes": 62608,
-      "sha256": "e3e971605bcf0e7e3f4144082053685b00621cd75e451cfb63c7fe3fb9c12c1b"
+      "bytes": 62905,
+      "sha256": "ae191b9b01d1d74bb6a774e50524b965029d4ba10e6b7da1bdbfb47257aafca0"
     },
     {
       "path": "mini-golf/game.json",
@@ -1127,8 +1127,8 @@
     },
     {
       "path": "multiplayer/models/shared-activity-validator.js",
-      "bytes": 3041,
-      "sha256": "c5b97457cbe1ad629b71901d69b3108baf4fe03a4165d80c479f6f022c5a7f33"
+      "bytes": 4498,
+      "sha256": "a388fb3f0271fcc90cfe21b25569586bd943a7b1e88b774e0848db42a2899422"
     },
     {
       "path": "multiplayer/models/sorry-transition-validator.js",
@@ -1147,8 +1147,8 @@
     },
     {
       "path": "multiplayer/nearby-room-service.js",
-      "bytes": 47938,
-      "sha256": "5f1f8e1c549e8c0a573568e52bfbe5bff9424376dec076438efae9de2ef62dc6"
+      "bytes": 48472,
+      "sha256": "4e638fc8e749e5f46b166479c8d467bf1771d17feed1de31ef5e7216ab0768bf"
     },
     {
       "path": "multiplayer/nearby-session.mjs",
@@ -1172,13 +1172,13 @@
     },
     {
       "path": "multiplayer/shared-activity.js",
-      "bytes": 38879,
-      "sha256": "4d8e968e5683fee3706c8da2766e1808cf458622a9a580d6c09319fcf7a68070"
+      "bytes": 46045,
+      "sha256": "f822f6076dde40171deb5d8ea361b5882a04c06a65c1b5093a181c1aa5aa14d5"
     },
     {
       "path": "multiplayer/shared-room-client.js",
-      "bytes": 18534,
-      "sha256": "c4ff6595d5c4f7c11dbf86b287535ac8b80966e71acb933ff3261cfc38effa7d"
+      "bytes": 19085,
+      "sha256": "a37dbcbe6a9c9e2df6cfa4d360815d267dbf2495d05456db2ed3ad656188315b"
     },
     {
       "path": "multiplayer/signaling.mjs",
@@ -2042,8 +2042,8 @@
     },
     {
       "path": "orb-slicer/index.html",
-      "bytes": 126926,
-      "sha256": "b69ef2e658dfeb1eb5cecbff17db4385bd9fd5775680c06e125cf9d8a9d9df9e"
+      "bytes": 127122,
+      "sha256": "c4325b9c52ca882cff75d7cdca6660701a4acbc588440cf4a13673f1af3b1be6"
     },
     {
       "path": "paint-lab/game.json",
@@ -2057,8 +2057,8 @@
     },
     {
       "path": "paint-lab/index.html",
-      "bytes": 55713,
-      "sha256": "7b89195cbbf7af7eb5e897de7f01a996c60cd37b36995fbacb7acee4230ae8f6"
+      "bytes": 56336,
+      "sha256": "02974db576fc17073464c8da093801018446886b9c0f1920f86a5e5462b5fe23"
     },
     {
       "path": "patterns/game.json",

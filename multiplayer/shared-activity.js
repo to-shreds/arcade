@@ -159,7 +159,10 @@
       image.src = frame.image;
       image.hidden = false;
       if(canvas.dataset.sharedOriginalVisibility === undefined) canvas.dataset.sharedOriginalVisibility = canvas.style.visibility;
-      canvas.style.visibility = 'hidden';
+      if(surface&&canvas.matches(surface)){
+        canvas.dataset.teamOpacity??=canvas.style.opacity;canvas.dataset.teamTouch??=canvas.style.touchAction;
+        canvas.style.opacity='0';canvas.style.touchAction='none';
+      }else canvas.style.visibility = 'hidden';
     }
     for(const [index,image] of paintedFrames){ image.hidden = !showing.has(index); }
     repositionFrames();
@@ -177,7 +180,11 @@
   function clearFrames(){
     for(const image of paintedFrames.values()) image.remove(); paintedFrames.clear();
     for(const canvas of document.querySelectorAll('canvas[data-shared-original-visibility]')){
-      canvas.style.visibility = canvas.dataset.sharedOriginalVisibility; delete canvas.dataset.sharedOriginalVisibility;
+      canvas.style.visibility = canvas.dataset.sharedOriginalVisibility;
+      if(canvas.dataset.teamOpacity!==undefined){
+        canvas.style.opacity=canvas.dataset.teamOpacity;canvas.style.touchAction=canvas.dataset.teamTouch;
+        delete canvas.dataset.teamOpacity;delete canvas.dataset.teamTouch;
+      } delete canvas.dataset.sharedOriginalVisibility;
     }
   }
   function bytesToBase64(bytes){
@@ -211,12 +218,12 @@
   }
   async function currentPayload(){
     let snapshot;
-    try{snapshot=await adapter()?.capture();captureErrors=0;}catch(error){
+    try{snapshot=await (adapter()?.captureShared||adapter()?.capture)?.call(adapter());captureErrors=0;}catch(error){
       captureErrors++;snapshot=null;
       if(active&&captureErrors>=3)throw new Error('This activity could not capture its shared state. Leave the room and start the activity again.');
     }
     if(snapshot && (snapshot.gameStarted===false || (Object.hasOwn(snapshot,'currentQuestion')&&!snapshot.currentQuestion) || (Array.isArray(snapshot.players)&&!snapshot.players.length)))snapshot=null;
-    return {snapshot:snapshot===undefined?null:snapshot,view:captureView(),frames:adapter()?.shareCanvas===false?[]:captureFrames()};
+    return {team:!!surface&&(snapshot?.mode!=='heist'||snapshot.players===2),snapshot:snapshot===undefined?null:snapshot,view:captureView(),frames:adapter()?.shareCanvas===false?[]:captureFrames()};
   }
   async function checkpoint(){
     const payload=await currentPayload();
@@ -251,7 +258,10 @@
     }
     if(notice){
       const owner=room?.members?.find(member=>member.playerId===room.turn?.playerId);
-      notice.textContent=active?(connected?(isController()?'You have controls. Everyone sees your moves.':(owner?.username||'Another player')+' has controls.'): 'Shared play paused while reconnecting.'): 'One player controls the activity. Everyone sees the same moves. Pass controls to take turns.';
+      notice.textContent=surface&&(!active||connected&&teamReady)?
+        (activity==='minesweeper'?'Tap to reveal. Hold to flag. ':activity==='bug-squish'?'Play together in Squish or choose two bugs in Picnic Heist. ':'Play at the same time. ')+
+        (active?(owner?.username||'The host')+' manages game settings.':'One player starts the game for everyone.'):
+        active?(connected?(isController()?'You have controls. Everyone sees your moves.':(owner?.username||'Another player')+' has controls.'): 'Shared play paused while reconnecting.'): 'One player controls the activity. Everyone sees the same moves. Pass controls to take turns.';
     }
     if(seats){
       const value=seats.value;seats.replaceChildren();
@@ -415,6 +425,7 @@
         if(!owner)displayFrames(payload.frames);else clearFrames();
       }finally{applying=false;}
     }
+    teamReady=!!surface&&payload.team===true;
     appliedSequence=next.state.sequence;
     if(takeover){awaitingAuthority=false;callbackAuthority(connected&&!switching);}
     paintUi();
@@ -422,6 +433,7 @@
   function acceptRoom(next){
     if(next.game!=='shared-activity'||next.state?.activity!==activity){showError('This room belongs to another activity.');client?.forget();return;}
     const previousOwner=room?.turn?.playerId, previousVersion=room?.version;
+    if(previousOwner!==next.turn?.playerId||next.status==='finished')resetGestures();
     room=next;sequence=Math.max(sequence,next.state?.sequence||0);active=true;
     if(next.status==='active' && next.turn?.playerId===client?.session?.playerId && previousOwner!==next.turn.playerId)awaitingAuthority=true;
     root.ArcadeMultiplayer?.observeRoom?.(next,activity);
@@ -460,7 +472,7 @@
     try{return await client.action({type:'state',state,nextSeat:Number(seat)});}finally{switching=false;callbackAuthority(isController()&&connected);paintUi();}
   }
   async function leave(){
-    const oldCode=room?.code;switching=true;await client.leave();active=false;connected=false;room=null;appliedSequence=-1;applyEpoch++;awaitingAuthority=false;
+    resetGestures();const oldCode=room?.code;switching=true;await client.leave();active=false;connected=false;room=null;appliedSequence=-1;applyEpoch++;awaitingAuthority=false;
     if(oldCode)root.ArcadeMultiplayer?.forgetRoomAlert?.(activity,oldCode);
     root.ArcadeSave?.setExternalSession?.(false);clearFrames();frozenTimers.clear();applying=true;
     try{
@@ -493,6 +505,7 @@
   }
   function buildUi(){
     const css=document.createElement('style');css.textContent=`
+      ${surface?surface+"{touch-action:none}":""}
       [data-shared-ui]{font:14px/1.45 system-ui,sans-serif;color:#edf5ff;box-sizing:border-box}
       .shared-menu-action{position:static!important;display:block!important;flex:0 0 auto;box-sizing:border-box;width:min(100%,360px);min-height:44px;margin:10px auto;padding:10px 14px;background:#193c67;color:#edf5ff;border:1px solid #7ab8ed;border-radius:12px;font:700 14px/1.3 system-ui,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation}
       [data-shared-menu-content]{overflow-y:auto;overscroll-behavior:contain;max-height:100%;min-height:0;scroll-padding:12px}
@@ -530,10 +543,131 @@
     if(invitedCode){document.getElementById('shared-code').value=client.cleanCode(invitedCode);openPanel();}
     paintUi();
   }
+  // Relay only playfield gestures. Menus, resets, saves and game clocks stay local
+  // to the owner. A guest never selects a DOM element on the owner's device.
+  const surfaces={'balloons':'#c-bal','bug-squish':'#gameCanvas','firefighter-frenzy':'#gameCanvas',
+    'monster-dentist':'#gameCanvas','orb-slicer':'#orb-canvas','paint-lab':'#paintCanvas',
+    jigsaw:'.piece[data-index]',minesweeper:'[data-team-cell]','music-maker':'.pads .pad'};
+  const surface=surfaces[activity];
+  const fingers=new Map(), remote=new Map(), pending=[];
+  let teamReady=false, nextPointer=-1000, flushTimer=0, lastFlush=0;
+  function flushInputs(){
+    flushTimer=0;
+    if(pending.length&&active&&connected&&!isController()&&teamReady)client.sendInput(pending.splice(0,16),appliedSequence);
+    pending.length=0;lastFlush=performance.now();
+  }
+  function queueInput(kind,id,x,y,target){
+    const entry=[kind,id,x,y,target];
+    const last=pending.at(-1);
+    if(kind===1&&last?.[0]===1&&last[1]===id)pending.pop();
+    if(pending.length>=16){
+      const i=pending.findIndex(e=>e[0]===1);
+      if(i<0)return;
+      pending.splice(i,1);
+    }
+    pending.push(entry);
+    const gap=client.session.transport==='nearby'?165:40;
+    if(!flushTimer)flushTimer=later(flushInputs,Math.max(0,gap-performance.now()+lastFlush));
+  }
+  function playRect(el){
+    const r=el.getBoundingClientRect();
+    const frame=paintedFrames.get([...document.querySelectorAll('canvas')].indexOf(el));
+    if(!frame?.naturalWidth||frame.hidden)return r;
+    const scale=Math.min(r.width/frame.naturalWidth,r.height/frame.naturalHeight);
+    const width=frame.naturalWidth*scale,height=frame.naturalHeight*scale;
+    return {left:r.left+(r.width-width)/2,top:r.top+(r.height-height)/2,width,height};
+  }
+  const unit=v=>Math.round(Math.max(0,Math.min(1,v))*10000);
+  function guestPointer(e){
+    if(!teamReady||!connected||!surface||room?.status!=='active'||isController()||!panel.hidden||menu&&!menu.hidden)return;
+    const kind=['pointerdown','pointermove','pointerup','pointercancel'].indexOf(e.type);
+    if(kind<0)return;
+    let f=fingers.get(e.pointerId);
+    if(kind===0){
+      const el=e.target.closest?.(surface);
+      if(!el||fingers.size>=10)return;
+      const id=Array.from({length:10},(_,i)=>i).find(i=>![...fingers.values()].some(a=>a.id===i));
+      const target=Number(el.dataset.index??el.dataset.teamCell??(activity==='music-maker'?[...document.querySelectorAll(surface)].indexOf(el):0));
+      f={id,target,el,time:performance.now(),right:e.button===2};
+      fingers.set(e.pointerId,f);
+      try{document.body.setPointerCapture(e.pointerId);}catch{}
+    }
+    if(!f)return;
+    if(kind>=2)fingers.delete(e.pointerId);
+    if(activity==='minesweeper'){
+      if(kind===2)queueInput(f.right||performance.now()-f.time>=460?4:0,f.id,0,0,f.target);
+      return;
+    }
+    const rect=playRect(activity==='jigsaw'?document.getElementById('boardInner'):f.el);
+    if(!rect.width||!rect.height){if(kind>=2)queueInput(3,f.id,0,0,f.target);return;}
+    const x=unit((e.clientX-rect.left)/rect.width),y=unit((e.clientY-rect.top)/rect.height);
+    if(activity==='balloons'){
+      if(kind===0)for(const id of root.BalloonGame.targets(x/10000,y/10000))queueInput(0,f.id,x,y,id);
+      return;
+    }
+    if(activity==='music-maker'&&kind===1)return;
+    f.x=x;f.y=y;
+    queueInput(kind,f.id,x,y,f.target);
+  }
+  function sendGesture(g,kind,x,y){
+    const rect=(activity==='jigsaw'?document.getElementById('boardInner'):g.el).getBoundingClientRect();
+    const dest={x:rect.left+x*rect.width/10000,y:rect.top+y*rect.height/10000};
+    if(activity==='jigsaw'&&kind===0){
+      const piece=g.el.getBoundingClientRect();
+      dest.x=piece.left+piece.width/2;dest.y=piece.top+piece.height/2;
+    }
+    const event=new PointerEvent(['pointerdown','pointermove','pointerup','pointercancel'][kind],
+      {pointerId:g.id,pointerType:'touch',clientX:dest.x,clientY:dest.y,button:0,buttons:kind<2?1:0,bubbles:true,cancelable:true});
+    if(activity==='paint-lab')root.teamPaint?.(event,g);
+    else if(activity==='orb-slicer'){
+      if(kind===1||kind===2)root.teamSlice?.(g.last,dest);
+    }else g.el.dispatchEvent(event);
+    g.last=dest;g.x=x;g.y=y;g.time=performance.now();
+  }
+  function releaseGesture(key){
+    const g=remote.get(key);
+    if(g){remote.delete(key);sendGesture(g,3,g.x,g.y);}
+  }
+  function resetGestures(){
+    for(const key of remote.keys())releaseGesture(key);
+    fingers.clear();pending.length=0;teamReady=false;
+  }
+  function receiveInput({sender,events}){
+    if(!teamReady||!surface||!isController()||isSpectator()||!room.members.some(m=>m.playerId===sender&&!m.leftAt))return;
+    for(const [kind,id,x,y,target] of events){
+      if(activity==='balloons'){if(!kind)root.BalloonGame.popById(target);continue;}
+      if(activity==='minesweeper'){root.teamCell?.(target,kind===4);continue;}
+      if(kind>3)continue;
+      const key=sender+'/'+id;
+      if(kind===0){
+        releaseGesture(key);
+        const el=activity==='jigsaw'?document.querySelector(surface+'[data-index="'+target+'"]'):
+          activity==='music-maker'?document.querySelectorAll(surface)[target]:document.querySelector(surface);
+        if(!el||el.closest('[hidden]')||!el.getClientRects().length)continue;
+        remote.set(key,{el,id:nextPointer--,sender});
+      }
+      const g=remote.get(key);
+      if(!g)continue;
+      if(kind>=2)remote.delete(key);
+      sendGesture(g,kind,x,y);
+    }
+    publish();
+  }
+  if(surface)every(()=>{
+    const now=performance.now();
+    for(const [key,g] of remote)if(now-g.time>1700||!room?.presence?.[g.sender])releaseGesture(key);
+    for(const f of fingers.values())if(f.x!=null&&now-f.time>550&&activity!=='jigsaw'){
+      queueInput(1,f.id,f.x,f.y,f.target);f.time=now;
+    }
+  },600);
   function boot(){
     if(!root.ArcadeSharedRoomClient)return;
+    if(surface)root.addEventListener('blur',()=>{
+      for(const f of fingers.values())if(f.x!=null)queueInput(3,f.id,f.x,f.y,f.target);
+      fingers.clear();
+    });
     client=root.ArcadeSharedRoomClient.createRoomClient({game:'shared-activity',activity,sessionKey,
-      base:root.ARCADE_WORKER_BASE||undefined,onRoom:acceptRoom,
+      base:root.ARCADE_WORKER_BASE||undefined,onRoom:acceptRoom,onInput:receiveInput,
       onStatus:status=>{
         const was=connected;
         if(status.kind==='connected'){connected=true;if(errorNode)errorNode.textContent='';}
@@ -545,7 +679,7 @@
       }
     });
     buildUi();tickInterval=every(publish,120);
-    for(const type of ['pointerdown','pointermove','pointerup','click','dblclick','input','change','keydown','keyup','wheel','touchstart','touchmove','touchend','contextmenu','dragstart','drop']){
+    for(const type of ['pointerdown','pointermove','pointerup','pointercancel','click','dblclick','input','change','keydown','keyup','wheel','touchstart','touchmove','touchend','contextmenu','dragstart','drop']){
       document.addEventListener(type,event=>{
         if(event.target?.closest?.('[data-shared-ui]'))return;
         if(event.target?.closest?.('[data-shared-menu-toggle]')){
@@ -553,6 +687,7 @@
           return;
         }
         if(isSpectator()){
+          guestPointer(event);
           const home=event.target?.closest?.('a.arcade-home-link,a[href="../index.html"],button[id*="home" i],button[aria-label="Home" i],#homeBtn,#btnHome');
           if(home){
             event.preventDefault();event.stopImmediatePropagation();

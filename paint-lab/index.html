@@ -657,6 +657,16 @@ html:not(#_) body .swatchBtn.selected .swatchFill,html:not(#_) body .swatchBtn:f
     draw();
   }
 
+  // A second painter must not overwrite the local brush's last point or pigment.
+  window.teamPaint=(e,brush)=>{
+    const local=[pointerId,drawing,lastPoint,carried,currentBrushWetness];
+    try{
+      [pointerId,drawing,lastPoint,carried,currentBrushWetness]=brush.state||[null,false,null,new Float32Array(pigments.length),targetWetness];
+      if(e.type==='pointerdown')beginPaint(e);
+      else if(e.type==='pointermove'||e.type==='pointerup')movePaint(e);
+      brush.state=[pointerId,drawing,lastPoint,carried,currentBrushWetness];
+    }finally{[pointerId,drawing,lastPoint,carried,currentBrushWetness]=local;}
+  };
   function endPaint(e) {
     if (e.pointerId !== pointerId) return;
     drawing = false;

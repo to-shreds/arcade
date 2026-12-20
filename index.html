@@ -160,7 +160,8 @@ announceCatalog(shown.length===1?'1 result':shown.length+' results');
 const cards=document.createDocumentFragment();
 shown.forEach((item,i)=>{
 const b=document.createElement('button');b.type='button';b.className='card';b.dataset.arcadeFolder=item.folder;b.setAttribute('aria-label',saves[item.folder]?item.title+', saved game':item.title);b.style.setProperty('--accent',accents[i%accents.length]);b.addEventListener('click',()=>launch(item));
-const p=document.createElement('span');p.className='players';p.textContent=playerLabel(item)+(item.onlineMode==='shared'?' · Shared':'');p.title=item.onlineMode==='shared'?'Local play or shared online controls for up to '+item.onlinePlayersMax+' people':item.onlineMode==='competitive'?'Local play or online multiplayer':item.onlineMode==='chat'?'Online chat':'';
+const together=['balloons','bug-squish','firefighter-frenzy','monster-dentist','orb-slicer','paint-lab','jigsaw','minesweeper','music-maker'].includes(item.folder);
+const p=document.createElement('span');p.className='players';p.textContent=playerLabel(item)+(item.onlineMode==='shared'?(together?' · Co-op':' · Shared'):'');p.title=together?'Play at the same time on separate devices':item.onlineMode==='shared'?'Local play or shared online controls for up to '+item.onlinePlayersMax+' people':item.onlineMode==='competitive'?'Local play or online multiplayer':item.onlineMode==='chat'?'Online chat':'';
 if(saves[item.folder]){const s=document.createElement('span');s.className='saved';s.textContent='Saved';b.append(s);}
 const img=document.createElement('img');img.src=item.folder+'/'+item.icon;img.alt='';img.addEventListener('error',()=>{img.style.display='none'});
 const n=document.createElement('span');n.className='name';n.textContent=item.title;

@@ -204,8 +204,13 @@
         if(socket !== activeSocket || stopped)return;
         try{
           const message = JSON.parse(event.data);
-          if(message.type === "state" && message.room) absorb(message.room);
-          else if(message.type === "ack" && pendingAction && Number(message.version) >= pendingAction.version) finishAction();
+          if(message.type === "state" && message.room){
+            absorb(message.room);
+            // Nearby sends the accepted room instead of a separate WebSocket ack.
+            if(session?.transport==='nearby'&&pendingAction&&message.room.version>=pendingAction.version)finishAction();
+          }
+          else if(message.type === "team-input") settings.onInput?.(message);
+          else if(message.type === "ack"  && pendingAction && Number(message.version) >= pendingAction.version) finishAction();
           else if(message.type === "error"){
             const error=Object.assign(new Error(message.error || "Room action failed."),{status:Number(message.status)||400});
             finishAction(error);emitStatus("error",error.message);
@@ -388,6 +393,10 @@
 
     return {
       create, join, resume, refresh, action, leave, forget, disconnect, saved,
+      sendInput(events,seq){
+        if(stopped || socket?.readyState!==1 || socket.bufferedAmount>32768 || !room?.turn)return;
+        try{socket.send(JSON.stringify({type:'team-input',owner:room.turn.playerId,seq,events}));}catch{}
+      },
       getConnectionState:()=>({stopped,readyState:socket?.readyState??3,retrying:!!retryTimer,polling:!!pollTimer}),
       cleanCode, cleanUsername,
       get room(){ return room; },
