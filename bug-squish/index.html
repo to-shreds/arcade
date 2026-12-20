@@ -699,7 +699,7 @@ const SquishGame=(()=>{
     foods=specs.map((spec,index)=>({x:E.W*spec[0],y:E.H*spec[1],r:(index===0?30:25)*scale,emoji:spec[2],health:1,maxHealth:1,dead:false,nibbleClock:E.rand(0,.4)}));
   }
   function foodAlive(){return foods.filter(food=>!food.dead).length;}
-  function updateHud(){E.setHud('PICNIC '+round,'SQUISH '+squished+'/'+target+' • FOOD '+foodAlive(),squished/target);}
+  function updateHud(){E.setHud('Picnic '+round,'Squish '+squished+'/'+target+' • food '+foodAlive(),squished/target);}
   function beginRound(silent=false){squished=0;target=Math.min(48,12+round*4);bugs=[];splats=[];spawnClock=0;foodBannerCooldown=0;makeFoods();for(let i=0;i<desiredCount();i++)spawnBug(i===0&&round>=3&&round%3===0?'centipede':i===0&&round>1?'mega':null);updateHud();if(!silent)E.showBanner(round===1?'Tap and swipe together!':'More bugs and tougher dots!','gold');}
   function resetPointers(){pointers.clear();}
   function reset(opts={}){preview=!!opts.preview;round=1;squished=0;celebration=0;bugs=[];splats=[];particles=[];confetti=[];time=0;resetPointers();beginRound(true);}
@@ -873,14 +873,14 @@ const SquishGame=(()=>{
     particles=(Array.isArray(state.particles)?state.particles:[]).map(p=>scaleEffect(p,false));
     confetti=(Array.isArray(state.confetti)?state.confetti:[]).map(p=>scaleEffect(p,false));
     layoutW=E.W;layoutH=E.H;
-    if(celebration>0)E.setHud('PICNIC '+round,'SQUISH '+target+'/'+target+' • FOOD '+foodAlive(),1);
+    if(celebration>0)E.setHud('Picnic '+round,'Squish '+target+'/'+target+' • food '+foodAlive(),1);
     else updateHud();
     return true;
   }
   function meaningful(){return round>1||squished>0||bugs.some(b=>!b.dead&&b.health<b.maxHealth);}
   function saveSummary(){return `Picnic ${round} · ${squished}/${target} bugs squished`;}
   function debug(){return{game:'bug-squish',round,squished,target,activePointers:pointers.size,bugs:bugs.filter(b=>!b.dead).map(b=>({x:b.x,y:b.y,r:b.r,type:b.type,health:b.health,maxHealth:b.maxHealth,dots:Math.ceil(b.health)})),foods:foods.map(food=>({emoji:food.emoji,health:food.health,dead:food.dead})),celebration};}
-  function forceComplete(){squished=target;E.setHud('PICNIC '+round,'SQUISH '+target+'/'+target+' • FOOD '+foodAlive(),1);finishRound();}
+  function forceComplete(){squished=target;E.setHud('Picnic '+round,'Squish '+target+'/'+target+' • food '+foodAlive(),1);finishRound();}
   return{attach,reset,resize,update,draw,captureState,restoreState,meaningful,saveSummary,debug,forceComplete,pause:resetPointers};
 })();
 let playMode='squish',heistPlayers=1;

@@ -813,7 +813,7 @@ const Game=(()=>{
     const petTargets=targets.filter(t=>t.slot>=1&&t.slot<=6).slice(0,Math.min(3,targets.length));
     petTargets.forEach((t,i)=>{t.pet=pets[(round+i+scene)%pets.length];});
     phaseDone=0;phaseTotal=targets.length;
-    E.setHud('RESCUE '+round,'FIRES 0/'+phaseTotal,0);
+    E.setHud('Rescue '+round,'Fires 0/'+phaseTotal,0);
     if(!silent)E.showBanner(scenes[scene].name+'!','gold');
   }
 
@@ -831,7 +831,7 @@ const Game=(()=>{
       });
     });
     phaseDone=0;phaseTotal=targets.length;
-    E.setHud('RESCUE '+round,'SMOKE 0/'+phaseTotal,hudProgress(0));
+    E.setHud('Rescue '+round,'Smoke 0/'+phaseTotal,hudProgress(0));
     E.showBanner('CLEAR THE WIGGLY SMOKE!','pink');
     E.AudioFX.play('team');
   }
@@ -841,7 +841,7 @@ const Game=(()=>{
     const max=3.1+Math.min(1.1,round*.12);
     targets.push({type:'final',slot:0,health:max,maxHealth:max,mega:true,moving:false,phase:E.rand(0,6.2),dead:false,fade:1,teamGlow:0,hitFlash:0,pet:pets[(round+scene+5)%pets.length]});
     phaseDone=0;phaseTotal=1;
-    E.setHud('RESCUE '+round,'ROOF BLAZE',hudProgress(0));
+    E.setHud('Rescue '+round,'Roof blaze',hudProgress(0));
     E.showBanner('GIANT FIRE: TEAM SPRAY!','gold');
     E.AudioFX.play('team');
   }
@@ -938,7 +938,7 @@ const Game=(()=>{
   function finishMission(){
     if(celebration>0)return;
     phase='celebrate';celebration=2.25;powerDrop=null;superTimer=0;
-    E.setHud('RESCUE '+round,'EVERYONE SAFE!',1);
+    E.setHud('Rescue '+round,'Everyone safe!',1);
     E.showBanner('RESCUE PARADE!','gold');E.AudioFX.play('success');E.vibrate([45,35,85]);addConfetti();
     rescues.forEach(r=>r.cheer=2.3);
   }
@@ -951,9 +951,9 @@ const Game=(()=>{
     addBurst(p.x,p.y,t.type==='final'?22:10);
     E.AudioFX.play('splash');E.vibrate(t.type==='final'?[30,25,45]:24);
     if(t.pet)spawnRescue(p.x,p.y,t.pet,t.type==='final');
-    if(phase==='fires')E.setHud('RESCUE '+round,'FIRES '+phaseDone+'/'+phaseTotal,hudProgress(phaseDone/phaseTotal));
-    else if(phase==='smoke')E.setHud('RESCUE '+round,'SMOKE '+phaseDone+'/'+phaseTotal,hudProgress(phaseDone/phaseTotal));
-    else if(phase==='final')E.setHud('RESCUE '+round,'TEAM 100%',1);
+    if(phase==='fires')E.setHud('Rescue '+round,'Fires '+phaseDone+'/'+phaseTotal,hudProgress(phaseDone/phaseTotal));
+    else if(phase==='smoke')E.setHud('Rescue '+round,'Smoke '+phaseDone+'/'+phaseTotal,hudProgress(phaseDone/phaseTotal));
+    else if(phase==='final')E.setHud('Rescue '+round,'Team 100%',1);
   }
 
   function updateHoses(dt){
@@ -1006,7 +1006,7 @@ const Game=(()=>{
           teamBannerCooldown=1.15;E.showBanner('BIG FIRE: KEEP HOLDING!','pink');
         }
         if(Math.random()<dt*(superTimer>0?30:18))addSteam(p.x+E.rand(-10,10),p.y+E.rand(-5,8),1);
-        if(phase==='final')E.setHud('RESCUE '+round,'TEAM '+Math.round((1-E.clamp(t.health/t.maxHealth,0,1))*100)+'%',hudProgress(1-E.clamp(t.health/t.maxHealth,0,1)));
+        if(phase==='final')E.setHud('Rescue '+round,'Team '+Math.round((1-E.clamp(t.health/t.maxHealth,0,1))*100)+'%',hudProgress(1-E.clamp(t.health/t.maxHealth,0,1)));
         if(t.health<=0)completeTarget(t);
       }
     }
@@ -1236,12 +1236,12 @@ const Game=(()=>{
     steam=(Array.isArray(state.steam)?state.steam:[]).map(raw=>{const p=scaleEffect(raw);if(Number.isFinite(Number(raw.size)))p.size=Number(raw.size)*sr;return p;});
     confetti=(Array.isArray(state.confetti)?state.confetti:[]).map(scaleEffect);
     layoutW=E.W;layoutH=E.H;resize();
-    if(phase==='celebrate'||celebration>0)E.setHud('RESCUE '+round,'EVERYONE SAFE!',1);
-    else if(phase==='fires')E.setHud('RESCUE '+round,'FIRES '+phaseDone+'/'+phaseTotal,hudProgress(phaseDone/phaseTotal));
-    else if(phase==='smoke')E.setHud('RESCUE '+round,'SMOKE '+phaseDone+'/'+phaseTotal,hudProgress(phaseDone/phaseTotal));
+    if(phase==='celebrate'||celebration>0)E.setHud('Rescue '+round,'Everyone safe!',1);
+    else if(phase==='fires')E.setHud('Rescue '+round,'Fires '+phaseDone+'/'+phaseTotal,hudProgress(phaseDone/phaseTotal));
+    else if(phase==='smoke')E.setHud('Rescue '+round,'Smoke '+phaseDone+'/'+phaseTotal,hudProgress(phaseDone/phaseTotal));
     else{
       const live=targets.find(t=>!t.dead),done=live?1-E.clamp(live.health/live.maxHealth,0,1):1;
-      E.setHud('RESCUE '+round,'TEAM '+Math.round(done*100)+'%',hudProgress(done));
+      E.setHud('Rescue '+round,'Team '+Math.round(done*100)+'%',hudProgress(done));
     }
     return true;
   }
