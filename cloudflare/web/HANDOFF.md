@@ -1,3 +1,9 @@
+## Guess Who 2.17.1 | December 20, 2026 ET
+
+Cloudflare web only. The 24 illustrated portraits, full-screen lobby, private card, manual answers and magnifier are in guess-who/. Use the existing text question path for all prompts. Keep the room Worker compatible with cached clients. Refresh both devices before testing. No Android or Pages changes.
+
+16 room and frontend tests, Chromium paired play through rematch and resume, all five size options, and offline checks passed locally. Check the publish job and live manifest for 2.17.1-guess-who.1-cf-7958d712fd817c19 (691 files). Physical device checks are outstanding. Previous web version 4065c0d6-77e0-4591-af4f-c0cda11c8140 is the rollback target. Keep short room routes intact.
+
 ## Short room invitations live | December 20, 2026 ET
 
 [Web deployment](https://github.com/to-shreds/arcade/actions/runs/50692059783) from c399812 serves /CODE on arcade.toshreds.com. The homepage handles toshreds.com/CODE and toshreds.com/arcade/CODE. All three redirect to the existing join flow. Keep the longer path for generated invitations. Reserve ARCADE and REDACT for existing routes. Avoid zone-wide wildcard routing. Test with node --test cloudflare/web/room-links.test.mjs.

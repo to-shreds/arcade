@@ -15,26 +15,104 @@
 @media(min-width:701px) and (min-height:620px){#boardScroll:not(.large) #board{height:100%;grid-template-rows:repeat(4,minmax(0,1fr));align-content:stretch}#boardScroll:not(.large) .person{aspect-ratio:auto}}
 @media(max-width:700px) and (max-height:650px){.arcade-app{gap:4px}.arcade-top{min-height:34px}.arcade-top .arcade-btn{min-height:32px}.player{padding:4px 6px;font-size:11px;border-radius:9px}.player .score{font-size:10px}#roomBar{gap:4px}.connection-row .arcade-btn{min-height:28px;padding:4px 8px}#banner{min-height:35px;padding:5px 8px}#banner small{display:none}#banner strong{font-size:12px}#bannerText{min-width:130px}#mySecret{min-height:28px;padding:4px 7px;font-size:11px}#boardPanel{gap:4px;padding:6px}.board-tools .arcade-btn{min-height:29px;padding:4px 7px}.board-modes .arcade-btn{min-height:30px;padding:4px;font-size:11px}#sidebar{max-height:28dvh}.side-panel{padding:8px}#questions>p{display:none}#questions h2{font-size:14px;margin-bottom:5px}}
 @media(prefers-reduced-motion:reduce){.person{transition:none}}
+
+#bannerText{min-width:0;overflow-wrap:anywhere}
+#banner{flex-wrap:nowrap}
+#mySecret{display:flex;align-items:center;gap:7px;padding:4px 8px 4px 4px;border-color:var(--arcade-gold);color:var(--arcade-gold);font-size:13px}
+#mySecret svg{height:clamp(48px,8dvh,80px);border-radius:8px}
+#mySecret span{white-space:pre-line}
+#gameView.lobby #layout,#gameView.locked #layout,.picking #sidebar,.picking .board-head,.picking .board-modes,.picking .board-help{display:none}
+.lobby #banner,.locked #banner{margin:auto;width:min(100%,490px);flex-direction:column;text-align:center;padding:clamp(16px,4vh,38px) 16px;background:var(--arcade-panel);border-color:var(--arcade-cyan);box-shadow:0 14px 50px #0007;overflow:auto;flex-shrink:1}
+.lobby #bannerText,.locked #bannerText{flex:none}
+.lobby #banner strong,.locked #banner strong,.picking #banner strong{font-size:clamp(21px,5vw,32px);color:var(--arcade-gold)}
+.lobby #banner small,.locked #banner small,.picking #banner small{display:block;font-size:16px;margin:8px 0}
+#banner #start{width:100%;font-size:26px;min-height:62px}
+.locked #mySecret svg{height:min(24vh,180px)}
+.picking #layout,.responding #layout{display:flex;justify-content:center}
+.picking #boardPanel{width:100%}
+.picking #banner{text-align:center}
+.responding #boardPanel,.responding #clues,.responding #answerPanel h2{display:none}
+.responding #sidebar{width:min(100%,540px);max-height:none;margin:auto 0;max-block-size:100%}
+.responding #answerPanel{text-align:center;border-color:var(--arcade-cyan)}
+.responding #pendingText{font-size:clamp(20px,4vw,28px);font-weight:900;line-height:1.2;color:white;overflow-wrap:anywhere}
+.responding #mySecret svg{height:min(23dvh,176px)}
+.responding #mySecret{flex-direction:column}
+.responding #mySecret span{white-space:normal}
+.responding .answer-buttons button{font-size:18px;padding:10px 4px;min-height:54px;white-space:nowrap}
+#boardScroll.fit{padding:0;overflow:hidden}
+#boardScroll.fit #board{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;height:100%;gap:3px}
+#boardScroll.fit .person{width:var(--cw);height:var(--ch);aspect-ratio:auto;padding:1px;border-radius:6px}
+#boardScroll.fit .person-name{font-size:var(--fs);padding:0}
+#boardScroll.tiny .person-name{display:none}
+#boardScroll.fit .down:after{padding:0;font-size:24px}
+.person svg{border-radius:6px}
+#boardScroll:not(.fit) #board{height:auto;grid-template-rows:none;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+#boardScroll:not(.fit) .person{aspect-ratio:1/1.16}
+#modalActions.sizes{display:grid;grid-template-columns:1fr 1fr}
+#modalActions.sizes button:first-child{grid-column:1/-1}
+#gameView #layout{min-width:0}
+#boardPanel,#sidebar{min-width:0}
+#lastClue{overflow-wrap:anywhere}
+@media(max-width:700px){
+ #layout{grid-template-rows:minmax(0,1fr) auto}
+ #sidebar{max-height:27dvh}
+ #gameView:not(.lobby):not(.locked) #roomBar #players{display:none}
+ .board-tools button{padding:4px 6px;font-size:12px}
+ #remaining{font-size:11px}
+}
+@media(max-height:500px){
+ #gameView{gap:3px}
+ #gameView .arcade-top,#gameView #roomBar{min-height:30px}
+ #gameView #players,#gameView #connection,.board-help{display:none}
+ #gameView #roomBar{position:absolute;top:10px;left:50%;transform:translateX(-50%)}
+ #gameView .arcade-title{visibility:hidden}
+ #gameView #banner{padding:4px 8px}
+ #boardPanel{gap:3px;padding:4px}
+ #gameView .board-modes button,.board-tools button{min-height:28px;padding:2px 6px}
+ #gameView.responding #mySecret{flex-direction:row}
+ .responding #mySecret svg{height:18dvh}
+ .responding #answerPanel p{margin:5px}
+ .modal-body svg{height:32vh}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #layout{grid-template-rows:minmax(0,1fr)}
+ #sidebar{max-height:none}
+}
+#modalSecret{display:flex;align-items:center;gap:8px;color:var(--arcade-gold);font-weight:800;margin-bottom:8px}
+#modalSecret svg{display:block;height:48px;border-radius:8px}
+#headline{max-height:12dvh;overflow:auto}
+#gameView.responding #bannerText{min-width:0}
+.responding #mySecret{max-width:55%}
+.responding #mySecret svg{max-width:100%}
+#gameView.responding #sidebar{min-height:0;align-self:stretch;margin:0}
+.responding #answerPanel{margin:auto 0}
+#gameView.responding #pendingText{max-height:24dvh;overflow:auto}
+#gameView.responding .answer-buttons{flex-wrap:nowrap}
+@media(max-width:360px){#gameView.responding .answer-buttons button{font-size:16px}}
+#gameView.responding #banner{width:min(100%,540px);margin:auto auto 0}
+#gameView.responding #layout{flex:0 1 auto;margin-bottom:auto}
+#gameView.responding #headline{font-size:clamp(18px,4vw,26px);color:var(--arcade-gold)}
+@media(max-height:500px){#gameView.responding #headline{font-size:17px}}
 </style>
 </head>
 <body class="arcade-shell">
 <main class="arcade-app" id="gameView" inert>
   <header class="arcade-top"><button id="home" class="arcade-btn arcade-home" aria-label="Arcade home">🏠<span class="label">Arcade</span></button><h1 class="arcade-title">Guess Who<span style="color:var(--arcade-cyan)">?</span></h1><div class="arcade-actions"><button id="settings" class="arcade-btn" aria-label="Game settings">⚙</button></div></header>
   <div id="roomBar" hidden><div id="players"></div><div class="connection-row"><span id="connection"></span><div class="small-actions"><button id="roomCode" class="arcade-btn compact" title="Copy room code"></button><button id="invite" class="arcade-btn compact" hidden>Invite</button><button id="leave" class="arcade-btn compact">Leave</button></div></div></div>
-  <div id="banner"><div id="bannerText"><strong id="headline">Meet the suspects</strong><small id="subline">Two players. Twenty-four faces. Who will crack the mystery?</small></div><button id="start" class="arcade-btn gold compact" hidden>Start Game</button><button id="mySecret" class="arcade-btn compact" hidden>🙈 My secret</button></div>
+  <div id="banner" aria-live="polite"><div id="bannerText"><strong id="headline">Meet the suspects</strong><small id="subline">Two players. Twenty-four faces. Who will crack the mystery?</small></div><button id="start" class="arcade-btn gold compact" hidden>Start Game</button><button id="mySecret" class="arcade-btn compact" hidden></button></div>
   <p id="message" role="alert" hidden></p>
   <div id="layout">
-    <section id="boardPanel" class="arcade-panel" aria-label="Character board"><div class="board-head"><span id="remaining" aria-live="polite">24 possibilities</span><div class="board-tools"><button id="undo" class="arcade-btn compact" disabled title="Undo your last card elimination">↶ Undo</button><button id="zoom" class="arcade-btn compact" aria-label="Larger character cards" aria-pressed="false">🔍</button></div></div><div class="board-modes" role="group" aria-label="Board action"><button class="arcade-btn compact selected" data-mode="flip" aria-pressed="true">Flip cards</button><button class="arcade-btn compact" data-mode="inspect" aria-pressed="false">Inspect</button><button class="arcade-btn compact" data-mode="guess" aria-pressed="false">Make a guess</button></div><div id="boardScroll"><div id="board"></div></div><p class="board-help" id="boardHelp">Flip cards to rule people out. Inspect shows a larger portrait and its traits.</p></section>
+    <section id="boardPanel" class="arcade-panel" aria-label="Character board"><div class="board-head"><span id="remaining" aria-live="polite">24 possibilities</span><div class="board-tools"><button id="undo" class="arcade-btn compact" disabled title="Undo your last card elimination">↶ Undo</button><button id="zoom" class="arcade-btn compact" aria-label="Card size" aria-haspopup="dialog">🔍 Fit all</button></div></div><div class="board-modes" role="group" aria-label="Board action"><button class="arcade-btn compact selected" data-mode="flip" aria-pressed="true">Flip cards</button><button class="arcade-btn compact" data-mode="inspect" aria-pressed="false">Inspect</button><button class="arcade-btn compact" data-mode="guess" aria-pressed="false">Make a guess</button></div><div id="boardScroll"><div id="board"></div></div><p class="board-help" id="boardHelp">Flip cards to rule people out. Inspect shows a larger portrait.</p></section>
     <aside id="sidebar">
-      <section id="questions" class="arcade-panel side-panel"><h2>Ask a question</h2><div id="lastClue" class="turn-result" aria-live="polite" hidden></div><div class="question-row"><select id="question" aria-label="Choose a yes or no question"></select><button id="ask" class="arcade-btn primary" disabled>Ask</button></div><p>Built-in answers are checked automatically. Each question uses your turn.</p><details class="custom"><summary>Ask your own question</summary><form id="customForm"><label class="field" for="customText">A yes/no question for the other player</label><input id="customText" maxlength="160" minlength="3" placeholder="Do they look like a teacher?" autocomplete="off"><button id="askCustom" class="arcade-btn compact wide" type="submit">Send question</button></form></details><label class="assist"><input id="autoFlip" type="checkbox"><span>Automatically flip cards that my built-in clues rule out</span></label><button id="applyClues" class="arcade-btn compact wide" style="margin-top:8px" disabled>Apply my clues</button></section>
-      <section id="answerPanel" class="arcade-panel side-panel" hidden><h2>Your opponent has a question</h2><p id="pendingText"></p><p>Check your secret, then answer. You can ask your own question next.</p><div class="answer-buttons"><button class="arcade-btn good" data-answer="yes">Yes</button><button class="arcade-btn danger" data-answer="no">No</button><button class="arcade-btn" data-answer="unsure">Not sure</button></div></section>
+      <section id="questions" class="arcade-panel side-panel"><h2>Ask a question</h2><div id="lastClue" class="turn-result" aria-live="polite" hidden></div><div class="question-row"><select id="question" aria-label="Choose a yes or no question"></select><button id="ask" class="arcade-btn primary" disabled>Ask</button></div><p>Your opponent answers. Tap faces to rule them out.</p><details class="custom"><summary>Ask your own question</summary><form id="customForm"><label class="field" for="customText">A yes/no question for the other player</label><input id="customText" maxlength="160" minlength="3" placeholder="Do they look like a teacher?" autocomplete="off"><button id="askCustom" class="arcade-btn compact wide" type="submit">Send question</button></form></details></section>
+      <section id="answerPanel" class="arcade-panel side-panel" hidden><h2>Answer about your secret</h2><p id="pendingText"></p><p>Then it’s your turn to ask.</p><div class="answer-buttons"><button class="arcade-btn good" data-answer="yes">Yes</button><button class="arcade-btn danger" data-answer="no">No</button><button class="arcade-btn" data-answer="unsure">Not sure</button></div></section>
       <section id="result" class="arcade-panel side-panel" hidden><h2 class="result-title" id="resultTitle"></h2><p id="resultText"></p><div id="reveals" class="reveals"></div><button id="rematch" class="arcade-btn gold wide" style="margin-top:10px">Play again</button><p id="rematchNote"></p></section>
       <details id="clues" class="arcade-panel side-panel" open><summary>Question history <span id="clueCount"></span></summary><div id="clueList"><p class="empty-history">Your clues will appear here.</p></div></details>
     </aside>
   </div>
 </main>
 <section id="setup" aria-label="Multiplayer setup"><div class="arcade-panel setup-card"><div id="preview" class="preview" aria-hidden="true"></div><h1>Guess Who?</h1><p>Pick a secret face. Ask clever questions.<br>Find your opponent's character before they find yours.</p><div class="arcade-pill" id="setupTransport">Multiplayer · Internet</div><label class="field" for="nickname">Your name</label><input id="nickname" maxlength="24" placeholder="Detective name" autocomplete="nickname"><button id="create" class="arcade-btn primary wide" style="margin-top:12px">Create room</button><div class="setup-row"><label for="joinCode" class="field" style="flex:1;margin:0">Room code<input id="joinCode" maxlength="6" placeholder="ABC234" autocapitalize="characters" autocomplete="off" spellcheck="false"></label><button id="join" class="arcade-btn">Join room</button></div><button id="resume" class="arcade-btn gold wide" hidden>Resume saved room</button><div id="setupMessage" role="alert"></div><p class="setup-note">Two devices, two players. Names and secret choices lock once submitted. A wrong final guess loses the round. Your room and flipped cards are saved automatically.</p><button id="setupHome" class="arcade-btn compact home-link">🏠 Arcade home</button></div></section>
-<dialog id="modal" class="modal"><div class="modal-head"><h2 id="modalTitle"></h2><button id="modalClose" class="arcade-btn compact" aria-label="Close dialog">✕</button></div><div id="modalBody" class="modal-body"></div><div id="modalActions" class="modal-actions"></div></dialog>
+<dialog id="modal" class="modal"><div id="modalSecret" hidden></div><div class="modal-head"><h2 id="modalTitle"></h2><button id="modalClose" class="arcade-btn compact" aria-label="Close dialog">✕</button></div><div id="modalBody" class="modal-body"></div><div id="modalActions" class="modal-actions"></div></dialog>
 <script src="../multiplayer/arcade-multiplayer.js"></script>
 <script type="module" src="game.js"></script>
 </body>

@@ -25,9 +25,16 @@ async def main():
   await a.locator('#nickname').fill('Detective Alice');await a.locator('#create').click();await a.locator('#setup').wait_for(state='hidden')
   code=await a.locator('#roomCode').inner_text();print('Created',code,flush=True)
   await b.locator('#nickname').fill('Detective Bob');await b.locator('#joinCode').fill(code);await b.locator('#join').click();await b.locator('#setup').wait_for(state='hidden')
+  await a.locator('#start').wait_for(state='visible')
+  assert not await a.locator('#board').is_visible()
+  assert not await b.locator('#start').is_visible()
+  await a.screenshot(path=str(OUT/'guess-start.png'))
   await a.wait_for_function('!document.getElementById("start").disabled');await a.locator('#start').click()
   for page,character in [(a,'ada'),(b,'ben')]:
    await page.wait_for_function('document.getElementById("headline").textContent==="Pick your secret character"')
+   assert await page.locator('.person:visible').count()==24
+   await prepare_capture(page)
+   await page.screenshot(path=str(OUT/f'guess-pick-{character}.png'))
    await page.locator(f'[data-character="{character}"]').click();await page.locator('#modalActions button').click();await page.locator('#modal').wait_for(state='hidden')
   await a.wait_for_function('document.getElementById("headline").textContent.includes("turn")')
   await b.wait_for_function('document.getElementById("headline").textContent.includes("turn")')
@@ -35,12 +42,39 @@ async def main():
   await prepare_capture(a);await prepare_capture(b);await a.screenshot(path=str(OUT/'guess-desktop.png'));await b.screenshot(path=str(OUT/'guess-mobile.png'))
   actor=a if await a.locator('#headline').inner_text()=='Your turn, detective!' else b
   other=b if actor==a else a
+  assert 'Ada' in await a.locator('#mySecret').inner_text() and 'Ben' in await b.locator('#mySecret').inner_text()
+  for option in ['3 across','4 across','5 across','Fit remaining','Fit all']:
+   await b.locator('#zoom').click()
+   await b.locator('#modalActions button').get_by_text(option,exact=True).click()
+   await prepare_capture(b)
+   if 'across' in option:
+    assert await b.locator('.person').evaluate_all('els=>els.filter(e=>e.offsetTop===els[0].offsetTop).length')==int(option[0])
+   if option=='Fit remaining':
+    before=await b.locator('.person').last.bounding_box()
+    for i in range(21): await b.locator('.person:visible').first.click()
+    assert await b.locator('.person:visible').count()==3
+    assert (await b.locator('.person').last.bounding_box())['width']>before['width']
+    await b.screenshot(path=str(OUT/'guess-three.png'))
+   if option=='Fit all':
+    assert await b.locator('.person:visible').count()==24
+    await b.locator('#settings').click()
+    await b.get_by_text('Restore all cards').click()
   await actor.locator('#question').select_option('glasses');await actor.locator('#ask').click()
+  await other.locator('#answerPanel').wait_for(state='visible')
+  assert await other.locator('#mySecret').is_visible()
+  await other.screenshot(path=str(OUT/'guess-answer.png'))
+  await other.set_viewport_size({'width':320,'height':568})
+  await prepare_capture(other)
+  await other.screenshot(path=str(OUT/'guess-answer-small.png'))
+  for selector in ['#mySecret','#pendingText','[data-answer="yes"]','[data-answer="unsure"]']:
+   assert await other.locator(selector).evaluate('el=>{const r=el.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth}')
+  await other.set_viewport_size({'width':390,'height':844})
+  await other.locator('[data-answer="yes"]').click()
   await other.wait_for_function('document.getElementById("headline").textContent==="Your turn, detective!"')
   await actor.wait_for_function('document.querySelectorAll("#clueList .clue").length === 1')
   await actor.locator('[data-character="cleo"]').click();assert 'down' in (await actor.locator('[data-character="cleo"]').get_attribute('class'))
   await actor.locator('#undo').click();assert 'down' not in (await actor.locator('[data-character="cleo"]').get_attribute('class'))
-  await actor.locator('#applyClues').click();assert await actor.locator('.person.down').count()>0
+  assert await actor.locator('.person.down').count()==0
   await other.locator('details.custom').evaluate('(el)=>el.open=true')
   await other.locator('#customText').fill('Do they like <img src=x onerror="window.BAD=1">?');await other.locator('#askCustom').click()
   await actor.locator('#answerPanel').wait_for(state='visible');assert await actor.locator('#pendingText img').count()==0
@@ -53,6 +87,9 @@ async def main():
   await a.locator('#rematch').click();await b.locator('#rematch').click()
   await a.wait_for_function('document.getElementById("headline").textContent==="Pick your secret character"')
   for page,ch in [(a,'cleo'),(b,'dex')]:
+   assert await page.locator('.person:visible').count()==24
+   await prepare_capture(page)
+   await page.screenshot(path=str(OUT/f'guess-pick-{character}.png'))
    await page.locator(f'[data-character="{ch}"]').click();await page.locator('#modalActions button').click();await page.locator('#modal').wait_for(state='hidden')
   await b.wait_for_function('document.getElementById("headline").textContent.includes("turn")')
   await b.locator('[data-character="wren"]').click();assert await b.locator('.person.down').count()==1
@@ -62,9 +99,11 @@ async def main():
   for width,height in [(320,568),(390,844),(844,390),(768,1024)]:
    await b.set_viewport_size({'width':width,'height':height});await prepare_capture(b);await b.screenshot(path=str(OUT/f'guess-{width}x{height}.png'))
    bounds=await b.evaluate('({width:document.documentElement.scrollWidth,view:innerWidth,board:document.getElementById("boardScroll").clientHeight,sidebar:document.getElementById("sidebar").clientHeight})')
+   assert await b.locator('#boardScroll').evaluate('e=>e.scrollHeight<=e.clientHeight && e.scrollWidth<=e.clientWidth')
+   assert await b.locator('#mySecret').is_visible()
    assert bounds['width']<=width, bounds
    assert bounds['board']>=100,bounds
-  print('BROWSER PASS: create/join/select, turns, built-in/custom questions, XSS text, flip/undo/apply, win/reveal, rematch, saved reconnect, four viewports. Errors:',errors,flush=True)
+  print('BROWSER PASS: create/join/select, turns, built-in/custom questions, XSS text, manual answers, flip/undo, win/reveal, rematch, saved reconnect, four viewports. Errors:',errors,flush=True)
   assert not errors
   await browser.close()
 asyncio.run(main())

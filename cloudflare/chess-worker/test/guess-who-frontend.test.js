@@ -63,12 +63,14 @@ test('Guess Who frontend locks Nearby identity, prefills invitations, and never 
 test('Guess Who browser clients play a full round with private notes, safe custom text and a mutual rematch',async t=>{
  const {server,a,b}=await pair(t);const first=a.$('headline').textContent==='Your turn, detective!'?a:b,other=first===a?b:a;
  first.$('question').value='glasses';first.$('question').dispatchEvent(new first.w.Event('change'));await first.click('ask');
+ await wait(()=>!other.$('answerPanel').hidden,'manual answer');
+ other.w.document.querySelector('[data-answer="no"]').click();
  await wait(()=>other.$('headline').textContent==='Your turn, detective!','next turn');
  await wait(()=>first.w.document.querySelectorAll('#clueList .clue').length===1,'own clue delivered');
  first.w.document.querySelector('[data-character="cleo"]').click();assert.equal(first.w.document.querySelectorAll('.person.down').length,1);
  assert.equal(other.w.document.querySelectorAll('.person.down').length,0);
  await first.click('undo');assert.equal(first.w.document.querySelectorAll('.person.down').length,0);
- await first.click('applyClues');assert.ok(first.w.document.querySelectorAll('.person.down').length>0);
+ assert.equal(first.$('applyClues'),null);
  other.input('customText','Do they like <img src=x onerror="window.BAD=1">?');other.$('customForm').dispatchEvent(new other.w.Event('submit',{cancelable:true}));
  await wait(()=>!first.$('answerPanel').hidden,'answer prompt');assert.equal(first.$('pendingText').querySelector('img'),null);
  first.w.document.querySelector('[data-answer="unsure"]').click();await wait(()=>first.$('headline').textContent==='Your turn, detective!','answerer gets own turn');

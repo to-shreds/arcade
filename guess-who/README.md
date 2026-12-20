@@ -5,11 +5,16 @@ both players have joined. Each player privately chooses one of 24 original
 characters. The choice locks for the round, and both players may choose the
 same character.
 
-A built-in question is answered by the room authority from the character's
-actual traits. A custom question goes to the other player, who answers Yes,
-No, or Not sure before taking their own turn. Custom answers are not verified
-and never drive automatic elimination. Players can flip or restore cards
-without consuming a turn; Undo affects only those private card changes.
+The host taps Start Game when both players are present. Both devices show
+the full roster. Once both choices lock, play begins automatically. Each
+player sees their secret throughout the round. Suggested and typed questions
+both use the text question path. Answer Yes, No, or Not sure by looking at the
+portrait, then ask your own question. Only the players flip or restore cards.
+
+The magnifier offers Fit all, Fit remaining, and three to five cards across.
+Fit remaining hides flipped cards. Undo or switch to Fit all to restore cards.
+The size is local to this device. Both players should refresh before joining
+because older clients still send automatic trait questions and show older art.
 
 A correct final guess wins. An incorrect final guess loses immediately.
 Resignation awards the round to the other player. Leaving ends an active round
@@ -47,7 +52,7 @@ credentials. Questions and game progress are retained by the room authority.
 
 ## Deployment and offline use
 
-Publish the updated web files and deploy the existing Cloudflare Worker. The
+Publish the updated web files. The existing room Worker needs no change. The
 repository's Worker deployment workflow covers changes to the shared room
 models. Refresh the PWA snapshot with the new offline manifest. Internet play
 requires the Worker; offline play requires both devices to have prepared the

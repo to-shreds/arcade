@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.0-play-together.1",
-  "generatedAt": "2026-12-20T08:27:16.639Z",
-  "fileCount": 690,
-  "totalBytes": 37931266,
+  "version": "2.17.1-guess-who.1",
+  "generatedAt": "2026-12-20T23:12:41.921Z",
+  "fileCount": 691,
+  "totalBytes": 38376367,
   "files": [
     {
       "path": "adventure/game.json",
@@ -741,9 +741,14 @@
       "sha256": "7fe0828f9a6f9f8839b9e358c3f652466776bbbe04d2f7237b066b4b6a6c856c"
     },
     {
+      "path": "guess-who/faces.webp",
+      "bytes": 441272,
+      "sha256": "91008689346ae625d16d305c5a8446e320c767317ee94728fcdd53b4a7b52274"
+    },
+    {
       "path": "guess-who/game.js",
-      "bytes": 31734,
-      "sha256": "7a2f787504b10dc11c6ee76b61651f0eb44353a9509c2d7880dc95e0cb49c704"
+      "bytes": 33889,
+      "sha256": "e85f81b6ee01c8227e4dcdf382185823bfff99e4af505ac76742a22b81a05d98"
     },
     {
       "path": "guess-who/game.json",
@@ -757,18 +762,18 @@
     },
     {
       "path": "guess-who/index.html",
-      "bytes": 16505,
-      "sha256": "7d261dba099ea1ee8f684dc6fb770e6b879c455190d117e4d5ec53c5d161c1cc"
+      "bytes": 20906,
+      "sha256": "8ade7631de5c77e845a160c1de5aff2591224cfe82345dc0bc5d27e113481701"
     },
     {
       "path": "guess-who/portraits.js",
-      "bytes": 3568,
-      "sha256": "c5f787d505d0313c46148a49a5d0cfd12e67bf3a945e918f4a65e8bc6a40401e"
+      "bytes": 521,
+      "sha256": "b8addda43d91370c4678533f4111f9bfd54c399e08c5c936c882b54bfe3ab844"
     },
     {
       "path": "guess-who/README.md",
-      "bytes": 4024,
-      "sha256": "c3fe1921e12fdf61878e36d75a18a3d6b34e4b857f74c368b7cacccc23dc1177"
+      "bytes": 4344,
+      "sha256": "00a08754bd61aedc1aaab2fe2d0540d6cfa5d58537d61f063a9fc7f60fcdc30c"
     },
     {
       "path": "hangman/game.json",
