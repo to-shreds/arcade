@@ -384,7 +384,7 @@ for(const game of sharedGames)await run(game,async({a,b})=>{
     const endedScore=await a.evaluate(()=>{const finished={...OrbSlicer.captureState(),gameState:'gameover',lives:0,projectiles:[]};OrbSlicer.restoreState(finished);return finished.score;});
     await a.evaluate(()=>ArcadeSharedActivity.publish());
     await b.waitForFunction(()=>{const state=OrbSlicer.captureState();return state.gameState==='gameover'&&state.lives===0;});
-    assert.equal(await b.locator('#orb-ov-btn').innerText(),`SCORE: ${endedScore} - RETRY`,'Observer sees the finished game');
+    assert.equal(await b.locator('#orb-ov-btn').innerText(),`Score ${endedScore}. Play again`,'Observer sees the finished game');
     await a.evaluate(()=>ArcadeSharedActivity.pass(1));await b.waitForFunction(()=>ArcadeSharedActivity.isController());
     assert.equal(await b.evaluate(()=>OrbSlicer.captureState().lives),0,'Taking controls preserves zero lives');
     assert.equal(await b.evaluate(()=>OrbSlicer.captureState().gameState),'gameover','Taking controls preserves the finished phase');

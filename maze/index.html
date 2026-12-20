@@ -1408,7 +1408,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">SETTINGS</div>
+                <div class="settings-title">Settings</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1481,19 +1481,19 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         </div>
 
         <div id="mz-menu" class="overlay">
-            <h1 class="splash-title">RANDOM MAZE</h1>
+            <h1 class="splash-title">Random maze</h1>
             <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
                 <button class="btn-large-opt" id="mz-resume" onclick="MazeGame.resume()" hidden>Resume Maze</button>
                 <button class="btn-large-opt" onclick="MazeGame.start(12,12)">Easy (12×12)</button>
                 <button class="btn-large-opt" onclick="MazeGame.start(18,18)">Normal (18×18)</button>
                 <button class="btn-large-opt" onclick="MazeGame.start(26,26)">Hard (26×26)</button>
-                <button class="btn-large-opt" style="background:#555" onclick="MazeGame.loadGame()">Load Saved Maze</button>
+                <button class="btn-large-opt" style="background:#555" onclick="MazeGame.loadGame()">Load saved maze</button>
                 <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
             </div>
         </div>
 
         <div id="mz-win" class="overlay" style="display:none">
-            <h1 class="splash-title" style="color:#2ecc71">YOU ESCAPED!</h1>
+            <h1 class="splash-title" style="color:#2ecc71">You escaped!</h1>
             <div style="color:#fff; font-weight:900; font-size: 18px;">
                 Steps: <span id="mz-win-steps" style="color:#ffd700; font-family:monospace;">0</span> •
                 Time: <span id="mz-win-time" style="color:#ffd700; font-family:monospace;">0.0</span>
@@ -2247,7 +2247,7 @@ winOv.style.display = 'flex';
                 localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
                 timeEl.textContent = (elapsedMs()/1000).toFixed(1);
             }catch(e){
-                timeEl.textContent = 'SAVE ERR';
+                timeEl.textContent = 'Save error';
             }
         }
 
@@ -2256,7 +2256,7 @@ winOv.style.display = 'flex';
             try{
                 const raw = localStorage.getItem(SAVE_KEY);
                 if(!raw){
-                    timeEl.textContent = 'NO SAVE';
+                    timeEl.textContent = 'No save';
                     return;
                 }
                 restoreState(JSON.parse(raw));
@@ -2264,7 +2264,7 @@ winOv.style.display = 'flex';
                 return true;
             }catch(e){
                 try{ localStorage.removeItem(SAVE_KEY); }catch(_e){}
-                timeEl.textContent = 'LOAD ERR';
+                timeEl.textContent = 'Load error';
                 return false;
             }
         }

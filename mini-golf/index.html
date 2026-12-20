@@ -1416,7 +1416,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">SETTINGS</div>
+                <div class="settings-title">Settings</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1482,9 +1482,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                 <div id="mg-float-msg" style="position:absolute; left:50%; top:16%; transform:translate(-50%,-50%); font-weight:900; font-size:22px; color:#fff; text-shadow:0 0 18px #000; pointer-events:none; display:none; background:rgba(0,0,0,0.55); border:1px solid rgba(255,255,255,0.2); padding:8px 14px; border-radius:12px;"></div>
 
                 <div id="mg-menu" class="overlay" style="text-align:center;">
-                    <h1 class="splash-title" style="margin:0;">MINI GOLF</h1>
+                    <h1 class="splash-title" style="margin:0;">Mini golf</h1>
                     <div style="color:#aaa; max-width:520px; padding:0 18px;">
-                        Tap where you want to aim, move the power slider, then press SHOOT.
+                        Tap where you want to aim, move the power slider, then press Shoot.
                     </div>
                     <div id="mg-best-line" style="color:#aaa; max-width:520px; padding:0 18px; margin-top:10px; text-align:center;">
                         Best (18 holes): <span id="mg-best-total" style="color:#ffd700; font-family:monospace;">-</span>
@@ -1492,11 +1492,11 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
                     
                     <div id="mg-diff-wrap" style="margin-top:14px; display:flex; flex-direction:column; align-items:center; gap:10px; width:100%;">
-                        <div style="color:#aaa; font-weight:900; letter-spacing:1.2px;">AIM ASSIST</div>
+                        <div style="color:#aaa; font-weight:900; letter-spacing:1.2px;">Aim assist</div>
                         <div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">
-                            <button id="mg-diff-easy" class="ui-btn mg-diff-btn" onclick="MiniGolf.setDifficulty('easy')">EASY</button>
-                            <button id="mg-diff-medium" class="ui-btn mg-diff-btn" onclick="MiniGolf.setDifficulty('medium')">MEDIUM</button>
-                            <button id="mg-diff-hard" class="ui-btn mg-diff-btn" onclick="MiniGolf.setDifficulty('hard')">HARD</button>
+                            <button id="mg-diff-easy" class="ui-btn mg-diff-btn" onclick="MiniGolf.setDifficulty('easy')">Easy</button>
+                            <button id="mg-diff-medium" class="ui-btn mg-diff-btn" onclick="MiniGolf.setDifficulty('medium')">Medium</button>
+                            <button id="mg-diff-hard" class="ui-btn mg-diff-btn" onclick="MiniGolf.setDifficulty('hard')">Hard</button>
                         </div>
                         <div style="color:#777; max-width:560px; padding:0 18px; font-size:13px; line-height:1.35;">
                             Easy shows the full predicted bounce path. Medium shows a shorter hint. Hard hides the dotted prediction.
@@ -1504,29 +1504,29 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                     </div>
 
 <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
-                        <button class="btn-large-opt arcade-primary-action" id="mg-play-main" onclick="MiniGolf.startOrContinue()">PLAY</button>
-                        <button class="btn-large-opt" onclick="MiniGolf.loadGame()">LOAD SAVED ROUND</button>
-                        <button class="btn-large-opt" id="mg-save-round" onclick="MiniGolf.saveGame()">SAVE ROUND</button>
-                        <button class="btn-large-opt" id="mg-restart-round" onclick="MiniGolf.restartRound()">RESTART ROUND</button>
+                        <button class="btn-large-opt arcade-primary-action" id="mg-play-main" onclick="MiniGolf.startOrContinue()">Play</button>
+                        <button class="btn-large-opt" onclick="MiniGolf.loadGame()">Load saved round</button>
+                        <button class="btn-large-opt" id="mg-save-round" onclick="MiniGolf.saveGame()">Save round</button>
+                        <button class="btn-large-opt" id="mg-restart-round" onclick="MiniGolf.restartRound()">Restart round</button>
                         <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
                     </div>
                 </div>
 
                 <div id="mg-hole-overlay" class="overlay" style="display:none; text-align:center;">
-                    <h1 id="mg-hole-title" class="splash-title" style="margin:0;">HOLE COMPLETE!</h1>
+                    <h1 id="mg-hole-title" class="splash-title" style="margin:0;">Hole complete!</h1>
                     <div id="mg-hole-sub" style="color:#ffd700; font-family:monospace; font-size:22px;">Strokes: 0 (Par 0)</div>
                     <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
-                        <button class="btn-large-opt" onclick="MiniGolf.nextHole()">NEXT HOLE</button>
-                        <button class="btn-large-opt" onclick="MiniGolf.restartHole()">REPLAY HOLE</button>
-                        <button class="btn-large-opt" style="background:#444" onclick="MiniGolf.restartRound()">RESTART ROUND</button>
+                        <button class="btn-large-opt" onclick="MiniGolf.nextHole()">Next hole</button>
+                        <button class="btn-large-opt" onclick="MiniGolf.restartHole()">Replay hole</button>
+                        <button class="btn-large-opt" style="background:#444" onclick="MiniGolf.restartRound()">Restart round</button>
                     </div>
                 </div>
 
                 <div id="mg-round-overlay" class="overlay" style="display:none; text-align:center;">
-                    <h1 class="splash-title" style="margin:0;">ROUND COMPLETE!</h1>
+                    <h1 class="splash-title" style="margin:0;">Round complete!</h1>
                     <div id="mg-round-sub" style="color:#ffd700; font-family:monospace; font-size:22px;">Total: 0 (±0)</div>
                     <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
-                        <button class="btn-large-opt" onclick="MiniGolf.restartRound()">PLAY AGAIN</button>
+                        <button class="btn-large-opt" onclick="MiniGolf.restartRound()">Play again</button>
                         <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
                     </div>
                 </div>
@@ -1539,10 +1539,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                         <div class="mg-bar"><div id="mg-power" class="mg-fill"></div></div>
                         <input id="mg-power-slider" aria-label="Shot power" type="range" min="0" max="100" value="35" />
                     </div>
-                    <button class="mg-btn mg-shoot" id="mg-shoot-btn" onclick="MiniGolf.shoot()">SHOOT</button>
+                    <button class="mg-btn mg-shoot" id="mg-shoot-btn" onclick="MiniGolf.shoot()">Shoot</button>
                     <button class="mg-btn" onclick="MiniGolf.restartHole()">Restart</button>
                 </div>
-                <div class="mg-hint">Tip: aim with the stick (or tap the course). Use the power slider, then press SHOOT. Sand slows you down; water is a penalty + reset.</div>
+                <div class="mg-hint">Tip: aim with the stick (or tap the course). Use the power slider, then press Shoot. Sand slows you down; water is a penalty + reset.</div>
             </div>
         </div>
     </div>
@@ -3598,17 +3598,17 @@ const cup = cur.cup;
         }
 
         function saveGame(){
-            if(!started || !holes || !holes.length){ showMsg('START A ROUND FIRST', 900); return; }
-            if(!meaningful()){ showMsg('TAKE A SHOT FIRST', 900); return; }
+            if(!started || !holes || !holes.length){ showMsg('Start a round first', 900); return; }
+            if(!meaningful()){ showMsg('Take a shot first', 900); return; }
             if(window.ArcadeSave && typeof ArcadeSave.saveNow === 'function'){
-                ArcadeSave.saveNow().then(() => showMsg('AUTOSAVED', 800), () => showMsg('SAVE FAILED', 1000));
+                ArcadeSave.saveNow().then(() => showMsg('Autosaved', 800), () => showMsg('Save failed', 1000));
                 return;
             }
             try{
                 localStorage.setItem(SAVE_KEY, JSON.stringify(captureState()));
-                showMsg('SAVED', 800);
+                showMsg('Saved', 800);
             }catch(e){
-                showMsg('SAVE FAILED', 1000);
+                showMsg('Save failed', 1000);
             }
         }
 
@@ -3679,12 +3679,12 @@ const cup = cur.cup;
                     return;
                 }
                 if(!loadLegacyGame()){
-                    showMsg('NO SAVED ROUND', 1000);
+                    showMsg('No saved round', 1000);
                     return;
                 }
-                showMsg('LOADED', 800);
+                showMsg('Loaded', 800);
             }catch(e){
-                showMsg('LOAD FAILED', 1000);
+                showMsg('Load failed', 1000);
             }
         }
 
@@ -3709,7 +3709,7 @@ const cup = cur.cup;
             // Save and Restart wait until a round is under way.
             const inRound = !!started;
             ['mg-save-round','mg-restart-round'].forEach(function(id){ const b = document.getElementById(id); if(b) b.style.display = inRound ? '' : 'none'; });
-            const play = document.getElementById('mg-play-main'); if(play) play.textContent = inRound ? 'KEEP PLAYING' : 'PLAY';
+            const play = document.getElementById('mg-play-main'); if(play) play.textContent = inRound ? 'Keep playing' : 'Play';
             holeOv.style.display = 'none';
             roundOv.style.display = 'none';
             stickDragging = false;
