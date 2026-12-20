@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-word-coach.2",
-  "generatedAt": "2026-12-18T14:08:43.715Z",
+  "version": "2.15.0-room-input.1",
+  "generatedAt": "2026-12-20T06:45:55.407Z",
   "fileCount": 682,
-  "totalBytes": 37764073,
+  "totalBytes": 37765530,
   "files": [
     {
       "path": "adventure/game.json",
@@ -1107,8 +1107,8 @@
     },
     {
       "path": "multiplayer/models/shared-activity-validator.js",
-      "bytes": 3041,
-      "sha256": "c5b97457cbe1ad629b71901d69b3108baf4fe03a4165d80c479f6f022c5a7f33"
+      "bytes": 4498,
+      "sha256": "a388fb3f0271fcc90cfe21b25569586bd943a7b1e88b774e0848db42a2899422"
     },
     {
       "path": "multiplayer/models/sorry-transition-validator.js",
