@@ -1,8 +1,8 @@
-## Guess Who 2.17.1 | December 20, 2026 ET
+## Guess Who 2.17.1 live | December 20, 2026 ET
 
 Cloudflare web only. The 24 illustrated portraits, full-screen lobby, private card, manual answers and magnifier are in guess-who/. Use the existing text question path for all prompts. Keep the room Worker compatible with cached clients. Refresh both devices before testing. No Android or Pages changes.
 
-16 room and frontend tests, Chromium paired play through rematch and resume, all five size options, and offline checks passed locally. Check the publish job and live manifest for 2.17.1-guess-who.1-cf-7958d712fd817c19 (691 files). Physical device checks are outstanding. Previous web version 4065c0d6-77e0-4591-af4f-c0cda11c8140 is the rollback target. Keep short room routes intact.
+16 room and frontend tests, Chromium paired play through rematch and resume, all five size options, and offline checks passed locally. [Release 50693282408](https://github.com/to-shreds/arcade/actions/runs/50693282408) published 0b33722. Use web version eeae6846-65cc-411b-82ba-8cc0cbe4806d and verified live manifest 2.17.1-guess-who.1-cf-7958d712fd817c19 (691 files). Two live mobile browser sessions verified distinct private cards and a manual answer, then left the room. Physical device checks are outstanding. Previous web version 4065c0d6-77e0-4591-af4f-c0cda11c8140 is the rollback target. Keep short room routes intact.
 
 ## Short room invitations live | December 20, 2026 ET
 
