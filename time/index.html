@@ -1406,17 +1406,6 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 /* Kid UX: CHECK always fits on its key instead of showing CHE... */
 html body #g-clock .kp-btn.kp-act{font-size:clamp(13px,4vw,18px)!important;letter-spacing:0!important;text-overflow:clip!important;white-space:nowrap!important;padding-left:2px!important;padding-right:2px!important}
 </style>
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<link rel="stylesheet" href="../arcade-classic.css">
-<style data-arcade-restyle>
-/* 2.16 restyle: the number pad is white tiles, Check is the yellow action, the clock face is unchanged. */
-html body #g-clock .display-box{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:850!important}
-html body #g-clock :is(.kp-btn,.mc-btn){border-radius:0!important;border:2px solid var(--ts-paper)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:800!important;text-shadow:none!important}
-html body #g-clock :is(.kp-btn,.mc-btn):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;outline:0!important}
-html body #g-clock .kp-act{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
-html body #g-clock .kp-del{background:transparent!important;border-color:var(--ts-ink)!important;color:var(--ts-ink)!important}
-html body #g-clock :is(.clock-instruction,.clock-answer-status){color:var(--ts-ink)!important;font-family:var(--ts-font)!important}
-</style>
 </head>
 <body>
 
@@ -1430,7 +1419,7 @@ html body #g-clock :is(.clock-instruction,.clock-answer-status){color:var(--ts-i
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">Settings</div>
+                <div class="settings-title">SETTINGS</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1474,7 +1463,7 @@ html body #g-clock :is(.clock-instruction,.clock-answer-status){color:var(--ts-i
     </div>
 
     <div id="g-clock" class="game-view">
-        <button class="back-btn" onclick="goToMenu()">← Menu</button>
+        <button class="back-btn" onclick="goToMenu()">← MENU</button>
         <canvas id="clock-canvas" width="300" height="300" class="clock-face"></canvas>
         <div class="clock-ui" id="clock-ui-regular">
             <div id="clock-display" class="display-box">--:--</div>
@@ -1491,7 +1480,7 @@ html body #g-clock :is(.clock-instruction,.clock-answer-status){color:var(--ts-i
                 <button class="kp-btn" onclick="ClockGame.padInput(9)">9</button>
                 <button class="kp-btn kp-del" aria-label="Erase last digit" onclick="ClockGame.padInput('del')">⌫</button>
                 <button class="kp-btn" onclick="ClockGame.padInput(0)">0</button>
-                <button class="kp-btn kp-act" onclick="ClockGame.checkRegular()">Check</button>
+                <button class="kp-btn kp-act" onclick="ClockGame.checkRegular()">CHECK</button>
             </div>
         </div>
         <div class="clock-ui" id="clock-ui-hard" style="display:none">
@@ -1504,12 +1493,12 @@ html body #g-clock :is(.clock-instruction,.clock-answer-status){color:var(--ts-i
             <div class="clock-set-controls" aria-label="Set the time">
                 <button class="kp-btn" id="clock-add-hour" type="button">+1 hour</button>
                 <button class="kp-btn" id="clock-add-minutes" type="button">+5 min</button>
-                <button class="kp-btn kp-act" type="button" onclick="ClockGame.checkSetMode()">Check</button>
+                <button class="kp-btn kp-act" type="button" onclick="ClockGame.checkSetMode()">CHECK</button>
             </div>
             <p class="clock-answer-status" id="clock-set-status" role="status" hidden></p>
         </div>
         <div id="clock-menu" class="overlay">
-            <h1 class="splash-title">Time Master</h1>
+            <h1 class="splash-title">TIME MASTER</h1>
             <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
                 <button class="btn-large-opt" onclick="ClockGame.start(1)">Read the Clock</button>
                 <button class="btn-large-opt" onclick="ClockGame.start(2)">Hard Mode (No #s)</button>

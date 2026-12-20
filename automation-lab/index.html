@@ -6,42 +6,6 @@
 <link rel="icon" href="icon.svg"><link rel="stylesheet" href="../arcade-ui.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="ui/studio.css"><link rel="stylesheet" href="ui/editor.css"><link rel="stylesheet" href="ui/compact.css"><link rel="stylesheet" href="ui/learning.css"><link rel="stylesheet" href="ui/kid.css">
 <!-- Fetch the whole module graph at once instead of one import level at a time. -->
 <link rel="modulepreload" href="content/catalog.mjs"><link rel="modulepreload" href="content/first-conditions.mjs"><link rel="modulepreload" href="content/first-gates.mjs"><link rel="modulepreload" href="content/first-sequence.mjs"><link rel="modulepreload" href="content/first-timing.mjs"><link rel="modulepreload" href="content/first-tools.mjs"><link rel="modulepreload" href="content/first-variables.mjs"><link rel="modulepreload" href="content/first.mjs"><link rel="modulepreload" href="content/fix.mjs"><link rel="modulepreload" href="content/kid-text.mjs"><link rel="modulepreload" href="content/kit.mjs"><link rel="modulepreload" href="content/learn.mjs"><link rel="modulepreload" href="content/second-apps.mjs"><link rel="modulepreload" href="content/second-combined.mjs"><link rel="modulepreload" href="content/second-events.mjs"><link rel="modulepreload" href="content/second-loops.mjs"><link rel="modulepreload" href="content/second-random.mjs"><link rel="modulepreload" href="content/second-shared.mjs"><link rel="modulepreload" href="content/second.mjs"><link rel="modulepreload" href="core/expressions.mjs"><link rel="modulepreload" href="core/globals.mjs"><link rel="modulepreload" href="core/interpreter.mjs"><link rel="modulepreload" href="core/model.mjs"><link rel="modulepreload" href="core/playground.mjs"><link rel="modulepreload" href="core/registry.mjs"><link rel="modulepreload" href="core/runtime.mjs"><link rel="modulepreload" href="core/scheduler.mjs"><link rel="modulepreload" href="core/timeline.mjs"><link rel="modulepreload" href="core/values.mjs"><link rel="modulepreload" href="storage.mjs"><link rel="modulepreload" href="ui/audio.mjs"><link rel="modulepreload" href="ui/block-dialogs.mjs"><link rel="modulepreload" href="ui/block-draft.mjs"><link rel="modulepreload" href="ui/check.mjs"><link rel="modulepreload" href="ui/dom.mjs"><link rel="modulepreload" href="ui/editor-tree.mjs"><link rel="modulepreload" href="ui/editor.mjs"><link rel="modulepreload" href="ui/kid.mjs"><link rel="modulepreload" href="ui/palette.mjs"><link rel="modulepreload" href="ui/playground.mjs"><link rel="modulepreload" href="ui/projects.mjs"><link rel="modulepreload" href="ui/quick-value.mjs"><link rel="modulepreload" href="ui/session.mjs"><link rel="modulepreload" href="ui/studio.mjs"><link rel="modulepreload" href="ui/value-editor.mjs">
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<style data-arcade-restyle>
-html:not(#_) body{--bg:#13203a;--panel:#13203a;--text:#eef1f7;--muted:#a9b3c8;--line:#2f4168;--accent:#ffd23f;background:var(--ts-night)!important;font-family:var(--ts-font)!important}
-html:not(#_) body :is(button,input,select,textarea){font-family:var(--ts-font)!important}
-html:not(#_) body :is(button,input,select,textarea,.home-hero,.section-card,.course-card,.project-row,.lab-dialog,.gate-card,.studio-object,.studio-panel-heading,.studio-tabs,.studio-runbar,.studio-commandbar,.studio-field,.studio-prompt,.studio-debugger,.studio-history,.studio-live-variables,.studio-check-result,.studio-help,.studio-intro,.studio-object-form){border-radius:0!important;box-shadow:none!important}
-html:not(#_) body #lab-header{background:var(--ts-night)!important;border-bottom:2px solid var(--ts-rule)!important}
-html:not(#_) body :is(.home-hero,.section-card,.course-card,.project-row){background:transparent!important;border:2px solid var(--ts-rule)!important}
-html:not(#_) body .lab-dialog{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;--text:#13203a;--muted:#43506b;--line:#c9d1e0;--panel:#fff}
-html:not(#_) body .lab-dialog::backdrop{background:rgba(19,32,58,.86)!important}
-html:not(#_) body :is(input,select,textarea){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important}
-html:not(#_) body :is(button,select){background:transparent!important;border-color:var(--ts-ink)!important;color:var(--ts-ink)!important}
-html:not(#_) body select{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border-color:var(--ts-paper)!important}
-html:not(#_) body :is(.primary,.studio-runbar .primary,button[data-primary],.next-challenge,.home-hero .primary){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html:not(#_) body button:not(:disabled):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html:not(#_) body #lab-notice{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border-color:var(--ts-letter)!important}
-html:not(#_) body .home-hero{background:transparent!important;border-color:var(--ts-rule)!important}
-html:not(#_) body .current-row{background:var(--ts-band)!important;color:var(--ts-letter)!important}
-html:not(#_) body .studio-tabs{background:transparent!important}
-html:not(#_) body .studio-tabs [aria-selected=true]{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
-html:not(#_) body :is(.studio-status-message,.studio-problem,.studio-caption,.studio-check-result,.studio-prompt,.studio-assignment){background:transparent!important;border:2px solid var(--ts-rule)!important;border-radius:0!important}
-html:not(#_) body .studio-check-result[data-pass=true]{border-color:var(--ts-good)!important}
-html:not(#_) body .studio-board-scroll{background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;border-radius:0!important}
-html:not(#_) body .studio-object>button{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border-color:var(--ts-paper)!important;border-radius:0!important}
-html:not(#_) body .studio-object[data-object-type=button] button{background:var(--ts-paper)!important;border-color:var(--object-color,var(--ts-paper))!important}
-html:not(#_) body .studio-history li>:is(button,div){background:transparent!important;border-radius:0!important}
-html:not(#_) body .ed-trigger{background:var(--ts-night)!important;border-color:var(--ts-rule)!important;border-inline-start-color:var(--ts-cursor)!important;border-radius:0!important}
-html:not(#_) body .ed-block{background:var(--ts-night)!important;border-color:var(--ts-rule)!important;border-radius:0!important}
-html:not(#_) body :is(.workbench-open .ed-expression,.workbench-open .ed-list-field,.workbench-open .ed-expression .ed-expression,.workbench-open .ed-form-actions){background:var(--ts-night)!important}
-html:not(#_) body .lab-dialog :is(button){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important}
-html:not(#_) body .lab-dialog .lab-palette-category{background:var(--ts-ink)!important;color:var(--ts-letter)!important;border-color:var(--ts-line)!important}
-html:not(#_) body .lab-dialog .lab-palette-category[aria-pressed=true]{background:var(--ts-band)!important;border-color:var(--ts-band)!important}
-html:not(#_) body .lab-dialog .lab-palette-tile{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border-color:var(--ts-letter)!important}
-html:not(#_) body .lab-dialog .lab-palette-tile:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
-html:not(#_) body .lab-dialog .lab-palette-tile small{color:var(--ts-pencil)!important}
-html:not(#_) body .ed-trigger-tiles .lab-palette-tile[aria-current=true]{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
-</style>
 </head>
 <body>
 <header id="lab-header"><div class="lab-brand"><img src="icon.svg" width="32" height="32" alt=""><span>Automation Lab</span></div><button type="button" id="arcadeHome" aria-label="Back to Arcade">🏠 Arcade Home</button></header>

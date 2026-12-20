@@ -221,7 +221,7 @@ async function compactWorkbench(page,capture) {
     assert(result.rows>=minRows,'Too few complete blocks: '+JSON.stringify(result));
     assert(result.railRight<=result.firstLeft+1,'Controls must sit to the left of the blocks');
     assert(result.scrollWidth<=width+1,'Horizontal overflow');
-    assert.equal(result.background,'rgb(19, 32, 58)'); // Arcade restyle: navy page
+    assert.equal(result.background,'rgb(41, 42, 44)');
     await capture(page,'compact-'+width+'x'+height);
     await reachable(button(page,'Run'),'Compact Run');
     await reachable(button(page,'Stop'),'Compact Stop');

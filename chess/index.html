@@ -929,54 +929,16 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     #movesHint{display:none}
   }
 </style>
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<link rel="stylesheet" href="../arcade-classic.css">
 <style id="chess-kid-ux">
 /* Kid UX: playing the computer comes first with an obvious Play button; the
    room options sit behind the shared Online multiplayer button. */
 html body #setupModal .chess-play-main{background:var(--ts-cursor,#ffd23f)!important;border-color:var(--ts-cursor,#ffd23f)!important;color:var(--ts-letter,#13203a)!important;font-weight:900!important}
 html body #setupModal #chessOnlinePanel{margin-top:10px}
 html body #setupModal .modalPanel{overflow-y:auto!important;overscroll-behavior:contain}
-<style data-arcade-restyle>
-/* 2.16 restyle: a printed board on navy, paper start card. Board squares recolored; pieces unchanged. */
-html,html body{background:var(--ts-night)!important;background-image:none!important}
-html body .wrap{background:transparent!important}
-html body :is(.titlebar,.panel,.board-shell){border-radius:0!important;background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important}
-html body .titlebar{border-bottom:2px solid var(--ts-ink)!important}
-html body .title{font-weight:850!important;color:var(--ts-ink)!important;text-transform:none!important;letter-spacing:0!important;text-shadow:none!important}
-html body .title span{display:none}
-html body .pill{border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;box-shadow:none!important}
-html body .pill *{color:var(--ts-ink)!important}
-html body .dot{border-radius:0!important}
-html body .ui-btn.primary{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html body .board{border-radius:0!important;background:var(--ts-ink)!important;padding:0!important;box-shadow:none!important}
-html body .sq.light{background:#f3f5fa!important}
-html body .sq.dark{background:#6f8fc4!important}
-html body .coord{color:var(--ts-letter)!important;font-family:var(--ts-font)!important;font-weight:650!important;opacity:.8;text-shadow:none!important}
-html body .phead{background:transparent!important;border-bottom:1px solid var(--ts-rule)!important}
-html body .panel{border-left:1px solid var(--ts-rule)!important}
-html body .tiny{color:var(--ts-muted)!important}
-html body .modal{background:rgba(19,32,58,.9)!important;backdrop-filter:none!important}
-html body .modalPanel{padding:26px!important}
-html body .modalTitle{color:var(--ts-letter)!important;font-weight:850!important;font-size:1.6rem!important;text-transform:none!important;letter-spacing:0!important}
-html body .startCard{border-radius:0!important;background:transparent!important;border:0!important;border-top:2px solid var(--ts-letter)!important;padding:12px 0!important;box-shadow:none!important}
-html body .startCard h2{color:var(--ts-letter)!important;font-weight:800!important}
-html body :is(.startCard p,.modalPanel .tiny){color:var(--ts-pencil)!important}
-html body .modalPanel .ui-btn.primary{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html body .modalPanel .seg{border:2px solid var(--ts-letter)!important}
-html body .seg button.sel{background:var(--ts-band)!important;color:var(--ts-letter)!important}
-html body .kpi{color:var(--ts-letter)!important;background:var(--ts-cursor)!important;padding:0 5px;border-radius:0!important}
-html body .modalPanel .arcade-ai-setup{border-color:var(--ts-letter)!important;color:var(--ts-letter)!important;opacity:1!important}
-html body :is(.toast,.chess-toast,.drag-hint){border-radius:0!important;background:var(--ts-night)!important;color:var(--ts-ink)!important;border:2px solid var(--ts-ink)!important;box-shadow:none!important}
-/* In Chess, .panel is the navy side bar, not a paper card */
-html body .wrap .panel{color:var(--ts-ink)!important;color-scheme:dark}
-html body .wrap .panel :is(button,.ui-btn){border-color:var(--ts-ink)!important;color:var(--ts-ink)!important;background:transparent!important}
-html body .wrap .panel :is(button,.ui-btn):focus-visible{outline-color:var(--ts-cursor)!important}
-html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!important}
 </style>
 </head>
 <body>
-  <button id="menuBtn" class="back-btn" title="Return to the Arcade menu (drag me if I block something)">← Menu</button>
+  <button id="menuBtn" class="back-btn" title="Return to the Arcade menu (drag me if I block something)">← MENU</button>
   <div id="dragHint" class="drag-hint">Drag to move the MENU button</div>
   <button id="settingsBtn" class="ui-btn" title="Game settings">⚙︎</button>
 
@@ -1000,8 +962,8 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
             <div class="big" id="overlayBig">Game Over</div>
             <div class="sub" id="overlaySub"></div>
             <div class="btns">
-              <button class="ui-btn" id="ovNew">New game</button>
-              <button class="ui-btn ghost" id="ovClose">Keep looking</button>
+              <button class="ui-btn" id="ovNew">New Game</button>
+              <button class="ui-btn ghost" id="ovClose">Keep Looking</button>
             </div>
           </div>
         </div>
@@ -1028,7 +990,7 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
             </div>
             <div class="row" style="margin-top:10px;">
               <button class="ui-btn" id="hintBtn" title="Show a quick hint (best move for the side to move)">Hint</button>
-              <button class="ui-btn" id="drawBtn" title="Offer a draw to your online opponent">Offer draw</button>
+              <button class="ui-btn" id="drawBtn" title="Offer a draw to your online opponent">Offer Draw</button>
               <button class="ui-btn" id="resignBtn" title="Resign the game">Resign</button>
               <button class="ui-btn" id="copyPgnBtn" title="Copy the move list to your clipboard">Copy</button>
               <button class="ui-btn" id="saveBtn" title="Save this game">Save</button>
@@ -1066,13 +1028,13 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
             <button id="modePvp" class="ui-btn primary">Play together</button>
           </section>
         </div>
-        <div class="row spread"><button id="prefsOpen" class="ui-btn ghost">⚙︎ Settings</button><button id="setupLoadBtn" class="ui-btn ghost">Load saved game</button></div>
+        <div class="row spread"><button id="prefsOpen" class="ui-btn ghost">⚙︎ Settings</button><button id="setupLoadBtn" class="ui-btn ghost">Load Saved Game</button></div>
         <button type="button" class="arcade-online-button" id="chessOnlineToggle" data-online-toggle aria-controls="chessOnlinePanel" aria-expanded="false">Online multiplayer</button>
         <section class="startCard online arcade-online-panel" id="chessOnlinePanel" aria-label="Online multiplayer" hidden>
             <h2>Online multiplayer</h2><p>Create a room and share its six-character code, or enter a code from another player.</p>
             <div id="multiplayerTransportStatus" class="tiny" aria-live="polite">Internet</div>
-            <div class="onlineActions"><button id="onlineCreateBtn" class="ui-btn primary">Create room</button><button id="onlineJoinOpenBtn" class="ui-btn">Join room</button></div>
-            <button id="onlineResumeBtn" class="ui-btn ghost" type="button" data-online-active hidden>Resume last room</button>
+            <div class="onlineActions"><button id="onlineCreateBtn" class="ui-btn primary">Create Room</button><button id="onlineJoinOpenBtn" class="ui-btn">Join Room</button></div>
+            <button id="onlineResumeBtn" class="ui-btn ghost" type="button" data-online-active hidden>Resume Last Room</button>
             <div id="onlineSetupStatus" class="tiny" aria-live="polite"></div>
           </section>
       </div>
@@ -1082,7 +1044,7 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
         <form id="onlineJoinForm" class="joinCodeForm" novalidate>
           <label class="joinCodeLabel" for="onlineJoinCode">Room code</label>
           <input id="onlineJoinCode" type="text" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" pattern="[A-HJ-NP-Za-hj-np-z2-9]{6}" aria-describedby="onlineJoinStatus" placeholder="ABC234">
-          <div class="joinCodeActions"><button id="onlineJoinBack" class="ui-btn ghost" type="button">Back</button><button id="onlineJoinBtn" class="ui-btn primary" type="submit">Join room</button></div>
+          <div class="joinCodeActions"><button id="onlineJoinBack" class="ui-btn ghost" type="button">Back</button><button id="onlineJoinBtn" class="ui-btn primary" type="submit">Join Room</button></div>
           <div id="onlineJoinStatus" class="tiny" aria-live="polite"></div>
         </form>
       </div>
@@ -1092,7 +1054,7 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
         <div class="optRow"><div class="label"><div class="name">Coordinates</div><div class="desc">Show file and rank labels around the board.</div></div><input id="coordCheck" type="checkbox" checked /></div>
         <div class="optRow"><div class="label"><div class="name">Opponent Pieces Face Them</div><div class="desc">On by default for local two-player games and off for CPU and online play. Your choice is remembered separately for each mode.</div></div><div class="settingPreview"><span class="previewPiece">♙</span><span class="previewPiece turned">♟</span><input id="opponentFacingCheck" type="checkbox" checked /></div></div>
         <div class="optRow"><div class="label"><div class="name">Auto-flip Board</div><div class="desc">For local two-player games only, rotate the whole board after each turn.</div></div><input id="autoFlipCheck" type="checkbox" /></div>
-        <div class="optRow"><div class="label"><div class="name">Start Position</div><div class="desc">Reset the current local or CPU game.</div></div><button class="ui-btn" id="resetBtn">Reset game</button></div>
+        <div class="optRow"><div class="label"><div class="name">Start Position</div><div class="desc">Reset the current local or CPU game.</div></div><button class="ui-btn" id="resetBtn">Reset Game</button></div>
         <button id="prefsBack" class="ui-btn ghost">← Back to game choices</button>
       </div>
     </div>
@@ -3350,7 +3312,7 @@ clearSelection();
     if(!button) return;
     const saved = storedOnlineSession();
     button.hidden = !saved;
-    button.textContent = saved ? ("Resume room " + saved.code) : "Resume last room";
+    button.textContent = saved ? ("Resume Room " + saved.code) : "Resume Last Room";
   }
 
   function serverPiece(piece){

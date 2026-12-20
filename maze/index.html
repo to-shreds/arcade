@@ -1393,33 +1393,6 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 #g-maze .mz-hint{grid-column:2;grid-row:2;font-size:11px!important;margin:0!important}
 }
 </style>
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<link rel="stylesheet" href="../arcade-classic.css">
-<style data-arcade-restyle>
-/* Top bars and pills: navy, ruled, square */
-html:not(#_) body :is(#g-minigolf .mg-top,#g-simon .si-top,#g-maze .mz-top){background:var(--ts-night)!important;border-bottom:2px solid var(--ts-rule)!important;box-shadow:none!important}
-html:not(#_) body :is(#g-minigolf .mg-pill,#g-simon .si-pill,#g-maze .mz-pill){background:transparent!important;border:2px solid var(--ts-rule)!important;border-radius:0!important;color:var(--ts-ink)!important;letter-spacing:0!important;text-transform:none!important;box-shadow:none!important;font-family:var(--ts-font)!important}
-html:not(#_) body :is(#g-minigolf .mg-pill,#g-simon .si-pill,#g-maze .mz-pill) span{color:var(--ts-cursor)!important;font-family:var(--ts-font)!important}
-html:not(#_) body :is(#g-minigolf .mg-btn,#g-simon .si-btn,#g-maze .mz-btn){background:transparent!important;border:2px solid var(--ts-ink)!important;border-radius:0!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important;text-transform:none!important;letter-spacing:0!important}
-html:not(#_) body :is(#g-minigolf .mg-btn,#g-simon .si-btn,#g-maze .mz-btn):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html:not(#_) body :is(#g-minigolf .mg-canvas-wrap,#g-maze .mz-canvas-wrap){border:2px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important;background:var(--ts-night)!important}
-html:not(#_) body :is(#g-minigolf .mg-hint,#g-simon .si-hint,#g-maze .mz-hint){color:var(--ts-muted)!important;font-family:var(--ts-font)!important}
-/* Mini Golf controls */
-html:not(#_) body #g-minigolf .mg-stick{border:2px solid var(--ts-ink)!important;background:transparent!important;box-shadow:none!important}
-html:not(#_) body #g-minigolf .mg-stick::after{content:"Aim"!important;color:var(--ts-muted)!important;letter-spacing:0!important;font-family:var(--ts-font)!important}
-html:not(#_) body #g-minigolf .mg-stick-knob{background:var(--ts-cursor)!important;box-shadow:none!important}
-html:not(#_) body #g-minigolf #mg-power-slider{accent-color:var(--ts-cursor)!important}
-html:not(#_) body #g-minigolf .mg-bar{border-radius:0!important;border:2px solid var(--ts-rule)!important;background:var(--ts-night)!important;box-shadow:none!important}
-html:not(#_) body #g-minigolf .mg-fill{border-radius:0!important;background:var(--ts-cursor)!important;box-shadow:none!important}
-/* Simon strict toggle */
-html:not(#_) body #g-simon .si-toggle{background:transparent!important;border:2px solid var(--ts-rule)!important;border-radius:0!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important;letter-spacing:0!important;text-transform:none!important}
-html:not(#_) body #g-simon .si-dot{border-radius:0!important;box-shadow:none!important;background:var(--ts-rule)!important}
-html:not(#_) body #g-simon .si-dot.on{background:var(--ts-alarm)!important}
-html:not(#_) body #g-simon .si-board{background:transparent!important;border-color:var(--ts-rule)!important;box-shadow:none!important}
-/* Maze pad */
-html:not(#_) body #g-maze .mz-pad .mz-pad-btn{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important;border-radius:0!important;box-shadow:none!important}
-html:not(#_) body #g-maze .mz-pad .mz-pad-btn:is(:hover,:focus-visible,:active){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
-</style>
 </head>
 <body>
 
@@ -1433,7 +1406,7 @@ html:not(#_) body #g-maze .mz-pad .mz-pad-btn:is(:hover,:focus-visible,:active){
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">Settings</div>
+                <div class="settings-title">SETTINGS</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1477,11 +1450,11 @@ html:not(#_) body #g-maze .mz-pad .mz-pad-btn:is(:hover,:focus-visible,:active){
     </div>
 
     <div id="g-maze" class="game-view">
-        <button class="back-btn" onclick="goToMenu()">← Menu</button>
+        <button class="back-btn" onclick="goToMenu()">← MENU</button>
         <div class="mz-top">
             <div class="mz-left">
-                <div class="mz-pill">Steps <span id="mz-steps">0</span></div>
-                <div class="mz-pill">Time <span id="mz-time">0.0</span></div>
+                <div class="mz-pill">STEPS <span id="mz-steps">0</span></div>
+                <div class="mz-pill">TIME <span id="mz-time">0.0</span></div>
             </div>
             <div class="mz-right">
                 <button class="mz-btn" onclick="MazeGame.newMaze()">New</button>
@@ -1506,25 +1479,25 @@ html:not(#_) body #g-maze .mz-pad .mz-pad-btn:is(:hover,:focus-visible,:active){
         </div>
 
         <div id="mz-menu" class="overlay">
-            <h1 class="splash-title">Random maze</h1>
+            <h1 class="splash-title">RANDOM MAZE</h1>
             <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
-                <button class="btn-large-opt" id="mz-resume" onclick="MazeGame.resume()" hidden>Resume maze</button>
+                <button class="btn-large-opt" id="mz-resume" onclick="MazeGame.resume()" hidden>Resume Maze</button>
                 <button class="btn-large-opt" onclick="MazeGame.start(12,12)">Easy (12×12)</button>
                 <button class="btn-large-opt" onclick="MazeGame.start(18,18)">Normal (18×18)</button>
                 <button class="btn-large-opt" onclick="MazeGame.start(26,26)">Hard (26×26)</button>
-                <button class="btn-large-opt" style="background:#555" onclick="MazeGame.loadGame()">Load saved maze</button>
+                <button class="btn-large-opt" style="background:#555" onclick="MazeGame.loadGame()">Load Saved Maze</button>
                 <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
             </div>
         </div>
 
         <div id="mz-win" class="overlay" style="display:none">
-            <h1 class="splash-title" style="color:#2ecc71">You escaped!</h1>
+            <h1 class="splash-title" style="color:#2ecc71">YOU ESCAPED!</h1>
             <div style="color:#fff; font-weight:900; font-size: 18px;">
                 Steps: <span id="mz-win-steps" style="color:#ffd700; font-family:monospace;">0</span> •
                 Time: <span id="mz-win-time" style="color:#ffd700; font-family:monospace;">0.0</span>
             </div>
-            <button class="btn-large-opt" onclick="MazeGame.next()">Next maze</button>
-            <button class="btn-large-opt" style="background:#444" onclick="MazeGame.openMenu()">Change level</button>
+            <button class="btn-large-opt" onclick="MazeGame.next()">Next Maze</button>
+            <button class="btn-large-opt" style="background:#444" onclick="MazeGame.openMenu()">Change Level</button>
         </div>
     </div>
 
@@ -2272,7 +2245,7 @@ winOv.style.display = 'flex';
                 localStorage.setItem(SAVE_KEY, JSON.stringify(saved));
                 timeEl.textContent = (elapsedMs()/1000).toFixed(1);
             }catch(e){
-                timeEl.textContent = 'Save error';
+                timeEl.textContent = 'SAVE ERR';
             }
         }
 
@@ -2281,7 +2254,7 @@ winOv.style.display = 'flex';
             try{
                 const raw = localStorage.getItem(SAVE_KEY);
                 if(!raw){
-                    timeEl.textContent = 'No save';
+                    timeEl.textContent = 'NO SAVE';
                     return;
                 }
                 restoreState(JSON.parse(raw));
@@ -2289,7 +2262,7 @@ winOv.style.display = 'flex';
                 return true;
             }catch(e){
                 try{ localStorage.removeItem(SAVE_KEY); }catch(_e){}
-                timeEl.textContent = 'Load error';
+                timeEl.textContent = 'LOAD ERR';
                 return false;
             }
         }

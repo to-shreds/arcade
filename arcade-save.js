@@ -3,7 +3,7 @@
 
   if(window.ArcadeSave) return;
 
-  // Shared look for every game (font, colors, menu button, save prompt):
+  // Shared start-screen pieces (Online multiplayer button, Play button):
   // arcade-theme.css sits beside this script.
   (function linkArcadeTheme(){
     try{

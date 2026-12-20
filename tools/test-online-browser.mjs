@@ -69,9 +69,6 @@ async function assertSharedGameVisible(game,observer){
   // A DOM visibility or checkpoint assertion cannot catch an opaque image
   // covering the whole game. Inspect the actual rendered card/HUD pixels.
   if(game==='make-10'){
-    // Selected cards are yellow, so wait until the observer has the collected
-    // state (no selection left) before counting the white card face.
-    await observer.waitForFunction(()=>!document.querySelector('#table [data-id].selected'));
     await observer.waitForFunction(()=>getComputedStyle(document.getElementById('feedbackOverlay')).display==='none');
     assert.ok(await renderedWhitePixels(observer,'#table [data-id]')>100,'Observer can see the actual Make10 cards after scoring');
   }else if(game==='balloons'){
@@ -84,11 +81,9 @@ async function assertSharedGameVisible(game,observer){
       const state=game==='balloons'?BalloonGame.captureState():OrbSlicer.captureState();
       return(state.balloons||state.projectiles).some(p=>!p.isBomb&&p.y>(p.r||p.radius)+60&&p.y+(p.r||p.radius)<state.bounds.h);
     },game);
-    // Objects keep moving, so look again until one is fully on screen and drawn.
-    const rendered=await observer.waitForFunction(game=>{
+    const rendered=await observer.evaluate(game=>{
       const state=game==='balloons'?BalloonGame.captureState():OrbSlicer.captureState();
       const p=(state.balloons||state.projectiles).find(p=>!p.isBomb&&p.y>(p.r||p.radius)+60&&p.y+(p.r||p.radius)<state.bounds.h);
-      if(!p)return false;
       const canvas=document.querySelector(game==='balloons'?'#c-bal':'#orb-canvas'),context=canvas.getContext('2d');
       const sx=canvas.width/state.bounds.w,sy=canvas.height/state.bounds.h,r=p.r||p.radius;
       if(game==='balloons'){
@@ -103,7 +98,7 @@ async function assertSharedGameVisible(game,observer){
       // their coloured interior rather than requiring one centre pixel.
       let coloured=0;for(let i=0;i<data.length;i+=4)if([0,1,2].every(index=>Math.abs(data[i+index]-expected[index])<10))coloured++;
       return coloured>10;
-    },game,{timeout:10000}).then(()=>true,()=>false);
+    },game);
     assert.ok(rendered,'Observer draws a real canonical '+game+' object at its own viewport coordinates');
   }
 }
@@ -312,7 +307,7 @@ if(selected.has('sorry'))await run('sorry',async({a,b})=>{
         const beforeUi=await page.evaluate(()=>document.getElementById('board').innerHTML+document.getElementById('choices').innerHTML);
         const marker=page.locator('.endpoint-marker:not(.split-step)').first();
         const pawn=page.locator('.pawn.selectable:not(.selected)').first();
-        const choice=page.locator('#choices .action-btn').filter({hasNotText:/^(Back|Choose Another|Cancel Split)/i}).first();
+        const choice=page.locator('#choices .action-btn').filter({hasNotText:/^(Back|Choose Another|Cancel Split)/}).first();
         if(await marker.count())await marker.click({force:true});
         else if(await page.locator('.endpoint-marker.split-step').count())await page.locator('.endpoint-marker.split-step').first().click({force:true});
         else if(await pawn.count())await pawn.click({force:true});
@@ -389,7 +384,7 @@ for(const game of sharedGames)await run(game,async({a,b})=>{
     const endedScore=await a.evaluate(()=>{const finished={...OrbSlicer.captureState(),gameState:'gameover',lives:0,projectiles:[]};OrbSlicer.restoreState(finished);return finished.score;});
     await a.evaluate(()=>ArcadeSharedActivity.publish());
     await b.waitForFunction(()=>{const state=OrbSlicer.captureState();return state.gameState==='gameover'&&state.lives===0;});
-    assert.equal(await b.locator('#orb-ov-btn').innerText(),`Score ${endedScore}. Play again`,'Observer sees the finished game');
+    assert.equal(await b.locator('#orb-ov-btn').innerText(),`SCORE: ${endedScore} - RETRY`,'Observer sees the finished game');
     await a.evaluate(()=>ArcadeSharedActivity.pass(1));await b.waitForFunction(()=>ArcadeSharedActivity.isController());
     assert.equal(await b.evaluate(()=>OrbSlicer.captureState().lives),0,'Taking controls preserves zero lives');
     assert.equal(await b.evaluate(()=>OrbSlicer.captureState().gameState),'gameover','Taking controls preserves the finished phase');

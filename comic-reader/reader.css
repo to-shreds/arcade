@@ -36,7 +36,7 @@ h1,h2,p{margin:0}.screen{height:100%;height:100dvh;min-height:0;width:100%;displ
 #shelf .shelf-tools{grid-template-columns:auto auto minmax(100px,1fr)}
 .shelf-tools button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
 .shelf-tools button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
-#shelf input::placeholder{color:var(--ts-pencil)}
+#shelf input::placeholder{color:var(--arcade-muted,#aab5d9)}
 #libraryStatus:empty{display:none}
 @media(max-width:540px){
   #shelf .shelf-tools{grid-template-columns:1fr 1fr}
@@ -47,13 +47,12 @@ h1,h2,p{margin:0}.screen{height:100%;height:100dvh;min-height:0;width:100%;displ
 #driveDialog{margin:auto;width:min(435px,94vw);max-height:92vh;max-height:92dvh}
 #driveDialog::backdrop{background:rgba(9,16,34,.8)}
 #driveDialog p{line-height:1.45;font-size:15px}
-#driveDialog #driveHelp{font-size:13px;color:var(--ts-pencil)}
+#driveDialog #driveHelp{font-size:13px;opacity:.75}
 .drive-actions{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0}
 .drive-actions button{flex:1 0 124px;font-size:15px;min-height:44px;padding-inline:6px}
-html:not(#_) body #driveDialog button:not(.primary):is(:hover,:focus-visible){background:var(--ts-band)!important}
 @media(max-height:420px){#driveDialog p{font-size:13px}.drive-actions{margin:10px 0}}
 
 .empty-shelf{text-align:center;padding:clamp(10px,8vh,100px) 12px 12px}
 .empty-shelf img{width:clamp(84px,17vh,148px);display:block;margin:0 auto 18px}
-.empty-shelf p{max-width:32ch;margin:0 auto 10px;font-size:16px;color:var(--ts-ink)}
+.empty-shelf p{max-width:32ch;margin:0 auto 10px;font-size:16px;color:var(--arcade-text,#fff)}
 @media(max-height:480px){.empty-shelf{padding:6px}.empty-shelf img{display:none}}

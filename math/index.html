@@ -1395,18 +1395,6 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 }
 #math-menu > div{gap:8px!important}
 </style>
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<link rel="stylesheet" href="../arcade-classic.css">
-<style data-arcade-restyle>
-/* 2.16 restyle: the problem sits on navy, the answer box and number pad are white tiles, Check is the yellow action. */
-html body #g-math .math-box{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important}
-html body #g-math :is(.problem,.word-problem){color:var(--ts-ink)!important;text-shadow:none!important;font-family:var(--ts-font)!important;font-weight:850!important}
-html body #g-math .math-display{border-radius:0!important;border:2px solid var(--ts-paper)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:850!important}
-html body #g-math .kp-btn{border-radius:0!important;border:2px solid var(--ts-paper)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:800!important;text-shadow:none!important}
-html body #g-math .kp-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;outline:0!important}
-html body #g-math .kp-ok{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
-html body #g-math :is(.kp-del,.kp-act){background:transparent!important;border-color:var(--ts-ink)!important;color:var(--ts-ink)!important}
-</style>
 </head>
 <body>
 
@@ -1420,7 +1408,7 @@ html body #g-math :is(.kp-del,.kp-act){background:transparent!important;border-c
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">Settings</div>
+                <div class="settings-title">SETTINGS</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1464,7 +1452,7 @@ html body #g-math :is(.kp-del,.kp-act){background:transparent!important;border-c
     </div>
 
     <div id="g-math" class="game-view">
-        <button class="back-btn" onclick="goToMenu()">← Menu</button>
+        <button class="back-btn" onclick="goToMenu()">← MENU</button>
         <div class="math-box">
             <div id="math-problem-area">
                 <div id="math-prob-text" class="problem"></div>
@@ -1483,18 +1471,18 @@ html body #g-math :is(.kp-del,.kp-act){background:transparent!important;border-c
                 <button class="kp-btn kp-act" onclick="MathGame.padInput('-')">(-)</button>
                 <button class="kp-btn" onclick="MathGame.padInput(0)">0</button>
                 <button class="kp-btn kp-del" onclick="MathGame.padInput('del')">⌫</button>
-                <button class="kp-btn kp-ok" onclick="MathGame.check()">Check</button>
+                <button class="kp-btn kp-ok" onclick="MathGame.check()">CHECK</button>
             </div>
         </div>
         <div id="math-menu" class="overlay">
-            <h1 class="splash-title">Math Whiz</h1>
+            <h1 class="splash-title">MATH WHIZ</h1>
             <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
                 <button class="btn-large-opt" style="background:#164f64;border-color:#21dcff;color:white" onclick="if(window.ArcadeSharedActivity?.getState().active){alert('Leave your online room before starting Grade 2 practice.');return;} location.href='grade2.html'">Grade 2 Practice · 14 Levels</button>
                 <button class="btn-large-opt" onclick="MathGame.start(1)">Level 1: + / -</button>
                 <button class="btn-large-opt" onclick="MathGame.start(2)">Level 2: ×</button>
                 <button class="btn-large-opt" onclick="MathGame.start(3)">Level 3: Word Problems</button>
                 <button class="btn-large-opt" onclick="MathGame.start(4)">Level 4: Grab Bag</button>
-                <button class="btn-large-opt" style="background:#444" onclick="MathGame.loadGame()">Load saved activity</button>
+                <button class="btn-large-opt" style="background:#444" onclick="MathGame.loadGame()">Load Saved Activity</button>
             </div>
         </div>
     </div>

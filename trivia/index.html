@@ -472,36 +472,10 @@ html body #cat-menu{padding-top:calc(env(safe-area-inset-top,0px) + 92px)!import
 html body #cat-menu>*{flex-shrink:0!important}
 @media (min-width:700px) and (min-height:600px){html body #cat-menu{padding-top:calc(env(safe-area-inset-top,0px) + 64px)!important}}
 </style>
-<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
-<link rel="stylesheet" href="../arcade-classic.css">
-<style data-arcade-restyle>
-html:not(#_) body{background:var(--ts-night)!important}
-html:not(#_) body #game-view{background:var(--ts-night)!important}
-html:not(#_) body .hud-bar{background:transparent!important;border:2px solid var(--ts-rule)!important;border-radius:0!important}
-html:not(#_) body .hud-label{color:var(--ts-muted)!important;text-transform:none!important;letter-spacing:0!important}
-html:not(#_) body .question-box{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border-radius:0!important;border:2px solid var(--ts-paper)!important;box-shadow:none!important}
-html:not(#_) body .q-text{color:var(--ts-letter)!important}
-html:not(#_) body .q-category{background:var(--ts-band)!important;color:var(--ts-letter)!important;border-radius:0!important;text-transform:none!important;letter-spacing:0!important}
-html:not(#_) body .ans-btn{background:transparent!important;border:2px solid var(--ts-ink)!important;border-radius:0!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
-html:not(#_) body .ans-btn:not(.correct):not(.wrong):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
-html:not(#_) body .ans-btn.correct{background:var(--ts-good)!important;border-color:var(--ts-good)!important;color:var(--ts-paper)!important}
-html:not(#_) body .ans-btn.wrong{background:var(--ts-alarm)!important;border-color:var(--ts-alarm)!important;color:var(--ts-paper)!important}
-html:not(#_) body #cat-menu .cat-btn small{color:var(--ts-pencil)!important}
-html:not(#_) body #cat-menu .kid-mode-btn{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
-html:not(#_) body #cat-menu .load-game-btn{background:transparent!important;border-color:var(--ts-ink)!important;color:var(--ts-ink)!important}
-html:not(#_) body #cat-menu .load-game-btn small{color:var(--ts-muted)!important}
-html:not(#_) body #cat-menu .cat-grid{gap:3px!important}
-html:not(#_) body #kid-next{background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border-radius:0!important}
-html:not(#_) body .ui-btn{border-radius:0!important}
-html:not(#_) body .q-text{text-shadow:none!important}
-html:not(#_) body .q-category{text-transform:lowercase!important}
-html:not(#_) body .q-category::first-letter{text-transform:uppercase}
-@media (max-width:560px){html:not(#_) body .hud-bar{top:98px!important}}
-</style>
 </head>
 <body>
 
-    <button class="ui-btn back-btn" onclick="ArcadeSave.goHome()">← Menu</button>
+    <button class="ui-btn back-btn" onclick="ArcadeSave.goHome()">← MENU</button>
 
     <button id="global-settings-btn" class="ui-btn" onclick="Settings.open()">⚙️</button>
     <div id="trivia-savebar" style="position:fixed; top:58px; right:10px; z-index:1000; display:flex; gap:6px;">
@@ -542,7 +516,7 @@ html:not(#_) body .q-category::first-letter{text-transform:uppercase}
     </div>
 
     <div id="cat-menu">
-        <div class="menu-title">Trivia time</div>
+        <div class="menu-title">TRIVIA TIME</div>
         <div class="cat-grid">
             <button class="cat-btn kid-mode-btn" onclick="Game.start('kids')">🧸 Young Kid Mode<small>Listen, then tap a picture. No reading needed.</small></button>
             <button class="cat-btn" onclick="Game.start('science')">🧪 Science<small>Space, Animals, Body</small></button>
@@ -550,9 +524,9 @@ html:not(#_) body .q-category::first-letter{text-transform:uppercase}
             <button class="cat-btn" onclick="Game.start('spelling')">📝 Spelling<small>Sentences & Riddles</small></button>
             <button class="cat-btn" onclick="Game.start('vocab')">📖 Words<small>Definitions & Opposites</small></button>
             <button class="cat-btn" onclick="Game.start('general')">🌍 General<small>World, Movies, Fun</small></button>
-            <button class="cat-btn" onclick="Game.start('all')" style="background: linear-gradient(45deg, #444, #222); border-color:#ffd700;">🎲 Mix it up!<small>Anything goes!</small></button>
+            <button class="cat-btn" onclick="Game.start('all')" style="background: linear-gradient(45deg, #444, #222); border-color:#ffd700;">🎲 MIX IT UP!<small>Anything goes!</small></button>
         </div>
-        <button class="cat-btn load-game-btn" style="width:100%;" onclick="Game.load()">Load saved game<small>Continue in this browser</small></button>
+        <button class="cat-btn load-game-btn" style="width:100%;" onclick="Game.load()">LOAD SAVED GAME<small>Continue in this browser</small></button>
     </div>
 
     <div id="feedback-overlay">
@@ -562,7 +536,7 @@ html:not(#_) body .q-category::first-letter{text-transform:uppercase}
 
     <div id="global-settings-modal">
         <div class="settings-panel">
-            <h2 style="margin-top:0; color:#ffd700;">Settings</h2>
+            <h2 style="margin-top:0; color:#ffd700;">SETTINGS</h2>
             <div class="set-row">
                 <div>
                     <div class="set-label">Sound</div>
