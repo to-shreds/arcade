@@ -1,3 +1,7 @@
+## Windows download | December 20, 2026 ET
+
+[Arcade for Windows](https://private.toshreds.com/arcade-windows) is live on the private portal. Signed-in browser download and signed-out denial verified for the unchanged Arcade Live 1.0 ZIP. Keep the link private. Physical laptop checks remain pending.
+
 ## Guess Who 2.17.5 | December 20, 2026 ET
 
 [Room Worker](https://github.com/to-shreds/arcade/actions/runs/50696124014) b1ef075 on main, 293a757a-cd0e-44fc-b843-4a857f215aa5, supports facePool 1. [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50696250337) ae035b2 on migration/arcade-cloudflare. Next web publish guards are a70af334-5836-4533-abb2-ca84979afb8d and 2.17.5-guess-pool.1-cf-b7cf7946d9f00c52 (695 files). Roll back web to dd362a92-2357-4b3e-bd3c-801909d96934 before considering any room rollback. Preserve active shuffled rooms.
