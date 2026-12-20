@@ -1418,6 +1418,24 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+html:not(#_) body #g-trail .trail-hud{background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;border-radius:0!important;backdrop-filter:none!important;box-shadow:none!important}
+html:not(#_) body #g-trail .trail-title{font-family:var(--ts-font)!important;letter-spacing:0!important;color:var(--ts-ink)!important}
+html:not(#_) body #g-trail .trail-sub{color:var(--ts-muted)!important;font-family:var(--ts-font)!important}
+html:not(#_) body #g-trail .trail-row-secondary{border-top:2px solid var(--ts-rule);padding-top:8px}
+html:not(#_) body #g-trail .trail-hud .ui-btn{background:transparent!important;border:2px solid var(--ts-ink)!important;border-radius:0!important;color:var(--ts-ink)!important;box-shadow:none!important;font-family:var(--ts-font)!important;letter-spacing:0!important}
+html:not(#_) body #g-trail .trail-hud .ui-btn.trail-active{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
+html:not(#_) body #g-trail .trail-hud .ui-btn.trail-soft-active{background:transparent!important;border-color:var(--ts-band)!important;color:var(--ts-band)!important}
+html:not(#_) body #g-trail .trail-hud .ui-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body #g-trail .trail-confirm{background:rgba(19,32,58,.72)!important;backdrop-filter:none!important}
+html:not(#_) body #g-trail .trail-confirm-card{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;border-radius:0!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html:not(#_) body #g-trail .trail-confirm-title{letter-spacing:0!important;color:var(--ts-letter)!important}
+html:not(#_) body #g-trail .trail-confirm-text{color:var(--ts-pencil)!important}
+html:not(#_) body #g-trail .trail-confirm-actions .ui-btn{background:var(--ts-paper)!important;border:2px solid var(--ts-letter)!important;border-radius:0!important;color:var(--ts-letter)!important}
+html:not(#_) body #g-trail .trail-confirm-actions .trail-confirm-yes{background:var(--ts-alarm)!important;border-color:var(--ts-alarm)!important;color:var(--ts-paper)!important}
+</style>
 </head>
 <body>
 
@@ -1431,7 +1449,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">SETTINGS</div>
+                <div class="settings-title">Settings</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1499,7 +1517,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             </div>
             <div class="trail-row trail-row-secondary">
                 <button class="ui-btn trail-action trail-soft-active" id="trail-lift-toggle">☐ Lift</button>
-                <button class="ui-btn trail-action" id="trail-width-btn">WIDTH</button>
+                <button class="ui-btn trail-action" id="trail-width-btn">Width</button>
                 <button class="ui-btn trail-action" id="trail-undo-btn">Undo</button>
                 <button class="ui-btn trail-action" id="trail-snap-btn" title="Save image" aria-label="Save image">📷</button>
                 <button class="ui-btn trail-action" id="trail-bg-btn">BG: Dark</button>
@@ -1960,7 +1978,7 @@ function syncGuidesBtn(){
 }
 function syncWidthBtn(){
   if(!widthBtn) return;
-  widthBtn.textContent=`WIDTH ${widthMode+1}/4`;
+  widthBtn.textContent=`Width ${widthMode+1}/4`;
   widthBtn.classList.toggle("trail-active",widthMode>0);
 }
 function syncBgBtn(){

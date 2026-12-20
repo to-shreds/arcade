@@ -110,6 +110,63 @@ input[type=range]{width:100%;height:25px;margin:0;accent-color:var(--cyan);touch
 html body #setup.overlay{z-index:60!important}
 @media (max-height:500px){html body #setup .setup-card h1{font-size:30px!important;line-height:1!important;margin:0 0 4px!important}}
 </style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+html:not(#_) body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html:not(#_) body .app{background:var(--ts-night)!important}
+html:not(#_) body button{border-radius:0!important;font-family:var(--ts-font)!important;box-shadow:none!important}
+html:not(#_) body :is(.top .home,.top-actions button){background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+html:not(#_) body .title{color:var(--ts-ink)!important;text-shadow:none!important}
+html:not(#_) body .turn-pill{border:2px solid var(--ts-rule)!important;border-radius:0!important;background:transparent!important}
+html:not(#_) body .turn-ball{box-shadow:inset -4px -5px 5px rgba(0,0,0,.32)!important}
+html:not(#_) body .score-wrap{border:2px solid var(--ts-rule)!important;border-radius:0!important;background:var(--ts-night)!important}
+html:not(#_) body .score-row{border-top:2px solid var(--ts-rule)!important}
+html:not(#_) body .score-row:first-child{border-top:0!important}
+html:not(#_) body .player-label{background:transparent!important}
+html:not(#_) body :is(.frame,.total){border-left:1px solid var(--ts-rule)!important}
+html:not(#_) body .frame.current{background:var(--ts-band)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body .frame.current :is(.frame-no,.cum){color:var(--ts-letter)!important}
+html:not(#_) body .frame-no{color:var(--ts-muted)!important}
+html:not(#_) body .total{background:transparent!important;color:var(--ts-cursor)!important}
+html:not(#_) body .lane-card{border:2px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
+html:not(#_) body .lane-tip{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important}
+html:not(#_) body .controls{border:2px solid var(--ts-rule)!important;border-radius:0!important;background:var(--ts-night)!important;box-shadow:none!important}
+html:not(#_) body .player-card{border-radius:0!important;background:transparent!important;border:0!important;border-bottom:2px solid var(--ts-rule)!important}
+html:not(#_) body .player-card span{color:var(--ts-muted)!important}
+html:not(#_) body .big-ball{box-shadow:inset -7px -8px 8px rgba(0,0,0,.35)!important}
+html:not(#_) body .control{border-radius:0!important;background:transparent!important;border-top:2px solid var(--ts-rule)!important}
+html:not(#_) body .control-head output{color:var(--ts-cursor)!important}
+html:not(#_) body .scale{color:var(--ts-muted)!important}
+html:not(#_) body input[type=range]{accent-color:var(--ts-band)!important}
+html:not(#_) body .roll{background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-cursor)!important}
+html:not(#_) body .status{color:var(--ts-muted)!important}
+/* Setup: the start screen, navy and ruled */
+html:not(#_) body .overlay{background:var(--ts-night)!important}
+html:not(#_) body .setup-card{border:2px solid var(--ts-rule)!important;border-radius:0!important;background:var(--ts-night)!important;box-shadow:none!important}
+html:not(#_) body .setup-title{color:var(--ts-ink)!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+html:not(#_) body .setup-sub{color:var(--ts-muted)!important}
+html:not(#_) body .setup-card .home{background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+html:not(#_) body .count-picker button{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-paper)!important}
+html:not(#_) body .count-picker button.active{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
+html:not(#_) body .count-picker button:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_) body .setup-player{border:0!important;border-top:2px solid var(--ts-rule)!important;border-radius:0!important;background:transparent!important}
+html:not(#_) body .setup-player label{color:var(--ts-muted)!important}
+html:not(#_) body .name-input{border:2px solid var(--ts-paper)!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;font-family:var(--ts-font)!important}
+html:not(#_) body .color.selected{border-color:var(--ts-cursor)!important}
+html:not(#_) body .setup-status{color:var(--ts-alarm)!important}
+html:not(#_) body .start{background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-cursor)!important}
+/* Results: a white paper card */
+html:not(#_) body #results.overlay{background:rgba(19,32,58,.86)!important}
+html:not(#_) body .result-card{border:2px solid var(--ts-letter)!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body .result-card h2{color:var(--ts-letter)!important;text-shadow:none!important}
+html:not(#_) body .place{border-radius:0!important;background:transparent!important;border-top:2px solid var(--ts-line)!important;color:var(--ts-letter)!important}
+html:not(#_) body .place:first-child{background:var(--ts-band)!important;border:0!important}
+html:not(#_) body .place .rank{color:var(--ts-letter)!important}
+html:not(#_) body .result-actions button{background:var(--ts-paper)!important;border:2px solid var(--ts-letter)!important;color:var(--ts-letter)!important}
+html:not(#_) body .result-actions .play-again{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_) body .color{border-radius:50%!important}
+</style>
 </head>
 <body>
 <main class="app">
@@ -117,7 +174,7 @@ html body #setup.overlay{z-index:60!important}
     <button class="home" id="home" aria-label="Back to Arcade">⌂</button>
     <div class="title">Neon Bowling</div>
     <div class="turn-pill"><span class="turn-ball" id="turnBall"></span><span class="turn-copy" id="turnCopy">Set up a game</span></div>
-    <div class="top-actions"><button id="undo" disabled>↶ Undo</button><button id="newGame">New Game</button></div>
+    <div class="top-actions"><button id="undo" disabled>↶ Undo</button><button id="newGame">New game</button></div>
   </header>
   <section class="score-wrap" aria-label="Scoreboard" tabindex="0"><div class="scoreboard" id="scoreboard"></div></section>
   <section class="play">
@@ -132,18 +189,18 @@ html body #setup.overlay{z-index:60!important}
       <label class="control" for="aim"><span class="control-head"><span>Aim</span><output id="aimOut">Center</output></span><input id="aim" type="range" min="-100" max="100" value="0"><span class="scale"><span>Left</span><span>Right</span></span></label>
       <label class="control" for="spin"><span class="control-head"><span>Hook / spin</span><output id="spinOut">Straight</output></span><input id="spin" type="range" min="-100" max="100" value="0"><span class="scale"><span>Curve left</span><span>Curve right</span></span></label>
       <label class="control" for="power"><span class="control-head"><span>Power</span><output id="powerOut">72%</output></span><input id="power" type="range" min="35" max="100" value="72"><span class="scale"><span>Control</span><span>Fast</span></span></label>
-      <button class="roll" id="roll">ROLL</button>
+      <button class="roll" id="roll">Roll</button>
       <div class="status" id="status">Press Roll to bowl. Drag the target to aim.</div>
     </aside>
   </section>
 </main>
 <section class="overlay" id="setup">
   <div class="setup-card">
-    <div class="setup-header"><button class="home" id="setupHome" type="button" aria-label="Back to Arcade">⌂</button><h1 class="setup-title">NEON<br>BOWLING</h1></div>
+    <div class="setup-header"><button class="home" id="setupHome" type="button" aria-label="Back to Arcade">⌂</button><h1 class="setup-title">Neon<br>Bowling</h1></div>
     <div class="setup-sub">Choose bowlers and give each one a ball.</div>
     <div class="count-picker" id="countPicker" aria-label="Number of players"></div>
     <div class="players-setup" id="playersSetup"></div>
-    <div class="setup-actions"><button class="resume" id="resume" hidden>Resume Game</button><button class="start" id="start">Start Bowling</button></div>
+    <div class="setup-actions"><button class="resume" id="resume" hidden>Resume game</button><button class="start" id="start">Start bowling</button></div>
     <p class="setup-status" id="setupStatus" role="status"></p>
   </div>
 </section>
@@ -151,7 +208,7 @@ html body #setup.overlay{z-index:60!important}
   <div class="result-card">
     <h2 id="resultTitle">Winner!</h2>
     <div class="podium" id="podium"></div>
-    <div class="result-actions"><button id="resultHome" aria-label="Back to Arcade">⌂ Arcade</button><button id="resultUndo">↶ Undo Last Roll</button><button class="play-again" id="playAgain">Play Again</button></div>
+    <div class="result-actions"><button id="resultHome" aria-label="Back to Arcade">⌂ Arcade</button><button id="resultUndo">↶ Undo last roll</button><button class="play-again" id="playAgain">Play again</button></div>
   </div>
 </section>
 <script>

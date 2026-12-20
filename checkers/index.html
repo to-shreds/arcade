@@ -1764,7 +1764,7 @@ html body #g-checkers .ck-top{padding-left:98px!important}
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">SETTINGS</div>
+                <div class="settings-title">Settings</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1808,7 +1808,7 @@ html body #g-checkers .ck-top{padding-left:98px!important}
     </div>
 
     <div id="g-checkers" class="game-view">
-        <button class="back-btn" onclick="goToMenu()">← MENU</button>
+        <button class="back-btn" onclick="goToMenu()">← Menu</button>
         <div class="ck-top">
             <div class="ck-pill">TURN <span class="ck-turn" id="ck-turn">RED</span></div>
             <button class="ck-btn" id="ck-online-badge" hidden title="Tap to copy room code">ROOM <strong id="ck-online-badge-code"></strong></button>
@@ -1844,8 +1844,8 @@ html body #g-checkers .ck-top{padding-left:98px!important}
                 <button class="btn-large-opt" onclick="CheckersGame.start('pvp')">2 Players (same device)</button>
 
                 <div class="ck-menu-actions" style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center; width:min(360px,92vw);">
-                    <button class="ui-btn" type="button" onclick="CheckersUI.openBoard()">Board Colors</button>
-                    <button class="ui-btn" type="button" onclick="CheckersUI.openSettings()">More Settings</button>
+                    <button class="ui-btn" type="button" onclick="CheckersUI.openBoard()">Board colors</button>
+                    <button class="ui-btn" type="button" onclick="CheckersUI.openSettings()">More settings</button>
                     <button class="ui-btn" type="button" onclick="CheckersGame.loadGame()">Load Saved</button>
                 </div>
 
@@ -1859,12 +1859,12 @@ html body #g-checkers .ck-top{padding-left:98px!important}
                         <input id="ck-online-code" class="ck-online-input ck-online-code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ROOM CODE" aria-label="Room code" />
                     </div>
                     <div class="ck-online-actions">
-                        <button id="ck-online-create" class="ui-btn" type="button">Create Room</button>
-                        <button id="ck-online-join" class="ui-btn" type="button">Join Room</button>
-                        <button id="ck-online-resume" class="ui-btn" type="button" hidden>Resume Room</button>
-                        <button id="ck-online-start" class="ui-btn" type="button" hidden>Start Match</button>
-                        <button id="ck-online-copy" class="ui-btn" type="button" hidden>Copy Code</button>
-                        <button id="ck-online-leave" class="ui-btn" type="button" hidden>Leave Room</button>
+                        <button id="ck-online-create" class="ui-btn" type="button">Create room</button>
+                        <button id="ck-online-join" class="ui-btn" type="button">Join room</button>
+                        <button id="ck-online-resume" class="ui-btn" type="button" hidden>Resume room</button>
+                        <button id="ck-online-start" class="ui-btn" type="button" hidden>Start match</button>
+                        <button id="ck-online-copy" class="ui-btn" type="button" hidden>Copy code</button>
+                        <button id="ck-online-leave" class="ui-btn" type="button" hidden>Leave room</button>
                     </div>
                     <div id="ck-online-state" class="ck-online-state">Create a room or enter a code to join.</div>
                 </div>
@@ -1890,7 +1890,7 @@ html body #g-checkers .ck-top{padding-left:98px!important}
         <div id="ckSettingsModal" class="ck-modal" style="display:none" role="dialog" aria-modal="true" aria-label="Checkers settings">
             <div class="ck-panel">
                 <div class="ck-head">
-                    <div class="ck-title">SETTINGS</div>
+                    <div class="ck-title">Settings</div>
                     <button class="ui-btn" type="button" onclick="CheckersUI.closeModals()">✕</button>
                 </div>
 
@@ -1931,8 +1931,8 @@ html body #g-checkers .ck-top{padding-left:98px!important}
 
         <div id="ck-win" class="overlay" style="display:none">
             <h1 class="splash-title" id="ck-win-title" style="color:#2ecc71">RED WINS!</h1>
-            <button class="btn-large-opt" onclick="CheckersGame.reset()">Play Again</button>
-            <button class="btn-large-opt" style="background:#444" onclick="CheckersGame.openMenu()">Change Mode</button>
+            <button class="btn-large-opt" onclick="CheckersGame.reset()">Play again</button>
+            <button class="btn-large-opt" style="background:#444" onclick="CheckersGame.openMenu()">Change mode</button>
         </div>
     </div>
 

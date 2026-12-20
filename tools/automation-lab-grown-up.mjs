@@ -6,6 +6,9 @@ export async function enableGrownUpTools(page) {
   const note = page.getByText('Grown-up tools are on. Turn them off in More.');
   if (await note.count()) return;
   await page.getByRole('button', { name: 'More options', exact: true }).click();
+  // The click leaves the mouse where the menu opens. If the toggle lands under it, focusing
+  // can scroll the toggle away and its pointerleave cancels the hold, so park the mouse first.
+  await page.mouse.move(1, 1);
   const toggle = page.locator('[data-grown-up-toggle="off"]');
   await toggle.focus();
   await page.keyboard.down('Space');

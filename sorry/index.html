@@ -358,7 +358,7 @@ html body :is(.overlay,#topbar,#controlPanel) :is(div,span,label,button,input,se
     <section id="controlPanel">
       <button id="cardDisplay" type="button" aria-label="Draw a card"><span id="cardValue">?</span><span id="cardMini">DRAW</span></button>
       <div id="message">Set up a new game.</div>
-      <div id="choices"><button class="action-btn primary" id="openSetupBtn" type="button">New Game</button><button class="action-btn cyan" id="quickLoadBtn" type="button">Load Saved</button></div>
+      <div id="choices"><button class="action-btn primary" id="openSetupBtn" type="button">New game</button><button class="action-btn cyan" id="quickLoadBtn" type="button">Load Saved</button></div>
     </section>
   </main>
 </div>
@@ -414,10 +414,10 @@ html body :is(.overlay,#topbar,#controlPanel) :is(div,span,label,button,input,se
   <div class="panel menu-panel">
     <div class="menu-title">Game Menu</div>
     <button class="menu-btn" id="resumeBtn" type="button">Resume</button>
-    <button class="menu-btn" id="menuUndoBtn" type="button">Undo Last Choice</button>
-    <button class="menu-btn" id="menuSaveBtn" type="button">Save Game</button>
+    <button class="menu-btn" id="menuUndoBtn" type="button">Undo last choice</button>
+    <button class="menu-btn" id="menuSaveBtn" type="button">Save game</button>
     <button class="menu-btn" id="rulesBtn" type="button">Rules</button>
-    <button class="menu-btn" id="newGameBtn" type="button">New Game</button>
+    <button class="menu-btn" id="newGameBtn" type="button">New game</button>
     <button class="menu-btn danger" id="arcadeBtn" type="button">Back to Arcade</button>
   </div>
 </div>
@@ -1643,7 +1643,7 @@ function renderHeader(){
   const onlineGame=isOnlineGame();
   ["undoBtn","autoBtn","saveBtn","loadBtn"].forEach(function(id){$(id).classList.toggle("hidden",onlineGame);});
   $("menuUndoBtn").classList.toggle("hidden",onlineGame);$("menuSaveBtn").classList.toggle("hidden",onlineGame);
-  $("newGameBtn").textContent=onlineGame?"Leave Online Room":"New Game";$("newGameBtn").classList.toggle("danger",onlineGame);
+  $("newGameBtn").textContent=onlineGame?"Leave online room":"New game";$("newGameBtn").classList.toggle("danger",onlineGame);
   $("undoBtn").disabled=onlineGame||!undoStack.length;$("menuUndoBtn").disabled=onlineGame||!undoStack.length;
   $("autoBtn").disabled=onlineGame||!state||!state.started||state.winner!==null||currentPlayer().cpu||state.phase==="resolving"||state.phase==="noMove";
   if(!state||!state.started){

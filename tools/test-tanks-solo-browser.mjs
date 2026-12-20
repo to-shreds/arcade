@@ -16,7 +16,8 @@ async function openBattle(context, url = director) {
 }
 
 async function readyForShot(page, count) {
-  await page.waitForFunction(expected=>TanksGame.getState()?.shotsTotal===expected &&
+  // After a navigation the page may not have defined TanksGame yet; keep waiting instead of throwing.
+  await page.waitForFunction(expected=>typeof TanksGame!=='undefined' && TanksGame.getState()?.shotsTotal===expected &&
     !TanksGame.getDebug().busy && !TanksGame.getDebug().animating,count);
 }
 

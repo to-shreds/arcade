@@ -1392,6 +1392,31 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 html body #b-start-screen{padding-top:calc(env(safe-area-inset-top,0px) + 56px)!important;overflow-y:auto!important}
 html body #b-start-screen>*{flex-shrink:0!important}
 </style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+html:not(#_):not(#_) body #g-balloons .b-start-overlay{background:var(--ts-night)!important}
+html:not(#_):not(#_) body #g-balloons .b-start-overlay h1{color:var(--ts-ink)!important;text-shadow:none!important;font-family:var(--ts-font)!important}
+html body #g-balloons .b-start-overlay :is(p,#b-start-copy){color:var(--ts-ink)!important}
+html body #g-balloons .b-mode-grid{gap:3px!important}
+html:not(#_) body #g-balloons .b-mode-btn{border:2px solid var(--ts-paper)!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important;font-weight:700!important}
+html:not(#_) body #g-balloons .b-mode-btn small{color:var(--ts-pencil)!important;font-weight:500!important}
+html:not(#_) body #g-balloons .b-mode-btn.active{background:var(--ts-band)!important;border-color:var(--ts-band)!important}
+html:not(#_) body #g-balloons .b-mode-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html body #g-balloons .b-speed-row{border-top:2px solid var(--ts-rule);padding-top:10px}
+html body #g-balloons .b-speed-row div{color:var(--ts-ink)!important;text-shadow:none!important;letter-spacing:0!important;font-weight:700!important}
+html body #g-balloons .b-speed-row #b-speed-label{color:var(--ts-muted)!important}
+html body #g-balloons #b-speed{accent-color:var(--ts-band)!important}
+html:not(#_):not(#_) body #g-balloons .b-start-overlay .btn-large-opt{background:transparent!important;color:var(--ts-ink)!important;border:2px solid var(--ts-ink)!important;border-radius:0!important;box-shadow:none!important;font-size:1.3rem!important;padding:14px 22px!important;margin-top:8px!important}
+html:not(#_):not(#_) body #g-balloons .b-start-overlay .btn-large-opt.arcade-primary-action{background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border-color:var(--ts-cursor)!important;font-size:1.7rem!important}
+html:not(#_):not(#_) body #g-balloons .b-start-overlay .btn-large-opt:is(:hover,:focus-visible){background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border-color:var(--ts-cursor)!important}
+html body #g-balloons .b-pill{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;border-radius:0!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html body #g-balloons .b-meter-wrap{border-radius:0!important;border:2px solid var(--ts-letter)!important;background:var(--ts-paper)!important}
+html body #g-balloons #b-goal-text{font-family:var(--ts-font)!important}
+html:not(#_) body #g-balloons.game-view{background:linear-gradient(to bottom,#a9d1ff 0%,#eef1f7 100%)!important}
+html:not(#_) body.rainbow-active #g-balloons.game-view{background:linear-gradient(45deg,#ff9a9e,#fad0c4,#fad0c4,#a18cd1,#fbc2eb,#8fd3f4)!important;background-size:400% 400%!important}
+html body #g-balloons #b-goal-text{color:var(--ts-letter)!important;text-shadow:none!important}
+</style>
 </head>
 <body>
 
@@ -1405,7 +1430,7 @@ html body #b-start-screen>*{flex-shrink:0!important}
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">SETTINGS</div>
+                <div class="settings-title">Settings</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1449,7 +1474,7 @@ html body #b-start-screen>*{flex-shrink:0!important}
     </div>
 
     <div id="g-balloons" class="game-view">
-        <button class="back-btn" onclick="goToMenu()" style="z-index: 999;">← MENU</button>
+        <button class="back-btn" onclick="goToMenu()" style="z-index: 999;">← Menu</button>
         <canvas id="c-bal"></canvas>
         <div id="b-msg" class="b-msg">RAINBOW<br>MODE!</div>
         <div id="b-milestone" class="b-milestone"></div>
@@ -1464,7 +1489,7 @@ html body #b-start-screen>*{flex-shrink:0!important}
             <div id="b-goal-text" style="color:white; font-weight:bold; margin-top:5px; text-shadow:0 2px 4px rgba(0,0,0,0.5)">Pop 10 unicorns!</div>
         </div>
         <div id="b-start-screen" class="b-start-overlay">
-            <h1 class="splash-title" id="b-start-title">UNICORN PARTY!</h1>
+            <h1 class="splash-title" id="b-start-title">Unicorn party!</h1>
             <p id="b-start-copy" style="color:#eee; font-size:1.2rem;">Tap 10 floating unicorns to start a rainbow!</p>
 
             <div class="b-mode-grid" id="b-mode-grid">
@@ -1473,16 +1498,16 @@ html body #b-start-screen>*{flex-shrink:0!important}
             </div>
 
             <div class="b-speed-row" style="pointer-events:auto; display:flex; flex-direction:column; align-items:center; gap:10px; width:min(360px, 90vw);">
-                <div style="font-weight:900; letter-spacing:0.8px; color:#ffd700; text-shadow:0 0 12px rgba(255,215,0,0.18);">SPEED</div>
+                <div style="font-weight:900; letter-spacing:0.8px; color:#ffd700; text-shadow:0 0 12px rgba(255,215,0,0.18);">Speed</div>
                 <div style="display:flex; align-items:center; gap:12px; width:100%;">
-                    <div style="font-weight:900; min-width:42px; text-align:right;">SLOW</div>
+                    <div style="font-weight:900; min-width:42px; text-align:right;">Slow</div>
                     <input id="b-speed" type="range" aria-label="Balloon speed" min="1" max="7" step="1" value="1" style="flex:1; accent-color:#E040FB;" />
-                    <div style="font-weight:900; min-width:42px;">FAST</div>
+                    <div style="font-weight:900; min-width:42px;">Fast</div>
                 </div>
                 <div id="b-speed-label" style="font-weight:900; color:#fff; opacity:0.9;">Normal</div>
             </div>
 
-            <button class="btn-large-opt arcade-primary-action" onclick="BalloonGame.start()">PLAY</button>
+            <button class="btn-large-opt arcade-primary-action" onclick="BalloonGame.start()">Play</button>
             <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
         </div>
     </div>
@@ -1899,7 +1924,7 @@ const FeedbackSys = (function(){
             });
             if(modeIcon) modeIcon.textContent = gameMode === 'emoji' ? '🤪' : '🦄';
             if(goalText) goalText.textContent = gameMode === 'emoji' ? 'Pop 10 weird emojis!' : 'Pop 10 unicorns!';
-            if(startTitle) startTitle.textContent = gameMode === 'emoji' ? 'ALL EMOJIS!' : 'UNICORN PARTY!';
+            if(startTitle) startTitle.textContent = gameMode === 'emoji' ? 'All emojis!' : 'Unicorn party!';
             if(startCopy) startCopy.textContent = gameMode === 'emoji' ? 'Tap 10 floating emojis to start a rainbow!' : 'Tap 10 floating unicorns to start a rainbow!';
         }
 

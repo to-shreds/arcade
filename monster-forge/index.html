@@ -6,12 +6,43 @@
 <meta name="theme-color" content="#090d1e">
 <title>Monster Forge | Arcade</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<style data-arcade-restyle>
+html:not(#_) body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html:not(#_) body :is(button,input,select){font-family:var(--ts-font)!important}
+html:not(#_) body button:not([style*="background"]){border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html:not(#_) body button:not([style*="background"]):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body button.accent{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body button.danger{border-color:var(--ts-alarm)!important;color:var(--ts-alarm)!important}
+html:not(#_) body .brand strong{color:var(--ts-ink)!important;background:none!important;-webkit-text-fill-color:currentColor!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#_) body :is(.modes button.selected,.compact-actions button.active,.category-tabs button.selected,.scenes button.active){background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
+html:not(#_) body :is(.canvas-shell,.tools){border-radius:0!important;background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
+html:not(#_) body :is(#art,.art-wrap,.lab-viewport,#selectedPreview,.monster-tile .thumb){border-radius:0!important}
+html:not(#_) body .swatch{border-radius:0!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
+html:not(#_) body .swatch.active{border-color:var(--ts-cursor)!important;box-shadow:0 0 0 2px var(--ts-cursor)!important}
+html:not(#_) body .challenge{background:transparent!important;border:2px solid var(--ts-rule)!important;border-radius:0!important}
+html:not(#_) body .overlay{background:rgba(19,32,58,.88)!important;backdrop-filter:none!important}
+html:not(#_) body .modal-card{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body .modal-card :is(p,small,label){color:var(--ts-pencil)!important}
+html:not(#_) body .modal-card button{border-color:var(--ts-letter)!important;color:var(--ts-letter)!important;background:var(--ts-paper)!important}
+html:not(#_) body .modal-card button.accent{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_) body .modal-card button:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_) body :is(.form-grid input,.form-grid select){border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important}
+html:not(#_) body .form-grid option{background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html:not(#_) body .monster-tile{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-line)!important}
+html:not(#_) body .toast{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body :is(.empty-hint span){border-radius:0!important}
+html:not(#_) body :is(.part-grid button,.empty-hint button){border-color:var(--ts-letter)!important;color:var(--ts-letter)!important;background:#f4eddd!important}
+html:not(#_) body :is(.part-grid button,.empty-hint button):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_) body .modal-card :is(h1,h2,h3){color:var(--ts-letter)!important;background:none!important;-webkit-text-fill-color:currentColor!important}
+html:not(#_) body #homeBtn.iconbtn svg{display:none!important}
+</style>
 </head>
 <body>
 <div class="app">
  <header class="top">
   <button id="menuBtn" class="iconbtn" type="button" aria-label="Open menu">☰</button>
-  <div class="brand"><strong>MONSTER FORGE</strong><small id="miniStatus">Your monster workshop</small></div>
+  <div class="brand"><strong>Monster Forge</strong><small id="miniStatus">Your monster workshop</small></div>
   <button id="saveBtn" class="accent small" type="button">Save monster</button>
   <button id="homeBtn" class="iconbtn home" type="button" aria-label="Back to Arcade" title="Back to Arcade"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5.5 10v11h13V10M10 21v-7h4v7"/></svg></button>
  </header>

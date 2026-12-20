@@ -519,9 +519,34 @@ html body #modalBack #shuffleMore{margin-top:10px}
 html body #modalBack #btnApply{min-height:48px!important;min-width:160px!important;font-size:17px!important}
 html body #modalBack .modal{overflow-y:auto!important}
 </style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+html:not(#_) body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html:not(#_) body button{border-radius:0!important;box-shadow:none!important;font-family:var(--ts-font)!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important}
+html:not(#_) body button.danger{border-color:var(--ts-alarm)!important;color:var(--ts-alarm)!important}
+html:not(#_) body button:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body :is(.brand,.turnPill,.toolbar,.boardShell,.scoreStrip){background:var(--ts-night)!important;border:2px solid var(--ts-rule)!important;border-radius:0!important;box-shadow:none!important}
+html:not(#_) body :is(.brandSub,.scoreMeta,.helper,.nameLabel){color:var(--ts-muted)!important}
+html:not(#_) body .turnSmall{color:var(--ts-ink)!important}
+html:not(#_) body .scoreCard{border:0!important;border-left:2px solid var(--ts-rule)!important;border-radius:0!important;background:transparent!important}
+html:not(#_) body .scoreCard.active{background:var(--ts-band)!important;color:var(--ts-letter)!important}
+html:not(#_) body .scoreCard.active :is(.scoreMeta,*){color:var(--ts-letter)!important}
+/* Setup dialog on white paper */
+html:not(#_) body .modalBack{background:rgba(19,32,58,.86)!important;backdrop-filter:none!important}
+html:not(#_) body .modal{border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_) body .modalHeader{background:var(--ts-paper)!important;border-bottom:2px solid var(--ts-letter)!important;color:var(--ts-letter)!important}
+html:not(#_) body .modal :is(label,.helper,.nameLabel){color:var(--ts-pencil)!important}
+html:not(#_) body .modal :is(input[type="text"],input[type="number"],select){border-radius:0!important;border:2px solid var(--ts-letter)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;font-family:var(--ts-font)!important}
+html:not(#_) body .modal button{border-color:var(--ts-letter)!important;color:var(--ts-letter)!important;background:var(--ts-paper)!important}
+html:not(#_) body .modal button:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body .modal button.arcade-primary-action{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body .modal .shuffle-more-toggle{border-style:dashed!important}
+html:not(#_):not(#_) body .modal :is(.shared-menu-action,.arcade-online-button){color:var(--ts-letter)!important;border-color:var(--ts-letter)!important;background:var(--ts-paper)!important;opacity:1!important}
+</style>
 </head>
 <body>
-<a class="arcade-home-link" href="../index.html">← ARCADE</a>
+<a class="arcade-home-link" href="../index.html">← Arcade</a>
 <div class="wrap">
   <div class="topbar">
     <div class="brand">

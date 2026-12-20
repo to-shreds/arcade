@@ -1381,6 +1381,17 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
 <style>#g-orbslicer #orb-ov-btn{min-height:44px}</style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+html:not(#_) body #g-orbslicer .orb-pill{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;border-radius:0!important;backdrop-filter:none!important;text-shadow:none!important;letter-spacing:0!important;font-family:var(--ts-font)!important}
+html:not(#_) body #g-orbslicer .orb-lives{color:var(--ts-alarm)!important}
+html:not(#_) body #g-orbslicer .orb-bestline{color:var(--ts-muted)!important;letter-spacing:0!important;font-family:var(--ts-font)!important}
+html:not(#_) body #g-orbslicer .orb-sub{color:var(--ts-ink)!important;font-family:var(--ts-font)!important}
+html:not(#_) body #g-orbslicer .orb-diff-label{color:var(--ts-muted)!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--ts-font)!important}
+html:not(#_) body #g-orbslicer .orb-diff{border-top:2px solid var(--ts-rule);padding-top:10px}
+html:not(#_):not(#_) body #g-orbslicer #orb-ov-title{color:var(--ts-ink)!important}
+</style>
 </head>
 <body>
 
@@ -1394,7 +1405,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     <div id="global-settings-modal" role="dialog" aria-modal="true" aria-label="Arcade settings">
         <div class="settings-panel">
             <div class="settings-head">
-                <div class="settings-title">SETTINGS</div>
+                <div class="settings-title">Settings</div>
                 <button class="ui-btn settings-close" onclick="ArcadeSettings.closeModal()">✕</button>
             </div>
 
@@ -1448,8 +1459,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         </div>
 
         <div id="orb-overlay" class="overlay">
-            <div class="splash-title" id="orb-ov-title">ORB SLICER</div>
-            <div class="orb-bestline">BEST: <span id="orb-ov-best">0</span></div>
+            <div class="splash-title" id="orb-ov-title">Orb Slicer</div>
+            <div class="orb-bestline">Best: <span id="orb-ov-best">0</span></div>
 
             <div class="orb-diff">
                 <div class="orb-diff-label">Difficulty</div>
@@ -1460,7 +1471,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                     <button class="ui-btn orb-diff-btn" data-orb-diff="ninja">Ninja</button>
                 </div>
             </div>
-            <button id="orb-ov-btn" class="btn-large-opt arcade-primary-action">PLAY</button>
+            <button id="orb-ov-btn" class="btn-large-opt arcade-primary-action">Play</button>
             <div class="orb-sub" id="orb-ov-sub">Swipe to slice! Slice two overlapping orbs in one swipe to heal ❤️. Avoid bombs 💣.</div>
         </div>
     </div>
@@ -2205,7 +2216,7 @@ const FeedbackSys = (function(){
         ctx.moveTo(bladeTrail[0].x, bladeTrail[0].y);
         for(let i=1;i<bladeTrail.length;i++) ctx.lineTo(bladeTrail[i].x, bladeTrail[i].y);
 
-        ctx.strokeStyle = 'rgba(0,229,255,0.95)';
+        ctx.strokeStyle = 'rgba(19,32,58,0.9)';
         ctx.lineWidth = 8;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
@@ -2243,12 +2254,12 @@ const FeedbackSys = (function(){
         const b = best();
         if(score > b){
             setBest(score);
-            ovTitle.textContent = "NEW BEST!";
+            ovTitle.textContent = "New best!";
             ovTitle.style.color = "#00FF66";
             fx('milestone');
             safeVibe(ArcadeHaptics.success);
         } else {
-            ovTitle.textContent = "GAME OVER";
+            ovTitle.textContent = "Game over";
             ovTitle.style.color = "#FFD700";
             fx('fail');
             safeVibe(ArcadeHaptics.fail);
@@ -2257,7 +2268,7 @@ const FeedbackSys = (function(){
         ovBest.textContent = String(best());
         uiBest.textContent = String(best());
 
-        ovBtn.textContent = `SCORE: ${score} - RETRY`;
+        ovBtn.textContent = `Score ${score}. Play again`;
         syncDifficultyUI();
         overlay.style.display = 'flex';
     }
@@ -2272,9 +2283,9 @@ const FeedbackSys = (function(){
         uiBest.textContent = String(b);
         ovBest.textContent = String(b);
 
-        ovTitle.textContent = "ORB SLICER";
+        ovTitle.textContent = "Orb Slicer";
         ovTitle.style.color = "#ffffff";
-        ovBtn.textContent = "PLAY";
+        ovBtn.textContent = "Play";
         syncDifficultyUI();
         overlay.style.display = 'flex';
 
@@ -2291,8 +2302,8 @@ const FeedbackSys = (function(){
 
     function drawScene(){
         const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, '#1e90ff');
-        grad.addColorStop(1, '#ffd700');
+        grad.addColorStop(0, '#a9d1ff');
+        grad.addColorStop(1, '#eef1f7');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
         projectiles.forEach(p=>p.draw());
@@ -2411,11 +2422,11 @@ const FeedbackSys = (function(){
         gameState=['start','playing','gameover'].includes(state.gameState)?state.gameState:(lives===0?'gameover':'playing');
         overlay.style.display=gameState==='playing'?'none':'flex';
         if(gameState==='gameover'){
-            ovTitle.textContent='GAME OVER';ovTitle.style.color='#FFD700';
-            ovBtn.textContent=`SCORE: ${score} - RETRY`;ovBest.textContent=String(best());syncDifficultyUI();
+            ovTitle.textContent='Game over';ovTitle.style.color='#FFD700';
+            ovBtn.textContent=`Score ${score}. Play again`;ovBest.textContent=String(best());syncDifficultyUI();
         }else if(gameState==='start'){
-            ovTitle.textContent='ORB SLICER';ovTitle.style.color='#ffffff';
-            ovBtn.textContent='PLAY';ovBest.textContent=String(best());syncDifficultyUI();
+            ovTitle.textContent='Orb Slicer';ovTitle.style.color='#ffffff';
+            ovBtn.textContent='Play';ovBest.textContent=String(best());syncDifficultyUI();
         }
         updateUI();drawScene();startLoop();
         return true;

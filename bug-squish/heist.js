@@ -48,10 +48,10 @@ window.createPicnicHeist=function(E,isActive){
     const cooldown=Math.ceil(Math.min(...bugs.map(b=>b.cooldown)));
     const dashText=ready?'⚡ DASH':'⚡ '+cooldown+'s';
     if(dashButton.textContent!==dashText)dashButton.textContent=dashText;
-    const text=phase==='gameover'?'PICNIC CLOSED':phase==='won'?'SNACKS STASHED!':'PICNIC '+round;
+    const text=phase==='gameover'?'Picnic closed':phase==='won'?'Snacks stashed!':'Picnic '+round;
     const bags=bugs.map(b=>b.bag+'/3').join(' + ');
     const hud=text+delivered+target+hearts+bags;
-    if(lastHud!==hud){lastHud=hud;E.setHud(text,delivered+'/'+target+' HOME · ♥ '+hearts,delivered/target);status.textContent=phase==='gameover'?'Caught! Your team brought home '+delivered+' of '+target+'. Try a new heist.':phase==='won'?'You filled the burrow! Next picnic coming up.':'BAG '+bags+' · Bring crumbs to the leafy burrow';}
+    if(lastHud!==hud){lastHud=hud;E.setHud(text,delivered+'/'+target+' HOME · ♥ '+hearts,delivered/target);status.textContent=phase==='gameover'?'Caught! Your team brought home '+delivered+' of '+target+'. Try a new heist.':phase==='won'?'You filled the burrow! Next picnic coming up.':'Bag '+bags+' · Bring crumbs to the leafy burrow';}
   }
   function dash(id=null){
     if(!running())return;

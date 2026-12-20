@@ -976,7 +976,7 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
 </style>
 </head>
 <body>
-  <button id="menuBtn" class="back-btn" title="Return to the Arcade menu (drag me if I block something)">← MENU</button>
+  <button id="menuBtn" class="back-btn" title="Return to the Arcade menu (drag me if I block something)">← Menu</button>
   <div id="dragHint" class="drag-hint">Drag to move the MENU button</div>
   <button id="settingsBtn" class="ui-btn" title="Game settings">⚙︎</button>
 
@@ -1000,8 +1000,8 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
             <div class="big" id="overlayBig">Game Over</div>
             <div class="sub" id="overlaySub"></div>
             <div class="btns">
-              <button class="ui-btn" id="ovNew">New Game</button>
-              <button class="ui-btn ghost" id="ovClose">Keep Looking</button>
+              <button class="ui-btn" id="ovNew">New game</button>
+              <button class="ui-btn ghost" id="ovClose">Keep looking</button>
             </div>
           </div>
         </div>
@@ -1028,7 +1028,7 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
             </div>
             <div class="row" style="margin-top:10px;">
               <button class="ui-btn" id="hintBtn" title="Show a quick hint (best move for the side to move)">Hint</button>
-              <button class="ui-btn" id="drawBtn" title="Offer a draw to your online opponent">Offer Draw</button>
+              <button class="ui-btn" id="drawBtn" title="Offer a draw to your online opponent">Offer draw</button>
               <button class="ui-btn" id="resignBtn" title="Resign the game">Resign</button>
               <button class="ui-btn" id="copyPgnBtn" title="Copy the move list to your clipboard">Copy</button>
               <button class="ui-btn" id="saveBtn" title="Save this game">Save</button>
@@ -1066,13 +1066,13 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
             <button id="modePvp" class="ui-btn primary">Play together</button>
           </section>
         </div>
-        <div class="row spread"><button id="prefsOpen" class="ui-btn ghost">⚙︎ Settings</button><button id="setupLoadBtn" class="ui-btn ghost">Load Saved Game</button></div>
+        <div class="row spread"><button id="prefsOpen" class="ui-btn ghost">⚙︎ Settings</button><button id="setupLoadBtn" class="ui-btn ghost">Load saved game</button></div>
         <button type="button" class="arcade-online-button" id="chessOnlineToggle" data-online-toggle aria-controls="chessOnlinePanel" aria-expanded="false">Online multiplayer</button>
         <section class="startCard online arcade-online-panel" id="chessOnlinePanel" aria-label="Online multiplayer" hidden>
             <h2>Online multiplayer</h2><p>Create a room and share its six-character code, or enter a code from another player.</p>
             <div id="multiplayerTransportStatus" class="tiny" aria-live="polite">Internet</div>
-            <div class="onlineActions"><button id="onlineCreateBtn" class="ui-btn primary">Create Room</button><button id="onlineJoinOpenBtn" class="ui-btn">Join Room</button></div>
-            <button id="onlineResumeBtn" class="ui-btn ghost" type="button" data-online-active hidden>Resume Last Room</button>
+            <div class="onlineActions"><button id="onlineCreateBtn" class="ui-btn primary">Create room</button><button id="onlineJoinOpenBtn" class="ui-btn">Join room</button></div>
+            <button id="onlineResumeBtn" class="ui-btn ghost" type="button" data-online-active hidden>Resume last room</button>
             <div id="onlineSetupStatus" class="tiny" aria-live="polite"></div>
           </section>
       </div>
@@ -1082,7 +1082,7 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
         <form id="onlineJoinForm" class="joinCodeForm" novalidate>
           <label class="joinCodeLabel" for="onlineJoinCode">Room code</label>
           <input id="onlineJoinCode" type="text" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" pattern="[A-HJ-NP-Za-hj-np-z2-9]{6}" aria-describedby="onlineJoinStatus" placeholder="ABC234">
-          <div class="joinCodeActions"><button id="onlineJoinBack" class="ui-btn ghost" type="button">Back</button><button id="onlineJoinBtn" class="ui-btn primary" type="submit">Join Room</button></div>
+          <div class="joinCodeActions"><button id="onlineJoinBack" class="ui-btn ghost" type="button">Back</button><button id="onlineJoinBtn" class="ui-btn primary" type="submit">Join room</button></div>
           <div id="onlineJoinStatus" class="tiny" aria-live="polite"></div>
         </form>
       </div>
@@ -1092,7 +1092,7 @@ html body .wrap .panel :is(p,label,small,.small-note){color:var(--ts-muted)!impo
         <div class="optRow"><div class="label"><div class="name">Coordinates</div><div class="desc">Show file and rank labels around the board.</div></div><input id="coordCheck" type="checkbox" checked /></div>
         <div class="optRow"><div class="label"><div class="name">Opponent Pieces Face Them</div><div class="desc">On by default for local two-player games and off for CPU and online play. Your choice is remembered separately for each mode.</div></div><div class="settingPreview"><span class="previewPiece">♙</span><span class="previewPiece turned">♟</span><input id="opponentFacingCheck" type="checkbox" checked /></div></div>
         <div class="optRow"><div class="label"><div class="name">Auto-flip Board</div><div class="desc">For local two-player games only, rotate the whole board after each turn.</div></div><input id="autoFlipCheck" type="checkbox" /></div>
-        <div class="optRow"><div class="label"><div class="name">Start Position</div><div class="desc">Reset the current local or CPU game.</div></div><button class="ui-btn" id="resetBtn">Reset Game</button></div>
+        <div class="optRow"><div class="label"><div class="name">Start Position</div><div class="desc">Reset the current local or CPU game.</div></div><button class="ui-btn" id="resetBtn">Reset game</button></div>
         <button id="prefsBack" class="ui-btn ghost">← Back to game choices</button>
       </div>
     </div>
@@ -3350,7 +3350,7 @@ clearSelection();
     if(!button) return;
     const saved = storedOnlineSession();
     button.hidden = !saved;
-    button.textContent = saved ? ("Resume Room " + saved.code) : "Resume Last Room";
+    button.textContent = saved ? ("Resume room " + saved.code) : "Resume last room";
   }
 
   function serverPiece(piece){
