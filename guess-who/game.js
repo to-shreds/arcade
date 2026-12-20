@@ -1,4 +1,4 @@
-import { CHARACTERS, QUESTIONS, characterById, questionById } from '../multiplayer/models/guess-who-data.js';
+import { CHARACTERS, QUESTIONS, characterById } from '../multiplayer/models/guess-who-data.js';
 import { portrait } from './portraits.js';
 
 const $ = id => document.getElementById(id);
@@ -249,6 +249,23 @@ function fitBoard() {
 }
 if (window.ResizeObserver) new ResizeObserver(fitBoard).observe($('boardScroll'));
 window.addEventListener('resize',fitBoard);
+// These are visual prompts only. The other player judges the artwork.
+const prompts = [
+  ...Object.entries({
+    smile: 'Are they smiling?',
+    openMouth: 'Is their mouth open?',
+    teeth: 'Can you see their teeth?',
+    wink: 'Are they winking?',
+    closedEyes: 'Are both eyes closed?',
+    angry: 'Do they look angry?',
+    surprised: 'Do they look surprised?',
+    tears: 'Can you see tears?',
+    tongue: 'Are they sticking out their tongue?',
+    laugh: 'Are they laughing?',
+    worried: 'Do they look worried?'
+  }).map(([id, text]) => ({id, text, group:'Expressions'})),
+  ...QUESTIONS
+];
 function makeBoard() {
   for (const c of CHARACTERS) {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'person'; button.dataset.character = c.id;
@@ -256,9 +273,9 @@ function makeBoard() {
     button.addEventListener('click', () => cardClick(c.id)); cards.set(c.id,button); $('board').append(button);
   }
   const placeholder = text('option','Choose a question…'); placeholder.value = ''; $('question').append(placeholder);
-  for (const group of [...new Set(QUESTIONS.map(q => q.group))]) {
+  for (const group of [...new Set(prompts.map(q => q.group))]) {
     const optgroup = document.createElement('optgroup'); optgroup.label = group;
-    for (const q of QUESTIONS.filter(q => q.group === group)) { const option = text('option',q.text); option.value = q.id; optgroup.append(option); }
+    for (const q of prompts.filter(q => q.group === group)) { const option = text('option',q.text); option.value = q.id; optgroup.append(option); }
     $('question').append(optgroup);
   }
   $('preview').innerHTML = ['ada','hugo','nova'].map(portrait).join('');
@@ -437,7 +454,7 @@ $('joinCode').onkeydown = event => { if(event.key === 'Enter') enter('join'); };
 $('nickname').onkeydown = event => { if(event.key === 'Enter') enter($('joinCode').value ? 'join' : 'create'); };
 $('start').onclick = () => action('start');
 $('question').onchange = updateButtons; $('customText').oninput = updateButtons;
-$('ask').onclick = async () => { const id = $('question').value; if (id && await action('ask',{text:questionById(id).text})) { $('question').value=''; updateButtons(); } };
+$('ask').onclick = async () => { const prompt = prompts.find(q => q.id === $('question').value); if (prompt && await action('ask',{text:prompt.text})) { $('question').value=''; updateButtons(); } };
 $('customForm').onsubmit = async event => { event.preventDefault(); const value=$('customText').value.trim(); if(value.length>=3 && await action('ask',{text:value})) { $('customText').value=''; updateButtons(); } };
 for(const el of document.querySelectorAll('[data-answer]')) el.onclick = () => action('answer',{answer:el.dataset.answer === 'unsure' ? 'unsure' : el.dataset.answer === 'yes'});
 for(const el of document.querySelectorAll('[data-mode]')) el.onclick = () => { if (el.dataset.mode === 'guess' && !ownTurn()) return; mode=el.dataset.mode; renderBoard(); };

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.1-guess-who.1",
-  "generatedAt": "2026-12-20T23:12:41.921Z",
+  "version": "2.17.2-expressions.1",
+  "generatedAt": "2026-12-20T23:20:47.142Z",
   "fileCount": 691,
-  "totalBytes": 38376367,
+  "totalBytes": 38448449,
   "files": [
     {
       "path": "adventure/game.json",
@@ -742,13 +742,13 @@
     },
     {
       "path": "guess-who/faces.webp",
-      "bytes": 441272,
-      "sha256": "91008689346ae625d16d305c5a8446e320c767317ee94728fcdd53b4a7b52274"
+      "bytes": 512744,
+      "sha256": "c4f3a209e01f5afd445ce97ffab49434b70deeb8a8e4157944a384df66a9e2da"
     },
     {
       "path": "guess-who/game.js",
-      "bytes": 33889,
-      "sha256": "e85f81b6ee01c8227e4dcdf382185823bfff99e4af505ac76742a22b81a05d98"
+      "bytes": 34499,
+      "sha256": "faf9d29f88fb93caac3a2d3bbdd0ed700c4b8dc5b1ca6237cef6ac32ba287950"
     },
     {
       "path": "guess-who/game.json",

@@ -59,9 +59,10 @@ async def main():
     assert await b.locator('.person:visible').count()==24
     await b.locator('#settings').click()
     await b.get_by_text('Restore all cards').click()
-  await actor.locator('#question').select_option('glasses');await actor.locator('#ask').click()
+  await actor.locator('#question').select_option('wink');await actor.locator('#ask').click()
   await other.locator('#answerPanel').wait_for(state='visible')
   assert await other.locator('#mySecret').is_visible()
+  assert await other.locator('#pendingText').inner_text()=='Are they winking?'
   await other.screenshot(path=str(OUT/'guess-answer.png'))
   await other.set_viewport_size({'width':320,'height':568})
   await prepare_capture(other)
