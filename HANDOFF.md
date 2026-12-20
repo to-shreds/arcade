@@ -1,3 +1,7 @@
+## Memory back to the Vegas board | December 20, 2026 ET
+
+Jon asked for Memory's board to go back to the original look because it is the family's most used game. The `data-arcade-restyle` block in memory/index.html now puts the board on the black radial table with the original dark, rounded tiles and white star. A match gives both tiles a green outline, and the owner's color stays as the tint behind the picture so players can still see who found it. A miss gives both tiles a red outline and one 380 ms shake (no shake under reduced motion). The score bar is regular weight. The hand-off screen shows the player's name on one line and the match count under it, on a black backdrop (`.turn-who` and `.turn-tally` spans built in `showTurnSplash`). Menus keep the paper restyle. Tiles are exempt from the square-corner rule through `button:not(.card)`. Manifest 2.16.0-memory-vegas.1.
+
 ## Comic Library file sources | December 19, 2026 ET
 
 The Cloudflare release branch carries the Comic Library styling from restyle/games-6 and the new Local files and Google Drive picker. Preserve both when merging remaining batches and regenerate the offline manifest from the merged tree. No native, OAuth, or hosting changes. Drive uses the system picker, with whole folders where supported and multiple files otherwise. Use Keep offline to retain a book across sessions. Preserve local IDs, IndexedDB and family storage. Legacy GitHub checks are manual to avoid the private path at startup. Cloudflare still suppresses that listing.

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.16.0-restyle-all.1",
-  "generatedAt": "2026-12-20T05:45:59.944Z",
+  "version": "2.16.0-memory-vegas.1",
+  "generatedAt": "2026-12-20T06:29:32.033Z",
   "fileCount": 686,
-  "totalBytes": 38059316,
+  "totalBytes": 38061204,
   "files": [
     {
       "path": "adventure/game.json",
@@ -932,8 +932,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 155876,
-      "sha256": "66827cff607a7f6e25e51cdb82cf51e0056f2796b380f0f6a85deaf64ae58e82"
+      "bytes": 157764,
+      "sha256": "e11bf84383338a63fb1c0e866d09ad2f21f1b45c27d306af3d035960fc334504"
     },
     {
       "path": "memory/online-model.js",
