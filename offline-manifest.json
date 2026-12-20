@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.2-expressions.1",
-  "generatedAt": "2026-12-20T23:20:47.142Z",
+  "version": "2.17.3-chat.1",
+  "generatedAt": "2026-12-20T23:23:44.968Z",
   "fileCount": 691,
-  "totalBytes": 38448449,
+  "totalBytes": 38449423,
   "files": [
     {
       "path": "adventure/game.json",
@@ -527,8 +527,8 @@
     },
     {
       "path": "chat-room/index.html",
-      "bytes": 118396,
-      "sha256": "c5ce785a85a180be8d5f65259a83d11f677e801ed727f0f5214b821557f17f01"
+      "bytes": 119370,
+      "sha256": "9d7d4102d43b721ac366f7a6131951f3dcdb1f58e2fcbc9df8e5c9afb18a3ae8"
     },
     {
       "path": "checkers/game.json",
