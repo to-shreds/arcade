@@ -530,6 +530,44 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 <link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
 <link rel="stylesheet" href="../arcade-classic.css">
+<style data-arcade-restyle>
+html:not(#_) body{background:var(--ts-night)!important}
+/* Start screen: navy, ruled */
+html:not(#_):not(#_) body #startOverlay .panel{background:var(--ts-night)!important;color:var(--ts-ink)!important;border:2px solid var(--ts-rule)!important;box-shadow:none!important}
+html:not(#_):not(#_) body #startOverlay .panel h1{color:var(--ts-ink)!important}
+html:not(#_):not(#_) body #startOverlay :is(.sub,.small-note,.t-desc,label){color:var(--ts-muted)!important}
+html:not(#_) body .opt{border:0!important;border-top:2px solid var(--ts-rule)!important;border-radius:0!important;background:transparent!important}
+html:not(#_) body .toggle-row{border:0!important;border-top:2px solid var(--ts-rule)!important;border-bottom:2px solid var(--ts-rule)!important;border-radius:0!important;background:transparent!important;color:var(--ts-ink)!important}
+html:not(#_) body select{border-radius:0!important;border:2px solid var(--ts-paper)!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;font-family:var(--ts-font)!important}
+html:not(#_) body select option{background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+html:not(#_) body .hr{background:var(--ts-rule)!important}
+html:not(#_) body .mode-btn{border:2px solid var(--ts-paper)!important;border-radius:0!important;background:var(--ts-paper)!important;color:var(--ts-letter)!important;box-shadow:none!important;font-family:var(--ts-font)!important}
+html:not(#_) body .mode-btn small{color:var(--ts-pencil)!important}
+html:not(#_) body .mode-btn.active{background:var(--ts-band)!important;border-color:var(--ts-band)!important}
+html:not(#_) body .mode-btn:is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #startOverlay .panel :is(.btn-large,.ui-btn,.shared-menu-action){background:transparent!important;color:var(--ts-ink)!important;border:2px solid var(--ts-ink)!important;border-radius:0!important;text-transform:none!important;letter-spacing:0!important}
+html:not(#_):not(#_) body #startOverlay .panel .arcade-primary-action{background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #startOverlay .panel :is(.btn-large,.ui-btn,.shared-menu-action):is(:hover,:focus-visible){background:var(--ts-cursor)!important;color:var(--ts-letter)!important;border-color:var(--ts-cursor)!important}
+html:not(#_):not(#_) body #startOverlay .panel .arcade-online-button{color:var(--ts-ink)!important;border-color:var(--ts-ink)!important;background:transparent!important}
+/* Menu and completion on white paper */
+html:not(#_):not(#_) body #menuOverlay.completion{background:rgba(19,32,58,.86)!important;backdrop-filter:none!important}
+html:not(#_):not(#_) body #menuOverlay.completion .panel{background:var(--ts-paper)!important;border:2px solid var(--ts-letter)!important;box-shadow:none!important}
+html:not(#_):not(#_) body #menuOverlay :is(h1,.sub,.small-note){color:var(--ts-letter)!important;text-shadow:none!important}
+html:not(#_):not(#_) body #menuOverlay :is(.btn-large,.shared-menu-action){background:var(--ts-paper)!important;color:var(--ts-letter)!important;border:2px solid var(--ts-letter)!important;border-radius:0!important;text-transform:none!important;text-shadow:none!important}
+html:not(#_):not(#_) body #menuOverlay #resumeBtn{background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important}
+/* Play */
+html:not(#_) body .pill{border-radius:0!important;border:2px solid var(--ts-rule)!important;background:transparent!important;color:var(--ts-ink)!important}
+html:not(#_) body .topbar .ui-btn{border-radius:0!important;border:2px solid var(--ts-ink)!important;background:transparent!important;color:var(--ts-ink)!important}
+html:not(#_) body #tray{border-radius:0!important;border:2px solid var(--ts-letter)!important;background:var(--ts-paper)!important;box-shadow:none!important}
+html:not(#_) body #trayHead{border-bottom:2px solid var(--ts-line)!important;background:var(--ts-paper)!important}
+html:not(#_) body #trayTitle{color:var(--ts-letter)!important;font-family:var(--ts-font)!important;letter-spacing:0!important;text-transform:none!important}
+html:not(#_) body #trayTip{color:var(--ts-pencil)!important}
+html:not(#_) body .tray-slot{border-radius:0!important;border:1px solid var(--ts-line)!important;background:var(--ts-paper)!important;box-shadow:none!important}
+html:not(#_) body .tray-slot::after{border-radius:0!important;border:1px dashed var(--ts-line)!important}
+html:not(#_) body #board{border-radius:0!important;border:2px solid var(--ts-rule)!important;background:transparent!important;box-shadow:none!important}
+html:not(#_) body #target{border-radius:0!important;border:2px dashed var(--ts-rule)!important;background:transparent!important}
+html:not(#_) body #hint{color:var(--ts-muted)!important;font-family:var(--ts-font)!important}
+</style>
 </head>
 <body>
   <canvas id="confettiCanvas"></canvas>
@@ -542,7 +580,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       <button class="ui-btn" id="shuffleBtn">Shuffle</button>
       <button class="ui-btn" id="saveBtn">Save</button>
       <button class="ui-btn" id="loadBtn">Load</button>
-      <button class="ui-btn" id="menuBtn">MENU</button>
+      <button class="ui-btn" id="menuBtn">Menu</button>
     </div>
   </div>
 
@@ -555,7 +593,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
       <div id="tray" aria-label="Piece drawer">
         <div id="trayHead">
-          <div id="trayTitle">PIECE DRAWER</div>
+          <div id="trayTitle">Piece drawer</div>
           <div class="tray-controls">
             <button type="button" id="trayPrevious" aria-label="Previous puzzle pieces">◀</button>
             <button type="button" id="trayNext" aria-label="More puzzle pieces">▶</button>
@@ -606,9 +644,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       </div>
 
       <div class="hr"></div>
-      <button class="btn-large arcade-primary-action" id="startBtn">START</button>
-      <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">LOAD SAVED GAME</button>
-      <button class="btn-large" id="startBackBtn" style="margin-top:8px;">BACK TO ARCADE</button>
+      <button class="btn-large arcade-primary-action" id="startBtn">Start</button>
+      <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">Load saved game</button>
+      <button class="btn-large" id="startBackBtn" style="margin-top:8px;">Back to Arcade</button>
 
     </div>
   </div>
@@ -618,11 +656,11 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       <h1>Menu</h1>
       <div class="sub">Pause - choose an option.</div>
       <div class="row">
-        <button class="btn-large" id="resumeBtn">RESUME</button>
-        <button class="btn-large" id="restartBtn">RESTART</button>
-        <button class="btn-large" id="menuSaveBtn">SAVE</button>
-        <button class="btn-large" id="menuLoadBtn">LOAD</button>
-        <button class="btn-large" id="backBtn">BACK TO ARCADE</button>
+        <button class="btn-large" id="resumeBtn">Resume</button>
+        <button class="btn-large" id="restartBtn">Restart</button>
+        <button class="btn-large" id="menuSaveBtn">Save</button>
+        <button class="btn-large" id="menuLoadBtn">Load</button>
+        <button class="btn-large" id="backBtn">Back to Arcade</button>
       </div>
     </div>
   </div>
@@ -1259,7 +1297,7 @@ function trySnap(piece, el){
         menuOverlay.classList.add('completion');
         menuOverlay.querySelector("h1").textContent = "Nice!";
         menuOverlay.querySelector(".sub").textContent = "Puzzle complete!";
-        $("resumeBtn").textContent = "PLAY AGAIN";
+        $("resumeBtn").textContent = "Play again";
       }
     } else {
       setStatus(`Pieces left: ${countRemaining()}`);
@@ -1641,7 +1679,7 @@ function trySnap(piece, el){
     menuOverlay.classList.remove('completion');
     menuOverlay.querySelector("h1").textContent = "Menu";
     menuOverlay.querySelector(".sub").textContent = "Pause - choose an option.";
-    $("resumeBtn").textContent = "RESUME";
+    $("resumeBtn").textContent = "Resume";
   });
 
   resumeBtn.addEventListener("click", () => {
