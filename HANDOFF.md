@@ -59,6 +59,13 @@ Batch 2 (word and learning games) is on `restyle/games-2`: Make 10 (from the app
 * Dictionary and Encyclopedia stay on navy: their shared `dictionary/reference.css` ends with a section that maps its variables to the tokens.
 * Labels changed to sentence case in Time (Time Master, Check) and Math (Math Whiz, Check).
 
+Batch 3 (action and canvas games) is on `restyle/games-3`, manifest 2.16.0-action.1: Balloons, Backyard Baseball, Bounce Boxes, Neon Bowling, Bug Squish, Firefighter Frenzy, Random Maze, Mini Golf, Orb Slicer, Shuffleboard, Simon Says, Train Trouble, Trail Painter and Emoji Jigsaw.
+* The older games now link `arcade-classic.css`. Its `.game-view` navy rule would hide the Balloons sky and rainbow reward, so the Balloons block restores them in token colors.
+* Orb Slicer's canvas sky is now `#a9d1ff` to `#eef1f7` and its slash trail is navy; orb and bomb colors are unchanged. Score pills are white paper.
+* Start screens stay navy; pause menus, results and setup dialogs (Shuffleboard, Bowling results, Bounce Boxes pause) are white paper.
+* Labels changed to sentence case across these games, plus the shared Settings title, the legacy "Menu" button and the "Arcade" corner link in the games that carry them. In-game celebration callouts (Awesome!, Home run!, rescue banners) stay as they were.
+* Orb Slicer's end button now reads "Score N. Play again"; `tools/test-online-browser.mjs` expects that text and now retries its moving-object render check until an object is fully on screen (the old one-shot check failed when a balloon left the screen between two calls).
+
 Restyle each game's own CSS with the `--ts-*` tokens. Keep element ids, classes and test hooks. Do not change gameplay, sprites, icons, saves or TV navigation. The original Pages copy on main is not part of this work.
 
 ## Word game touch controls and beginner rules | December 18, 2026
