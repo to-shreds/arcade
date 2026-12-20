@@ -1,3 +1,9 @@
+## Arcade Live 1.0 for Windows x64 | December 20, 2026 ET
+
+[Launcher source](https://github.com/to-shreds/arcade/tree/822c50e2696d0f672c767251cae9ff78923bfa48/windows-wrapper/Arcade.Live) on work/arcade-live-home, separate from the offline wrapper. No web deployment or game changes. Reuse the existing parent dialogs and password storage code with a separate FamilyArcadeLive profile. Keep Ctrl+Alt+Delete available, restrict the shortcut guard to foreground use and keep ordinary game keys. WebView2 loads https://arcade.toshreds.com/arcade/ including same-site game frames. External navigation, file pickers, downloads and device permissions are restricted.
+
+[Windows build and checks](https://github.com/to-shreds/arcade/actions/runs/50695256720) passed. Arcade-Live-Windows-x64.zip, unsigned, 50,409,135 bytes, SHA-256 `c1a750bb7f19d078a2f9743ee20c59b12b17c6d5e5e5081812c5eeec014df620`. Verified ZIP, password round trip, navigation and shortcut rules, close cancellation, live homepage and picker guard. Next test on Windows Home with real keys, touchpad, password Exit and post-exit shortcuts. Use a separate standard account for accidental-exit protection.
+
 ## Arcade Chat 2.17.4 | Live | December 20, 2026 ET
 
 [Chat](https://arcade.toshreds.com/arcade/chat-room/) requires a fresh name for online entry, invites, saved rooms, and notifications. Resume updates the room membership before opening chat. Preserve locked Nearby identities and the tap-to-copy header. Paired local browser tests verified blank and duplicate name handling, changed sender name, and the broader chat suite. [Release](https://github.com/to-shreds/arcade/actions/runs/50694823067) from 5c07003 matched the expected live HTML and manifest.
