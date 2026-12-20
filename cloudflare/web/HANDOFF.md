@@ -1,18 +1,21 @@
-## Play Together 2.17.0 candidate | December 20, 2026 ET
+## Play Together 2.17.0 live | December 20, 2026 ET
 
-This is a review branch only. The live release remains 2.16.0-classic.2-cf-dbf8914053bb17da. The candidate starts from bdcac50 on migration/arcade-cloudflare. Keep the existing release guards in the next section until a new live readback.
+[Arcade](https://arcade.toshreds.com/arcade/) runs db08d72 from migration/arcade-cloudflare. The [web deployment](https://github.com/to-shreds/arcade/actions/runs/50636564833) verified simultaneous play and matched the production manifest to the build (690 files, 37,931,149 bytes). For the next publish, first reconfirm web Worker version 250943c0-8b95-4bee-915f-a1952386ade5 and manifest 2.17.0-play-together.1-cf-10353be2a1472f03. Use the existing guarded release workflow.
+
+The [multiplayer deployment](https://github.com/to-shreds/arcade/actions/runs/50636410845) runs 6574304 from main, version 2af92fea-25e5-41b2-9850-979a82d59f12. The separate homepage forwards room links from toshreds.com and www. The [live test](https://github.com/to-shreds/arcade/actions/runs/50637194503) used two independent Chrome sessions per room. Home code entry opened Dots and both players saw the board. A www link brought the second player directly into Balloons.
+
+Arcade Cloud 2.6.2 can refresh through Settings → Manage Games → Refresh Online. The legacy Pages client retains its own UI and updated shared rules. Keep that client working and use the public Arcade repository for standard runner jobs. For a rollback, reverse the release order. Restore the homepage route first, then web version 7d25f797-014c-436d-8ad5-f56143c88ec3 with 2.16.0-classic.2-cf-dbf8914053bb17da. Keep the compatible room Worker while clients update. Its previous version was 0511a995-8864-4457-b069-275da9d2319c.
 
 - The home room field and ?join= resolve the room type before opening a game. Internet parties add a roster, share link, QR, named invitations, a choice to stay, and seat recovery. Only allowlisted public surfaces send touch ripples. Keep hidden cards, notes, and private selections out of group messages. No CPU replacement during competitive games. An occupied game offers a separate new round. Chat and Emulator City have distinct invitation rules.
 - Home uses separate badge, artwork and title rows. Most games use multiplayer/next-step.mjs and step-activities.mjs in the shell. Sorry and Tanks supply their own instructions and speaker. Preserve the classic colors, existing saves, Nearby connections and native speech bridge. Explicit browser refresh now waits for a verified snapshot before reloading an idle Home screen.
 - Tanks defaults to the old Classic duel in Quick Play. Custom modes require the matching server authority. Sorry uses numbered legal targets and selection, preview and confirmation steps.
 - Verify with tools/test-offline-runtime.mjs, test-shell-browser.mjs, test-next-step.mjs, test-step-changes.mjs, test-home-join.py, test-join-live.mjs and test-party.mjs. The last two use paired clients against a local Worker. Check actual Android speech and device sleep, Nearby, and slow connections on hardware before declaring parity. The WebView and browser voice tests use simulated speech services.
-- For a coordinated release, check both branches against the current upstream. First publish the compatible multiplayer Worker with its imported model and Tank engine dependencies. Serve the 690-file Cloudflare web build from this candidate via the existing guarded workflow. Activate the separate apex/www room redirects only once the resolver and access gate are verified. Do not merge the entire migration branch into the legacy Pages app. Keep the previous Worker, web snapshot and redirect revisions available for rollback.
 
 ## Restyle reverted: classic Arcade look | December 20, 2026 ET
 
 Jon asked to undo the crossword restyle of the Arcade hub, Emulator City and every game (toshreds.com keeps its new look). PR 59 (merge 77bf2aa) reverted restyle PRs 50, 52, 53 and 55, kept the kid-friendly start screens, Comic Library sources, simultaneous co-op and the Automation Lab script changes, dropped `automation-lab/ui/fit.css` (built on the restyle), and kept Memory's red miss shake, regular score text and two-line hand-off on its original look. Publish run 50599084208 deployed 7796d30d-97ff-420c-8086-10a6589375be as 2.16.0-classic.1-cf-f6555641dc2f3914, which left out `arcade-theme.css`. PR 61 (5caf956) lists it in the manifest generator again; publish run 50599316619 deployed 7d25f797-014c-436d-8ad5-f56143c88ec3 as 2.16.0-classic.2-cf-dbf8914053bb17da (683 files), checked live in the cloud browser (hub, Memory, Emulator City).
 
-The next publish guards are version 7d25f797-014c-436d-8ad5-f56143c88ec3 and manifest 2.16.0-classic.2-cf-dbf8914053bb17da.
+This classic release became the rollback target for 2.17.0.
 
 ## Automation Lab fit and finish | December 20, 2026 ET
 
