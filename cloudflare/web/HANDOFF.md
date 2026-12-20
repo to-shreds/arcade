@@ -1,3 +1,9 @@
+## Arcade restyle, batches 3 to 6 (every remaining game) | December 20, 2026 ET
+
+Release 2.16.0-restyle-all.1-cf-19cd1602048305d8 (686 offline files) restyles the remaining games in one release: the action and canvas games, the creative labs, the big apps (Automation Lab, Chat, Music Maker, Upwords, Tank Tactics, Monopoly, Trivia, Guess Who), Adventure, Comic Library (keeping the Local files and Google Drive picker) and Retro Vault. Pull request 55 merged as 7f6c4f2 with 17 of 18 checks passing; the main test job stopped on a timing failure in the Encyclopedia offline case, which this release does not touch and which passes locally, and the steps it skipped were run locally and passed. Publish run 50589232978 (commit a5c9ad5) passed its guards and deployed version 6a27ad83-8d7c-497b-b4d5-d371f141825a; the live manifest matched the build. Balloons, Monopoly and Regex Lab were checked in a browser at 06:07 UTC.
+
+The next publish guards are version 6a27ad83-8d7c-497b-b4d5-d371f141825a and manifest 2.16.0-restyle-all.1-cf-19cd1602048305d8.
+
 ## Comic Library live | December 19, 2026 ET
 
 Publish 50580987854 from 3a8af38 passed both deployment guards and exact manifest comparison. The next guards are Worker version 0428beb3-32f2-44de-86cc-2b1ffbc02fcc and manifest 2.16.0-comic-sources.1-cf-23576b4d16e3efcd. Confirm live again before changing the release workflow.
