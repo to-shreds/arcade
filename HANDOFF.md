@@ -1,3 +1,7 @@
+## Play Together server | December 20, 2026
+
+The multiplayer Worker and its shared rules are aligned with Arcade candidate 47e8acb. Keep src/party.js in the local Worker fixtures. Group messages carry only invitation, roster and public touch data. Keep existing room admission, protected game views and the original Classic action schema. The Pages client remains on its previous interface. Its 2.15.0-room-compat.1 offline manifest covers the three updated shared model and engine files. The new Home field and game screens are on migration/arcade-cloudflare. See its cloudflare/web/HANDOFF.md for release status. The legacy-client preflight passed 342 tests plus offline validation.
+
 ## Word game touch controls and beginner rules | December 18, 2026
 
 Release 2.15.0-word-coach.2. Regular and challenge drags use the pointer position for both highlight and drop. Draft words glow green or red, including existing letters and crossings. Red takes priority. For the human against Easy or Casual, Swap allows multiple tiles up to the remaining bag and a play can cover an entire existing word. Keep all other placement checks. Pass the level only from a local computer match. The CPU, shared devices, rooms and challenges retain standard rules.

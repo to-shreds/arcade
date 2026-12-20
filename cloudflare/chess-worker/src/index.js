@@ -1,8 +1,9 @@
+import { openParty, closeParty, relayParty } from "./party.js";
 import { handleRetroRequest } from "./retro-rooms.js";
 export { RetroRoom } from "./retro-rooms.js";
 import { RoomModel } from "../../../multiplayer/models/room-model.js";
 import { teamInput } from "../../../multiplayer/models/shared-activity-validator.js";
-import { GenericRoomModel } from "../../../multiplayer/models/generic-room-model.js";
+import { GenericRoomModel, roomRoute, chooseRoute } from "../../../multiplayer/models/generic-room-model.js";
 import { ChatPush, PUSH_KEY_OBJECT } from "./chat-push.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -110,6 +111,14 @@ export default {
     if (!cors) return json({ ok: false, error: "Origin is not allowed" }, 403);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
     try {
+      const party = /^\/api\/party\/(chess|arcade)\/([A-Z2-9]{6})\/ws$/.exec(url.pathname);
+      if (party && request.method==="GET" && normalizeCode(party[2])) {
+        if ((request.headers.get("Upgrade")||"").toLowerCase()!=="websocket") return json({ok:false},426,cors);
+        const internal = new URL("https://room.internal/party");
+        internal.searchParams.set("token",url.searchParams.get("token")||"");
+        const stub = (party[1]==="chess" ? roomStub : arcadeRoomStub)(env,party[2]);
+        return stub.fetch(new Request(internal,request));
+      }
       const retroResponse = await handleRetroRequest(request, env, cors);
       if (retroResponse) return retroResponse;
       if (url.pathname === "/api/arcade/push-key" && request.method === "GET") {
@@ -140,12 +149,22 @@ export default {
         }
         return json({ ok: false, error: "Could not allocate a room code" }, 503, cors);
       }
-      const arcadeMatch = /^\/api\/arcade\/rooms\/([^/]+)(?:\/(join|state|actions|ws|push|chat-summary))?$/.exec(url.pathname);
+      const arcadeMatch = /^\/api\/arcade\/rooms\/([^/]+)(?:\/(join|state|actions|ws|push|chat-summary|resolve))?$/.exec(url.pathname);
       if (arcadeMatch) {
         const code = normalizeCode(arcadeMatch[1]);
         if (!code) return json({ ok: false, error: "Invalid room code" }, 400, cors);
         const operation = arcadeMatch[2];
         const stub = arcadeRoomStub(env, code);
+        if (operation === "resolve" && request.method === "GET") {
+          // Chess and Arcade allocate codes independently. Never assume which
+          // game a code represents or spend a seat to find out.
+          const matches = await Promise.all([stub, roomStub(env, code)].map(async service => {
+            const reply = await service.fetch("https://room.internal/resolve");
+            if (!reply.ok) throw Object.assign(new Error("Room lookup failed"), {status:503});
+            return (await reply.json()).route;
+          }));
+          return json(chooseRoute(matches), 200, cors);
+        }
         if (operation === "join" && request.method === "POST") {
           const body = await readJson(request);
           if (!body || typeof body !== "object" || Array.isArray(body)) return json({ ok: false, error: "Request body must be an object" }, 400, cors);
@@ -257,7 +276,7 @@ export class ChessRoom {
   closeSideSockets(side) {
     for (const socket of this.state.getWebSockets()) {
       const attachment = socket.deserializeAttachment() || {};
-      if (attachment.side !== side) continue;
+      if (attachment.side !== side && attachment.group?.id !== side) continue;
       try { socket.close(1000, "Left room"); } catch {}
     }
   }
@@ -269,6 +288,7 @@ export class ChessRoom {
     for (const socket of this.state.getWebSockets()) {
       if (socket.readyState !== WebSocket.OPEN) continue;
       const attachment = socket.deserializeAttachment() || {};
+      if (attachment.group) continue;
       try { socket.send(JSON.stringify({ type: "state", room: this.model.public(room, attachment.side || null, presence) })); }
       catch { try { socket.close(1011, "Delivery failed"); } catch {} }
     }
@@ -277,6 +297,9 @@ export class ChessRoom {
   async fetch(request) {
     const url = new URL(request.url);
     try {
+      if (url.pathname === "/resolve" && request.method === "GET") {
+        return json({route: roomRoute(await this.model.load(), "chess")});
+      }
       if (url.pathname === "/create" && request.method === "POST") {
         const { code } = await request.json();
         const result = await this.model.create(code);
@@ -298,11 +321,12 @@ export class ChessRoom {
         await this.broadcast();
         return json({ ok: true, room: result });
       }
-      if (url.pathname === "/ws" && request.method === "GET") {
+      if (["/ws","/party"].includes(url.pathname) && request.method === "GET") {
         const token = url.searchParams.get("token") || "";
         const room = await this.model.load();
         const side = room ? await this.model.sideForToken(room, token) : null;
         if (!side) return json({ ok: false, error: "Invalid room token" }, 401);
+        if (url.pathname==="/party") return openParty(this.state, room, side, side==="w"?"White":"Black", "chess");
         const pair = new WebSocketPair();
         const client = pair[0];
         const server = pair[1];
@@ -320,6 +344,7 @@ export class ChessRoom {
 
   async webSocketMessage(socket, message) {
     const attachment = socket.deserializeAttachment() || {};
+    if (attachment.group) return relayParty(this.state, socket, attachment, message);
     try {
       const source = typeof message === "string" ? message : new TextDecoder().decode(message);
       if (new TextEncoder().encode(source).byteLength > 384 * 1024) throw Object.assign(new Error("Action is too large"), { status: 413 });
@@ -333,12 +358,14 @@ export class ChessRoom {
   }
 
   async webSocketClose(socket) {
+    if (closeParty(this.state, socket)) return;
     // Older runtimes require a reciprocal Close frame. New runtimes already
     // complete it before this callback, so closing again is harmless.
     try { socket.close(1000, "Peer disconnected"); } catch {}
     await this.broadcast();
   }
   async webSocketError(socket) {
+    if (closeParty(this.state, socket)) return;
     try { socket.close(1011, "Connection failed"); } catch {}
     await this.broadcast();
   }
@@ -370,7 +397,7 @@ export class ArcadeRoom {
   closePlayerSockets(playerId) {
     for (const socket of this.state.getWebSockets()) {
       const attachment = socket.deserializeAttachment() || {};
-      if (attachment.playerId !== playerId) continue;
+      if (attachment.playerId !== playerId && attachment.group?.id !== playerId) continue;
       try { socket.close(1000, "Left room"); } catch {}
     }
   }
@@ -383,6 +410,7 @@ export class ArcadeRoom {
       if (socket.readyState !== WebSocket.OPEN) continue;
       const attachment = socket.deserializeAttachment() || {};
       if (room.chatFeatures === 2 && !room.members.some(member => member.playerId === attachment.playerId && !member.leftAt)) { try { socket.close(1008, "Membership ended"); } catch {} continue; }
+      if (attachment.group) continue;
       try { socket.send(JSON.stringify({ type: "state", room: this.model.public(room, attachment.playerId || null, presence) })); }
       catch { try { socket.close(1011, "Delivery failed"); } catch {} }
     }
@@ -406,6 +434,9 @@ export class ArcadeRoom {
         const latestIncoming=incoming.reduce((seq,m)=>Math.max(seq,m.sequence),0);
         return json({ok:true,code:room.code,playerId:member.playerId,title:room.roomName||"Arcade Chat",unread,latestIncoming,readThrough,revision:room.revision});
       }
+      if (url.pathname === "/resolve" && request.method === "GET") {
+        return json({route: roomRoute(await this.model.load(), "arcade")});
+      }
       if (url.pathname === "/create" && request.method === "POST") {
         const result = await this.model.create(await request.json());
         return json({ ok: true, ...result });
@@ -427,10 +458,11 @@ export class ArcadeRoom {
         await this.broadcast();
         return json({ ok: true, room });
       }
-      if (url.pathname === "/ws" && request.method === "GET") {
+      if (["/ws","/party"].includes(url.pathname) && request.method === "GET") {
         const token = url.searchParams.get("token") || "";
         const { room, member } = await this.model.loadForToken(token);
         if (!member) return json({ ok: false, error: "Invalid room token" }, 401);
+        if (url.pathname==="/party") return openParty(this.state, room, member.playerId, member.username, room.game==="shared-activity"?room.state?.activity:room.game);
         const pair = new WebSocketPair();
         const client = pair[0];
         const server = pair[1];
@@ -448,6 +480,7 @@ export class ArcadeRoom {
 
   async webSocketMessage(socket, message) {
     const attachment = socket.deserializeAttachment() || {};
+    if (attachment.group) return relayParty(this.state, socket, attachment, message);
     try {
       const source = typeof message === "string" ? message : new TextDecoder().decode(message);
       if (new TextEncoder().encode(source).byteLength > 384 * 1024) throw Object.assign(new Error("Action is too large"), { status: 413 });
@@ -499,10 +532,12 @@ export class ArcadeRoom {
   }
 
   async webSocketClose(socket) {
+    if (closeParty(this.state, socket)) return;
     try { socket.close(1000, "Peer disconnected"); } catch {}
     await this.broadcast();
   }
   async webSocketError(socket) {
+    if (closeParty(this.state, socket)) return;
     try { socket.close(1011, "Connection failed"); } catch {}
     await this.broadcast();
   }

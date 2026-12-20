@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-room-input.1",
-  "generatedAt": "2026-12-20T06:45:55.407Z",
+  "version": "2.15.0-room-compat.1",
+  "generatedAt": "2026-12-20T14:16:35.386Z",
   "fileCount": 682,
-  "totalBytes": 37765530,
+  "totalBytes": 37778272,
   "files": [
     {
       "path": "adventure/game.json",
@@ -1072,8 +1072,8 @@
     },
     {
       "path": "multiplayer/models/generic-room-model.js",
-      "bytes": 31476,
-      "sha256": "d4187695d952a338a241ed8ba976d1ad3b6a792922f96a7cd5ce780a80767c0f"
+      "bytes": 32748,
+      "sha256": "e76cb3abb7a472dd4b602dc54dcb9bdf51f2458a71b41c1565bbc877301df802"
     },
     {
       "path": "multiplayer/models/generic-transition-validators.js",
@@ -1117,8 +1117,8 @@
     },
     {
       "path": "multiplayer/models/tanks-authority.js",
-      "bytes": 10557,
-      "sha256": "e7408562393ecc37f2968f3c635152d0eae2764c2694556d4b48cdb571b4ce68"
+      "bytes": 12672,
+      "sha256": "6c08592308ccad0410a1600f41b883142955b9d42e4a9d79bfe302917474c017"
     },
     {
       "path": "multiplayer/models/upwords-authority.js",
@@ -3002,8 +3002,8 @@
     },
     {
       "path": "tanks/engine.js",
-      "bytes": 44728,
-      "sha256": "ef80a312b2fdca49987852442f12cee63c90504ea9e4281878561a25bc66857b"
+      "bytes": 54083,
+      "sha256": "871fbb133204118105e9366e85bc33886dc3c7aa58957f779c91c713180fb823"
     },
     {
       "path": "tanks/fun-weapons.js",
