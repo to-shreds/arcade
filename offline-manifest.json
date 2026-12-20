@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "version": "2.16.0-team-play.1",
-  "generatedAt": "2026-12-20T06:47:30.338Z",
+  "generatedAt": "2026-12-20T07:01:21.276Z",
   "fileCount": 686,
-  "totalBytes": 38071073,
+  "totalBytes": 38072894,
   "files": [
     {
       "path": "adventure/game.json",
@@ -547,8 +547,8 @@
     },
     {
       "path": "checkers/index.html",
-      "bytes": 214512,
-      "sha256": "263d9111fdc6d3316b8ea3a9a2218dd6b613b4ce8daafbf9318f1fd9f4051703"
+      "bytes": 215421,
+      "sha256": "4faff8cb16e7cdf5e9f813a5e298390144b33c0cbd1551815a56b578a1a69af1"
     },
     {
       "path": "chess/game.json",
@@ -707,8 +707,8 @@
     },
     {
       "path": "dots/index.html",
-      "bytes": 248804,
-      "sha256": "44cf318acbfdbb4a9b19c23d5578e3f0358f5ba2741d9d7bfe39b014a9a2ceea"
+      "bytes": 249716,
+      "sha256": "7e83ae250d40ccb45ff0e6a61e0afd540cb26e5d5b0de36ed551eb8123c118f3"
     },
     {
       "path": "encyclopedia/encyclopedia.mjs",

@@ -1750,6 +1750,9 @@ html body #g-checkers .ck-themebtn.active{border-color:var(--ts-letter)!importan
 html body #g-checkers :is(.ck-chip,.ck-colorbtn .ck-swatch){border-radius:0!important}
 html body #g-checkers .ck-tname{color:var(--ts-letter)!important}
 html body #g-checkers .ck-top{padding-left:98px!important}
+
+/* Open room: the code box shows the room code in full contrast and large type */
+html body #g-checkers .ck-online-code.is-room-code,html body #g-checkers .ck-online-code.is-room-code:disabled{opacity:1!important;color:var(--ts-letter)!important;-webkit-text-fill-color:var(--ts-letter)!important;font-weight:800!important;font-size:1.5em!important;letter-spacing:.2em!important;cursor:text;user-select:all;-webkit-user-select:all}
 </style>
 </head>
 <body>
@@ -2515,6 +2518,12 @@ const FeedbackSys = (function(){
             if(onlineCreateBtn) onlineCreateBtn.disabled = online.busy || connected;
             if(onlineJoinBtn) onlineJoinBtn.disabled = online.busy || connected;
             if(onlineCodeInput) onlineCodeInput.disabled = online.busy || connected;
+            if(onlineCodeInput){
+                // The room code box doubles as the code display once a room is open.
+                if(connected){ onlineCodeInput.value = online.code; onlineCodeInput.dataset.roomShown = online.code; }
+                else if(onlineCodeInput.dataset.roomShown){ if(onlineCodeInput.value === onlineCodeInput.dataset.roomShown) onlineCodeInput.value = ''; delete onlineCodeInput.dataset.roomShown; }
+                onlineCodeInput.classList.toggle('is-room-code', connected);
+            }
             if(onlineNameInput) onlineNameInput.disabled = online.busy || connected;
             if(onlineBadge) onlineBadge.hidden = !connected;
             if(onlineBadgeCode) onlineBadgeCode.textContent = connected ? online.code : '';
@@ -2529,8 +2538,8 @@ const FeedbackSys = (function(){
             }else if(online.restoreRequired){
                 setOnlineMessage('Restoring the latest room state…');
             }else if(online.room.status === 'lobby'){
-                if(onlineIsHost()) setOnlineMessage(onlineMembers().length >= 2 ? 'Opponent joined. Start room ' + online.code + ' when ready.' : 'Room ' + online.code + ' created. Share the code with your opponent.');
-                else setOnlineMessage('Joined ' + online.code + '. Waiting for the host to start.');
+                if(onlineIsHost()) setOnlineMessage(onlineMembers().length >= 2 ? 'Opponent joined. Start the match when ready.' : 'Room created. Share the code above with your opponent.');
+                else setOnlineMessage('Joined. Waiting for the host to start.');
             }else if(online.room.status === 'finished'){
                 setOnlineMessage('Room ' + online.code + ' finished.');
             }else{
