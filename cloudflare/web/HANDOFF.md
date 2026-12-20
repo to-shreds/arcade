@@ -1,3 +1,9 @@
+## Simultaneous co-op | December 20, 2026 ET
+
+The live release 2.16.0-team-play.1-cf-bfc56206289b338d has 686 files. Server cdc16ea on main deployed through run 50592838338. The web release on migration/arcade-cloudflare includes 84bb82f and cd4d76e. Run 50593092282 verified host and guest scoring against an Internet room in Chrome, deployed and matched the live manifest. The next publish guards are fd7ea395-32f4-465d-b85d-cfde26c8684a and 2.16.0-team-play.1-cf-bfc56206289b338d.
+
+Co-op games use simultaneous playfield gestures with one simulation owner. Keep turn passing, saves, owner-only settings and hidden-state controls intact. Use tools/team-input.test.mjs for authorization checks and tools/test-team-live.mjs with the web build served on 127.0.0.1:8787 for the Internet smoke test. Poll from outside the game to avoid frozen guest timers. All nine games exercised in paired Firefox sessions with a local test relay. Physical tablets and Nearby pairing remain unverified. Next check sustained gestures and control handoff on tablets.
+
 ## Arcade restyle, batches 3 to 6 (every remaining game) | December 20, 2026 ET
 
 Release 2.16.0-restyle-all.1-cf-19cd1602048305d8 (686 offline files) restyles the remaining games in one release: the action and canvas games, the creative labs, the big apps (Automation Lab, Chat, Music Maker, Upwords, Tank Tactics, Monopoly, Trivia, Guess Who), Adventure, Comic Library (keeping the Local files and Google Drive picker) and Retro Vault. Pull request 55 merged as 7f6c4f2 with 17 of 18 checks passing; the main test job stopped on a timing failure in the Encyclopedia offline case, which this release does not touch and which passes locally, and the steps it skipped were run locally and passed. Publish run 50589232978 (commit a5c9ad5) passed its guards and deployed version 6a27ad83-8d7c-497b-b4d5-d371f141825a; the live manifest matched the build. Balloons, Monopoly and Regex Lab were checked in a browser at 06:07 UTC.

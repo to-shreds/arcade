@@ -1,3 +1,9 @@
+## Simultaneous co-op | December 20, 2026 ET
+
+The live release 2.16.0-team-play.1-cf-bfc56206289b338d has 686 files. Server cdc16ea on main deployed through run 50592838338. The web release on migration/arcade-cloudflare includes 84bb82f and cd4d76e. Run 50593092282 verified host and guest scoring against an Internet room in Chrome, deployed and matched the live manifest. The next publish guards are fd7ea395-32f4-465d-b85d-cfde26c8684a and 2.16.0-team-play.1-cf-bfc56206289b338d.
+
+Co-op games use simultaneous playfield gestures with one simulation owner. Keep turn passing, saves, owner-only settings and hidden-state controls intact. Use tools/team-input.test.mjs for authorization checks and tools/test-team-live.mjs with the web build served on 127.0.0.1:8787 for the Internet smoke test. Poll from outside the game to avoid frozen guest timers. All nine games exercised in paired Firefox sessions with a local test relay. Physical tablets and Nearby pairing remain unverified. Next check sustained gestures and control handoff on tablets.
+
 ## Comic Library file sources | December 19, 2026 ET
 
 The Cloudflare release branch carries the Comic Library styling from restyle/games-6 and the new Local files and Google Drive picker. Preserve both when merging remaining batches and regenerate the offline manifest from the merged tree. No native, OAuth, or hosting changes. Drive uses the system picker, with whole folders where supported and multiple files otherwise. Use Keep offline to retain a book across sessions. Preserve local IDs, IndexedDB and family storage. Legacy GitHub checks are manual to avoid the private path at startup. Cloudflare still suppresses that listing.
