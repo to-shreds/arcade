@@ -124,11 +124,11 @@ export function configureObject(api, existing=null) {
         const rows=Math.min(12,Math.max(3,...project.objects.map(o=>o.props.y+2),props.y+2));
         const grid=el('div',{class:'studio-place-grid',role:'group','aria-label':'Starting square'});
         grid.style.setProperty('--rows',rows);
-        const markSquare=()=>{for(const cell of grid.children)cell.setAttribute('aria-pressed',String(Number(cell.dataset.x)===inputs.x.valueAsNumber&&Number(cell.dataset.y)===inputs.y.valueAsNumber));};
+        const markSquare=()=>{const icon=objectText[typeInput.value]?.icon??'•';for(const cell of grid.children){const on=Number(cell.dataset.x)===inputs.x.valueAsNumber&&Number(cell.dataset.y)===inputs.y.valueAsNumber;cell.setAttribute('aria-pressed',String(on));cell.textContent=(cell.dataset.here??'')+(on?icon:'');}};
         for(let y=0;y<rows;y++)for(let x=0;x<4;x++){
           const here=project.objects.filter(o=>o.id!==existing?.id&&o.props.x===x&&o.props.y===y);
           const cell=button(here.map(o=>objectText[o.type]?.icon??'•').join(''),()=>{inputs.x.value=String(x);inputs.y.value=String(y);markSquare();},
-            {class:'studio-place-cell','data-x':x,'data-y':y,'aria-label':'Column '+(x+1)+', row '+(y+1)+(here.length?' (has '+here.map(o=>o.name).join(', ')+')':'')});
+            {class:'studio-place-cell','data-x':x,'data-y':y,'data-here':here.map(o=>objectText[o.type]?.icon??'•').join(''),'aria-label':'Column '+(x+1)+', row '+(y+1)+(here.length?' (has '+here.map(o=>o.name).join(', ')+')':'')});
           grid.append(cell);
         }
         markSquare();

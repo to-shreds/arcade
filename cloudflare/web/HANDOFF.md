@@ -1,3 +1,11 @@
+## Automation Lab fit and finish | December 20, 2026 ET
+
+Release 2.16.0-lab-fit.1 fixes Automation Lab after the restyle. The owner reported oversized, cramped screens, blank color squares, an unusable Edit Light dialog and an invisible button bar in the variable dialog. Cause: the restyle block in `automation-lab/index.html` made every button transparent (so the color swatches and starting squares lost their fill) and painted `.ed-form-actions` and `.ed-expression` dark inside the white dialog with dark button text. The new `automation-lab/ui/fit.css`, linked after that block, restores swatch colors, fills the chosen starting square, keeps dialog actions on a white sticky footer with a yellow primary, makes value boxes white, gives fields visible borders, and tightens type and spacing. Kid mode now uses the medium text size and puts Run in a bar across the top instead of the narrow rail. The starting-square picker shows the object's own icon on its chosen square. Touch targets stay at least 44 px; grown-up tools keep their compact rows.
+
+Guards for this publish: version fd7ea395-32f4-465d-b85d-cfde26c8684a and manifest 2.16.0-team-play.1-cf-bfc56206289b338d. Built on top of the simultaneous co-op release. Pull request 58 merged as 99f1b83 after every check passed. Publish run 50597351945 passed its guards and deployed version 54aae438-71c2-4a19-93d1-4a5eb37c33bd; the live manifest matched the build (2.16.0-lab-fit.1-cf-2594348801005ab4). Physical phone check by the owner is still open.
+
+The next publish guards are version 54aae438-71c2-4a19-93d1-4a5eb37c33bd and manifest 2.16.0-lab-fit.1-cf-2594348801005ab4. Unit (318), kid, browser, storage, library, offline runtime and shell navigation checks passed locally; phone, landscape and desktop screenshots were reviewed.
+
 ## Simultaneous co-op | December 20, 2026 ET
 
 The live release 2.16.0-team-play.1-cf-bfc56206289b338d has 686 files. Server cdc16ea on main deployed through run 50592838338. The web release on migration/arcade-cloudflare includes 84bb82f and cd4d76e. Run 50593092282 verified host and guest scoring against an Internet room in Chrome, deployed and matched the live manifest. The next publish guards are fd7ea395-32f4-465d-b85d-cfde26c8684a and 2.16.0-team-play.1-cf-bfc56206289b338d.
