@@ -67,6 +67,20 @@ button:disabled{opacity:.38}
 .music-maker.solo .player-one{grid-row:3}
 .music-maker.solo .layout-toggle{height:22px;font-size:12px!important}
 </style>
+<link rel="stylesheet" href="../arcade-theme.css" data-arcade-theme>
+<style data-arcade-restyle>
+html:not(#_) body{background:var(--ts-night)!important;font-family:var(--ts-font)!important}
+html:not(#_) body .music-maker{background:var(--ts-night)!important}
+html:not(#_) body :is(button,select){font-family:var(--ts-font)!important;border-radius:0!important;background:transparent!important;border:2px solid var(--ts-ink)!important;color:var(--ts-ink)!important;box-shadow:none!important}
+html:not(#_) body select{background:var(--ts-paper)!important;color:var(--ts-letter)!important;border-color:var(--ts-paper)!important}
+html:not(#_) body button.active{background:var(--ts-band)!important;border-color:var(--ts-band)!important;color:var(--ts-letter)!important}
+html:not(#_) body button:not(.pad):is(:hover,:focus-visible){background:var(--ts-cursor)!important;border-color:var(--ts-cursor)!important;color:var(--ts-letter)!important}
+html:not(#_) body .center-line{background:var(--ts-night)!important;border-bottom:2px solid var(--ts-rule)!important}
+html:not(#_) body .center-line span{text-transform:none!important;letter-spacing:0!important}
+html:not(#_) body button.pad{border-radius:0!important;background:var(--pad-top)!important;border:2px solid var(--ts-night)!important;color:var(--ts-letter)!important}
+html:not(#_) body button.pad.pressed{background:var(--pad-bottom)!important;border-color:var(--ts-cursor)!important}
+html:not(#_) body .layout-toggle{background:var(--ts-paper)!important;color:var(--ts-letter)!important}
+</style>
 </head>
 <body>
 <main class="music-maker">
