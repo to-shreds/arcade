@@ -52,6 +52,13 @@ Batch 1 (board and card games) is on `restyle/games-1`: Tic Tac Toe, Checkers, D
 * Labels in Memory, Blackjack and Sorry are now sentence case. `memory/test-online.cjs` and the Sorry choice filter in `tools/test-online-browser.mjs` were updated to match.
 * Two live layout bugs fixed: Memory read its board's `max-height: 100%` as 100 px, so cards were 22 px on desktop and TV; Minesweeper's timer sat under the Save and Load buttons and its counter under Menu.
 
+Batch 2 (word and learning games) is on `restyle/games-2`: Make 10 (from the approved mockup), Hangman, Math and its Grade 2 page, Time, Typing, Patterns, Mad Libs, Insultinator, Build My Joke, Two Truths & a Lie, Robot Codebreaker, Picture Spelling, Dictionary and Encyclopedia.
+* Theme links now carry `data-arcade-theme`, so `arcade-save.js` does not add a second copy after a game's restyle block (batch 1 pages were fixed too).
+* `arcade-classic.css` turns the inline `#2d7dff` background that older games set from script on a chosen option into the sky-blue selected style.
+* `arcade-ui.css`: `.good` buttons are yellow, `.pink` buttons are outlined, `.danger` buttons are outlined red, and buttons and fields use Bitter. This changes the shared buttons in the other games that use the file too.
+* Dictionary and Encyclopedia stay on navy: their shared `dictionary/reference.css` ends with a section that maps its variables to the tokens.
+* Labels changed to sentence case in Time (Time Master, Check) and Math (Math Whiz, Check).
+
 Restyle each game's own CSS with the `--ts-*` tokens. Keep element ids, classes and test hooks. Do not change gameplay, sprites, icons, saves or TV navigation. The original Pages copy on main is not part of this work.
 
 ## Word game touch controls and beginner rules | December 18, 2026
