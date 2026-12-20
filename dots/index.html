@@ -1806,6 +1806,9 @@ html body #g-dots .status-pill #turnDot{border-radius:0!important;border-color:v
 html body #g-dots .status-pill #turnText{color:var(--ts-ink)!important;text-shadow:none!important}
 html body #g-dots .top .row > div[style*="font-weight:bold"]{color:var(--ts-ink)!important;font-weight:850!important}
 html body #g-dots .dots-color-item :is(button,input){border-radius:0!important}
+
+/* Open room: the code box shows the room code in full contrast and large type */
+html body #g-dots .dots-room-code.is-room-code,html body #g-dots .dots-room-code.is-room-code:disabled{opacity:1!important;color:var(--ts-letter)!important;-webkit-text-fill-color:var(--ts-letter)!important;font-weight:800!important;font-size:1.5em!important;letter-spacing:.2em!important;cursor:text;user-select:all;-webkit-user-select:all}
 </style>
 </head>
 <body>
@@ -2746,6 +2749,12 @@ const FeedbackSys = (function(){
             if(onlineCreateBtn) onlineCreateBtn.disabled = online.busy || connected;
             if(onlineJoinBtn) onlineJoinBtn.disabled = online.busy || connected;
             if(onlineCodeInput) onlineCodeInput.disabled = online.busy || connected;
+            if(onlineCodeInput){
+                // The room code box doubles as the code display once a room is open.
+                if(connected){ onlineCodeInput.value = online.code; onlineCodeInput.dataset.roomShown = online.code; }
+                else if(onlineCodeInput.dataset.roomShown){ if(onlineCodeInput.value === onlineCodeInput.dataset.roomShown) onlineCodeInput.value = ''; delete onlineCodeInput.dataset.roomShown; }
+                onlineCodeInput.classList.toggle('is-room-code', connected);
+            }
             if(onlineNameInput) onlineNameInput.disabled = online.busy || connected;
             if(onlineBadge){ onlineBadge.hidden = !connected; }
             if(onlineBadgeCode) onlineBadgeCode.textContent = connected ? online.code : '';
@@ -2764,10 +2773,10 @@ const FeedbackSys = (function(){
             }else if(online.room.status === 'lobby'){
                 if(onlineIsHost()){
                     setOnlineMessage(members.length >= wanted
-                        ? 'Everyone is here. Pick a grid to start room ' + online.code + '.'
-                        : 'Room ' + online.code + ': waiting for ' + members.length + ' of ' + wanted + ' players.');
+                        ? 'Everyone is here. Pick a grid to start.'
+                        : 'Room created. Share the code above. ' + members.length + ' of ' + wanted + ' players are here.');
                 }else{
-                    setOnlineMessage('Joined ' + online.code + '. Waiting for the host to start.');
+                    setOnlineMessage('Joined. Waiting for the host to start.');
                 }
             }else if(online.room.status === 'finished'){
                 setOnlineMessage('Room ' + online.code + ' finished.');
