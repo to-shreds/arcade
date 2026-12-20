@@ -180,10 +180,16 @@ async function sharedSemantic(game,a,b){
   }
   else if(game==='orb-slicer'||game==='balloons'){
     const selector=game==='orb-slicer'?'#orb-canvas':'#c-bal',field=game==='orb-slicer'?'projectiles':'balloons';
+    // Targets keep moving between reading their position and the gesture landing, so a slow
+    // runner can miss. Retry with a fresh position a few times before failing.
+    for(let attempt=1;;attempt++){
     await waitForFlyingTarget(a,game,field);const state=await a.evaluate(()=>ArcadeSave.getAdapter().capture()),target=state[field].find(item=>!item.isBomb&&item.y>20&&item.y<state.bounds.h-20),box=await a.locator(selector).boundingBox();
     const x=box.x+target.x*box.width/state.bounds.w,y=box.y+target.y*box.height/state.bounds.h;
-    if(game==='orb-slicer'){await a.mouse.move(x-60,y);await a.mouse.down();await a.mouse.move(x+60,y,{steps:4});await a.mouse.up();await a.waitForFunction(()=>ArcadeSave.getAdapter().capture().score>0);}
+    if(game==='orb-slicer'){await a.mouse.move(x-60,y);await a.mouse.down();await a.mouse.move(x+60,y,{steps:4});await a.mouse.up();
+      const hit=await a.waitForFunction(()=>ArcadeSave.getAdapter().capture().score>0,undefined,{timeout:attempt<4?3000:10000}).then(()=>true,()=>false);
+      if(hit)break;assert.ok(attempt<4,'Orb Slicer scores after a slice');continue;}
     else{await a.mouse.click(x,y);await a.waitForFunction(()=>{const s=ArcadeSave.getAdapter().capture();return s.cNorm+s.cUnicorn>0;});}
+    break;}
   }
   else if(game==='shuffleboard'){
     const canvas=await a.locator('#board').boundingBox(),target=await a.evaluate(()=>{const s=ArcadeSave.getAdapter().capture();return s.pucks.find(p=>p.isCurrent);});assert.ok(target);const boardWidth=Math.max(240,Math.min(canvas.width-16,560)),boardHeight=Math.max(320,canvas.height-16),position={x:(canvas.width-boardWidth)/2+target.x*boardWidth,y:(canvas.height-boardHeight)/2+target.y*boardHeight};
