@@ -1,3 +1,11 @@
+## Guess Who 2.17.5 | December 20, 2026 ET
+
+[Room Worker](https://github.com/to-shreds/arcade/actions/runs/50696124014) b1ef075 on main, 293a757a-cd0e-44fc-b843-4a857f215aa5, supports facePool 1. [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50696250337) ae035b2 on migration/arcade-cloudflare. Next web publish guards are a70af334-5836-4533-abb2-ca84979afb8d and 2.17.5-guess-pool.1-cf-b7cf7946d9f00c52 (695 files). Roll back web to dd362a92-2357-4b3e-bd3c-801909d96934 before considering any room rollback. Preserve active shuffled rooms.
+
+Refresh both clients and create a new room. Old rooms keep their original board. The room deals the same 24 slots to both players, keeps the remaining deck private, and exhausts all 120 faces over five rounds. Adjacent rounds never overlap. Keep portrait sheet order aligned with FACE_NAMES. Never use automatic trait answers on a shuffled board.
+
+Passed 281 main tests, 17 focused tests including 15 rounds of deck checks, paired Chromium with resume and rematch, bundled HTML and offline verification. Live manifest, five sheets, HTML, renderer, game and roster matched. Two live browser sessions verified matching deals, private cards, manual answer, final guess, reveals and a rematch with zero repeated faces. Physical devices untested.
+
 ## Arcade Live 1.0 for Windows x64 | December 20, 2026 ET
 
 [Launcher source](https://github.com/to-shreds/arcade/tree/822c50e2696d0f672c767251cae9ff78923bfa48/windows-wrapper/Arcade.Live) on work/arcade-live-home, separate from the offline wrapper. No web deployment or game changes. Reuse the existing parent dialogs and password storage code with a separate FamilyArcadeLive profile. Keep Ctrl+Alt+Delete available, restrict the shortcut guard to foreground use and keep ordinary game keys. WebView2 loads https://arcade.toshreds.com/arcade/ including same-site game frames. External navigation, file pickers, downloads and device permissions are restricted.
