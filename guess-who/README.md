@@ -12,7 +12,7 @@ joining shuffled rooms. Keep the order of FACE_NAMES and the five sheets stable.
 
 The host taps Start Game when both players are present. Both devices show
 the full roster. Once both choices lock, play begins automatically. Each
-player sees their secret throughout the round. Suggested and typed questions
+player sees their secret throughout the round. Type a question directly, choose a preset below it, or tap Random Question to send an unused preset immediately. Suggested and typed questions
 both use the text question path. Answer Yes, No, or Not sure by looking at the
 portrait, then ask your own question. Only the players flip or restore cards.
 

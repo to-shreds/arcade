@@ -82,10 +82,28 @@ async def main():
   await actor.locator('[data-character="cleo"]').click();assert 'down' in (await actor.locator('[data-character="cleo"]').get_attribute('class'))
   await actor.locator('#undo').click();assert 'down' not in (await actor.locator('[data-character="cleo"]').get_attribute('class'))
   assert await actor.locator('.person.down').count()==0
-  await other.locator('details.custom').evaluate('(el)=>el.open=true')
+  assert await other.locator('#customText').is_visible()
   await other.locator('#customText').fill('Do they like <img src=x onerror="window.BAD=1">?');await other.locator('#askCustom').click()
   await actor.locator('#answerPanel').wait_for(state='visible');assert await actor.locator('#pendingText img').count()==0
   await actor.locator('[data-answer="unsure"]').click();await actor.wait_for_function('document.getElementById("headline").textContent==="Your turn, detective!"')
+  await actor.set_viewport_size({'width':320,'height':568})
+  await prepare_capture(actor)
+  await actor.screenshot(path=str(OUT/'questions-small.png'))
+  bounds=[await actor.locator(sel).bounding_box() for sel in ['#customText','#question','#randomQuestion']]
+  assert bounds[0]['y'] < bounds[1]['y'] < bounds[2]['y'] and bounds[2]['y']+bounds[2]['height']<=568
+  await actor.locator('#customText').fill('Keep this draft?')
+  for sender,recipient in [(actor,other),(other,actor)]:
+   await sender.locator('#randomQuestion').wait_for(state='visible')
+   choices=await sender.locator('#question option:enabled').all_text_contents()
+   await sender.locator('#randomQuestion').click()
+   await recipient.locator('#answerPanel').wait_for(state='visible')
+   sent=await recipient.locator('#pendingText').inner_text()
+   assert sent in choices and sent!=choices[0]
+   if sender==actor: assert sent!='Are they winking?'
+   await sender.wait_for_function("text=>document.getElementById('headline').textContent.includes(text)",arg=sent)
+   await recipient.locator('[data-answer="no"]').click()
+  await actor.locator('#customText').wait_for(state='visible')
+  assert await actor.locator('#customText').input_value()=='Keep this draft?'
   await actor.locator('[data-mode="guess"]').click();target='ben' if actor==a else 'ada'
   await actor.locator(f'[data-character="{target}"]').click();await actor.locator('#modalActions button').last.click()
   await a.locator('#result').wait_for(state='visible');await b.locator('#result').wait_for(state='visible')

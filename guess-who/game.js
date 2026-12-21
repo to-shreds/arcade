@@ -127,6 +127,8 @@ function accept(snapshot) {
   const changedBoard = !room || previousRound !== snapshot.state.round;
   room = snapshot;
   if (changedBoard) {
+    $('question').value = '';
+    $('customText').value = '';
     for (const {id} of CHARACTERS) {
       const button = cards.get(id);
       button.innerHTML = portrait(id,room.state.board);
@@ -285,7 +287,7 @@ function makeBoard() {
     button.innerHTML = portrait(c.id); button.append(text('span',c.name,'person-name'));
     button.addEventListener('click', () => cardClick(c.id)); cards.set(c.id,button); $('board').append(button);
   }
-  const placeholder = text('option','Choose a question…'); placeholder.value = ''; $('question').append(placeholder);
+  const placeholder = text('option','Choose a preset question…'); placeholder.value = ''; $('question').append(placeholder);
   for (const group of [...new Set(prompts.map(q => q.group))]) {
     const optgroup = document.createElement('optgroup'); optgroup.label = group;
     for (const q of prompts.filter(q => q.group === group)) { const option = text('option',q.text); option.value = q.id; optgroup.append(option); }
@@ -378,7 +380,11 @@ function render() {
       $('start').hidden = !host || !room.ready;
     }
     else if (state.phase === 'selecting') { headline = state.myCharacterId ? 'Your secret is locked in' : 'Pick your secret character'; subline = state.myCharacterId ? 'Play starts as soon as the other player picks.' : 'Tap a face, then lock it in. You can both pick at once.'; }
-    else if (state.phase === 'answering') { headline = state.pending.answerBy === session.playerId ? 'Answer their question' : 'Waiting for an answer'; subline = state.pending.answerBy === session.playerId ? 'Look at your secret card.' : `${playerName(state.pending.answerBy)} is checking their secret.`; $('pendingText').textContent = state.pending.text; }
+    else if (state.phase === 'answering') {
+      headline = responding ? 'Answer their question' : 'You asked: ' + state.pending.text;
+      subline = responding ? 'Look at your secret card.' : 'Waiting for an answer…';
+      $('pendingText').textContent = state.pending.text;
+    }
     else if (state.phase === 'playing') { headline = ownTurn() ? 'Your turn, detective!' : `${playerName(room.turn?.playerId)}’s turn`; subline = ownTurn() ? 'Ask one question or make your final guess.' : 'You can still flip cards and inspect the board.'; }
     else { headline = room.result?.type === 'guess-who' ? (room.result.winnerPlayerId === session.playerId ? 'Mystery solved. You win!' : `${playerName(room.result.winnerPlayerId)} wins!`) : 'The other player left'; subline = room.result?.type === 'guess-who' ? `Round ${state.round} complete. Both players can request a rematch.` : 'This round ended without a winner. Leave to create a new room.'; renderResult(); }
   }
@@ -391,8 +397,9 @@ function render() {
   $('banner').classList.toggle('your-turn',ownTurn());
   $('lastClue').hidden = !latest;
   if (latest) $('lastClue').textContent = `${latest.text} ${latest.answer === null ? 'Not sure.' : latest.answer ? 'Yes!' : 'No.'}`;
-  const asked = new Set(clues.map(h => h.text));
-  for (const option of $('question').options) { option.disabled = !!option.value && asked.has(option.textContent); }
+  const normalize = value => value.trim().toLowerCase().replace(/[?.!]+$/, '').trim();
+  const asked = new Set(clues.map(h => normalize(h.text)));
+  for (const option of $('question').options) { option.disabled = !!option.value && asked.has(normalize(option.textContent)); }
   if ($('question').selectedOptions[0]?.disabled) $('question').value = '';
   renderHistory(); renderBoard(); renderConnection(); updateButtons();
 }
@@ -409,12 +416,16 @@ function renderResult() {
   $('rematch').textContent = voted ? 'Rematch requested' : 'Play again';
   $('rematchNote').textContent = !valid ? '' : voted ? 'Waiting for the other player to agree.' : room.state.rematchVotes.length ? 'Your opponent wants another round. Agree to play again.' : 'Both players must agree. The starting player alternates.';
 }
+function unusedQuestions() {
+  return Array.from($('question').options).filter(option => option.value && !option.disabled);
+}
 function updateButtons() {
   for (const id of ['create','join','resume']) $(id).disabled = joining;
   $('nickname').disabled = joining; $('joinCode').disabled = joining;
   $('start').disabled = busy || !room?.ready;
+  $('randomQuestion').disabled = busy || !ownTurn() || !unusedQuestions().length;
   $('ask').disabled = busy || !ownTurn() || !$('question').value;
-  $('question').disabled = busy || !ownTurn();
+  $('question').disabled = busy || !ownTurn() || !unusedQuestions().length;
   $('askCustom').disabled = busy || !ownTurn() || $('customText').value.trim().length < 3;
   $('customText').disabled = busy || !ownTurn();
   $('undo').disabled = !canFlip() || !notes.undo.length;
@@ -467,7 +478,18 @@ $('joinCode').onkeydown = event => { if(event.key === 'Enter') enter('join'); };
 $('nickname').onkeydown = event => { if(event.key === 'Enter') enter($('joinCode').value ? 'join' : 'create'); };
 $('start').onclick = () => action('start');
 $('question').onchange = updateButtons; $('customText').oninput = updateButtons;
-$('ask').onclick = async () => { const prompt = prompts.find(q => q.id === $('question').value); if (prompt && await action('ask',{text:prompt.text})) { $('question').value=''; updateButtons(); } };
+async function askPreset(option) {
+  if (!ownTurn() || !option?.value || option.disabled) return;
+  if (await action('ask',{text:option.textContent})) {
+    $('question').value = '';
+    updateButtons();
+  }
+}
+$('ask').onclick = () => askPreset($('question').selectedOptions[0]);
+$('randomQuestion').onclick = () => {
+  const choices = unusedQuestions();
+  if (choices.length) return askPreset(choices[Math.floor(Math.random()*choices.length)]);
+};
 $('customForm').onsubmit = async event => { event.preventDefault(); const value=$('customText').value.trim(); if(value.length>=3 && await action('ask',{text:value})) { $('customText').value=''; updateButtons(); } };
 for(const el of document.querySelectorAll('[data-answer]')) el.onclick = () => action('answer',{answer:el.dataset.answer === 'unsure' ? 'unsure' : el.dataset.answer === 'yes'});
 for(const el of document.querySelectorAll('[data-mode]')) el.onclick = () => { if (el.dataset.mode === 'guess' && !ownTurn()) return; mode=el.dataset.mode; renderBoard(); };
