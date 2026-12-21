@@ -160,7 +160,7 @@ function drawWeaponSignature(ctx,e,tick,index,weapon) {
       ctx.beginPath();ctx.moveTo(x-2,e.y);ctx.quadraticCurveTo(x-5,y+8,x,y);
       ctx.quadraticCurveTo(x+5,y+7,x+3,e.y);ctx.stroke();
     }
-  }else if(kind==='mine'){
+  }else if(kind==='salvo'){
     const R=r*(.2+f*.65);
     for(let i=0;i<n;i++){const a=i*2*Math.PI/n+phase;
       line(ctx,[e.x+Math.cos(a)*R,e.y+Math.sin(a)*R],[e.x+Math.cos(a)*(R+4),e.y+Math.sin(a)*(R+4)]);
@@ -225,7 +225,7 @@ function drawProjectile(ctx,path,tick,index,viewportTop,displayScale,weapon){
 }
 
 function drawEffect(ctx,e,tick,index,weapon){
-  const age=tick-e.tick,duration=e.duration||({flame:40,earth:25,mine:40,beam:14,lightning:17,wave:40,drill:28,tunnel:28,miss:18}[e.kind]||28);if(age<0||age>duration)return;
+  const age=tick-e.tick,duration=e.duration||({flame:40,earth:25,beam:14,lightning:17,wave:40,drill:28,tunnel:28,miss:18}[e.kind]||28);if(age<0||age>duration)return;
   const f=age/duration,r=Math.max(3,e.radius||16),c=e.color||'#ffce3a';ctx.save();ctx.globalAlpha=1-f;ctx.fillStyle=c;ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=18;
   if(e.kind==='beam'||e.kind==='lightning'){
     // Curved aftershock for new lightning and backwards-compatible old beams.
@@ -261,8 +261,6 @@ function drawEffect(ctx,e,tick,index,weapon){
   }else if(['earth','drill','tunnel','bore','cut'].includes(e.kind)){
     ctx.shadowBlur=0;for(let n=0;n<14;n++){const a=hash(index*71+n)*Math.PI*2,dist=r*f*(.4+hash(n*991+index));ctx.save();ctx.translate(e.x+Math.cos(a)*dist,e.y+Math.sin(a)*dist+f*f*27);ctx.rotate(a+f*4);ctx.fillStyle=n%3?'#af956d':c;ctx.fillRect(-2,-2,5*(1-f),5*(1-f));ctx.restore();}
     ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,r*(.2+f),Math.PI,Math.PI*2);ctx.stroke();
-  }else if(e.kind==='mine'||e.kind==='mine-arm'){
-    ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,8+f*25,0,Math.PI*2);ctx.stroke();circle(ctx,e.x,e.y-5,5);
   }else if(e.kind==='miss'){
     ctx.shadowBlur=0;ctx.fillStyle='#abc3de';for(let n=0;n<5;n++)circle(ctx,e.x+(hash(n+index)*2-1)*20*f,e.y-f*24+hash(n*17)*8,4*(1-f));
   }else{
@@ -318,7 +316,7 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
   const ctx=canvas.getContext('2d');if(!ctx||!game)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,WIDTH,canvas.height);ctx.translate(0,-viewportTop);
   ctx.drawImage(backdrop(canvas,game.seed),0,0);
   if(animation?.shot){
-    const recent=animation.shot.effects.filter(e=>e.kind!=='miss'&&e.kind!=='mine'&&animation.tick>=e.tick&&animation.tick-e.tick<9);
+    const recent=animation.shot.effects.filter(e=>e.kind!=='miss'&&animation.tick>=e.tick&&animation.tick-e.tick<9);
     const strength=Math.min(4,recent.reduce((n,e)=>Math.max(n,(1-(animation.tick-e.tick)/9)*(e.radius||10)/12),0));
     ctx.translate(Math.sin(animation.tick*2.7)*strength,Math.cos(animation.tick*2.1)*strength*.65);
   }
@@ -331,10 +329,7 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
   if(animation?.before&&shot&&shot.terrainVersion!==1){const events=shot.effects||[];terrain=game.terrain.map((y,i)=>{const old=animation.before.terrain[i],x=i*WIDTH/(game.terrain.length-1);if(old===y)return y;let reveal=shot.duration-12;for(const e of events){if(Math.abs(x-e.x)<Math.max(30,blastProfile(e.radius||40,weaponById(shot.weaponId)?.craterScale||1).width))reveal=Math.min(reveal,e.tick);}const f=Math.max(0,Math.min(1,(tick-reveal)/10));return old+(y-old)*f;});tanks=game.tanks.map((tank,i)=>({...tank,y:Math.min(ground(terrain,tank.x-12),ground(terrain,tank.x),ground(terrain,tank.x+12))}));}
   if(animation?.move){
     const move=animation.move;
-    // An armed mine fires at tick 18; finish the voluntary movement before
-    // its separate blast can physically throw the moving tank.
-    const firstMineTick=move.effects?.find(e=>e.kind==='explosion')?.tick;
-    const travelTicks=firstMineTick===undefined?24:Math.max(1,Math.min(24,firstMineTick));
+    const travelTicks=24;
     const f=Math.min(1,tick/travelTicks),requested=move.intendedTo??move.to;
     const travelling=move.from+(requested-move.from)*(1-Math.pow(1-f,3));
     if(move.terrainVersion===1)terrain=terrainAtTick(animation.before.terrain,move.effects,tick);
@@ -361,14 +356,6 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     line(ctx,[(i-1)*step,terrain[i-1]],[i*step,terrain[i]]);
   }
 
-  for(const mine of game.mines||[]){
-    const y=ground(terrain,mine.x)-4;
-    ctx.fillStyle='#131d2b';ctx.strokeStyle=mine.color||'#ffce3a';ctx.lineWidth=3;
-    ctx.beginPath();ctx.moveTo(mine.x,y-14);ctx.lineTo(mine.x+12,y);
-    ctx.lineTo(mine.x,y+8);ctx.lineTo(mine.x-12,y);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.font=`800 ${Math.min(24,10/displayScale)}px system-ui`;ctx.textAlign='center';
-    ctx.fillStyle='#fff3bb';ctx.fillText(`P${mine.owner+1} · ${mine.fuse}`,mine.x,y-20);
-  }
   if(movePreview && !animation){
     const tank=tanks[movePreview.seat], x=movePreview.x;
     const y=Math.min(ground(terrain,x-12),ground(terrain,x),ground(terrain,x+12));
@@ -427,7 +414,7 @@ export function terrainPreviewSvg(w) {
   else if(w.kind==='drill'){cutChannel(terrain,reference,500,500,Math.min(9,p.width/2),w.depth);excavateTerrain(terrain,500,300+w.depth,w.radius,w.craterScale,{...p,connected:true});}
   else if(w.kind==='tunnel'){cutChannel(terrain,reference,360,360+w.reach,Math.max(4,p.width*.45),w.depth);for(let i=0;i<w.count;i++)excavateTerrain(terrain,360+w.reach*i/Math.max(1,w.count-1),300+w.depth,w.radius,w.craterScale,{...p,connected:true});}
   else if(['cluster','burst','wave'].includes(w.kind))for(let i=0;i<Math.min(w.count,6);i++)excavateTerrain(terrain,380+i*48,300,w.radius,w.craterScale,p);
-  else excavateTerrain(terrain,500,300+(w.kind==='mine'?w.depth:0),w.radius,w.craterScale,{...p,connected:w.kind==='mine'});
+  else excavateTerrain(terrain,500,300,w.radius,w.craterScale,p);
   // Identical axes for every weapon. Do not make a pinprick look like a canyon
   // by independently zooming each preview to its own excavation bounds.
   const lo=55,hi=215,sy=y=>48+(y-300)*.4;

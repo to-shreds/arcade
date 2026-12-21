@@ -70,13 +70,15 @@ test('four moves, turn limits, stale weapons and corrupted saves are rejected',(
  assert.throws(()=>applyAction(g,{type:'fire',weaponId:'fake',angle:30,power:40}));
  const bad=structuredClone(g);bad.terrain[0]=NaN;assert.throws(()=>validateGame(bad));
 });
-test('builders still raise terrain; mines preserve their timer and owner',()=>{
+test('builders still raise terrain; salvos burst on the current turn',()=>{
  const g=armed('mountain-maker');const built=applyAction(g,{type:'fire',weaponId:'mountain-maker',angle:45,power:35});
  assert.ok(built.terrain.filter(y=>y<399).length>=20);validateGame(built);
- let mines=applyAction(armed('slow-bloom'),{type:'fire',weaponId:'slow-bloom',angle:45,power:35});
- assert.equal(mines.mines.length,3);assert.ok(mines.mines.every(m=>m.owner===0&&m.fuse===3));
- mines=applyAction(mines,{type:'fire',weaponId:mines.tanks[1].inventory[0],angle:90,power:1});validateGame(mines);
- assert.ok(mines.mines.every(m=>m.fuse===2));
+ const flowers=applyAction(armed('slow-bloom'),{type:'fire',weaponId:'slow-bloom',angle:45,power:35});
+ assert.equal(flowers.mines.length,0);
+ const bursts=flowers.lastShot.effects.filter(e=>e.kind==='explosion');
+ assert.equal(bursts.length,3);
+ assert.equal(new Set(bursts.map(e=>e.x)).size,3);
+ validateGame(flowers);
 });
 test('Internet/Nearby shared authority uses identical excavation and blocks forgery',()=>{
  const members=[{playerId:'p0',seat:0,username:'Jon'},{playerId:'p1',seat:1,username:'Player 2'}];

@@ -45,11 +45,17 @@ test('cluster and burst impacts are simulated chronologically on shared evolving
   const first=hits[0],later=hits.find(h=>h.tick>first.tick+2);if(later){assert.notDeepEqual(terrainAtTick(s.terrain,n.lastShot.effects,first.tick+1),n.terrain,'later damage must not appear at first blast');}replay(s,n);
  }
 });
-test('mine planting does not excavate; detonation uses its own weapon and animates on moves',()=>{
- let [s,n]=shoot('time-bomb');assert.deepEqual(s.terrain,n.terrain);assert.ok(n.lastShot.effects.every(e=>!e.terrain));assert.equal(n.mines[0].weaponId,'time-bomb');
- let a=structuredClone(n);a.tanks[1].x=600;a.tanks[1].y=400;const moved=applyAction(a,{type:'move',distance:n.mines[0].x-600});replay(a,moved);assert.ok(moved.lastMove.effects.some(e=>e.kind==='explosion'));assert.equal(moved.mines.length,0);
- const next=applyAction(n,{type:'fire',weaponId:n.tanks[1].inventory[0],angle:90,power:1});replay(n,next);assert.ok(next.lastShot.launchTick>0,'prefix mine finishes before launch');
- const old=structuredClone(n);for(const m of old.mines)delete m.weaponId;delete old.lastShot.terrainVersion;validateGame(old);const resumed=applyAction(old,{type:'fire',weaponId:old.tanks[1].inventory[0],angle:90,power:1});replay(old,resumed);
+test('impact salvos excavate now and never affect later actions or terrain',()=>{
+ for(const id of ['time-bomb','minefield','popcorn-mines']){
+   const [s,n]=shoot(id);replay(s,n);
+   assert.notDeepEqual(s.terrain,n.terrain);
+   assert.ok(n.lastShot.effects.some(e=>e.terrain));
+   const moved=applyAction(n,{type:'move',distance:-120});replay(n,moved);
+   assert.deepEqual(moved.terrain,n.terrain);
+   assert.deepEqual(moved.lastMove.effects,[]);
+   const next=applyAction(moved,{type:'fire',weaponId:n.tanks[1].inventory[0],angle:90,power:1});replay(moved,next);
+   assert.equal(next.lastShot.launchTick,0);
+ }
 });
 test('wall has a flat top; mountain has a sloped top; build events restore exact terrain',()=>{
  const [,wall]=shoot('wall-drop'),[,mountain]=shoot('mountain-maker');assert.ok(wall.terrain.filter(v=>v===295).length>=6);assert.ok(mountain.terrain.filter(v=>v===310).length<=1);

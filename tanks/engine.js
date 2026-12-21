@@ -46,12 +46,12 @@ function supportAt(state, x) {
 }
 function settle(state) { for (const tank of state.tanks) tank.y = supportAt(state, tank.x); }
 // A hit can move a tank, not merely change the score. This is authoritative
-// game state, resolved in the same deterministic order as explosions and mines.
+// game state, resolved in the same deterministic order as other shot effects.
 // The temporary hop is a rendering detail; saved tanks always rest on terrain.
 const IMPULSE = Object.freeze({
   ballistic: 1, cluster: .95, burst: .95, bounce: 1.4,
   roller: 1.3, drill: .85, tunnel: .75, beam: .44,
-  flame: .25, mine: 1.2, builder: .5, carver: .62,
+  flame: .25, salvo: 1.2, builder: .5, carver: .62,
   lightning: .42, wave: 1.12
 });
 // Seats follow the turn order, which is independent of battlefield position.
@@ -206,16 +206,20 @@ function terrainEffect(state, trace, weapon, x, y, tick, radius, kind, mutate, e
 
 function blast(state, trace, actor, weapon, x, y, damage, radius, tick, kind = 'explosion', options = {}) {
   const color = options.color ?? weapon.color;
-  const damageRadius = Math.max(5, radius);
+  const damageRadius = Math.max(5, radius, weapon.splash ?? 0);
   const scored = [];
   for (let target = 0; target < state.tanks.length; target++) {
     if(state.tanks[target].hp===0)continue;
     const center = tankCenter(state.tanks[target]);
-    const distance = Math.max(0, Math.hypot(center.x - x, center.y - y) - TANK_WIDTH * .42);
-    const ratio = clamp(1 - distance / damageRadius, 0, 1);
-    const gain = Math.round(Math.max(0, damage) * Math.pow(ratio, weapon.falloff ?? 1));
-    const scorer = target===actor || (state.rules && state.tanks[actor].team===state.tanks[target].team)
-      ? opposingSeat(state,actor) : actor;
+    // Keep the old friendly-fire footprint. A more forgiving shot should
+    // not also punish a child for aiming at a tank alongside a teammate.
+    const friendly = target===actor || (state.rules && state.tanks[actor].team===state.tanks[target].team);
+    // A buried explosion also propagates up the shaft to its original surface.
+    const dy = center.y - (friendly ? y : clamp(center.y, options.surface ?? y, y));
+    const distance = Math.max(0, Math.hypot(center.x - x, dy) - TANK_WIDTH * .42);
+    const ratio = clamp(1 - distance / (friendly ? radius : damageRadius), 0, 1);
+    const gain = Math.round(Math.max(0, damage) * Math.pow(ratio, (friendly ? weapon.falloff : weapon.splashFalloff) ?? 1));
+    const scorer = friendly ? opposingSeat(state,actor) : actor;
     state.tanks[scorer].score += gain;
     trace.scoreGain[scorer] += gain;
     if (gain > 0) scored.push([target, gain]);
@@ -231,7 +235,7 @@ function blast(state, trace, actor, weapon, x, y, damage, radius, tick, kind = '
     const push = knockTank(state, actor, target, weapon, x, gain);
     if (push) pushes.push(push);
   }
-  addEffect(trace, kind, color, x, y, radius, tick, { duration: 24,
+  addEffect(trace, kind, color, x, y, damageRadius, tick, { duration: 24,
     groundWidth: options.carve === false ? 0 : profile.width,
     ...(weapon.id ? {weaponId: weapon.id} : {}),
     ...(pushes.length ? { pushes } : {}),
@@ -333,23 +337,6 @@ function markedImpact(state, trace, actor, weapon, angle, power, options) {
   if (impact.missed) addEffect(trace, 'miss', weapon.color, impact.x, impact.y, 8, impact.tick);
   return impact;
 }
-function triggerMines(state, trace, actor, all = false, age = true, startTick = null) {
-  const before=state.mines.length;
-  const keep = [];
-  for (const mine of state.mines) {
-    if (age) mine.fuse--;
-    const priorY=mine.y;
-    mine.y = groundAt(state, mine.x) - 3 + (mine.depth ?? 0);
-    const near = state.tanks.some(tank => tank.hp!==0 && Math.abs(tank.x - mine.x) <= Math.max(22, mine.radius * .65));
-    const chain=withHP(state) && trace.effects.some(e=>e.kind==='explosion' && Math.hypot(e.x-mine.x,e.y-priorY)<e.radius+12);
-    if (all || mine.fuse <= 0 || near || chain) {
-      const weapon = weaponById(mine.weaponId) || { color: mine.color, radius: mine.radius, falloff: mine.falloff ?? .8, craterScale: mine.craterScale ?? .7 };
-      blast(state, trace, mine.owner, weapon, mine.x, mine.y, mine.damage, mine.radius, Math.min(MAX_TICKS - 25, startTick ?? trace.duration), 'explosion', { profile: {...weaponTerrainProfile(weapon), connected: true} });
-    } else keep.push(mine);
-  }
-  state.mines = keep;
-  if (withHP(state) && keep.length && keep.length<before) triggerMines(state,trace,actor,false,false,startTick);
-}
 // All energy weapons launch under gravity. Their different widths and
 // terrain profiles define the burst AFTER the shell lands, never a direct ray.
 function resolveArcBeam(state, trace, actor, weapon, angle, power) {
@@ -373,13 +360,20 @@ function resolveArcBeam(state, trace, actor, weapon, angle, power) {
           Math.max(5, profile.width), profile.depth, 'flat'));
   }
 }
+// At 45 degrees, mirrored launch angles travel the same distance. Separate
+// the speeds too, so a fan covers the ground even on that common aim.
+function burstPower(weapon,angle,power,index){
+  if (weapon.count <= 1) return power;
+  const step = (index / (weapon.count-1) - .5) * (angle > 90 ? -1 : 1);
+  return clamp(power + step * Math.min(6, weapon.spread / 3), 1, 100);
+}
 function resolveWeapon(state, trace, actor, weapon, angle, power) {
   const count = clamp(Math.round(weapon.count ?? 1), 1, 16), damage = weapon.damage ?? 60, radius = weapon.radius ?? 35;
   const spread = weapon.spread ?? 20, reach = weapon.reach ?? 180, depth = weapon.depth ?? 45;
   if (weapon.kind === 'beam') { resolveArcBeam(state, trace, actor, weapon, angle, power); return; }
   if (weapon.kind === 'burst') {
     volley(state, trace, actor, weapon, Array.from({length:count},(_,index)=>({
-      angle:clamp(angle+(count===1?0:(index/(count-1)-.5)*spread),0,180), power,
+      angle:clamp(angle+(count===1?0:(index/(count-1)-.5)*spread),0,180), power:burstPower(weapon,angle,power,index),
       startTick:(trace.launchTick||0)+index*3
     })), damage/count, radius);
     return;
@@ -424,7 +418,7 @@ function resolveWeapon(state, trace, actor, weapon, angle, power) {
       terrainEffect(state,trace,weapon,impact.x,y,tick-3,Math.min(9,profile.width/2),'bore',()=>
         cutChannel(state.terrain,reference,impact.x,impact.x,Math.min(9,profile.width/2),d,'flat'));
       points.push([impact.x,y,tick]);
-      blast(state,trace,actor,weapon,impact.x,y,damage/count,radius,tick,'drill', {profile:{...profile,connected:true}});
+      blast(state,trace,actor,weapon,impact.x,y,damage/count,radius,tick,'drill', {surface:entry,profile:{...profile,connected:true}});
     }
     addPath(trace,'drill',weapon.color,points);return;
   }
@@ -439,7 +433,7 @@ function resolveWeapon(state, trace, actor, weapon, angle, power) {
         cutChannel(state.terrain,reference,prior,x,Math.max(4,profile.width*.45),depth,'flat'));
       points.push([x,y,tick]);prior=x;
       const due=count===1?index===steps:detonated<count && index>=Math.round(detonated*steps/(count-1));
-      if(due){blast(state,trace,actor,weapon,x,y,damage/count,radius,tick,'tunnel',{profile:{...profile,connected:true}});detonated++;}
+      if(due){blast(state,trace,actor,weapon,x,y,damage/count,radius,tick,'tunnel',{surface:groundAt({terrain:reference},x),profile:{...profile,connected:true}});detonated++;}
     }
     addPath(trace,'tunnel',weapon.color,points);return;
   }
@@ -453,17 +447,17 @@ function resolveWeapon(state, trace, actor, weapon, angle, power) {
     }
     return;
   }
-  if (weapon.kind === 'mine') {
-    for (let index = 0; index < count; index++) {
-      const x = round(clamp(impact.x + (count === 1 ? 0 : index / (count - 1) - .5) * spread * 2, 10, WIDTH - 10));
-      if (state.mines.length >= MAX_MINES) {
-        blast(state, trace, actor, weapon, x, groundAt(state, x), damage / count, radius, impact.tick + index * 4, 'mine');
-      } else {
-        state.mines.push({ weaponId: weapon.id, id: `${trace.sequence}:${index}`, owner: actor, x, y: round(clamp(groundAt(state, x) - 3 + depth, MIN_GROUND - 5, MAX_GROUND + 30)), damage: round(damage / count), radius,
-          depth, craterScale: weapon.craterScale, falloff: weapon.falloff, fuse: Math.max(1, Math.round(weapon.fuse ?? 2)), color: weapon.color });
-        addEffect(trace, 'mine-arm', weapon.color, x, groundAt(state, x) - 3, 9, impact.tick + index * 3, { duration: 15 });
-      }
-    }
+  if (weapon.kind === 'salvo') {
+    // Resolve from the middle out, entirely within this shot. At an edge,
+    // slide the fan inward so that several blasts cannot stack at one point.
+    const half = count === 1 ? 0 : spread;
+    const middle = clamp(impact.x, half + 3, WIDTH - half - 3);
+    const offsets = Array.from({length:count},(_,i)=>count===1 ? 0 : (i*2/(count-1)-1)*half)
+      .sort((a,b)=>Math.abs(a)-Math.abs(b));
+    offsets.forEach((offset,i)=>{
+      const x = round(middle + offset), surface = groundAt(state,x);
+      blast(state,trace,actor,weapon,x,surface-3,damage/count,radius,impact.tick+i*2,'explosion',{terrainY:surface});
+    });
     return;
   }
   if (weapon.kind === 'builder') {
@@ -554,7 +548,7 @@ function resolveHealth(state, trace, before) {
   }
   state.tanks.forEach((tank,i)=>{
     const drop=tank.y-before.tanks[i].y;
-    if(!tank.hp || drop<45 || (trace.moving===i && !trace.effects.length))return;
+    if(!tank.hp || drop<45)return;
     const damage=Math.min(tank.hp,Math.floor((drop-30)/2));
     tank.hp-=damage;
     addEffect(trace,'fall',tank.color,tank.x,tank.y,5,trace.duration,{damageHits:[[i,damage]]});
@@ -585,7 +579,6 @@ function finishStep(state,actor,fired) {
   state.finished=result.finished;
   state.winner=result.winner;
   if(!state.rules) { if(fired)state.turn=1-actor; return; }
-  if(state.finished||state.waveCleared)state.mines=[];
   if(state.waveCleared)state.turn=state.tanks.findIndex(active);
   else if(!state.finished && (fired||!active(state.tanks[actor])))state.turn=nextSeat(state,actor);
   if(fired && !state.finished) changeWind(state);
@@ -621,14 +614,7 @@ export function applyAction(snapshot, action, actor = snapshot?.turn) {
     const to = moveDestination(state, actor, action.distance);
     assert(Math.abs(to - from) >= 1, 'Your tank is already at the edge in that direction.');
     tank.x = to; tank.movesLeft--; settle(state);
-    const trace = { terrainVersion: 1, scoreGain: state.tanks.map(()=>0), paths: [], effects: [], duration: 0 };
-    triggerMines(state, trace, actor, false, false, 18);
-    trace.moving=actor;
-    resolveHealth(state,trace,snapshot);
-    finishStep(state,actor,false);
-    state.lastMove = { terrainVersion: 1, actor, from, to: tank.x,
-      ...(tank.x !== to ? {intendedTo:to} : {}),
-      effects: trace.effects, scoreGain: trace.scoreGain };
+    state.lastMove = { terrainVersion: 1, actor, from, to, effects: [], scoreGain: state.tanks.map(()=>0) };
     return state;
   }
   assert(action.type === 'fire', 'Unknown tank action.');
@@ -637,15 +623,11 @@ export function applyAction(snapshot, action, actor = snapshot?.turn) {
   assert(typeof action.weaponId === 'string' && tank.inventory.includes(action.weaponId), 'That weapon is not in your ammunition.');
   const weapon = weaponById(action.weaponId), angle = round(action.angle), power = round(action.power);
   const trace = newTrace(state, actor, weapon, angle, power);
-  // Existing mines count down once per shot. Newly deployed mines wait for a later shot or movement.
-  triggerMines(state, trace, actor, false, true, 0);
-  trace.launchTick = trace.effects.length ? trace.duration : 0;
+  trace.launchTick = 0;
   resolveWeapon(state, trace, actor, weapon, angle, power);
-  triggerMines(state, trace, actor, false, false);
   tank.inventory.splice(tank.inventory.indexOf(action.weaponId), 1); tank.shots++; state.shotsTotal++;
   state.lastMove = null;
   if(withHP(state) && !tank.inventory.length)tank.inventory=shuffle(state,WEAPONS.map(w=>w.id)).slice(0,10);
-  if(!withHP(state) && state.shotsTotal===state.tanks.length*10)triggerMines(state,trace,actor,true,false);
   resolveHealth(state,trace,snapshot);
   trace.effects.sort((a,b)=>a.tick-b.tick);
   state.lastShot = trace;
@@ -727,12 +709,13 @@ export function validateGame(snapshot) {
   const expected=outcome(snapshot);
   assert(snapshot.finished===expected.finished && (!rules||snapshot.waveCleared===expected.waveCleared),'Invalid completion status.');
   assert(snapshot.winner===expected.winner,'Invalid winner.');
+  // Accept old checkpoints, validating the retired fields before discarding them.
   assert(Array.isArray(snapshot.mines) && snapshot.mines.length <= MAX_MINES && (!snapshot.finished || snapshot.mines.length === 0), 'Invalid mines.');
   const mineIds = new Set();
   for (const mine of snapshot.mines) {
     assert(mine && typeof mine.id === 'string' && mine.id.length <= 20 && !mineIds.has(mine.id), 'Invalid mine identifier.'); mineIds.add(mine.id);
     assert(seat(mine.owner) && finite(mine.x) && mine.x >= 0 && mine.x <= WIDTH && finite(mine.y) && mine.y >= MIN_GROUND - 5 && mine.y <= MAX_GROUND + 30 && finite(mine.damage) && mine.damage > 0 && mine.damage <= 200 && finite(mine.radius) && mine.radius >= 1 && mine.radius <= 200 && integer(mine.fuse) && mine.fuse >= 1 && mine.fuse <= 10 && /^#[\da-f]{6}$/i.test(mine.color), 'Invalid mine.');
-    if(mine.weaponId!==undefined) assert(weaponById(mine.weaponId)?.kind==='mine','Invalid mine weapon.');
+    if(mine.weaponId!==undefined) assert(weaponById(mine.weaponId)?.kind==='salvo','Invalid mine weapon.');
     for (const key of ['depth', 'craterScale', 'falloff']) assert(finite(mine[key]) && mine[key] >= 0 && mine[key] <= 200, 'Invalid mine profile.');
   }
   if (snapshot.lastShot !== null) {
@@ -765,7 +748,7 @@ export function validateGame(snapshot) {
   assert(JSON.stringify(snapshot).length <= 65536, 'Saved game is too large.');
   const state = clone({ schema: snapshot.schema, seed: snapshot.seed, rng: snapshot.rng, starter: snapshot.starter,
     terrainType: snapshot.terrainType, terrain: snapshot.terrain, tanks: snapshot.tanks, turn: snapshot.turn,
-    shotsTotal: snapshot.shotsTotal, finished: snapshot.finished, winner: snapshot.winner, mines: snapshot.mines,
+    shotsTotal: snapshot.shotsTotal, finished: snapshot.finished, winner: snapshot.winner, mines: [],
     lastShot: snapshot.lastShot, lastMove: snapshot.lastMove,
     ...(rules?{rules:{...rules,wave:snapshot.rules.wave},waveCleared:snapshot.waveCleared,...(rules.wind?{wind:snapshot.wind}:{})}:{}) });
   for (const tank of state.tanks) assert(Math.abs(tank.y - supportAt(state, tank.x)) <= .06, 'Tank is detached from terrain.');
@@ -798,7 +781,8 @@ export function previewFlight(state, actor, { weaponId, angle, power }) {
   const trace = newTrace(state, actor, weapon, angle, power);
   const firstAngle = weapon.kind === 'burst' && weapon.count > 1
     ? clamp(angle - (weapon.spread ?? 20) / 2, 0, 180) : angle;
-  const end = projectile(state, actor, weapon, firstAngle, power, trace, { splitAtApex: weapon.kind === 'cluster' });
+  const firstPower = weapon.kind === 'burst' ? burstPower(weapon,angle,power,0) : power;
+  const end = projectile(state, actor, weapon, firstAngle, firstPower, trace, { splitAtApex: weapon.kind === 'cluster' });
   return { points: trace.paths[0]?.points || [], x: end.x, y: end.y,
     kind: end.missed ? 'miss' : end.split ? 'split' : 'impact' };
 }
@@ -899,7 +883,6 @@ export function chooseCpuAction(snapshot, difficulty = 'normal', options = {}) {
   for (const candidate of shortlist) {
     const simulation = clone(state), trace = newTrace(simulation, actor, candidate.weapon, candidate.angle, candidate.power);
     resolveWeapon(simulation, trace, actor, candidate.weapon, candidate.angle, candidate.power);
-    triggerMines(simulation, trace, actor, false, false);
     // Rank using the actual family simulator; trajectory closeness breaks zero-damage ties.
     const gain = trace.scoreGain[actor] - trace.scoreGain[opposingSeat(state,actor)] * 1.35;
     const rating = placement ? -candidate.cost - trace.scoreGain[opposingSeat(state,actor)] * 2 : gain * 1000 - candidate.cost;

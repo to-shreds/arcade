@@ -347,22 +347,16 @@ function setNote(id,text) {
 }
 function describeShot(game) {
   const shot=game.lastShot;
-  const move=game.lastMove;
-  if(move?.effects.length){
-    const points=move.scoreGain.flatMap((amount,seat)=>amount?[`P${seat+1} +${amount}`]:[]);
-    return points.length?`Mine detonated · ${points.join(' · ')}`:'Mine detonated · No points';
-  }
   if(!shot)return !session?openingHint:'';
   const weapon=weaponById(shot.weaponId);
   const prefix=`${weapon.name} · ${shot.angle}° / ${shot.power}%`;
   const points=shot.scoreGain.flatMap((amount,seat)=>amount?[`P${seat+1} +${amount}`]:[]);
-  const selfHit=shot.effects.some(e=>e.weaponId===shot.weaponId&&weapon.kind!=='mine'&&e.damageHits?.some(([seat])=>seat===shot.actor));
-  const mine=shot.effects.some(e=>weaponById(e.weaponId)?.kind==='mine'&&e.kind==='explosion');
+  const selfHit=shot.effects.some(e=>e.weaponId===shot.weaponId&&e.damageHits?.some(([seat])=>seat===shot.actor));
   if(!points.length){
-    const noPoints=shot.effects.every(e=>e.kind==='miss')?'Miss':shot.effects.some(e=>e.kind==='mine')?'Mine planted':'No points';
+    const noPoints=shot.effects.every(e=>e.kind==='miss')?'Miss':'No points';
     return `${prefix} · ${noPoints}`;
   }
-  return [prefix,...points,...(selfHit?['Self-hit']:[]),...(mine?['Mine detonated']:[])].join(' · ');
+  return [prefix,...points,...(selfHit?['Self-hit']:[])].join(' · ');
 }
 function render() {
   canvasDirty=true;
@@ -408,13 +402,11 @@ function render() {
     $('statusDot').style.background=tank.color;
     $('statusDot').style.boxShadow=`0 0 12px ${tank.color}`;
     setNote('shotRecap',playback?'':describeShot(game));
-    const mines=(animation?.before||game).mines;
-    setNote('mineSummary',mines.length?'Mine labels show player and shots left. Moving close can trigger one sooner.':'');
   }else{
     $('headline').textContent=session?'Waiting in the lobby':'Ready to roll?';
     $('shotCount').textContent='0 / 20';
     $('terrainLabel').textContent=(room?.state?.terrainType||$('terrain').value).toUpperCase();
-    setNote('shotRecap','');setNote('mineSummary','');
+    setNote('shotRecap','');
   }
   renderLobby();renderResult();
   const covered=!$('setup').hidden||!$('lobby').hidden||!$('result').hidden;
@@ -637,7 +629,7 @@ function rules() {
     'Damage adds points. Hitting yourself gives points to your opponent. Tanks stay in play until all twenty shots are fired. Highest score wins.',
     'Before firing, you may move left or right. Each tank gets four moves for the whole game, each up to five tank lengths. Moving keeps your turn.',
     'Terrain sketches show the solid resulting ground against the dashed original surface. Bedrock limits depth, and tunnels collapse into open trenches.',
-    'Every weapon launches in an arc. Energy rounds release their effect on impact. Other weapons roll, bounce, dig, build or leave mines. Mines can explode after later shots or when a tank moves close.',
+    'Every weapon launches in an arc. Energy rounds release their effect on impact. Other weapons roll, bounce, dig, build or spread out. All hits finish before the next turn. Moving is safe.',
     'Your local battle saves after each action when browser storage is available. Multiplayer rooms save your seat so you can reconnect.'
   ])list.append(node('li',value));
   modal('How to play',[list],[{label:`Browse ${WEAPONS.length} weapons`,style:'primary',run:()=>weaponPicker(true)},{label:'Got it',run:closeModal}],'rules');

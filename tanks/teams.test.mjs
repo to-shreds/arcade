@@ -123,3 +123,24 @@ test('Two-device co-op reserves human seats and computes both CPU turns on the a
   assert.equal(room.state.game.turn,0);
   assert.equal(room.turn.seat,0);
 });
+
+test('a retired hazard cannot change HP, movement, score or whose turn it is',()=>{
+  for(const mode of ['classic','deathmatch','survival']){
+    const game=battle(mode,'1v1');
+    const mine={id:'1:0',owner:1,weaponId:'popcorn-mines',x:game.tanks[0].x+30,y:397,
+      damage:9,radius:12,depth:0,craterScale:1,falloff:1,fuse:2,color:'#a21caf'};
+    const old={...game,mines:[mine]};
+    assert.deepEqual(validateGame(old),game);
+    for(const action of [{type:'move',distance:30},miss(game)]){
+      const after=applyAction(old,action);
+      assert.deepEqual(after,applyAction(game,action));
+      assert.deepEqual(after.mines,[]);
+      if(action.type==='move'){
+        assert.equal(after.turn,game.turn);
+        assert.equal(after.tanks[0].hp,game.tanks[0].hp);
+        assert.equal(after.tanks[0].x,mine.x);
+        assert.deepEqual(after.lastMove.scoreGain,[0,0]);
+      }
+    }
+  }
+});

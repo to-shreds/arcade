@@ -16,7 +16,7 @@ const PROFILES = {
   tunnel: [[17,10],[13,8],[24,18],[8,6],[29,21],[15,12]],
   beam: [[5,2,'flat'],[18,4,'flat'],[10,7],[32,1,'flat'],[8,18,'flat'],[24,5,'flat']],
   flame: [[18,1,'flat'],[26,2,'flat'],[20,1,'flat'],[32,3,'flat'],[14,1,'flat'],[16,5,'flat']],
-  mine: [[32,32],[29,29],[25,25],[43,40],[15,13],[47,65]],
+  salvo: [[32,32],[29,29],[25,25],[43,40],[15,13],[47,65]],
   carver: [[16,105,'flat'],[36,28,'flat'],[70,80,'flat'],[55,16,'flat'],[12,60,'flat'],[115,42,'bowl']],
   lightning: [[10,3],[9,2],[8,2],[10,3],[13,4],[7,1,'flat']],
   wave: [[28,15],[43,24],[18,12],[35,60],[70,6,'flat'],[12,6]],
@@ -97,6 +97,6 @@ export function terrainSummary(w) {
   if(w.kind==='flame')return `Surface fire: ${p.depth}-unit scorch, not an explosive crater.`;
   if(w.kind==='lightning')return `Electrical damage with tiny ${p.depth}-unit ground pits.`;
   if(w.kind==='beam')return w.id==='cutting-ray'?'Arcing cutter lands, then carves a narrow slot up to 160 units long.':'Arcing energy payload; localized surface impact instead of a straight ray.';
-  if(w.kind==='mine')return `No crater when planted. ${w.fuse}-turn fuse or proximity trigger; then a ${span}-wide crater.`;
+  if(w.kind==='salvo')return w.count>1 ? `${w.count} blasts on impact, each with a ${span}-wide crater.` : `One immediate blast with a ${span}-wide crater.`;
   return `${span}-wide, up to ${p.depth}-deep ${p.shape==='flat'?'shallow cut':'crater'} per impact${w.kind==='wave'?'; pulses follow the ground':''}.`;
 }

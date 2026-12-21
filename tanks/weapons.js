@@ -3,7 +3,7 @@
  *
  * damage is the nominal TOTAL damage budget for one shot. The simulator divides
  * that budget between child projectiles/effects. Dimensions are world pixels;
- * spread is degrees; fuse is a turn count. Graphics use kind, iconVariant, color,
+ * spread is degrees, or half the span of an impact salvo. Graphics use kind, iconVariant, color,
  * and projectile/effect dimensions, never external assets or random artwork.
  * Stable IDs are serialized in games and must not be changed casually.
  */
@@ -11,7 +11,7 @@ import { FUN_WEAPONS } from './fun-weapons.js';
 
 const DEFAULTS = Object.freeze({
   damage: 60, radius: 24, count: 1, spread: 0, depth: 0, bounces: 0,
-  reach: 0, width: 8, height: 0, fuse: 0, chain: 0, build: 0,
+  reach: 0, width: 8, height: 0, chain: 0, build: 0,
   craterScale: 1, falloff: 1,
 });
 
@@ -76,7 +76,7 @@ const families = [
     ['laser-pencil', 'Laser Pencil', 'A pinpoint energy orb arcs through the air, then bursts at the landing point.', '#67e8f9', {damage: 94, radius: 8, width: 4, reach: 1100, craterScale: .2}],
     ['light-bar', 'Light Bar', 'A broad glowing payload follows an arc and bursts into a wide flash.', '#22d3ee', {damage: 82, radius: 17, width: 28, reach: 420, craterScale: .4}],
     ['plasma-lance', 'Plasma Lance', 'A spinning plasma charge arcs into a focused hot impact.', '#06b6d4', {damage: 90, radius: 13, width: 12, reach: 850, craterScale: .65}],
-    ['flashlight', 'Flashlight', 'A chunky light capsule arcs into a nearby broad flash.', '#0891b2', {damage: 70, radius: 25, width: 58, reach: 180, craterScale: .2}],
+    ['flashlight', 'Flashlight', 'A chunky light capsule arcs into a nearby broad flash.', '#0891b2', {damage: 70, radius: 25, width: 58, reach: 235, craterScale: .2}],
     ['cutting-ray', 'Cutting Ray', 'An arcing cutting charge lands and carves a deep trench along the ground.', '#0e7490', {damage: 85, radius: 10, width: 7, reach: 630, craterScale: 1.6}],
     ['sun-column', 'Sun Column', 'A bright ball of sunshine follows an arc and erupts in a wide impact.', '#cffafe', {damage: 78, radius: 22, width: 40, reach: 570, craterScale: .75}],
   ]],
@@ -88,13 +88,13 @@ const families = [
     ['ember-shower', 'Ember Shower', 'Fifteen tiny fire impacts cover a wide nearby area.', '#dc2626', {damage: 80, radius: 10, count: 15, spread: 65, reach: 220, craterScale: .15}],
     ['blowtorch', 'Blowtorch', 'Two concentrated fire impacts travel a long, tight path.', '#fee2e2', {damage: 98, radius: 15, count: 2, spread: 4, reach: 330, craterScale: .7}],
   ]],
-  ['mine', [
-    ['time-bomb', 'Time Bomb', 'One compact timed blast at the landing point.', '#f0abfc', {damage: 96, radius: 25, count: 1, fuse: 1}],
-    ['twin-timers', 'Twin Timers', 'Two timed blasts remain closely grouped.', '#e879f9', {damage: 94, radius: 23, count: 2, spread: 12, fuse: 2}],
-    ['minefield', 'Minefield', 'Five timed blasts cover a medium-width strip.', '#d946ef', {damage: 86, radius: 20, count: 5, spread: 55, fuse: 1}],
-    ['slow-bloom', 'Slow Bloom', 'Three large timed blasts spread across a broad area.', '#c026d3', {damage: 90, radius: 33, count: 3, spread: 72, fuse: 3}],
-    ['popcorn-mines', 'Popcorn Mines', 'Nine tiny timed blasts cover a very wide strip.', '#a21caf', {damage: 80, radius: 12, count: 9, spread: 100, fuse: 2}],
-    ['buried-clock', 'Buried Clock', 'One large timed blast digs a deep crater.', '#fae8ff', {damage: 88, radius: 40, count: 1, depth: 22, fuse: 4, craterScale: 1.5}],
+  ['salvo', [
+    ['time-bomb', 'Alarm Slam', 'One ringing blast bursts on contact.', '#f0abfc', {damage: 96, radius: 25, count: 1}],
+    ['twin-timers', 'Double Chime', 'Two close blasts ring out together.', '#e879f9', {damage: 94, radius: 23, count: 2, spread: 12}],
+    ['minefield', 'Firecracker Row', 'Five firecrackers race out from the landing spot.', '#d946ef', {damage: 86, radius: 20, count: 5, spread: 55}],
+    ['slow-bloom', 'Boom Bouquet', 'Three flowers burst open across a broad strip.', '#c026d3', {damage: 90, radius: 33, count: 3, spread: 72}],
+    ['popcorn-mines', 'Popcorn Burst', 'Nine kernels pop outwards on impact.', '#a21caf', {damage: 80, radius: 12, count: 9, spread: 100}],
+    ['buried-clock', 'Clock Crusher', 'A huge clock smashes into the ground and digs a deep crater.', '#fae8ff', {damage: 88, radius: 40, count: 1, depth: 22, craterScale: 1.5}],
   ]],
   ['builder', [
     ['dirt-dumpling', 'Dirt Dumpling', 'A small impact piles a tall narrow earth mound.', '#d6d3d1', {damage: 54, radius: 18, height: 55, width: 35, build: 1}],
@@ -229,7 +229,7 @@ const CLASSIC_REMIX = {
     "🐉"
   ],
   "popcorn-mines": [
-    "Popcorn Mines",
+    "Popcorn Burst",
     "Nine tiny charges go pop-pop-pop across a very wide strip.",
     "food",
     "🍿"
@@ -299,11 +299,33 @@ const legacy = families.flatMap(([kind, entries]) =>
     });
   })
 );
+// Damage and excavation are separate. Keep the advertised maximum and crater
+// of each shell while giving nearby tanks a graded share of the same shot.
+const precision = new Set([
+  'pinpoint','pressure-core','five-alive','laser-pencil','plasma-lance','cutting-ray',
+  'ruler-zap','posthole','razor-groove','hockey-puck-slider','pencil-drill',
+  'long-roll','single-bolt','blowtorch','needle-line','core-sampler','double-skip',
+  'stapler-double-tap','robot-finger'
+]);
+const broad = new Set([
+  'big-bang','surface-slap','pancake-plop','pillow-puff','mud-pie-mortar','meatball-meteor',
+  'triple-skip','pinball','soccer-ball-skip','bowling-ball-blitz','flashlight',
+  'toothpaste-tsunami','bubble-ray','sun-column','stink-bomb','buried-clock',
+  'earth-blanket','mountain-maker','ice-cream-mountain','slime-slap','hill-drop',
+  'basin-maker','vacuum-trench','canyon-cut','deep-drill','ground-current','snot-rocket'
+]);
+function tune(w) {
+  const focus = precision.has(w.id), wide = broad.has(w.id);
+  const fan = ['burst','cluster','salvo'].includes(w.kind) && w.count > 1;
+  const splash = Math.max(w.radius, focus ? 22 : wide ? 84 : fan ? (w.count >= 7 ? 41 : 52) : w.count > 1 ? 46 : 59);
+  const splashFalloff = focus ? w.falloff : Math.min(w.falloff, wide ? .72 : .9);
+  return Object.freeze({...w, splash, splashFalloff});
+}
 export const ORIGINAL_WEAPON_COUNT = legacy.length;
 export const WEAPONS = Object.freeze([
   ...legacy,
-  ...FUN_WEAPONS.map(weapon => Object.freeze({...DEFAULTS, ...weapon, funNew:true})),
-]);
+  ...FUN_WEAPONS.map(weapon => ({...DEFAULTS, ...weapon, funNew:true})),
+].map(tune));
 
 const byId = new Map(WEAPONS.map(weapon => [weapon.id, weapon]));
 
