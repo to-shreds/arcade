@@ -1,3 +1,9 @@
+## Game room expiry | December 20, 2026 ET
+
+The online Chess and Arcade Durable Objects keep a separate gameExpiry deadline. Creation and the final game socket disconnect start a 30-minute grace period. A connected game socket cancels that timer. Party-only sockets, link previews and repeated lookups cannot extend it. Expired rooms refuse reconnects. Finished games retain normal results and rematch behavior. Cleanup removes the room and timer 24 hours after closure. A new allocation can eventually reuse the code. No client or DNS changes.
+
+Keep Chat and its notification alarm separate. Retro keeps its existing 90-second host timeout and four-hour stream limit, with closed records removed after 24 hours. Leave relay budgets and rate limits alone. Older dormant records acquire timers on next access. No bulk purge. Tests in cloudflare/chess-worker/test/game-expiry.test.js exercise both clocks with mocked time. Local Worker suite passed 288 tests and an accelerated Miniflare disconnect, reconnect, close and delete check passed. For production version and rollback, see ProjectStatus.
+
 ## Short invitations | December 20, 2026
 
 All three online allocators call nextRoomCode in retro-rooms.js. A reserved name uses one of the existing bounded retries before any room binding. Keep ARCADE and REDACT reserved and add any new conflicting six-character paths here. Older rooms still resolve through the full invitation path. The web and homepage Workers handle the redirects separately. No wildcard DNS or per-room records. Run cloudflare/chess-worker/test/reserved-codes.test.js and the Worker suite for allocation changes.

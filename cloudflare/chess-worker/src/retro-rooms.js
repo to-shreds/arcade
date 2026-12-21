@@ -5,6 +5,7 @@ const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const CODE = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
 const MAX_MEMBERS = 8;
 const MAX_BODY = 48 * 1024;
+const CLOSED_RETENTION = 24 * 60 * 60 * 1000;
 const ROOM_LIFETIME = 4 * 60 * 60 * 1000;
 const HOST_GRACE = 90 * 1000;
 const CREDENTIAL_TTL = 600;
@@ -96,7 +97,8 @@ export class RetroRoom {
     this.room = null;
     this.tail = Promise.resolve();
     this.rates = new Map();
-    state.blockConcurrencyWhile(async () => { this.room = await state.storage.get('room') || null; });
+    state.blockConcurrencyWhile(async () => { this.room = await state.storage.get('room') || null;
+      if (this.room?.closed && !this.room.deleteAt) await this.save(false); });
   }
 
   serial(fn) {
@@ -165,8 +167,9 @@ export class RetroRoom {
 
   async save(changed = true) {
     if (changed) this.room.version++;
+    if (this.room.closed) this.room.deleteAt ??= now() + CLOSED_RETENTION;
     await this.state.storage.put('room', this.room);
-    await this.state.storage.setAlarm(Math.min(this.room.expiresAt, now() + HOST_GRACE + 1000));
+    await this.state.storage.setAlarm(this.room.deleteAt ?? Math.min(this.room.expiresAt, now() + HOST_GRACE + 1000));
   }
 
   closeSockets(memberId, reason = 'Room ended') {
@@ -397,15 +400,21 @@ export class RetroRoom {
         for (const key of keys.keys()) if (/^\d+:/.test(key) && Number(key.split(':')[0]) < hour - 1) await this.state.storage.delete(key);
         return;
       }
+      if (this.room.closed && this.room.deleteAt) {
+        if (now() < this.room.deleteAt) return this.state.storage.setAlarm(this.room.deleteAt);
+        await this.state.storage.delete('room');
+        this.room = null;
+        return;
+      }
       const host = this.room.members[this.room.hostId];
       if (this.room.closed || now() > this.room.expiresAt || !host || now() - host.seenAt > HOST_GRACE) {
         this.room.closed = true; this.room.streaming = false;
         await Promise.allSettled(Object.values(this.room.members).map(value => this.revokeIce(value)));
-        await this.state.storage.put('room', this.room); this.broadcast();
+        await this.save(false); this.broadcast();
         for (const id of Object.keys(this.room.members)) this.closeSockets(id);
         return;
       }
-      await this.state.storage.setAlarm(Math.min(this.room.expiresAt, now() + HOST_GRACE + 1000));
+      await this.state.storage.setAlarm(this.room.deleteAt ?? Math.min(this.room.expiresAt, now() + HOST_GRACE + 1000));
     });
   }
 }

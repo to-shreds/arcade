@@ -257,7 +257,60 @@ export default {
   }
 };
 
+// A game socket holds a seat open. Group invitations and link previews do not.
+// The chat notification queue owns the alarm for chat objects exclusively.
+const GRACE = 30 * 60 * 1000;
+const RETAIN = 24 * 60 * 60 * 1000;
+const TIMER = "gameExpiry";
+async function reconcile(owner, room, alarm = false) {
+  if (!room?.code || room.game === "chat") return;
+  const {storage} = owner.state;
+  const prior = await storage.get(TIMER);
+  const now = Date.now();
+  const occupied = [...owner.state.getWebSockets()].some(socket => {
+    if (socket.readyState !== WebSocket.OPEN) return false;
+    const a = socket.deserializeAttachment();
+    return !a?.group && (a?.side || a?.playerId);
+  });
+  const finished = room.status === "finished" || room.closedAt || room.game?.result?.over;
+  let next = prior;
+  if (prior?.phase === "idle" && prior.at <= now && !occupied) {
+    next = {phase:"expired", at:prior.at + RETAIN};
+  } else if (prior?.phase !== "expired") {
+    const phase = finished ? "finished" : occupied ? null : "idle";
+    if (!phase) {
+      if (prior) await Promise.all([storage.delete(TIMER),storage.deleteAlarm()]);
+      return;
+    }
+    if (phase !== prior?.phase) next = {phase,at:now+(finished ? RETAIN : GRACE)};
+  }
+  if (next.at <= now) {
+    for (const socket of owner.state.getWebSockets()) {
+      try {socket.close(1000,"Room ended");} catch {}
+    }
+    await Promise.all([storage.delete(["room",TIMER]),storage.deleteAlarm()]);
+    return "deleted";
+  }
+  if (next !== prior || alarm) {
+    await Promise.all([storage.put(TIMER,next),storage.setAlarm(next.at)]);
+  }
+  return next.phase;
+}
+
+// Enforce the deadline even when alarm delivery is delayed. Finished games
+// keep normal results/rematches; abandoned rooms cannot be resumed by token.
+async function expiryResponse(owner, path, kind) {
+  const room = await owner.model.load();
+  const phase = await reconcile(owner,room);
+  if (phase !== "expired") return;
+  if (path === "/resolve") return json({route:{...roomRoute(room,kind),unavailable:"closed"}});
+  if (path === "/create") return json({ok:false,error:"Room already exists"},409);
+  return json({ok:false,error:"This room has ended"},410);
+}
+
 export class ChessRoom {
+  async alarm() { await reconcile(this,await this.model.load(),true); }
+
   constructor(state) {
     this.state = state;
     this.model = new RoomModel(state.storage);
@@ -284,6 +337,8 @@ export class ChessRoom {
   async broadcast() {
     const room = await this.model.load();
     if (!room) return;
+    const phase = await reconcile(this,room);
+    if (phase === "deleted" || phase === "expired") return;
     const presence = this.connections();
     for (const socket of this.state.getWebSockets()) {
       if (socket.readyState !== WebSocket.OPEN) continue;
@@ -297,12 +352,15 @@ export class ChessRoom {
   async fetch(request) {
     const url = new URL(request.url);
     try {
+      const expired = await expiryResponse(this, url.pathname, "chess");
+      if (expired) return expired;
       if (url.pathname === "/resolve" && request.method === "GET") {
         return json({route: roomRoute(await this.model.load(), "chess")});
       }
       if (url.pathname === "/create" && request.method === "POST") {
         const { code } = await request.json();
         const result = await this.model.create(code);
+        await reconcile(this,await this.model.load());
         return json({ ok: true, ...result });
       }
       if (url.pathname === "/join" && request.method === "POST") {
@@ -382,7 +440,11 @@ export class ArcadeRoom {
     if(room?.chatFeatures!==2)return;
     try{if(action.type==="chat")await this.push.onChat(room);else if(action.type==="leave"||action.type==="chat-kick")await this.push.revoke(room)}catch{console.warn("Arcade chat notification queue unavailable")}
   }
-  async alarm(){await this.push.alarm()}
+  async alarm(){
+    const room = await this.model.load();
+    if (room?.game === "chat") return this.push.alarm();
+    await reconcile(this,room,true);
+  }
 
   connections() {
     const playerIds = new Set();
@@ -405,6 +467,8 @@ export class ArcadeRoom {
   async broadcast() {
     const room = await this.model.load();
     if (!room) return;
+    const phase = await reconcile(this,room);
+    if (phase === "deleted" || phase === "expired") return;
     const presence = this.connections();
     for (const socket of this.state.getWebSockets()) {
       if (socket.readyState !== WebSocket.OPEN) continue;
@@ -419,6 +483,8 @@ export class ArcadeRoom {
   async fetch(request) {
     const url = new URL(request.url);
     try {
+      const expired = await expiryResponse(this, url.pathname, "arcade");
+      if (expired) return expired;
       // Internal only; the public Worker returns just the public VAPID key.
       if (url.pathname === "/push-keypair" && request.method === "GET") return json(await this.push.keyPair());
       if (url.pathname === "/push" && request.method === "POST") return json({ok:true,...await this.push.manage(bearer(request),await request.json())});
@@ -439,6 +505,7 @@ export class ArcadeRoom {
       }
       if (url.pathname === "/create" && request.method === "POST") {
         const result = await this.model.create(await request.json());
+        await reconcile(this,await this.model.load());
         return json({ ok: true, ...result });
       }
       if (url.pathname === "/join" && request.method === "POST") {

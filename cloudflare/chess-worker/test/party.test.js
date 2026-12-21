@@ -31,7 +31,7 @@ test('A group channel can offer an invitation but cannot make a move or mirror h
 });
 for (const Type of [ArcadeRoom,ChessRoom])test(Type.name+' party requires membership and receives no private snapshots',async()=>{
   const peer=socket({id:'1',name:'Host',activity:'dots',opened:Date.now()});
-  const room=new Type({storage:new MemoryStorage(),getWebSockets:()=>[peer]},{});
+  const room=new Type({storage:Object.assign(new MemoryStorage(),{async setAlarm(at){this.due=at;}}),getWebSockets:()=>[peer]},{});
   const code='FFMM44';
   await room.model.create(Type===ChessRoom?code:{code,game:'dots',username:'Host',maxPlayers:2});
   const response=await room.fetch(new Request('https://room.internal/party?token=invalid'));
