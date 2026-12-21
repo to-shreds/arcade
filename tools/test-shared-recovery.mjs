@@ -31,7 +31,7 @@ async function page(game,existingContext){
   }
   const result=await context.newPage();result.on('pageerror',error=>errors.push(game+': '+error.message));await result.goto('http://127.0.0.1:8787/'+game+'/index.html');return result;
 }
-async function connect(host,guest){const created=await host.evaluate(()=>ArcadeSharedActivity.create({username:'Host'}));const joined=await guest.evaluate(code=>ArcadeSharedActivity.join({username:'Guest',code}),created.code);await until(host,()=>ArcadeSharedActivity.getState().connected&&!ArcadeSharedActivity.isSpectator());await until(guest,()=>ArcadeSharedActivity.getState().connected&&ArcadeSharedActivity.getState().appliedSequence>=0);return joined;}
+async function connect(host,guest){const created=await host.evaluate(()=>ArcadeSharedActivity.create({username:'Host'}));const joined=await guest.evaluate(code=>ArcadeSharedActivity.join({username:'Morgan',code}),created.code);await until(host,()=>ArcadeSharedActivity.getState().connected&&!ArcadeSharedActivity.isSpectator());await until(guest,()=>ArcadeSharedActivity.getState().connected&&ArcadeSharedActivity.getState().appliedSequence>=0);return joined;}
 async function state(page){return page.evaluate(()=>{const shared=ArcadeSharedActivity.getState();return{active:shared.active,connected:shared.connected,controller:shared.controller,spectator:ArcadeSharedActivity.isSpectator(),code:shared.room?.code,version:shared.room?.version,turn:shared.room?.turn,status:shared.statusText,connection:ArcadeSharedActivity.getClient().getConnectionState(),snapshot:ArcadeSave.getAdapter().capture()};});}
 async function renderedWhitePixels(page,selector){
   const screenshot=await page.locator(selector).screenshot({animations:'disabled'});

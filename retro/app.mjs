@@ -532,13 +532,15 @@ async function hostRoom(modeOverride){
     $('roomMode').value=mode;$('toast').hidden=true;openMenu('room');status(replacing?'New room created. Share its new invitation with everyone.':'Room open. Share the invitation, then assign guest players.');
   }catch(error){if(generation===roomGeneration){if(touchedRoom){stopNetplaySession();if(room.isHost)await room.leave();emulator.stopCapture();}if(!room.room&&emulator.capabilities)emulator.pause();}throw error;}finally{pendingRoomAction=false;renderRoom();}
 }
-function openJoin(){openOverlay('joinOverlay');$('joinName').value=$('playerName').value;status('',false,'joinStatus');}
+function openJoin(){openOverlay('joinOverlay');$('joinName').value='';$('joinName').focus();status('',false,'joinStatus');}
 async function joinRoom(event){
   event.preventDefault();if(pendingRoomAction)return;const invitation=parseRetroInvite($('joinCode').value);if(!invitation)throw Error('Paste the complete invitation link or full room key from the host.');
+  const name=$('joinName').value.trim();
+  if(!name || /^(guest|player)([ _-]*\d+)?$/i.test(name)){status('Enter your name to join.',true,'joinStatus');$('joinName').focus();return;}
   status('Joining…',false,'joinStatus');if(playing||loading||room.room)await stopGame();
   pendingRoomAction=true;const generation=++roomGeneration;
   try{
-    await room.join({...invitation,name:$('joinName').value.trim()||'Guest',requestedPorts:Number($('joinPorts').value)});
+    await room.join({...invitation,name,requestedPorts:Number($('joinPorts').value)});
     if(generation!==roomGeneration||!room.room)return;
     guestSession=true;presentation.enter();playing=true;activeGame=null;activeCore=null;selected=null;$('joinOverlay').hidden=true;$('libraryScreen').hidden=true;$('playScreen').hidden=false;$('emulatorMount').hidden=true;$('remoteVideo').hidden=room.room.mode==='sync';$('playTitle').textContent=room.room.game.title;$('playLoading').textContent=room.room.mode==='sync'?'Choose the matching game in Room.':'Waiting for the host’s video…';$('playLoading').hidden=room.room.mode!=='sync';hub.setSystem(room.room.game.system);hub.setMenuOpen(false);
     if(room.room.mode==='sync'){$('syncSearch').value=room.room.game.title;room.sendData(room.room.hostId,{type:'describe',protocol:1});}

@@ -3155,7 +3155,6 @@ const FeedbackSys = (function(){
         openMenu();
         registerArcadeSave();
 
-        try{if(onlineName)onlineName.value=localStorage.getItem(ONLINE_NAME_KEY)||'';}catch(_error){}
         const invited=invitedRoomCode();if(invited&&onlineCode){onlineCode.value=invited;if(onlineJoinRow)onlineJoinRow.hidden=false;}
         syncMultiplayerTransport();
         if(onlineCode){

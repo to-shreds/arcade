@@ -3761,8 +3761,6 @@ const FeedbackSys = (function(){
         }
         if(onlineCopyBtn) onlineCopyBtn.addEventListener('click',copyOnlineCode);
         if(onlineBadge) onlineBadge.addEventListener('click',copyOnlineCode);
-        const priorOnline = savedOnlineSession();
-        if(priorOnline && onlineNameInput) onlineNameInput.value = priorOnline.username || '';
         const invited=invitedRoomCode();if(invited&&onlineCodeInput){onlineCodeInput.value=invited;onlineSetupShown=true;}
         syncMultiplayerTransport();
         window.addEventListener('resize', () => {

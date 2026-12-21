@@ -153,7 +153,7 @@ async function request(path, body, credentials = session) {
   } finally { clearTimeout(timer); }
 }
 function networkName() {
-  const name = validName(mp?.preferredUsername($('nickname').value) || $('nickname').value, 'Player 1');
+  const name = validName(mp?.preferredUsername($('nickname').value) || $('nickname').value, '');
   if (!NAME.test(name)) throw new Error('Use 1-24 letters or numbers, with spaces, apostrophes, periods, underscores or hyphens.');
   return name;
 }
@@ -292,7 +292,6 @@ function updateTransport() {
   $('setupTransport').textContent = `Multiplayer · ${transport() === 'nearby' ? 'Nearby Arcade' : 'Internet'}`;
   const identity = mp?.getIdentity?.(); $('nickname').readOnly = !!identity; if (identity) $('nickname').value = identity.nickname;
   const saved = savedRoom(); $('resumeRoom').hidden = !saved; $('resumeRoom').textContent = saved ? `Resume room ${saved.code}` : 'Resume saved room';
-  if (!identity && !$('nickname').value && saved?.username) $('nickname').value = saved.username;
   renderConnection();
 }
 function updateSetup() {

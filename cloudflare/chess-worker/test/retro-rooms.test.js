@@ -30,7 +30,8 @@ test('Retro private rooms keep authenticated ownership, signals, reconnects and 
     await request(roomPath() + '/actions', { type: 'lock', value: true }, host.token);
     assert.equal((await request(roomPath() + '/join', { invite: host.room.invite })).status, 403);
     await request(roomPath() + '/actions', { type: 'lock', value: false }, host.token);
-    guest = await (await request(roomPath() + '/join', { name: 'Guest', invite: host.room.invite, requestedPorts: 2 })).json();
+    assert.equal((await request(roomPath()+'/join',{name:'Guest',invite:host.room.invite})).status,400);
+    guest = await (await request(roomPath() + '/join', { name: 'Jess', invite: host.room.invite, requestedPorts: 2 })).json();
     assert(guest.ok); assert.equal(guest.room.invite, undefined); assert.equal(guest.room.slots.includes(guest.memberId), false);
     assert.equal(JSON.stringify(guest.room).includes(host.token), false);
   });
@@ -128,7 +129,7 @@ test('synchronized rooms validate pinned manifests, require compatible clients, 
   const path='/rooms/'+host.room.code;
   const old=await request(path+'/join',{invite:host.room.invite,name:'Old client'});assert.equal(old.status,409);assert.match((await old.json()).error,/Refresh Arcade/);
   assert.equal((await request(path+'/join',{invite:host.room.invite,netplayProtocol:2})).status,409);
-  const guest=await(await request(path+'/join',{invite:host.room.invite,name:'Guest',netplayProtocol:1})).json();assert.equal(guest.ok,true);assert.deepEqual(guest.room.sync,sync);assert.equal(guest.room.invite,undefined);assert.equal(JSON.stringify(guest.room).includes(host.token),false);
+  const guest=await(await request(path+'/join',{invite:host.room.invite,name:'Jess',netplayProtocol:1})).json();assert.equal(guest.ok,true);assert.deepEqual(guest.room.sync,sync);assert.equal(guest.room.invite,undefined);assert.equal(JSON.stringify(guest.room).includes(host.token),false);
   assert.equal((await request(path+'/join',{reconnectToken:guest.token})).status,409);
   const reconnect=await(await request(path+'/join',{reconnectToken:guest.token,netplayProtocol:1})).json();assert.equal(reconnect.memberId,guest.memberId);
   assert.equal((await request(path+'/actions',{type:'assign',port:0,memberId:guest.memberId},guest.token)).status,403);
@@ -146,5 +147,5 @@ test('existing durable room records and old clients retain streaming defaults',a
   assert.equal(host.room.mode,'stream');assert.equal(host.room.sync,null);assert.equal(host.room.streaming,true);
   delete room.room.mode;delete room.room.sync;
   const view=room.publicRoom(host.memberId);assert.equal(view.mode,'stream');assert.equal(view.sync,null);
-  const guest=await(await room.fetch(new Request('https://retro.internal/join',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({invite:host.room.invite})}))).json();assert.equal(guest.ok,true);assert.equal(guest.room.mode,'stream');
+  const guest=await(await room.fetch(new Request('https://retro.internal/join',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({invite:host.room.invite,name:'Jess'})}))).json();assert.equal(guest.ok,true);assert.equal(guest.room.mode,'stream');
 });

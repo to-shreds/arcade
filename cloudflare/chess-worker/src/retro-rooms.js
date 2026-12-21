@@ -224,7 +224,9 @@ export class RetroRoom {
           if (this.room.locked) fail(403, 'The host has locked this room.');
           if (Object.keys(this.room.members).length >= MAX_MEMBERS) fail(409, 'This room is full.');
           const id = random(12);
-          const member = { id, token: random(), name: text(body.name, 24) || 'Guest', requestedPorts: Math.max(0, Math.min(this.room.game.players, Number.isInteger(body.requestedPorts) ? body.requestedPorts : 1)), seenAt: now(), ice: null };
+          const name = typeof body.name === 'string' ? text(body.name, 24).trim() : '';
+          if (!name || /^(guest|player)([ _-]*\d+)?$/i.test(name)) fail(400, 'Enter your name to join.');
+          const member = { id, token: random(), name, requestedPorts: Math.max(0, Math.min(this.room.game.players, Number.isInteger(body.requestedPorts) ? body.requestedPorts : 1)), seenAt: now(), ice: null };
           this.room.members[id] = member;
           await this.save();
           this.broadcast();

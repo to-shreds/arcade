@@ -3,12 +3,19 @@ import { handleRetroRequest } from "./retro-rooms.js";
 export { RetroRoom } from "./retro-rooms.js";
 import { RoomModel } from "../../../multiplayer/models/room-model.js";
 import { teamInput } from "../../../multiplayer/models/shared-activity-validator.js";
-import { GenericRoomModel, roomRoute, chooseRoute } from "../../../multiplayer/models/generic-room-model.js";
+import { normalizeUsername, GenericRoomModel, roomRoute, chooseRoute } from "../../../multiplayer/models/generic-room-model.js";
 import { ChatPush, PUSH_KEY_OBJECT } from "./chat-push.js";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const CODE_LENGTH = 6;
 const CODE_PATTERN = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
+
+function joiningName(value) {
+  if (typeof value !== 'string' || !value.trim() || /^(guest|player)([ _-]*\d+)?$/i.test(value.trim())) {
+    throw Object.assign(new Error('Enter your name to join.'), {status:400});
+  }
+  return normalizeUsername(value);
+}
 
 function json(value, status = 200, headers = {}) {
   return new Response(JSON.stringify(value), {
@@ -172,7 +179,7 @@ export default {
           const response = await stub.fetch("https://room.internal/join", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ username: body.username, facePool: body.facePool, reconnectToken: body.reconnectToken || null, activity: body.activity ?? null })
+            body: JSON.stringify({ username: body.reconnectToken ? body.username : joiningName(body.username), facePool: body.facePool, reconnectToken: body.reconnectToken || null, activity: body.activity ?? null })
           });
           return proxiedJson(response, cors);
         }
@@ -227,7 +234,7 @@ export default {
       if (operation === "join" && request.method === "POST") {
         const body = await readJson(request);
         const response = await stub.fetch("https://room.internal/join", {
-          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: body.reconnectToken || null })
+          method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ token: body.reconnectToken || null, username: body.reconnectToken ? null : joiningName(body.username) })
         });
         return new Response(response.body, { status: response.status, headers: { ...cors, "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
       }
@@ -307,8 +314,8 @@ export class ChessRoom {
         return json({ ok: true, ...result });
       }
       if (url.pathname === "/join" && request.method === "POST") {
-        const { token } = await request.json();
-        const result = await this.model.join(token);
+        const { token, username } = await request.json();
+        const result = await this.model.join(token, username);
         await this.broadcast();
         return json({ ok: true, ...result });
       }
@@ -327,7 +334,7 @@ export class ChessRoom {
         const room = await this.model.load();
         const side = room ? await this.model.sideForToken(room, token) : null;
         if (!side) return json({ ok: false, error: "Invalid room token" }, 401);
-        if (url.pathname==="/party") return openParty(this.state, room, side, side==="w"?"White":"Black", "chess");
+        if (url.pathname==="/party") return openParty(this.state, room, side, side==="w"?"White":room.blackName||"Black", "chess");
         const pair = new WebSocketPair();
         const client = pair[0];
         const server = pair[1];

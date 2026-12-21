@@ -50,7 +50,7 @@ try{
   assert.equal(baseline,20,'The local physics loop advances exactly once per frame');
   const original=await host.evaluate(()=>ContraptionAutosave.capture());
   const created=await host.evaluate(()=>ArcadeSharedActivity.create({username:'Host'}));
-  const joined=await guest.evaluate(code=>ArcadeSharedActivity.join({username:'Guest',code}),created.code);
+  const joined=await guest.evaluate(code=>ArcadeSharedActivity.join({username:'Morgan',code}),created.code);
   await until(host,()=>ArcadeSharedActivity.getState().connected&&!ArcadeSharedActivity.isSpectator());
   await until(guest,()=>ArcadeSharedActivity.getState().connected&&ArcadeSharedActivity.getState().appliedSequence>=0);
   let owner=host,observer=guest;

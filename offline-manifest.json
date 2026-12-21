@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.6-questions.1",
-  "generatedAt": "2026-12-21T00:31:59.198Z",
+  "version": "2.17.7-names.1",
+  "generatedAt": "2026-12-21T00:41:11.203Z",
   "fileCount": 696,
-  "totalBytes": 40657968,
+  "totalBytes": 40660207,
   "files": [
     {
       "path": "adventure/game.json",
@@ -542,8 +542,8 @@
     },
     {
       "path": "checkers/index.html",
-      "bytes": 211482,
-      "sha256": "157507eb2c7ec6f948ab82955f7ccb35558589825469f2c9509a7a36bbfc0762"
+      "bytes": 211337,
+      "sha256": "b11bbd8217b45c6ef205d49c7c02bb3a4e20272faaa402955711ec729b2c06d3"
     },
     {
       "path": "chess/game.json",
@@ -557,8 +557,8 @@
     },
     {
       "path": "chess/index.html",
-      "bytes": 164302,
-      "sha256": "0b11c8976b8e67398d3cabf993e73cecda8ba02a1ad3d88505427a7f48115733"
+      "bytes": 165087,
+      "sha256": "824294ae9a7ff18df095c249ef4e5cca5364d068fde0e7f102ff5701f0ac67e0"
     },
     {
       "path": "codebreaking/game.json",
@@ -702,8 +702,8 @@
     },
     {
       "path": "dots/index.html",
-      "bytes": 245388,
-      "sha256": "854aecf6fd9e08f50d7bda688e834af64aece01f72e56644a0255d775d7f2277"
+      "bytes": 245243,
+      "sha256": "c40949d338363ddff25c62b67440eb4d1e45aaa8f8ab3e52576f3bda3d4b28c0"
     },
     {
       "path": "encyclopedia/encyclopedia.mjs",
@@ -772,8 +772,8 @@
     },
     {
       "path": "guess-who/game.js",
-      "bytes": 35694,
-      "sha256": "ac1a814afa81a946974b7ec056c0205a086fdd3697beb0444f2df4b9ff03eb52"
+      "bytes": 35508,
+      "sha256": "4f9297d9237f8dd864f91a23f1ab7fe0a933e32cb6f10700d2a6504b3d88b223"
     },
     {
       "path": "guess-who/game.json",
@@ -787,8 +787,8 @@
     },
     {
       "path": "guess-who/index.html",
-      "bytes": 21582,
-      "sha256": "e0aebde48ae2f536b3eddfa7bab5cb36cace9bcdb2a879c42b8c2c0c4549c409"
+      "bytes": 21591,
+      "sha256": "8688549b796329631886225bb47677328cdef89372b610b406ca909124f2e79e"
     },
     {
       "path": "guess-who/portraits.js",
@@ -797,8 +797,8 @@
     },
     {
       "path": "guess-who/README.md",
-      "bytes": 4856,
-      "sha256": "5b0fe63603ea1c6b351ff1e20743c3dfed35dc6a2569321e2a86451f3326353b"
+      "bytes": 4874,
+      "sha256": "9257aaece1cdb4b556e452ad350d3109a3747800ed0bbc72a56ceaf22439dd25"
     },
     {
       "path": "hangman/game.json",
@@ -947,8 +947,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 151964,
-      "sha256": "577b115b102e62fd630cd93b092cdf513f0258dfd5584df0052f9490259d0023"
+      "bytes": 151861,
+      "sha256": "fde6f21161cc89cad3d81ac89f3c9f370d60c8fbf2d7bfda6a633a47416ae1e5"
     },
     {
       "path": "memory/online-model.js",
@@ -1002,8 +1002,8 @@
     },
     {
       "path": "monopoly/index.html",
-      "bytes": 175127,
-      "sha256": "0c3b092064d2cf0a32f7b3724498c75d4144384403960a244a598a00453ceffa"
+      "bytes": 175012,
+      "sha256": "acc665ea299d1be462bf985c1b555b439a047c7773bb83dbe5642acfc45b0dbe"
     },
     {
       "path": "monster-dentist/game.json",
@@ -1082,8 +1082,8 @@
     },
     {
       "path": "multiplayer/arcade-multiplayer.js",
-      "bytes": 47010,
-      "sha256": "a4bc0627f0a75d4260a2bd2f21bc70dd509d79c31e11b9c0eaab14b4857ac4e2"
+      "bytes": 47044,
+      "sha256": "f03284f30f77aaff9a28e368402bdf8f572136b4aa72b1c18341749f7203814f"
     },
     {
       "path": "multiplayer/arcade-shell-core.mjs",
@@ -1102,8 +1102,8 @@
     },
     {
       "path": "multiplayer/join.mjs",
-      "bytes": 10930,
-      "sha256": "ef6c7409ec1f528b9ce3543f661d22aa256168e62e17a8c8a01809e5956aab8f"
+      "bytes": 13126,
+      "sha256": "f8faddee874ca167d9afa70873786ab97d0327767f931a23f41debefa0f54d7e"
     },
     {
       "path": "multiplayer/models/chat-game-bot.js",
@@ -1127,8 +1127,8 @@
     },
     {
       "path": "multiplayer/models/guess-who-authority.js",
-      "bytes": 8636,
-      "sha256": "e766b13e07672ec56a9aca713d91a1acaffe2addfaf081824f167a501370a116"
+      "bytes": 8696,
+      "sha256": "72646cd96e3e12b4996ec2098e0083deb64319888bda257fcbde3a901c446d25"
     },
     {
       "path": "multiplayer/models/guess-who-data.js",
@@ -1147,8 +1147,8 @@
     },
     {
       "path": "multiplayer/models/room-model.js",
-      "bytes": 7513,
-      "sha256": "e6d5e43f429c5c015d0dcd009c263cbde30d70961be18c41a10b611e129f68eb"
+      "bytes": 7636,
+      "sha256": "4f971fb7a8da245b65da3b9f4356b8f14d21418802b38d0e3a5ddd09772e6077"
     },
     {
       "path": "multiplayer/models/shared-activity-validator.js",
@@ -1187,13 +1187,13 @@
     },
     {
       "path": "multiplayer/next-step.mjs",
-      "bytes": 15922,
-      "sha256": "e90160aafaac9eb9f35fe30897f72dc54f27af2e6c632d9a5abbfca57cf65911"
+      "bytes": 15934,
+      "sha256": "07aeff163ce613a2c6c0ece398a6d34de73d32ad05ec7e390801baac3d526455"
     },
     {
       "path": "multiplayer/party.mjs",
-      "bytes": 21537,
-      "sha256": "b626ed33ce91ebc95726c6d2490f44b2ab48f966ecf2f5eca02193d207ecf611"
+      "bytes": 21520,
+      "sha256": "3f973ca319a7d9072735db98929ab6da58b3bde6f5f6f691acda8686cd5db2df"
     },
     {
       "path": "multiplayer/protocol.mjs",
@@ -2662,8 +2662,8 @@
     },
     {
       "path": "retro/app.mjs",
-      "bytes": 92400,
-      "sha256": "8b00d25568ddcfeb1a15db38576ecc2bca007ca6f3d6f76ec226190dac2a3ed9"
+      "bytes": 92550,
+      "sha256": "e7548dba6d6ea563d0df302e12d6cba7e577fdc4e1c68f7bdc4e63ab990b9c56"
     },
     {
       "path": "retro/CHEAT-DATABASE-LICENSE.txt",
@@ -2707,8 +2707,8 @@
     },
     {
       "path": "retro/index.html",
-      "bytes": 19359,
-      "sha256": "c682df49f97779d0bfa09e7b37f51aff472f4461b081593ddd27c3b5d4fb3964"
+      "bytes": 19368,
+      "sha256": "4ceba3da6b7cf7318af65160eb7f27168c2013ab84acb7b7e82a69994c22265d"
     },
     {
       "path": "retro/library-view.mjs",
@@ -3022,8 +3022,8 @@
     },
     {
       "path": "sorry/index.html",
-      "bytes": 164465,
-      "sha256": "5421506b2767821f6b752da220fdfb45fb66da5dcdb05e0eb906e844ab61f8ae"
+      "bytes": 164325,
+      "sha256": "0db0a49910b5628cfb27c367684f90518109dfbff6541d433b8e64738522f7a2"
     },
     {
       "path": "spelling/game.json",
@@ -3072,8 +3072,8 @@
     },
     {
       "path": "tanks/game.js",
-      "bytes": 61248,
-      "sha256": "964176ae9b689f5bfae9705cdaf27a8705ec0d15e0d264abea44204d497a2369"
+      "bytes": 61150,
+      "sha256": "762a9c37d67c82836a9660e5717476f6c98ef0f81350cb96d296aa34828b2d38"
     },
     {
       "path": "tanks/game.json",
@@ -3167,8 +3167,8 @@
     },
     {
       "path": "tic-tac-toe/index.html",
-      "bytes": 174745,
-      "sha256": "be9e4d8cc9510715b8870bb86605ffc4fdaf0f1f16f03963cfd3a5bdc1456211"
+      "bytes": 174643,
+      "sha256": "4f4d50641cd8c9e72eccdf8b0be3f5ca851b1d7341193667646fe76c415c6d00"
     },
     {
       "path": "tic-tac-toe/room-client.js",
@@ -3422,8 +3422,8 @@
     },
     {
       "path": "upwords/game.js",
-      "bytes": 53474,
-      "sha256": "dd743e9df42a9d0ab6ecc3e47246eac31ab9fd23c1549cdef70484604b1e30ae"
+      "bytes": 53368,
+      "sha256": "310f40f881e4bd80054ea437778caeabe972a024a5a5a787bd76b963dfcf69f8"
     },
     {
       "path": "upwords/game.json",

@@ -107,17 +107,22 @@ test('custom questions require the opponent to answer before asking; unsure is s
   assert.equal(answered.state.phase,'playing');await act(b,'ask',{questionId:'hat'});
 });
 
-test('correct and wrong guesses end the round; all secrets are revealed only then', async () => {
-  for(const correct of [true,false]) {
-    const {model,act,turn,other,secret}=await fixture();const a=await turn(),b=other(a);
-    const result=await act(a,'guess',{characterId:correct?secret(b):'cleo'});
-    assert.equal(result.status,'finished');assert.equal(result.turn,null);
-    assert.equal(result.result.winnerPlayerId,correct?a.playerId:b.playerId);
-    assert.equal(result.result.reason,correct?'correct-guess':'wrong-guess');
-    assert.equal(Object.keys(result.state.revealed).length,2);
-    assert.equal(result.state.scores[result.result.winnerPlayerId],1);
-    await rejectedUnchanged(model,()=>act(a,'guess',{characterId:secret(b)}),409);
-  }
+test('a miss passes the turn without scoring or revealing either secret',async()=>{
+  const {act,turn,other,secret}=await fixture();
+  const first=await turn(),second=other(first);
+  const miss=await act(first,'guess',{characterId:'cleo'});
+  assert.equal(miss.status,'active');
+  assert.equal(miss.turn.playerId,second.playerId);
+  assert.equal(miss.state.history.at(-1).answer,false);
+  assert.equal(miss.state.revealed,null);
+  assert.equal(miss.result,null);
+  assert.deepEqual(Object.values(miss.state.scores),[0,0]);
+  const result=await act(second,'guess',{characterId:secret(first)});
+  assert.equal(result.status,'finished');
+  assert.equal(result.result.winnerPlayerId,second.playerId);
+  assert.equal(result.result.reason,'correct-guess');
+  assert.equal(Object.keys(result.state.revealed).length,2);
+  assert.equal(result.state.scores[second.playerId],1);
 });
 
 test('rematches require both votes, clear choices and clues, preserve scores and alternate the starter', async () => {

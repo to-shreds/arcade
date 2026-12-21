@@ -655,7 +655,7 @@
         const id=body.playerId||body.side;
         const player=body.room?.members?.find(m=>m.playerId===id);
         notifyShell({event:"joined",kind:match[1],code,created:!match[2],transport,
-          token:body.token,name:player?.username||({w:"White",b:"Black"})[id]||"Player"});
+          token:body.token,name:player?.username||(id==="b"&&body.room?.blackName)||({w:"White",b:"Black"})[id]||"Player"});
         root.dispatchEvent(new CustomEvent("arcade:joined",{detail:{code}}));
       }else if(!response.ok){
         root.dispatchEvent(new CustomEvent("arcade:join-error",{detail:{code,error:body.error||"Could not join."}}));

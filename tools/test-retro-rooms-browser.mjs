@@ -26,7 +26,7 @@ try{
   const[host,guest]=pages;
   const{cleanupToken,...invitation}=await host.evaluate(async allowRelay=>{const canvas=document.querySelector('#canvas'),context=canvas.getContext('2d');let counter=0;window.paint=setInterval(()=>{context.fillStyle=counter++%2?'#3c8be0':'#ed982b';context.fillRect(0,0,320,240);context.fillStyle='#ffffff';context.fillRect(counter%280,80,40,40);},33);const stream=window.capture=document.querySelector('#canvas').captureStream(30);window.audio=new AudioContext();const osc=audio.createOscillator(),dest=audio.createMediaStreamDestination();osc.frequency.value=440;osc.connect(dest);osc.start();stream.addTrack(dest.stream.getAudioTracks()[0]);await audio.resume();await client.host({name:'Host',game:{id:'rtc-fixture',title:'Stream fixture',system:'n64',players:4},stream,localPorts:[0],allowRelay});return{code:client.room.code,invite:client.room.invite,cleanupToken:client.token};},requireRelay);
   memberships.push({code:invitation.code,token:cleanupToken});
-  memberships.push(await guest.evaluate(async invite=>{await client.join({...invite,name:'Guest',requestedPorts:2});return{code:client.room.code,token:client.token};},invitation));
+  memberships.push(await guest.evaluate(async invite=>{await client.join({...invite,name:'Jess',requestedPorts:2});return{code:client.room.code,token:client.token};},invitation));
   await guest.waitForFunction(()=>client.connected,{},{timeout:15000});
   await host.waitForFunction(()=>client.room.members.length===2&&client.room.members[1].connected,{},{timeout:15000});
   await host.evaluate(async()=>{const id=client.room.members.find(m=>!m.host).id;await client.assign(1,id);await client.assign(2,id);});

@@ -30,20 +30,32 @@ def check(pw, base, api):
     def rpc(route):
         url = route.request.url.replace('https://arcade-chess.jonathanjablon.workers.dev', api)
         if url.endswith('/join'):
-            calls.append((url, bool(route.request.post_data_json.get('reconnectToken'))))
+            body=route.request.post_data_json
+            if not body.get('reconnectToken'): assert body.get('username')=='Morgan',body.get('username')
+            calls.append((url, bool(body.get('reconnectToken'))))
         route.fulfill(response=route.fetch(url=url, timeout=5500))
     def fresh():
         page = browser.new_page(viewport={'width':390,'height':844},has_touch=True,service_workers='block')
         page.route('https://**/*', lambda route:route.abort())
         page.route('https://arcade-chess.jonathanjablon.workers.dev/**',rpc)
         page.route_web_socket('**/*',lambda ws:None)
-        page.set_default_timeout(8000)
+        page.set_default_timeout(16000)
         return page
     def enter(page, code, direct=False):
         page.goto(base+('?join='+code if direct else ''),wait_until='domcontentloaded')
         if not direct:
             page.locator('#roomCode').fill(code.lower())
             page.locator('#roomCode').press('Enter')
+    def identify(page):
+        box=page.locator('#roomJoinName')
+        box.wait_for(state='visible')
+        count=len(calls)
+        assert box.input_value()=='' and page.locator('#roomNamePrompt [type=submit]').is_disabled()
+        box.fill('Guest 1234')
+        box.press('Enter')
+        assert box.is_visible() and len(calls)==count
+        box.fill('Morgan')
+        box.press('Enter')
     def storage(page,key,code):
         try:
             page.wait_for_function('([key,code]) => JSON.parse(localStorage.getItem(key))?.code === code',arg=[key,code])
@@ -54,6 +66,7 @@ def check(pw, base, api):
         dict(game='dots',username='Host',maxPlayers=2)).encode()))['room']['code']
     guest=fresh()
     enter(guest,code)
+    identify(guest)
     storage(guest,'arcade_dots_online_v1',code)
     assert len(calls)==1 and not calls[0][1]
     print('Dots: Enter joins from the home screen',flush=True)
@@ -106,6 +119,7 @@ def check(pw, base, api):
     shared=host.evaluate("async()=>{await ArcadeSharedActivity.create({username:'Host'});return ArcadeSharedActivity.getState().room.code}")
     third=fresh()
     enter(third,shared,True)
+    identify(third)
     storage(third,'arcade_shared_room_balloons_v1',shared)
     third.wait_for_function('document.querySelector("#shellGameFrame")?.contentDocument?.querySelector("#shared-panel")?.hidden')
     assert 'join=' not in third.url and len(calls)==4 and not calls[-1][1],calls
@@ -114,9 +128,26 @@ def check(pw, base, api):
     nextcode=json.load(urllib.request.urlopen(api+'/api/arcade/rooms',json.dumps(
         dict(game='memory',username='Host',maxPlayers=2)).encode()))['room']['code']
     enter(third,nextcode,True)
+    identify(third)
     storage(third,'arcade_memory_online_room_v1',nextcode)
     assert len(calls)==5 and nextcode in calls[-1][0], calls
     print('New link takes priority over previous group auto-resume',flush=True)
+
+    for game in ['guess-who','chess','checkers','tic-tac-toe','upwords','tanks','monopoly','sorry','chat']:
+        page=fresh()
+        endpoint='chess' if game=='chess' else 'arcade'
+        result=json.load(urllib.request.urlopen(api+'/api/'+endpoint+'/rooms',json.dumps(
+            dict(game=game,username='Host',maxPlayers=2)).encode()))
+        invite=result['room']['code']
+        enter(page,invite,True)
+        print('Opening',game,flush=True)
+        with page.expect_response(lambda r:r.url.endswith('/'+invite+'/join'),timeout=16000) as admission:
+            identify(page)
+        assert admission.value.ok, (game,admission.value.status)
+        assert not page.locator('#roomNotice').inner_text(), (game,page.locator('#roomNotice').inner_text())
+        assert invite in calls[-1][0]
+        print('Named invitation',game,flush=True)
+        page.close()
     browser.close()
 
 if __name__=='__main__':

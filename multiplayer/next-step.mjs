@@ -41,11 +41,11 @@ const prompts = {
     const h=t('#headline');
     if(/locked in|waiting|answer/i.test(h)&&!enabled('#question'))return h+'. '+t('#subline');
     if(/secret face/i.test(t('#remaining')))return 'Tap a face to choose your secret character.';
-    if(see('[data-mode="guess"].selected'))return 'Tap your final guess. A wrong guess loses the round.';
+    if(see('[data-mode="guess"].selected'))return 'Tap the face you want to guess. A miss passes the turn.';
     if(see('[data-mode="inspect"].selected'))return 'Tap a face to see its features.';
     if(/turn$/.test(h)&&!enabled('#question'))return h+'. Tap a face to flip it down or back up.';
     if(enabled('#ask'))return ['Tap Ask to send your question.','#ask'];
-    return enabled('#question')?['Choose a question or tap Make a guess.','#question']:'Tap a face to flip it while you wait.';
+    return enabled('#customText')?['Type a question, pick one, or guess a face.','#customText']:'Tap a face to flip it while you wait.';
   },
   'make-10':({t,enabled})=>{
     const name=t('#turnPanelName'),prefix=name?name+', ':'';

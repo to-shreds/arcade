@@ -104,6 +104,15 @@ async def main():
    await recipient.locator('[data-answer="no"]').click()
   await actor.locator('#customText').wait_for(state='visible')
   assert await actor.locator('#customText').input_value()=='Keep this draft?'
+  for sender,recipient in [(actor,other),(other,actor)]:
+   await sender.locator('[data-mode="guess"]').click()
+   await sender.locator('[data-character="cleo"]').click()
+   await sender.locator('#modalActions button').last.click()
+   await recipient.locator('#customText').wait_for(state='visible')
+   await sender.wait_for_function('document.querySelector("#headline").textContent.startsWith("No.")')
+   assert not await sender.locator('#result').is_visible()
+   assert await sender.locator('#mySecret').is_visible()
+   assert await sender.locator('#reveals .reveal').count()==0
   await actor.locator('[data-mode="guess"]').click();target='ben' if actor==a else 'ada'
   await actor.locator(f'[data-character="{target}"]').click();await actor.locator('#modalActions button').last.click()
   await a.locator('#result').wait_for(state='visible');await b.locator('#result').wait_for(state='visible')

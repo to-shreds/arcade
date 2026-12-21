@@ -18,7 +18,7 @@ const unavailable = {
 // their original implementations. A code on an ordinary game page remains
 // a prefill. Only a deliberate invitation or Home submission calls this.
 const adapters = {
-  'chess': [null,'onlineJoinCode','onlineJoinBtn','onlineResumeBtn','arcadeChess_onlineSession_v1'],
+  'chess': ['chessJoinName','onlineJoinCode','onlineJoinBtn','onlineResumeBtn','arcadeChess_onlineSession_v1'],
   'checkers': ['ck-online-name','ck-online-code','ck-online-join','ck-online-resume','arcade_checkers_online_v1'],
   'dots': ['dotsOnlineName','dotsOnlineCode','dotsOnlineJoin','dotsOnlineResume','arcade_dots_online_v1'],
   'memory': ['memoryOnlineName','memoryOnlineCode','memoryOnlineConnect','memoryOnlineResume','arcade_memory_online_room_v1'],
@@ -134,22 +134,45 @@ function acceptInvite(frame, code, button) {
   });
 }
 
-function guestName(name) {
-  const nick = String(name || '').trim().replace(/\s+/g,' ').slice(0,18);
-  if (nick) return nick;
-  try {
-    const known = localStorage.getItem('arcade.partyNickname')?.trim().slice(0,18);
-    if (known && /^[a-z0-9 ._'-]+$/i.test(known)) return known;
-  } catch {}
-  let fallback = stored('arcade.inviteGuest.v1');
-  if (!/^Guest [0-9]{4}$/.test(fallback)) {
-    fallback = 'Guest ' + (1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 9000);
-    try { localStorage.setItem('arcade.inviteGuest.v1',JSON.stringify(fallback)); } catch {}
-  }
-  return fallback;
+// Collect a fresh name before opening the game or requesting a seat.
+// Resumes use their existing token. Nearby already has a locked identity.
+function askJoinName() {
+  return new Promise((resolve,reject)=>{
+    const dialog=document.createElement('dialog');
+    dialog.id='roomNamePrompt';
+    dialog.setAttribute('aria-labelledby','roomNameTitle');
+    dialog.style.cssText='width:min(92vw,390px);box-sizing:border-box;margin:auto;padding:22px;border:1px solid #21dcff;border-radius:20px;background:#141a33;color:white;box-shadow:0 0 0 100vmax #060a1ddb';
+    dialog.innerHTML=`<form style="display:grid;gap:16px">
+      <label id="roomNameTitle" for="roomJoinName" style="font-size:24px;font-weight:900;color:#ffce3a">What’s your name?</label>
+      <input id="roomJoinName" autofocus required autocomplete="off" enterkeyhint="go" maxlength="18" placeholder="Your name" style="box-sizing:border-box;width:100%;background:#090d1e;color:white;border:1px solid #aab5d9;padding:12px;border-radius:12px;font-size:18px">
+      <div style="display:flex;gap:10px">
+        <button type="button" style="flex:1;padding:12px;background:#283351;color:white;border:0;border-radius:12px;font-weight:800">Cancel</button>
+        <button type="submit" style="flex:2;padding:12px;background:#21dcff;color:#090d1e;border:0;border-radius:12px;font-size:17px;font-weight:900">Join room</button>
+      </div></form>`;
+    const input=dialog.querySelector('input');
+    const submit=dialog.querySelector('[type=submit]');
+    const clean=()=>input.value.trim().replace(/\s+/g,' ');
+    input.oninput=()=>{
+      const name=clean();
+      submit.disabled=!name;
+      submit.style.opacity=name?'1':'.45';
+      input.setCustomValidity(!name || /^(guest|player)([ _-]*\d+)?$/i.test(name) ? 'Enter your own name.' :
+        /^[\p{L}\p{N}][\p{L}\p{N} _.'-]*$/u.test(name)?'':'Start with a letter or number and leave out special symbols.');
+    };
+    input.oninput();
+    dialog.querySelector('form').onsubmit=e=>{e.preventDefault();dialog.close(clean());};
+    dialog.querySelector('[type=button]').onclick=()=>dialog.close();
+    dialog.onclose=()=>{
+      dialog.remove();
+      if(dialog.returnValue)resolve(dialog.returnValue);
+      else reject(Error('Join canceled.'));
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+  });
 }
 
-async function performJoin(input, {name,onOpen,stillHere}={}) {
+async function performJoin(input, {onOpen,stillHere}={}) {
   const initialFrame=document.getElementById('shellGameFrame');
   if(stillHere&&!stillHere())throw Error('Join canceled.');
   const shell = window.ArcadeShell;
@@ -162,10 +185,12 @@ async function performJoin(input, {name,onOpen,stillHere}={}) {
   const retro = /^(?:https:\/\/[^#]+#retro=)?([ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}\.[0-9a-f]{48})$/i.exec(value);
   if (retro) {
     if (nearby) throw Error('Disconnect Nearby before joining an Internet room.');
+    const name=await askJoinName();
+    if (stillHere && !stillHere()) throw Error('Join canceled.');
     const frame = await launch(shell,'retro','',onOpen);
     const doc = (frame || document.getElementById('shellGameFrame')).contentDocument;
     doc.getElementById('joinRoom').click();
-    doc.getElementById('joinName').value = guestName(name);
+    doc.getElementById('joinName').value = name;
     doc.getElementById('joinCode').value = retro[1];
     doc.getElementById('joinForm').requestSubmit();
     return 'retro';
@@ -184,6 +209,9 @@ async function performJoin(input, {name,onOpen,stillHere}={}) {
     }
     throw error;
   }
+  const name = !nearby && !prior ? await askJoinName() : null;
+  if(initialFrame!==document.getElementById('shellGameFrame') || (stillHere&&!stillHere()))throw Error('Join canceled.');
+  if(!!shell.getNearbyState()?.active!==nearby)throw Error('Your connection changed. Please try again.');
   const frame = await launch(shell,folder,code,onOpen);
   if (!frame) return folder;
   const game = frame.contentWindow;
@@ -194,11 +222,15 @@ async function performJoin(input, {name,onOpen,stillHere}={}) {
   if (!frame.isConnected || game.ArcadeMultiplayer?.getStatus().effectiveTransport !== transport) throw Error('Your connection changed. Please try again.');
   const [nickname,field,join,resume] = adapters[route.game];
   const get = id => game.document.getElementById(id);
+  if (nickname && name) {
+    const field=get(nickname);
+    field.value=name;
+    field.dispatchEvent(new game.Event('input',{bubbles:true}));
+  }
   const buttonId = prior ? resume : join;
   const button = buttonId.startsWith('#') ? game.document.querySelector(buttonId) : get(buttonId);
   if (!button || button.disabled || !get(field)) throw Error('This game is not ready to join. Please try again.');
   get(field).value = code;
-  if (nickname && !nearby && !prior) get(nickname).value = guestName(name);
   await acceptInvite(frame,code,button);
   return folder;
 }

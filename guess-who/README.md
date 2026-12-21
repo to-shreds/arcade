@@ -21,7 +21,7 @@ Fit remaining hides flipped cards. Undo or switch to Fit all to restore cards.
 The size is local to this device. Both players should refresh before joining
 because older clients still send automatic trait questions and show older art.
 
-A correct final guess wins. An incorrect final guess loses immediately.
+A correct guess wins. A miss records No and passes the turn without revealing the secret.
 Resignation awards the round to the other player. Leaving ends an active round
 without a score. Both players must approve a rematch; scores carry forward and
 the starting player alternates. The first round's starting player is randomized.

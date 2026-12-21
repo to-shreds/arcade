@@ -568,10 +568,9 @@ and share the six-character code. After the second player joins, the host starts
 and each player privately locks a character. An existing Nearby connection is
 used automatically; otherwise the room runs through Cloudflare.
 
-Ask a built-in question for an automatic answer, or send a custom yes/no question
-to your opponent. Flip cards manually, undo your last flip, inspect a larger
-portrait, or enable automatic elimination from your built-in clues. A final
-guess uses your turn, and a wrong guess loses the round. Rematches require both
+Type a question, select a preset, or send a random prompt. The other player
+answers manually. Flip cards, undo your last flip, or inspect a larger portrait.
+A guess uses your turn. A miss passes the turn and a match wins. Rematches require both
 players to agree, preserve the room's score, and alternate the starting player.
 
 Names and secret choices cannot change during a round. The room authority keeps

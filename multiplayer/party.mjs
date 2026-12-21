@@ -183,7 +183,7 @@ export class PlayTogether {
     this.dismiss();
     try{
       const { joinByCode }=await import('./join.mjs');
-      await joinByCode(code,{name:this.name});
+      await joinByCode(code);
     }catch(e){this.shell.toast(e.message||'Could not open the room.');}
     finally{this.accepting=null;}
   }

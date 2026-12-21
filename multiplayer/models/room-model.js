@@ -76,7 +76,7 @@ export class RoomModel {
     return this.sideForHash(room, hash);
   }
 
-  async join(token = null) {
+  async join(token = null, username = null) {
     // Hash before reading storage so Durable Object requests retain a single
     // load/check/write critical section after the input gate is opened.
     const preparedToken = token || randomToken();
@@ -91,6 +91,7 @@ export class RoomModel {
     if (room.closedAt || room.game.result?.over) throw httpError(410, "This chess room has closed");
     if (room.blackHash) throw httpError(409, "This room already has two players");
     room.blackHash = preparedHash;
+    if (username) room.blackName = username;
     room.version++;
     await this.save(room);
     return { token: preparedToken, side: "b", room: this.public(room, "b") };
@@ -101,6 +102,7 @@ export class RoomModel {
       code: room.code,
       version: room.version,
       side,
+      ...(room.blackName ? {blackName:room.blackName} : {}),
       ready: Boolean(room.whiteHash && room.blackHash),
       presence,
       pending: room.pending,

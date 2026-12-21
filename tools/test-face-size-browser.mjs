@@ -68,7 +68,7 @@ try{
       const [host,guest]=await Promise.all(contexts.map(context=>visit(context,'http://127.0.0.1:8787')));
       await host.locator('[data-stage="face"]').tap();await guest.locator('[data-stage="face"]').tap();
       await guest.evaluate(()=>{const saved=SillyFaceAutosave.capture();saved.state.faceSize=1.73;SillyFaceAutosave.restore(saved);});
-      const room=await host.evaluate(()=>ArcadeSharedActivity.create({username:'Host'}));await guest.evaluate(code=>ArcadeSharedActivity.join({username:'Guest',code}),room.code);
+      const room=await host.evaluate(()=>ArcadeSharedActivity.create({username:'Host'}));await guest.evaluate(code=>ArcadeSharedActivity.join({username:'Morgan',code}),room.code);
       await guest.waitForFunction(()=>ArcadeSharedActivity.getState().appliedSequence>=0&&!ArcadeSharedActivity.isController());
       await host.waitForFunction(()=>!ArcadeSharedActivity.isSpectator());
       const initialFrame=await guest.locator('img[data-shared-canvas]').first().getAttribute('src');

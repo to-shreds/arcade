@@ -273,7 +273,7 @@ async function request(path, body, credentials=session) {
   }catch(error){if(error.name==='AbortError')throw new Error('Connection timed out. Your seat is saved; reconnect to check the latest turn.');if(error instanceof TypeError)throw new Error('Cannot reach the room. Check your connection, then try again.');throw error;}
   finally{clearTimeout(timer);}
 }
-function networkName() { const value=validName(mp?.preferredUsername($('nickname').value)||$('nickname').value,'Player 1');if(!NAME.test(value))throw new Error('Use a name of 1-24 letters or numbers, with spaces, apostrophes, periods, underscores or hyphens.');return value; }
+function networkName() { const value=validName(mp?.preferredUsername($('nickname').value)||$('nickname').value,'');if(!NAME.test(value))throw new Error('Use a name of 1-24 letters or numbers, with spaces, apostrophes, periods, underscores or hyphens.');return value; }
 async function enter(kind) {
   if(session||joining||busy)return;joining=true;message('',true);updateButtons();
   try {
@@ -360,7 +360,6 @@ function updateTransport() {
   $('setupTransport').textContent=`Multiplayer · ${transport()==='nearby'?'Nearby Arcade':'Internet'}`;
   const identity=mp?.getIdentity?.();$('nickname').readOnly=!!identity;if(identity)$('nickname').value=identity.nickname;
   const saved=savedRoom();$('resumeRoom').hidden=!saved;$('resumeRoom').textContent=saved?`Resume room ${saved.code}`:'Resume saved room';
-  if(!identity&&!$('nickname').value&&saved?.username)$('nickname').value=saved.username;
   $('invite').hidden=!session||session.transport!=='nearby';renderConnection();
 }
 
