@@ -77,6 +77,14 @@ export function applyGuessWhoAction(room, member, action) {
   }
   requireValue(room.status === 'active', 409, 'The round is not active');
   const other = players.find(p => p.playerId !== member.playerId);
+  if (type === 'card-count') {
+    onlyKeys(action, ['round','count']);
+    requireValue(state.round === action.round && ['playing','answering'].includes(state.phase),409,'This board is no longer active');
+    requireValue(Number.isInteger(action.count) && action.count >= 0 && action.count <= 24,400,'Invalid card count');
+    state.cardCounts ??= {};
+    state.cardCounts[member.playerId] = action.count;
+    return;
+  }
   if (type === 'resign') {
     onlyKeys(action);
     finish(room, other, { reason: 'resigned', resignedPlayerId: member.playerId });
@@ -98,9 +106,9 @@ export function applyGuessWhoAction(room, member, action) {
   if (type === 'answer') {
     onlyKeys(action, ['answer']);
     requireValue(state.phase === 'answering' && state.pending?.answerBy === member.playerId, 409, 'There is no question for you to answer');
-    requireValue(action.answer === true || action.answer === false || action.answer === 'unsure', 400, 'Answer Yes, No, or Not sure');
+    requireValue(action.answer === true || action.answer === false, 400, 'Answer Yes or No');
     state.history.push({ id: state.pending.id, kind: 'custom', askerId: state.pending.askerId,
-      text: state.pending.text, answer: action.answer === 'unsure' ? null : action.answer });
+      text: state.pending.text, answer: action.answer });
     state.pending = null;
     state.phase = 'playing'; // Answering does not use up the responder's own question.
     return;
@@ -153,6 +161,7 @@ export function publicGuessWhoState(room, viewerPlayerId) {
     ...(state.board ? {board:state.board.slice()} : {}),
     round: state.round, starterSeat: state.starterSeat,
     ready: active.filter(p => !!state.secrets[p.playerId]).map(p => p.playerId),
+    opponentCount: viewer ? state.cardCounts?.[active.find(p=>p.playerId!==viewer)?.playerId] ?? 24 : null,
     myCharacterId: viewer ? state.secrets[viewer] || null : null,
     history: state.history.map(h => ({...h})), pending: state.pending ? {...state.pending} : null,
     scores: {...state.scores}, rematchVotes: [...state.rematchVotes],

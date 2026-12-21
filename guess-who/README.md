@@ -13,13 +13,10 @@ joining shuffled rooms. Keep the order of FACE_NAMES and the five sheets stable.
 The host taps Start Game when both players are present. Both devices show
 the full roster. Once both choices lock, play begins automatically. Each
 player sees their secret throughout the round. Type a question directly, choose a preset below it, or tap Random Question to send an unused preset immediately. Suggested and typed questions
-both use the text question path. Answer Yes, No, or Not sure by looking at the
+both use the text question path. Answer Yes or No by looking at the
 portrait, then ask your own question. Only the players flip or restore cards.
 
-The magnifier offers Fit all, Fit remaining, and three to five cards across.
-Fit remaining hides flipped cards. Undo or switch to Fit all to restore cards.
-The size is local to this device. Both players should refresh before joining
-because older clients still send automatic trait questions and show older art.
+All 24 cards stay visible. Tap to flip or restore, hold to inspect. Only the remaining count is sent to the other player. Both devices should refresh before play.
 
 A correct guess wins. A miss records No and passes the turn without revealing the secret.
 Resignation awards the round to the other player. Leaving ends an active round
@@ -37,8 +34,8 @@ There is no new backend service or Durable Object migration.
 `multiplayer/models/guess-who-data.js` supplies the same roster and trait
 questions to the renderer and room authority. `guess-who-authority.js` handles
 intents inside `GenericRoomModel` on both Cloudflare and Nearby. It validates
-`start`, `choose`, `ask`, `answer`, `guess`, `resign`, and `rematch`; clients cannot
-submit replacement game state, results, secret maps, or turn owners. Every
+`card-count`, `start`, `choose`, `ask`, `answer`, `guess`, `resign`, and `rematch`; clients cannot
+submit replacement game state, results, secret maps, or turn owners. A card-count update changes only the revision and is validated against the round. Every other
 non-chat/non-leave action uses the framework's exact `expectedVersion` check.
 The frontend may refresh and safely retry a same-round choice or rematch vote
 once after a version conflict. It never replays questions or guesses.

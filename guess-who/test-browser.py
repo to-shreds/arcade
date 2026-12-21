@@ -44,27 +44,27 @@ async def main():
    await page.locator(f'[data-character="{character}"]').click();await page.locator('#modalActions button').click();await page.locator('#modal').wait_for(state='hidden')
   await a.wait_for_function('document.getElementById("headline").textContent.includes("turn")')
   await b.wait_for_function('document.getElementById("headline").textContent.includes("turn")')
-  print('Started',await a.locator('#headline').inner_text(),await b.locator('#headline').inner_text(),flush=True)
+  print('Started',await a.locator('#headline').text_content(),await b.locator('#headline').text_content(),flush=True)
   await prepare_capture(a);await prepare_capture(b);await a.screenshot(path=str(OUT/'guess-desktop.png'));await b.screenshot(path=str(OUT/'guess-mobile.png'))
-  actor=a if await a.locator('#headline').inner_text()=='Your turn, detective!' else b
+  actor=a if await a.locator('#headline').text_content()=='Your turn' else b
   other=b if actor==a else a
   assert first[0][0] in await a.locator('#mySecret').inner_text() and first[1][0] in await b.locator('#mySecret').inner_text()
-  for option in ['3 across','4 across','5 across','Fit remaining','Fit all']:
-   await b.locator('#zoom').click()
-   await b.locator('#modalActions button').get_by_text(option,exact=True).click()
-   await prepare_capture(b)
-   if 'across' in option:
-    assert await b.locator('.person').evaluate_all('els=>els.filter(e=>e.offsetTop===els[0].offsetTop).length')==int(option[0])
-   if option=='Fit remaining':
-    before=await b.locator('.person').last.bounding_box()
-    for i in range(21): await b.locator('.person:visible').first.click()
-    assert await b.locator('.person:visible').count()==3
-    assert (await b.locator('.person').last.bounding_box())['width']>before['width']
-    await b.screenshot(path=str(OUT/'guess-three.png'))
-   if option=='Fit all':
-    assert await b.locator('.person:visible').count()==24
-    await b.locator('#settings').click()
-    await b.get_by_text('Restore all cards').click()
+  assert await b.locator('#zoom,#undo,[data-mode=inspect],[data-mode=flip]').count()==0
+  assert await b.locator('[data-answer]').count()==2
+  card=b.locator('.person').first
+  await card.click(delay=620)
+  await b.locator('#modal').wait_for(state='visible')
+  await b.locator('#modalClose').click()
+  assert await b.locator('.person.down').count()==0
+  for i in range(23): await b.locator('.person').nth(i).click()
+  await a.wait_for_function('document.querySelector("#remaining").textContent.endsWith("1 card left")')
+  assert await a.locator('.person.down').count()==0 and await b.locator('.person:visible').count()==24
+  await b.locator('#settings').click()
+  await b.get_by_text('Restore all cards').click()
+  await a.wait_for_function('document.querySelector("#remaining").textContent.endsWith("24 cards left")')
+  await actor.locator('[data-mode=guess]').click()
+  assert await actor.locator('[data-mode=guess]').inner_text()=='Cancel guess'
+  await actor.locator('[data-mode=guess]').click()
   await actor.locator('#question').select_option('wink');await actor.locator('#ask').click()
   await other.locator('#answerPanel').wait_for(state='visible')
   assert await other.locator('#mySecret').is_visible()
@@ -73,19 +73,20 @@ async def main():
   await other.set_viewport_size({'width':320,'height':568})
   await prepare_capture(other)
   await other.screenshot(path=str(OUT/'guess-answer-small.png'))
-  for selector in ['#mySecret','#pendingText','[data-answer="yes"]','[data-answer="unsure"]']:
+  for selector in ['#mySecret','#pendingText','[data-answer="yes"]','[data-answer="no"]']:
    assert await other.locator(selector).evaluate('el=>{const r=el.getBoundingClientRect();return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth}')
   await other.set_viewport_size({'width':390,'height':844})
   await other.locator('[data-answer="yes"]').click()
-  await other.wait_for_function('document.getElementById("headline").textContent==="Your turn, detective!"')
+  await other.wait_for_function('document.getElementById("headline").textContent==="Your turn"')
   await actor.wait_for_function('document.querySelectorAll("#clueList .clue").length === 1')
+  assert await actor.locator('#lastClue').inner_text()=='Are they winking? YES!'
   await actor.locator('[data-character="cleo"]').click();assert 'down' in (await actor.locator('[data-character="cleo"]').get_attribute('class'))
-  await actor.locator('#undo').click();assert 'down' not in (await actor.locator('[data-character="cleo"]').get_attribute('class'))
+  await actor.locator('[data-character="cleo"]').click();assert 'down' not in (await actor.locator('[data-character="cleo"]').get_attribute('class'))
   assert await actor.locator('.person.down').count()==0
   assert await other.locator('#customText').is_visible()
   await other.locator('#customText').fill('Do they like <img src=x onerror="window.BAD=1">?');await other.locator('#askCustom').click()
   await actor.locator('#answerPanel').wait_for(state='visible');assert await actor.locator('#pendingText img').count()==0
-  await actor.locator('[data-answer="unsure"]').click();await actor.wait_for_function('document.getElementById("headline").textContent==="Your turn, detective!"')
+  await actor.locator('[data-answer="no"]').click();await actor.wait_for_function('document.getElementById("headline").textContent==="Your turn"')
   await actor.set_viewport_size({'width':320,'height':568})
   await prepare_capture(actor)
   await actor.screenshot(path=str(OUT/'questions-small.png'))
@@ -100,7 +101,7 @@ async def main():
    sent=await recipient.locator('#pendingText').inner_text()
    assert sent in choices and sent!=choices[0]
    if sender==actor: assert sent!='Are they winking?'
-   await sender.wait_for_function("text=>document.getElementById('headline').textContent.includes(text)",arg=sent)
+   await sender.wait_for_function("text=>document.getElementById('subline').textContent.includes(text)",arg=sent)
    await recipient.locator('[data-answer="no"]').click()
   await actor.locator('#customText').wait_for(state='visible')
   assert await actor.locator('#customText').input_value()=='Keep this draft?'
@@ -109,7 +110,7 @@ async def main():
    await sender.locator('[data-character="cleo"]').click()
    await sender.locator('#modalActions button').last.click()
    await recipient.locator('#customText').wait_for(state='visible')
-   await sender.wait_for_function('document.querySelector("#headline").textContent.startsWith("No.")')
+   await sender.wait_for_function('document.querySelector("#lastClue").textContent.endsWith("NO!")')
    assert not await sender.locator('#result').is_visible()
    assert await sender.locator('#mySecret').is_visible()
    assert await sender.locator('#reveals .reveal').count()==0
@@ -142,7 +143,7 @@ async def main():
    assert await b.locator('#mySecret').is_visible()
    assert bounds['width']<=width, bounds
    assert bounds['board']>=100,bounds
-  print('BROWSER PASS: create/join/select, turns, built-in/custom questions, XSS text, manual answers, flip/undo, win/reveal, rematch, saved reconnect, four viewports. Errors:',errors,flush=True)
+  print('BROWSER PASS: create/join/select, turns, built-in/custom questions, XSS text, manual answers, flip/restore, win/reveal, rematch, saved reconnect, four viewports. Errors:',errors,flush=True)
   assert not errors
   await browser.close()
 asyncio.run(main())

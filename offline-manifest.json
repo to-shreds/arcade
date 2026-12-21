@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.7-names.1",
-  "generatedAt": "2026-12-21T00:41:11.203Z",
+  "version": "2.17.8-turns.1",
+  "generatedAt": "2026-12-21T04:30:00.042Z",
   "fileCount": 696,
-  "totalBytes": 40660207,
+  "totalBytes": 40664869,
   "files": [
     {
       "path": "adventure/game.json",
@@ -772,8 +772,8 @@
     },
     {
       "path": "guess-who/game.js",
-      "bytes": 35508,
-      "sha256": "4f9297d9237f8dd864f91a23f1ab7fe0a933e32cb6f10700d2a6504b3d88b223"
+      "bytes": 36480,
+      "sha256": "afdaa3f90cb2b25683ea3ac9e9875f74a8271b5feca8153a3e201ff57604c1ae"
     },
     {
       "path": "guess-who/game.json",
@@ -787,8 +787,8 @@
     },
     {
       "path": "guess-who/index.html",
-      "bytes": 21591,
-      "sha256": "8688549b796329631886225bb47677328cdef89372b610b406ca909124f2e79e"
+      "bytes": 24677,
+      "sha256": "2c184fd6c780139db33d3b66464c7ddb015dce8cfedbbe03c270041040061222"
     },
     {
       "path": "guess-who/portraits.js",
@@ -797,8 +797,8 @@
     },
     {
       "path": "guess-who/README.md",
-      "bytes": 4874,
-      "sha256": "9257aaece1cdb4b556e452ad350d3109a3747800ed0bbc72a56ceaf22439dd25"
+      "bytes": 4816,
+      "sha256": "8073cf2a9c0ed0d7dd110a26471751cee8fedc97afffd8b50852d9a45bb2a623"
     },
     {
       "path": "hangman/game.json",
@@ -1117,8 +1117,8 @@
     },
     {
       "path": "multiplayer/models/generic-room-model.js",
-      "bytes": 33007,
-      "sha256": "d3231fbf376bbb3512ab6fd1686d7c0e37a04ab936fedcd5078ce41c5d2ac8b4"
+      "bytes": 33232,
+      "sha256": "bcadd8a33afe180533883148cf0cc2f87170c82c3b3710c1ea7752a67b98e8ed"
     },
     {
       "path": "multiplayer/models/generic-transition-validators.js",
@@ -1127,8 +1127,8 @@
     },
     {
       "path": "multiplayer/models/guess-who-authority.js",
-      "bytes": 8696,
-      "sha256": "72646cd96e3e12b4996ec2098e0083deb64319888bda257fcbde3a901c446d25"
+      "bytes": 9150,
+      "sha256": "93224df46e8f92cf3f8c5bd8c0d986ea1730a1143718e04800ae967406ec60eb"
     },
     {
       "path": "multiplayer/models/guess-who-data.js",
@@ -1187,8 +1187,8 @@
     },
     {
       "path": "multiplayer/next-step.mjs",
-      "bytes": 15934,
-      "sha256": "07aeff163ce613a2c6c0ece398a6d34de73d32ad05ec7e390801baac3d526455"
+      "bytes": 15917,
+      "sha256": "4c447d0b7be21994186a655834ffa72d128e93213fb1827059b44da58b81ef7e"
     },
     {
       "path": "multiplayer/party.mjs",

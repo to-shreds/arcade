@@ -61,19 +61,19 @@ test('Guess Who frontend locks Nearby identity, prefills invitations, and never 
 });
 
 test('Guess Who browser clients play a full round with private notes, safe custom text and a mutual rematch',async t=>{
- const {server,a,b}=await pair(t);const first=a.$('headline').textContent==='Your turn, detective!'?a:b,other=first===a?b:a;
+ const {server,a,b}=await pair(t);const first=a.$('headline').textContent==='Your turn'?a:b,other=first===a?b:a;
  first.$('question').value='glasses';first.$('question').dispatchEvent(new first.w.Event('change'));await first.click('ask');
  await wait(()=>!other.$('answerPanel').hidden,'manual answer');
  other.w.document.querySelector('[data-answer="no"]').click();
- await wait(()=>other.$('headline').textContent==='Your turn, detective!','next turn');
+ await wait(()=>other.$('headline').textContent==='Your turn','next turn');
  await wait(()=>first.w.document.querySelectorAll('#clueList .clue').length===1,'own clue delivered');
  first.w.document.querySelector('[data-character="cleo"]').click();assert.equal(first.w.document.querySelectorAll('.person.down').length,1);
  assert.equal(other.w.document.querySelectorAll('.person.down').length,0);
- await first.click('undo');assert.equal(first.w.document.querySelectorAll('.person.down').length,0);
+ first.w.document.querySelector('[data-character="cleo"]').click();assert.equal(first.w.document.querySelectorAll('.person.down').length,0);
  assert.equal(first.$('applyClues'),null);
  other.input('customText','Do they like <img src=x onerror="window.BAD=1">?');other.$('customForm').dispatchEvent(new other.w.Event('submit',{cancelable:true}));
  await wait(()=>!first.$('answerPanel').hidden,'answer prompt');assert.equal(first.$('pendingText').querySelector('img'),null);
- first.w.document.querySelector('[data-answer="unsure"]').click();await wait(()=>first.$('headline').textContent==='Your turn, detective!','answerer gets own turn');
+ first.w.document.querySelector('[data-answer="yes"]').click();await wait(()=>first.$('headline').textContent==='Your turn','answerer gets own turn');
  await wait(()=>!first.$('leave').disabled,'answer settled');
  first.w.document.querySelector('[data-mode="guess"]').click();first.w.document.querySelector(`[data-character="${first===a?'ben':'ada'}"]`).click();await first.confirm();
  await wait(()=>!a.$('result').hidden&&!b.$('result').hidden,'result');assert.equal(first.$('resultTitle').textContent,'You win! 🎉');
@@ -93,7 +93,7 @@ test('Guess Who saves the seat and notebook, not secrets; failed leave preserves
  const restored=client(t,server,{storage:{'arcade.guessWho.cloudflare.v1':saved}});
  assert.equal(restored.$('resume').hidden,false);await restored.click('resume');await wait(()=>restored.$('setup').hidden,'resumed');
  assert.equal(restored.w.document.querySelectorAll('.person.down').length,1);
- await restored.click('mySecret');assert.equal(restored.$('modalTitle').textContent,'Your secret: '+b.w.document.querySelector('[data-character="ben"] .person-name').textContent);await restored.click('modalClose');
+ await restored.click('mySecret');assert.equal(restored.$('modalTitle').textContent,'My card · '+b.w.document.querySelector('[data-character="ben"] .person-name').textContent);await restored.click('modalClose');
  server.fail=true;await restored.click('leave');restored.w.document.querySelector('#modalActions button:last-child').click();
  await wait(()=>!restored.$('leave').disabled,'failed leave settled');assert.ok(restored.w.localStorage.getItem('arcade.guessWho.cloudflare.v1'));assert.equal(restored.$('setup').hidden,true);
  server.fail=false;restored.w.document.querySelector('#modalActions button:last-child').click();await wait(()=>!restored.$('setup').hidden,'leave');
@@ -101,10 +101,10 @@ test('Guess Who saves the seat and notebook, not secrets; failed leave preserves
 });
 
 test('Guess Who ignores stale room snapshots and re-enables controls after a failed action',async t=>{
- const {server,a,b}=await pair(t);const active=a.$('headline').textContent==='Your turn, detective!'?a:b;
+ const {server,a,b}=await pair(t);const active=a.$('headline').textContent==='Your turn'?a:b;
  const old=active.seen.at(-1);server.fail=true;active.$('question').value='hat';active.$('question').dispatchEvent(new active.w.Event('change'));await active.click('ask');
  await wait(()=>!active.$('ask').disabled,'retry control');assert.match(active.$('message').textContent,/outage/);
- server.fail=false;await active.click('ask');await wait(()=>active.$('headline').textContent!=='Your turn, detective!','asked');
+ server.fail=false;await active.click('ask');await wait(()=>active.$('headline').textContent!=='Your turn','asked');
  const newest=active.seen.at(-1),ws=server.sockets.find(s=>s.token===JSON.parse(active.w.localStorage.getItem('arcade.guessWho.cloudflare.v1')).session.token&&s.readyState===1);
  ws.onmessage({data:JSON.stringify({type:'state',room:old})});assert.equal(active.seen.at(-1).version,newest.version);assert.equal(active.$('ask').disabled,true);
 });

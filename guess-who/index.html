@@ -107,16 +107,74 @@
  #questions .arcade-btn,#questions input,#questions select{min-height:36px;padding:4px 6px}
  #questions .question-row{grid-template-columns:minmax(0,1fr) 54px}
 }
+/* One compact toolbar, persistent turn strip and a separate clue. */
+#gameView .arcade-top{display:flex;justify-content:space-between;align-items:center;gap:5px;min-height:36px}
+#gameView .arcade-top .arcade-btn{min-height:36px;padding:5px 9px}
+#gameView #roomBar{position:static;transform:none;flex:1;justify-content:flex-end}
+#roomBar .connection-row{gap:8px}
+#gameView .arcade-title{font-size:20px;white-space:nowrap}
+#gameView #players{display:none}
+#gameView.lobby #players{display:flex}
+#gameView.activeGame #banner{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:0;border:0;background:transparent}
+.activeGame #bannerText{display:contents}
+#gameView.activeGame #headline{grid-column:1/-1;display:block;text-align:center;letter-spacing:.055em;text-transform:uppercase;font-size:clamp(16px,2.6dvh,23px);background:#ffce54;color:#231a01;padding:6px;border-radius:10px;overflow-wrap:anywhere}
+#gameView.activeGame .your-turn #headline{background:#4fe3aa;color:#031f18}
+#gameView.activeGame #subline,#lastClue{margin:0;font-size:clamp(14px,2dvh,19px);font-weight:800;padding:8px;overflow:auto;max-height:12dvh;overflow-wrap:anywhere}
+#lastClue,.waiting #subline{color:black;background:#fffdf6;border-radius:10px}
+.positive{color:#74f5ba}.negative{color:#ff999b}
+#lastClue .positive{color:#007238}#lastClue .negative{color:#bc1329}
+#remaining{font-size:clamp(12px,1.8dvh,16px);overflow-wrap:anywhere}
+#remaining.warning{color:#ffab54}#remaining.critical{color:#ff686c}
+[data-mode=guess]{background:#ffcf51;color:#261b02;white-space:nowrap;min-height:38px}
+[data-mode=guess].selected{color:#ffcf51;background:#221d33;border-color:#ffcf51}
+.guessing .person:not(.down){border:2px solid #ffd651;box-shadow:inset 0 0 5px #ffcf51}
+.person{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.person svg,.person span{pointer-events:none}
+.person.down svg{opacity:.29}
+#gameView.responding #banner{grid-template-columns:1fr;text-align:center;background:#18213b;border-radius:16px 16px 0 0;padding:10px 12px 0}
+#gameView.responding #mySecret{justify-self:center;max-width:100%;flex-direction:row}
+#gameView.responding #mySecret svg{height:min(25dvh,195px)}
+#gameView.responding #layout{width:min(100%,540px);align-self:center}
+#gameView.responding #answerPanel{margin:0;background:#18213b;border:0;border-radius:0 0 16px 16px}
+#gameView.responding #subline{padding:0;color:#ffe39c}
+#answerPanel [data-answer]{font-weight:900;font-size:22px;color:#fff}
+[data-answer=yes]{background:#087544}[data-answer=no]{background:#be2037}
+@media(max-width:850px){
+ #gameView .arcade-title,#gameView .arcade-home .label,#gameView.lobby #players{display:none}
+ #gameView #roomBar{justify-content:space-evenly}
+ #roomBar .connection-row{flex:1;justify-content:space-around}
+ #connection{font-size:11px}
+}
+@media(max-width:390px){
+ #gameView .arcade-top .arcade-btn{padding:4px 6px;font-size:13px}
+ #gameView #connection{display:block;max-width:52px;font-size:10px}
+ #gameView #mySecret{gap:4px;padding:3px;font-size:12px}
+}
+@media(max-height:650px){
+ #gameView.activeGame #headline{padding:3px;font-size:15px}
+ #gameView.activeGame #banner{gap:3px}
+ #boardPanel{padding:4px;gap:3px}
+ .board-help{display:none}
+ #gameView.responding #mySecret svg{height:19dvh}
+ #gameView.responding #answerPanel p:not(#pendingText){display:none}
+ #gameView.responding #pendingText{font-size:18px;max-height:17dvh}
+}
+#gameView.responding #banner #subline{display:block;font-size:14px}
+#gameView #connection{display:block}
+#gameView #connection.online{color:#76e4c1}
+#gameView #connection.offline{color:#ffd059}
+#gameView #answerPanel [data-answer=yes]{background:#087544}
+#gameView #answerPanel [data-answer=no]{background:#be2037}
 </style>
 </head>
 <body class="arcade-shell">
 <main class="arcade-app" id="gameView" inert>
-  <header class="arcade-top"><button id="home" class="arcade-btn arcade-home" aria-label="Arcade home">🏠<span class="label">Arcade</span></button><h1 class="arcade-title">Guess Who<span style="color:var(--arcade-cyan)">?</span></h1><div class="arcade-actions"><button id="settings" class="arcade-btn" aria-label="Game settings">⚙</button></div></header>
-  <div id="roomBar" hidden><div id="players"></div><div class="connection-row"><span id="connection"></span><div class="small-actions"><button id="roomCode" class="arcade-btn compact" title="Copy room code"></button><button id="invite" class="arcade-btn compact" hidden>Invite</button><button id="leave" class="arcade-btn compact">Leave</button></div></div></div>
-  <div id="banner" aria-live="polite"><div id="bannerText"><strong id="headline">Meet the suspects</strong><small id="subline">Two players. Twenty-four faces. Who will crack the mystery?</small></div><button id="start" class="arcade-btn gold compact" hidden>Start Game</button><button id="mySecret" class="arcade-btn compact" hidden></button></div>
+  <header class="arcade-top"><button id="home" class="arcade-btn arcade-home" aria-label="Arcade home">🏠<span class="label">Arcade</span></button><h1 class="arcade-title">Guess Who<span style="color:var(--arcade-cyan)">?</span></h1>  <div id="roomBar" hidden><div id="players"></div><div class="connection-row"><span id="connection"></span><div class="small-actions"><button id="roomCode" class="arcade-btn compact" title="Copy room code"></button><button id="invite" class="arcade-btn compact" hidden>Invite</button><button id="leave" class="arcade-btn compact">Leave</button></div></div></div><div class="arcade-actions"><button id="settings" class="arcade-btn" aria-label="Game settings">⚙</button></div></header>
+
+  <div id="banner" aria-live="polite"><div id="bannerText"><strong id="headline">Meet the suspects</strong><div id="lastClue" hidden></div><small id="subline">Two players. Twenty-four faces. Who will crack the mystery?</small></div><button id="start" class="arcade-btn gold compact" hidden>Start Game</button><button id="mySecret" class="arcade-btn compact" hidden></button></div>
   <p id="message" role="alert" hidden></p>
   <div id="layout">
-    <section id="boardPanel" class="arcade-panel" aria-label="Character board"><div class="board-head"><span id="remaining" aria-live="polite">24 possibilities</span><div class="board-tools"><button id="undo" class="arcade-btn compact" disabled title="Undo your last card elimination">↶ Undo</button><button id="zoom" class="arcade-btn compact" aria-label="Card size" aria-haspopup="dialog">🔍 Fit all</button></div></div><div class="board-modes" role="group" aria-label="Board action"><button class="arcade-btn compact selected" data-mode="flip" aria-pressed="true">Flip cards</button><button class="arcade-btn compact" data-mode="inspect" aria-pressed="false">Inspect</button><button class="arcade-btn compact" data-mode="guess" aria-pressed="false">Make a guess</button></div><div id="boardScroll"><div id="board"></div></div><p class="board-help" id="boardHelp">Flip cards to rule people out. Inspect shows a larger portrait.</p></section>
+    <section id="boardPanel" class="arcade-panel" aria-label="Character board"><div class="board-head"><span id="remaining" aria-live="polite"></span><button class="arcade-btn compact" data-mode="guess" aria-pressed="false">Guess a person!</button></div><div id="boardScroll"><div id="board"></div></div><p class="board-help" id="boardHelp">Tap to flip. Hold to inspect.</p></section>
     <aside id="sidebar">
       <section id="questions" class="arcade-panel side-panel" aria-label="Ask a question">
         <form class="question-row" id="customForm">
@@ -128,9 +186,9 @@
           <button id="ask" class="arcade-btn" disabled>Ask</button>
         </div>
         <button id="randomQuestion" type="button" class="arcade-btn wide" disabled><span aria-hidden="true">🎲</span> Random Question</button>
-        <div id="lastClue" class="turn-result" aria-live="polite" hidden></div>
+
       </section>
-      <section id="answerPanel" class="arcade-panel side-panel" hidden><h2>Answer about your secret</h2><p id="pendingText"></p><p>Then it’s your turn to ask.</p><div class="answer-buttons"><button class="arcade-btn good" data-answer="yes">Yes</button><button class="arcade-btn danger" data-answer="no">No</button><button class="arcade-btn" data-answer="unsure">Not sure</button></div></section>
+      <section id="answerPanel" class="arcade-panel side-panel" hidden><h2>Your card</h2><p id="pendingText"></p><p>Answer about your card. Then ask your question.</p><div class="answer-buttons"><button class="arcade-btn good" data-answer="yes">Yes</button><button class="arcade-btn danger" data-answer="no">No</button></div></section>
       <section id="result" class="arcade-panel side-panel" hidden><h2 class="result-title" id="resultTitle"></h2><p id="resultText"></p><div id="reveals" class="reveals"></div><button id="rematch" class="arcade-btn gold wide" style="margin-top:10px">Play again</button><p id="rematchNote"></p></section>
       <details id="clues" class="arcade-panel side-panel" open><summary>Question history <span id="clueCount"></span></summary><div id="clueList"><p class="empty-history">Your clues will appear here.</p></div></details>
     </aside>

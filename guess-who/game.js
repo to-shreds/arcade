@@ -11,7 +11,7 @@ let socket = null, retry = null, poll = null, retries = 0, refreshing = false, s
 let mode = 'flip', notes = emptyNotes(), historyKey = '', dialogKey = null;
 const cards = new Map();
 
-function emptyNotes(round = 0) { return { round, down: [], undo: [] }; }
+function emptyNotes(round = 0) { return { round, down: [] }; }
 function text(tag, value, className = '') { const el = document.createElement(tag); el.textContent = value; if (className) el.className = className; return el; }
 function displayedFace(id) {
   return characterById(id) ? {id,name:faceName(id,room?.state.board)} : null;
@@ -28,7 +28,7 @@ function savedSession() {
 function sanitizeNotes(value) {
   if (!value || !Number.isInteger(value.round)) return emptyNotes();
   const ids = arr => Array.isArray(arr) ? [...new Set(arr.filter(id => characterById(id)))].slice(0,24) : [];
-  return { round: value.round, down: ids(value.down), undo: Array.isArray(value.undo) ? value.undo.slice(-20).map(ids) : [] };
+  return { round: value.round, down: ids(value.down) };
 }
 function save() {
   if (!session) return;
@@ -80,7 +80,8 @@ function renderConnection() {
   if (!session) return;
   const nearby = session.transport === 'nearby';
   const connected = socket?.readyState === 1;
-  $('connection').textContent = `${nearby ? 'Nearby' : 'Internet'} · ${connected ? 'Live' : 'Reconnecting'}`;
+  $('connection').textContent = connected ? (nearby ? 'Nearby' : '● Live') : 'Syncing';
+  $('connection').className=connected?'online':'offline';
   $('connection').title = connected ? 'Live room updates are connected' : 'Retrying live updates; your seat and notes are preserved';
 }
 function cleanName() {
@@ -142,6 +143,8 @@ function accept(snapshot) {
   if (dialogKey?.startsWith('choose:') && (room.state.phase !== 'selecting' || room.state.myCharacterId)) closeModal();
   if (mode === 'guess' && !ownTurn()) mode = 'flip';
   if (previousPhase !== room.state.phase && room.state.phase === 'answering') closeModal();
+  if (changedBoard && canFlip()) queueCount();
+  if (previousPhase && previousPhase!==room.state.phase && safeRead('guess.buzz') && (ownTurn() || room.state.pending?.answerBy===session.playerId)) navigator.vibrate?.(90);
   mp?.observeRoom(room, 'guess-who');
   render();
   if (previousPhase !== room.state.phase) { $('sidebar').scrollTop = 0; if (room.status === 'finished') closeModal(); }
@@ -181,7 +184,7 @@ function scheduleReconnect() {
   clearTimeout(retry); retry = setTimeout(connectSocket, Math.min(12000, 600 * 2 ** Math.min(retries++, 5)));
 }
 function stopNetwork() {
-  clearTimeout(retry); clearInterval(poll); retry = poll = null;
+  clearTimeout(countTimer); clearTimeout(retry); clearInterval(poll); retry = poll = null;
   const old = socket; socket = null; if (old) { old.onclose = old.onmessage = old.onopen = old.onerror = null; try { old.close(); } catch {} }
 }
 async function action(type, fields = {}) {
@@ -235,13 +238,29 @@ async function leave() {
 function setDown(values) {
   const down = CHARACTERS.filter(c => values.includes(c.id)).map(c => c.id);
   if (down.join(',') === notes.down.join(',')) return;
-  notes.undo.push([...notes.down]); notes.undo = notes.undo.slice(-20); notes.down = down;
-  save(); renderBoard(); updateButtons();
+  notes.down = down;
+  save(); renderBoard(); updateButtons(); queueCount();
 }
 function flip(id) { if (!canFlip()) return; setDown(notes.down.includes(id) ? notes.down.filter(c => c !== id) : [...notes.down,id]); }
-const sizes = {all:'Fit all', remaining:'Fit remaining', 3:'3 across', 4:'4 across', 5:'5 across'};
-let size = safeRead('arcade.guessWho.size');
-if (!Object.hasOwn(sizes,size)) size = 'all';
+// Coalesce taps, serialize sends, and never put local card IDs on the wire.
+let countTimer, sendingCount = false;
+function queueCount(delay=180) {
+  clearTimeout(countTimer);
+  if (!canFlip()) return;
+  const generation=epoch, round=notes.round;
+  countTimer=setTimeout(async()=>{
+    if (generation!==epoch || !canFlip() || round!==notes.round) return;
+    if (sendingCount) return queueCount(350);
+    const count=24-notes.down.length;
+    sendingCount=true;
+    try {
+      const result=await request('/'+session.code+'/actions',{type:'card-count',count,round,expectedVersion:room.version});
+      if (generation===epoch) accept(result.room);
+    } catch(error) {
+      if (generation===epoch && round===notes.round && ![400,401,403,404,409,410].includes(error.status)) queueCount(3500);
+    } finally { sendingCount=false; }
+  },delay);
+}
 function fitBoard() {
   const box = $('boardScroll');
   if (!box.classList.contains('fit') || !box.clientHeight || !box.clientWidth) return;
@@ -284,7 +303,21 @@ function makeBoard() {
   for (const c of CHARACTERS) {
     const button = document.createElement('button'); button.type = 'button'; button.className = 'person'; button.dataset.character = c.id;
     button.innerHTML = portrait(c.id); button.append(text('span',c.name,'person-name'));
-    button.addEventListener('click', () => cardClick(c.id)); cards.set(c.id,button); $('board').append(button);
+    let timer, held=false, x, y;
+    const stop=()=>clearTimeout(timer);
+    button.addEventListener('pointerdown',e=>{
+      stop(); held=false;
+      if (!e.isPrimary || e.button!==0 || !canFlip()) return;
+      x=e.clientX; y=e.clientY;
+      button.setPointerCapture?.(e.pointerId);
+      timer=setTimeout(()=>{if(canFlip()){held=true;characterModal(c.id,'inspect');}},480);
+    });
+    button.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop();});
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(event,stop);
+    button.addEventListener('contextmenu',e=>e.preventDefault());
+    button.addEventListener('keydown',e=>{if(e.key.toLowerCase()==='i' && canFlip())characterModal(c.id,'inspect');});
+    button.addEventListener('click', e=>{if(!held || !e.detail)cardClick(c.id); held=false;});
+    cards.set(c.id,button); $('board').append(button);
   }
   const placeholder = text('option','Choose a preset question…'); placeholder.value = ''; $('question').append(placeholder);
   for (const group of [...new Set(prompts.map(q => q.group))]) {
@@ -298,29 +331,37 @@ function cardClick(id) {
   if (!room) return;
   if (room.state.phase === 'selecting' && !room.state.myCharacterId) return characterModal(id,'choose');
   if (mode === 'guess' && ownTurn()) return characterModal(id,'guess');
-  if (mode === 'inspect' || room.state.phase === 'selecting') return characterModal(id,'inspect');
+  if (room.state.phase === 'selecting') return characterModal(id,'inspect');
   flip(id);
 }
 function renderBoard() {
   const selecting = room?.state.phase === 'selecting';
-  const compact = size === 'remaining' && canFlip() && notes.down.length < cards.size;
-  const fit = selecting || size === 'all' || size === 'remaining';
-  $('boardScroll').classList.toggle('fit',fit);
-  $('boardScroll').style.setProperty('--cols',fit ? 4 : size);
-  $('zoom').textContent = '🔍 ' + sizes[size];
+  $('boardScroll').classList.add('fit');
+  $('board').classList.toggle('guessing',mode==='guess');
   for (const c of CHARACTERS) {
     const down = notes.down.includes(c.id) && !selecting;
     const button = cards.get(c.id);
-    button.hidden = compact && down;
+
     button.classList.toggle('down',down);
     button.setAttribute('aria-pressed',String(down));
-    button.setAttribute('aria-label', `${faceName(c.id,room?.state.board)}${down ? ', ruled out' : ''}. ${selecting && !room.state.myCharacterId ? 'Choose secret character' : mode === 'guess' ? 'Guess this character' : mode === 'inspect' ? 'Inspect character' : 'Flip card'}`);
+    button.setAttribute('aria-label', `${faceName(c.id,room?.state.board)}${down ? ', ruled out' : ''}. ${selecting && !room.state.myCharacterId ? 'Choose secret character' : mode === 'guess' ? 'Guess this character' : 'Tap to flip. Hold or press I to inspect.'}`);
     button.disabled = !room || (busy && selecting);
   }
   fitBoard();
-  $('remaining').textContent = selecting ? 'Choose your secret face' : `${24-notes.down.length} ${24-notes.down.length === 1 ? 'possibility' : 'possibilities'}`;
-  for (const button of document.querySelectorAll('[data-mode]')) { button.classList.toggle('selected', mode === button.dataset.mode); button.setAttribute('aria-pressed', String(mode === button.dataset.mode)); }
-  $('boardHelp').textContent = mode === 'guess' ? 'Tap a face. A match wins. A miss passes the turn.' : mode === 'inspect' ? 'Tap any face for a larger portrait.' : 'Flip cards to rule people out. Inspect shows a larger portrait.';
+  const opponent=room?.members.find(p=>p.playerId!==session?.playerId);
+  const count=room?.state.opponentCount;
+  $('remaining').textContent = selecting ? 'Choose your secret face' : opponent && Number.isInteger(count) ? opponent.username+' has '+count+(count===1?' card left':' cards left') : 'Waiting for board count';
+  $('remaining').className=count<=1?'critical':count<=3?'warning':'';
+  const guess=document.querySelector('[data-mode="guess"]');
+  guess.hidden=!ownTurn();
+  guess.textContent=mode==='guess'?'Cancel guess':'Guess a person!';
+  guess.classList.toggle('selected',mode==='guess');
+  guess.setAttribute('aria-pressed',String(mode==='guess'));
+  $('questions').hidden=!ownTurn() || mode==='guess';
+  $('boardHelp').textContent=mode==='guess'?'Choose a face to confirm your guess.':'Tap to flip. Hold to inspect.';
+}
+function printClue(el,h) {
+  el.replaceChildren(text('span',h.text+' '),text('b',h.answer===null?'Skipped':h.answer?'YES!':'NO!',h.answer===false?'negative':'positive'));
 }
 function renderPlayers() {
   const entries = (room?.members || []).map(p => {
@@ -341,7 +382,7 @@ function renderHistory() {
   $('clueList').replaceChildren(...history.slice().reverse().map(h => {
     const item = document.createElement('div'); item.className = 'clue';
     item.append(text('div', h.askerId === session.playerId ? 'You asked' : `${playerName(h.askerId)} asked`, 'who'));
-    item.append(text('span',h.text),text('span',h.answer === null ? 'Not sure' : h.answer ? 'Yes' : 'No',`answer${h.answer === false ? ' no' : h.answer === null ? ' unsure' : ''}`));
+    const line=document.createElement('div'); printClue(line,h); item.append(line);
     return item;
   }));
 }
@@ -357,6 +398,8 @@ function render() {
   const picking = state?.phase === 'selecting' && !state.myCharacterId;
   const locked = state?.phase === 'selecting' && !!state.myCharacterId;
   const responding = !$('answerPanel').hidden;
+  $('gameView').classList.toggle('activeGame',canFlip());
+  $('gameView').classList.toggle('waiting',state?.phase==='answering'&&!responding);
   for (const [name,active] of Object.entries({lobby,picking,locked,responding})) {
     $('gameView').classList.toggle(name,!!active);
   }
@@ -364,7 +407,7 @@ function render() {
   if ($('mySecret').dataset.face !== (secret?.id || '')) {
     $('mySecret').dataset.face = secret?.id || '';
     $('mySecret').innerHTML = secret ? portrait(secret.id,state.board) : '';
-    if (secret) $('mySecret').append(text('span','My secret\n'+secret.name));
+    if (secret) $('mySecret').append(text('span','My card\n'+secret.name));
   }
   $('questions').hidden = !ownTurn();
   $('clues').hidden ||= responding;
@@ -380,22 +423,20 @@ function render() {
     }
     else if (state.phase === 'selecting') { headline = state.myCharacterId ? 'Your secret is locked in' : 'Pick your secret character'; subline = state.myCharacterId ? 'Play starts as soon as the other player picks.' : 'Tap a face, then lock it in. You can both pick at once.'; }
     else if (state.phase === 'answering') {
-      headline = responding ? 'Answer their question' : 'You asked: ' + state.pending.text;
-      subline = responding ? 'Look at your secret card.' : 'Waiting for an answer…';
+      headline = responding ? 'Your turn to answer' : 'Waiting for '+playerName(state.pending.answerBy);
+      subline = responding ? playerName(state.pending.askerId)+' asked' : state.pending.text;
       $('pendingText').textContent = state.pending.text;
     }
-    else if (state.phase === 'playing') { headline = ownTurn() ? 'Your turn, detective!' : `${playerName(room.turn?.playerId)}’s turn`; subline = ownTurn() ? 'Ask one question or guess a face.' : 'You can still flip cards and inspect the board.'; }
+    else if (state.phase === 'playing') { headline = ownTurn() ? 'Your turn' : `${playerName(room.turn?.playerId)}’s turn`; subline = ownTurn() ? 'Ask one question or guess a face.' : 'You can still flip cards and inspect the board.'; }
     else { headline = room.result?.type === 'guess-who' ? (room.result.winnerPlayerId === session.playerId ? 'Mystery solved. You win!' : `${playerName(room.result.winnerPlayerId)} wins!`) : 'The other player left'; subline = room.result?.type === 'guess-who' ? `Round ${state.round} complete. Both players can request a rematch.` : 'This round ended without a winner. Leave to create a new room.'; renderResult(); }
   }
   const clues = ownClues(), latest = clues.at(-1);
-  if (state?.phase === 'playing' && !ownTurn() && latest) {
-    headline = (latest.answer === null ? 'Not sure' : latest.answer ? 'Yes!' : 'No.') + ' ' + latest.text;
-    subline = 'Flip any faces you can rule out.';
-  }
-  $('headline').textContent = headline; $('subline').textContent = subline;
-  $('banner').classList.toggle('your-turn',ownTurn());
-  $('lastClue').hidden = !latest;
-  if (latest) $('lastClue').textContent = `${latest.text} ${latest.answer === null ? 'Not sure.' : latest.answer ? 'Yes!' : 'No.'}`;
+  $('headline').textContent = headline;
+  $('subline').textContent = subline;
+  $('banner').classList.toggle('your-turn',ownTurn() || responding);
+  $('lastClue').hidden = !latest || state?.phase!=='playing';
+  $('subline').hidden = !$('lastClue').hidden;
+  if (latest) printClue($('lastClue'),latest);
   const normalize = value => value.trim().toLowerCase().replace(/[?.!]+$/, '').trim();
   const asked = new Set(clues.map(h => normalize(h.text)));
   for (const option of $('question').options) { option.disabled = !!option.value && asked.has(normalize(option.textContent)); }
@@ -427,7 +468,7 @@ function updateButtons() {
   $('question').disabled = busy || !ownTurn() || !unusedQuestions().length;
   $('askCustom').disabled = busy || !ownTurn() || $('customText').value.trim().length < 3;
   $('customText').disabled = busy || !ownTurn();
-  $('undo').disabled = !canFlip() || !notes.undo.length;
+
   $('leave').disabled = busy;
   $('rematch').disabled = busy || !room || room.state.rematchVotes.includes(session?.playerId);
   for (const el of document.querySelectorAll('[data-answer]')) el.disabled = busy || room?.state.pending?.answerBy !== session?.playerId;
@@ -444,7 +485,7 @@ function modal(title, body, actions = [], key = null) {
   const badge = $('modalSecret');
   badge.hidden = !face || key === 'secret';
   badge.replaceChildren();
-  if (!badge.hidden) badge.append(image(face.id),text('span','My secret · '+face.name));
+  if (!badge.hidden) badge.append(image(face.id),text('span','My card · '+face.name));
   $('modal').showModal(); updateButtons();
 }
 function characterModal(id, kind) {
@@ -456,16 +497,17 @@ function characterModal(id, kind) {
   } else if (kind === 'guess') {
     body.push(text('p','A match wins. If you’re wrong, the other player goes next.'));
     modal(`Is it ${c.name}?`,body,[{label:'Keep looking',run:closeModal},{label:`Guess ${c.name}`,style:'gold',run:async()=>{ if(await action('guess',{characterId:id})) closeModal(); }}],`guess:${id}`);
-  } else modal(kind === 'secret' ? `Your secret: ${c.name}` : c.name,body,canFlip() && kind !== 'secret' ? [{label:notes.down.includes(id)?'Put card back':'Rule out this face',run:()=>{flip(id);closeModal();}}] : [],kind === 'secret' ? 'secret' : null);
+  } else modal(kind === 'secret' ? `My card · ${c.name}` : c.name,body,canFlip() && kind !== 'secret' ? [{label:notes.down.includes(id)?'Put card back':'Rule out this face',run:()=>{flip(id);closeModal();}}] : [],kind === 'secret' ? 'secret' : null);
 }
 function settings() {
   const sound = mp?.getTurnAlertSettings();
   const body = [text('p','Choose a secret face. On your turn, ask one yes/no question or guess a face. A miss passes the turn. Flip cards on your own board whenever you like.'),
-    text('p','Your opponent answers every question by looking at their secret card. After you answer, you get to ask. “Not sure” passes the turn without a clue.'),
-    text('p','Undo only changes your private flipped cards, not a question or guess. Your secret stays on your screen; it stays hidden from the other device until the round ends.'),
+    text('p','Your opponent answers every question by looking at their secret card. After you answer, you get to ask.'),
+    text('p','Tap a card to flip it back or hold it to inspect it. Your opponent sees how many cards you have left. Your choices stay private.'),
     text('p',`Turn sound is ${sound?.soundEnabled ? 'on' : 'off'}. Desktop notifications require browser permission and an open Arcade page.`)];
   const actions = [{label:sound?.soundEnabled ? 'Mute turn sound' : 'Enable turn sound', run:()=>{mp?.setTurnSoundEnabled(!sound?.soundEnabled);settings();}},
     {label:'Enable notifications',run:async()=>{await mp?.requestTurnNotifications();closeModal();showMessage('Notification preference updated. Browser and operating-system settings still apply.');}}];
+  if(navigator.vibrate) actions.push({label:safeRead('guess.buzz')?'Turn vibration off':'Turn vibration on',run:()=>{safeWrite('guess.buzz',!safeRead('guess.buzz'));settings();}});
   if (canFlip()) actions.push({label:'Restore all cards',run:()=>{setDown([]);closeModal();}});
   if (room?.status === 'active') actions.push({label:'Resign round',style:'danger',run:()=>modal('Resign this round?',[text('p','The other player will win. Both of you can then request a rematch.')],[{label:'Cancel',run:closeModal},{label:'Resign',style:'danger',run:async()=>{if(await action('resign'))closeModal();}}])});
   modal('Game settings',body,actions);
@@ -490,17 +532,11 @@ $('randomQuestion').onclick = () => {
   if (choices.length) return askPreset(choices[Math.floor(Math.random()*choices.length)]);
 };
 $('customForm').onsubmit = async event => { event.preventDefault(); const value=$('customText').value.trim(); if(value.length>=3 && await action('ask',{text:value})) { $('customText').value=''; updateButtons(); } };
-for(const el of document.querySelectorAll('[data-answer]')) el.onclick = () => action('answer',{answer:el.dataset.answer === 'unsure' ? 'unsure' : el.dataset.answer === 'yes'});
-for(const el of document.querySelectorAll('[data-mode]')) el.onclick = () => { if (el.dataset.mode === 'guess' && !ownTurn()) return; mode=el.dataset.mode; renderBoard(); };
-$('undo').onclick = () => { if(notes.undo.length && canFlip()) {notes.down=notes.undo.pop();save();renderBoard();updateButtons();} };
-$('zoom').onclick = () => modal('Card size',[
-  text('p','Fit remaining hides flipped cards and enlarges the rest. Choose Fit all to bring every card back into view.')
-],['all','remaining','3','4','5'].map(value => ({
-  label:sizes[value], style:size === value ? 'gold' : '', run:()=>{
-    size=value; safeWrite('arcade.guessWho.size',value);
-    $('boardScroll').scrollTop=0; renderBoard(); closeModal();
-  }
-})),'sizes');
+for(const el of document.querySelectorAll('[data-answer]')) el.onclick = () => action('answer',{answer:el.dataset.answer === 'yes'});
+document.querySelector('[data-mode="guess"]').onclick=()=>{
+  if(!ownTurn())return;
+  mode=mode==='guess'?'flip':'guess'; renderBoard();
+};
 $('mySecret').onclick = () => characterModal(room?.state.myCharacterId,'secret');
 $('settings').onclick = settings; $('modalClose').onclick = closeModal;
 $('modal').addEventListener('close',()=>{dialogKey=null;});
