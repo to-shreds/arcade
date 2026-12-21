@@ -31,8 +31,7 @@ function considerSetup(game, direct, actor) {
   const tank = game.tanks[actor], opponent = game.tanks[1 - actor];
   if (tank.inventory.length < 2) return direct;
   const terrainTools = tank.inventory.filter(id => terrainKinds.has(weaponById(id).kind));
-  const mines = tank.inventory.filter(id => weaponById(id).kind === 'mine');
-  if (!terrainTools.length && !mines.length) return direct;
+  if (!terrainTools.length) return direct;
   const path = game.terrain;
   let obstacle = (tank.x + opponent.x) / 2;
   for (let index = 0; index < path.length; index++) {
@@ -44,15 +43,12 @@ function considerSetup(game, direct, actor) {
   if (terrainTools.length) candidates.push(chooseCpuAction(game, 'hard', {
     weaponIds: terrainTools, quick: true, targetX: obstacle
   }));
-  if (mines.length) candidates.push(chooseCpuAction(game, 'hard', {
-    weaponIds: mines, quick: true, targetX: opponent.x + (tank.x > opponent.x ? 1 : -1) * TANK_WIDTH * 1.3
-  }));
   const directState = applyAction(game, direct);
   let bestValue = forecastNextTurn(directState, actor) + 9;
   let best = direct;
   for (const candidate of candidates) {
     const after = applyAction(game, candidate);
-    if (!after.terrain.some((y, index) => y !== path[index]) && after.mines.length <= game.mines.length) continue;
+    if (!after.terrain.some((y, index) => y !== path[index])) continue;
     const value = forecastNextTurn(after, actor);
     if (value > bestValue) { best = candidate; bestValue = value; }
   }

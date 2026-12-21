@@ -17,7 +17,7 @@ function button(id,label) {
 export function demonstration(weapon) {
   // Leave room for ground travel and bounces before reaching the dummy.
   const field = { target:745 };
-  const power = ({bounce:29,roller:37,drill:39,tunnel:38,mine:38})[weapon.kind] ??
+  const power = ({bounce:29,roller:37,drill:45,tunnel:43,salvo:45,cluster:48,ballistic:45})[weapon.kind] ??
     (weapon.kind === 'beam' ? Math.max(15,Math.round((248 / Math.min(1.35,Math.sqrt(weapon.reach/650))-60)/4.4)) : 43);
   const aim = { weaponId:weapon.id, angle:40, power };
   return { ...firePractice(practiceField(field),aim,field), aim };

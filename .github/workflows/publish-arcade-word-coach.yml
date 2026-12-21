@@ -42,8 +42,8 @@ jobs:
         run: |
           set -euo pipefail
           api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/toshreds-arcade/deployments"
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"a73bc1fc-2841-482d-a866-3a45b6082372","percentage":100}]' >/dev/null
-          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.17.9-tanks.1-cf-40cb790742773ada"' >/dev/null
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"4d7413a8-d8b7-40bb-a467-70ab4c5a1f5f","percentage":100}]' >/dev/null
+          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.17.10-turn-cues.1-cf-976d7b5ef016c4ac"' >/dev/null
           cloudflare/chess-worker/node_modules/.bin/wrangler deploy -c cloudflare/web/wrangler.toml --keep-vars
       - name: Confirm live manifest
         run: |

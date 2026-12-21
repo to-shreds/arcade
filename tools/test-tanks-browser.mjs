@@ -335,7 +335,11 @@ try {
       await a.click('#roomCode');assert.equal(await a.evaluate(()=>navigator.clipboard.readText()),code);
       const active=pages[(await state(a)).turn],other=active===a?b:a;
       assert.equal(await active.innerText('#headline'),'YOUR TURN');
-      assert.ok(await active.isVisible('#fire'));assert.ok(await other.isHidden('#fire'));
+      assert.ok(await active.isVisible('#fire'));
+      // Input locks immediately. The spectator dock then slides out over 160 ms.
+      assert.ok(await other.isDisabled('#fire'));
+      assert.ok(await other.locator('#controls').evaluate(el=>el.inert));
+      await other.waitForSelector('#fire',{state:'hidden',timeout:1000});
       const prior=(await debug(active)).camera,field=await active.locator('#battlefield').boundingBox();
       const tank=await active.evaluate(()=>{const g=TanksGame.getState();return g.tanks[g.turn];});
       const x=field.x+(tank.x-prior.left)*field.width/prior.width;

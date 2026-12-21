@@ -49,3 +49,17 @@ test('every weapon tracks from the resolved trace without changing the game',()=
     assert.equal(JSON.stringify(a),saved);
   }
 });
+
+test('all 132 arsenal demonstrations hit the dummy on their own field',async()=>{
+  const { demonstration }=await import('./play-guide.js');
+  const { flightStyle }=await import('./spectacle.js');
+  const styles=new Set();
+  for (const weapon of WEAPONS){
+    assert.ok(flightStyle(weapon.id),weapon.id);
+    styles.add(flightStyle(weapon.id));
+    const { after }=demonstration(weapon);
+    assert.ok(after.lastShot.scoreGain[0]>0,weapon.id);
+    assert.deepEqual(after.mines,[]);
+  }
+  assert.ok(styles.size>=15);
+});

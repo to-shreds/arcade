@@ -202,7 +202,7 @@
   max-width:100%;text-overflow:ellipsis;letter-spacing:.2px
 }
 .battle-wide #statusBar.acting #headline {color:#ffe078;text-transform:uppercase;letter-spacing:.6px}
-.battle-wide #statusBar #aimStep,.battle-wide #statusBar #aimRead,.battle-wide #mineSummary {display:none}
+.battle-wide #statusBar #aimStep,.battle-wide #statusBar #aimRead {display:none}
 .battle-wide #statusBar .battle-note,.battle-wide #previousShot {
   grid-column:1/-1;font-size:clamp(10px,2.4dvh,15px);line-height:1.2
 }

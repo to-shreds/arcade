@@ -116,7 +116,7 @@ for (const [index, weapon] of FUN_WEAPONS.entries()) {
     ? path('M7 20H20V49H44V20H57')
     : weapon.kind === 'wave'
     ? path('M6 44Q13 14 20 44T34 44T48 44T62 44')
-    : weapon.kind === 'mine'
+    : weapon.kind === 'salvo'
     ? clock(32,34,20)
     : weapon.kind === 'cluster' || weapon.kind === 'burst'
     ? [0,1,2,3].map(i=>ball(15+i*11,16+(i%2)*24,5+i%3)).join('')

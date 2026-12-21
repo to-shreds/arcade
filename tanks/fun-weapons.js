@@ -24,7 +24,7 @@ const themes = [
  ['rubber-duck-bounce','Rubber Duck Bounce','bounce','A squeaky duck bounces four times before bursting.','🦆',{damage:80,radius:27,bounces:4}],
  ['brick-avalanche','Brick Avalanche','builder','Stack a chunky pile of colorful toy bricks.','🧱',{damage:58,radius:29,height:79,width:93,build:1}],
  ['wind-up-racer','Wind-up Racer','roller','A little wind-up car races across the hillside.','🚗',{damage:89,radius:20,reach:165,count:1}],
- ['jack-in-the-box','Jack-in-the-Box','mine','The little box waits, then pops open with a bang.','🎁',{damage:94,radius:29,fuse:2,count:1}],
+ ['jack-in-the-box','Jack-in-the-Box','salvo','The box bursts open on impact and launches a spring-loaded punch.','🎁',{damage:94,radius:29,count:1}],
  ['domino-disaster','Domino Disaster','burst','Six quick impacts fall one after another like dominoes.','🎲',{damage:85,radius:16,count:6,spread:52}],
  ['yo-yo-laser','Yo-Yo Laser','roller','A spinning yo-yo rolls forward and pops twice.','🪀',{damage:87,radius:24,reach:188,count:2}]
 ]],
@@ -55,7 +55,7 @@ const themes = [
 ['gross','#a3e635',[
  ['snot-rocket','Snot Rocket','ballistic','A gooey green rocket leaves a disgusting splash.','🤧',{damage:84,radius:35,craterScale:.65}],
  ['burpquake','Burpquake','wave','Giant green belch waves rumble along the ground.','💨',{damage:88,radius:30,count:4,reach:230,craterScale:.35}],
- ['stink-bomb','Stink Bomb','mine','This smelly surprise waits for someone to get close.','🤢',{damage:87,radius:41,fuse:3,count:1}],
+ ['stink-bomb','Stink Bomb','salvo','A great green stink cloud bursts out on impact.','🤢',{damage:87,radius:41,count:1}],
  ['rotten-egg-rain','Rotten Egg Rain','cluster','Eight rotten eggs splat across the battlefield.','🥚',{damage:83,radius:17,count:8,spread:90}],
  ['toothpaste-tsunami','Toothpaste Tsunami','beam','A minty toothpaste blob arcs over the hills and splashes on impact.','🪥',{damage:77,radius:23,width:36,reach:425,craterScale:.2}],
  ['slime-slap','Slime Slap','builder','A sticky blob builds a slippery-looking mound.','🟢',{damage:64,radius:44,height:47,width:145,build:1}]
@@ -77,7 +77,7 @@ const profile=(kind,stats)=> {
  if(kind==='beam')return {width:(stats.width||12)/2+3,depth:kind==='beam'?4:2,shape:'flat'};
  if(kind==='wave')return {width:r*1.4,depth:Math.max(4,Math.round(r*(stats.craterScale??1)*.6)),shape:'bowl'};
  if(kind==='drill')return {width:r*.72,depth:Math.max(8,Math.round(r*.8)),shape:'flat'};
- if(kind==='mine')return {width:r*1.25,depth:r*1.15,shape:'bowl'};
+ if(kind==='salvo')return {width:r*1.25,depth:r*1.15,shape:'bowl'};
  return {width:Math.round(r*1.3),depth:Math.max(2,Math.round(r*(stats.craterScale??1))),shape:(stats.craterScale??1)<.2?'flat':'bowl'};
 };
 export const FUN_WEAPONS=Object.freeze(themes.flatMap(([theme,color,rows])=>

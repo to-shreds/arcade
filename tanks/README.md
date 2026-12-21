@@ -10,7 +10,7 @@ An original artillery game for Arcade. **Quick Play** starts the original Classi
 
 Solo players can take on one or two computers. In 1 vs 2, the player fires once, then each computer fires once. Two people can duel or team up against one or two computers on one device or in a room. Each CPU has its own difficulty setting. Internet and Nearby rooms keep two authenticated human seats. The room computes computer shots and rejects player-supplied CPU aim or damage.
 
-Health modes include friendly fire, 20% extra damage for direct explosive hits, mine chain reactions and fall damage. Eliminated tanks drop out of the turn order. Optional wind changes after each shot.
+Health modes include friendly fire, 20% extra damage for direct explosive hits, and fall damage. Eliminated tanks drop out of the turn order. Optional wind changes after each shot.
 
 ## Play
 
@@ -18,15 +18,14 @@ Choose computer play, two players on one device, or a multiplayer room. Select c
 
 Preview a weapon in the ammunition list, then choose it. Drag from your tank or set the angle and power directly, then tap Fire. Zero degrees aims right, 90 up, and 180 left. The previous shot stays visible when the tank has kept its position. Tap the speaker to hear the current instruction.
 
-Each tank has four optional moves per game or Survival wave, each up to five tank lengths. Moving keeps the turn unless a mine eliminates the tank. If a move would exceed the battlefield boundary or reach another tank, the tank travels as far as it safely can and stops. An attempted move when already at that boundary does not consume a move.
+Each tank has four optional moves per game or Survival wave, each up to five tank lengths. Moving keeps the turn and never causes damage. If a move would exceed the battlefield boundary or reach another tank, the tank travels as far as it safely can and stops. An attempted move when already at that boundary does not consume a move.
 
 ## Solo battles
 
 The five levels are Easy, Casual, Normal, Skilled, and Hard. In a standard Classic duel, Easy and Casual
 suggest a first shot for you. With each step the computer considers more
 choices, aims more consistently, and is more willing to move for a small
-advantage. Hard also weighs the next exchange before changing the terrain
-or placing a mine. All levels plan in a background worker on supported
+advantage. Hard also weighs the next exchange before changing the terrain. All levels plan in a background worker on supported
 browsers. Saved Easy, Normal, and Hard games keep their original settings.
 
 Resume battle in setup reopens a saved local game. After a solo match, Retry
@@ -35,7 +34,7 @@ you can try a different approach. That option is available for saves that
 contain the starting battle. To leave the game without losing an Internet or
 Nearby seat, use Arcade Home. Leave room releases the seat.
 
-Every tank receives ten distinct randomized weapons. The default arsenal contains all 132 weapons (84 original and 48 new playful additions) across shells, clusters, bursts, bouncers, rollers, drills, tunnels, beams, fire, mines, terrain builders, terrain carvers, lightning and waves. Each weapon has its own offline icon and behavior profile. The 48 new additions cover food fights, school, toys, sports, backyard, home, gross-out fun and science; 26 originals also have playful names and effects without changing their physics. There are no external artwork dependencies.
+Every tank receives ten distinct randomized weapons. The default arsenal contains all 132 weapons (84 original and 48 new playful additions) across shells, clusters, bursts, bouncers, rollers, drills, tunnels, beams, fire, impact salvos, terrain builders, terrain carvers, lightning and waves. Each weapon has its own offline icon and behavior profile. The 48 new additions cover food fights, school, toys, sports, backyard, home, gross-out fun and science; 26 originals also have playful names and effects without changing their physics. There are no external artwork dependencies.
 
 ## Arsenal selection and Test Range
 
@@ -81,8 +80,7 @@ tank and exact point amount. Each hit emits its own rising `+N`
 number above the struck tank. Numbers travel toward the visible sky
 boundary over 8.4 seconds, follow the battlefield layout when you rotate,
 and fade without pausing the battle. The score increases as impacts appear.
-With reduced motion, the numbers show briefly in place. Delayed mines and
-self-hits work the same way.
+With reduced motion, the numbers show briefly in place. Self-hits work the same way.
 Old saves with no per-hit entries remain valid.
 
 ## Knockback and precision controls
@@ -93,8 +91,7 @@ finishes. Smaller hits usually leave them in place. The blast direction,
 weapon type and actual damage determine the shove, limited to 75 world
 units per impact. Tanks cannot pass each other or leave the battlefield.
 These shifts are part of deterministic game state, not visual-only motion,
-and do not consume the player's four deliberate moves. A mine detonating
-during a deliberate move can also knock the moving tank away.
+and do not consume the player's four deliberate moves.
 
 Angle, power and movement distance have one-step minus and plus buttons next to
 the original sliders. Angle adjusts in one-degree steps (0–180), power in
@@ -102,8 +99,7 @@ one-percent steps (1–100), and move distance in single tank lengths (1–5).
 The original slider, numeric entry and keyboard controls remain available.
 Each player keeps their own movement distance between turns. A ghost tank
 previews the destination, and the move arrows disable at a blocked edge.
-The last-shot line shows the weapon, aim, and points. Mine labels show
-their owner and the number of shots before they detonate.
+The last-shot line shows the weapon, aim, and points.
 
 ## Landscape and impacts
 
@@ -129,18 +125,20 @@ the displacement and hop height for each affected tank. Older saves without
 impact motion continue to load unchanged. Shot records carry the actual
 chronological ground samples for each effect. Animation
 replays those changes in order; an early blast cannot reveal the final hole
-from a later blast or mine. Bursts and cluster fragments advance on the same
+from a later blast. Bursts and cluster fragments advance on the same
 simulation clock and collide with the terrain that exists at that instant.
-Tanks settle on the ground shown during animation. Mines make no crater when
-planted and retain their own terrain profile for later detonation. Old saves
-remain readable, including mines without the new optional weapon identifier.
+Tanks settle on the ground shown during animation. Every shot resolves in full before control changes hands. Original weapon IDs remain valid. Old saves discard any outstanding mines without awarding points or changing the ground.
 
 Terrain remains a height map. Underground weapons collapse into open channels,
 not enclosed caves or overhangs. This is deliberate and described in the UI.
 
+## Test Range and playback
+
+The range reserves space for navigation and firing controls, then fits the camera to the remaining height. A rotation keeps the selected challenge, current shot, aim and score. Weapon previews and battles use the same renderer. The effects in `spectacle.js` sample the resolved shot on each frame. They have no independent timers or authority to deal damage. Reduced motion skips automatic playback. Run `node tools/test-tanks-effects.mjs` for phone rotation and visual replay checks.
+
 ## Persistence and authority
 
-Local progress is stored through `ArcadeSave`, including resolved terrain, inventories, scores, mines, turn, remaining movement, computer difficulty and aim settings. Every resolved action is saved before its visual animation. Reloading cannot replay a shot or double its score.
+Local progress is stored through `ArcadeSave`, including resolved terrain, inventories, scores, turn, remaining movement, computer difficulty and aim settings. Every resolved action is saved before its visual animation. Reloading cannot replay a shot or double its score.
 
 Multiplayer stores only the room reconnection credentials under a transport-specific browser key. Room state is authoritative and never replaces the local autosave. Only the room host can choose lobby terrain or start the battle. Each player selects their own color. Both players must request a rematch, which alternates the starting player.
 

@@ -30,7 +30,6 @@ function settlePractice(game) {
 export function firePractice(field, intent, challenge) {
   const before = practiceField(challenge);
   before.terrain = field.terrain.slice();
-  before.mines = field.mines.map(mine => ({ ...mine }));
   before.tanks.forEach((tank,index) => { tank.x = field.tanks[index].x; });
   settlePractice(before);
   before.tanks[0].inventory = [intent.weaponId,...before.tanks[0].inventory.filter(id=>id!==intent.weaponId)].slice(0,10);

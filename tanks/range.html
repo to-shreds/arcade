@@ -4,40 +4,107 @@
 <title>Tank Tactics Test Range · Arcade</title>
 <link rel="stylesheet" href="../arcade-ui.css">
 <style>
-body{margin:0;background:#090d1e;color:#f1f5f9;font-family:system-ui,sans-serif}
-.range-shell{max-width:1120px;margin:auto;padding:12px;display:grid;gap:12px}
-.range-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.range-header h1{font-size:clamp(20px,5vw,28px);margin:0}
-.range-header nav{display:flex;gap:8px;flex-wrap:wrap}
-.range-canvas{width:100%;height:auto;display:block;border:1px solid #64748b;border-radius:12px;background:#07172f;touch-action:pan-y}
-.range-controls{display:grid;grid-template-columns:minmax(160px,1.3fr) minmax(80px,.6fr) minmax(80px,.6fr);gap:10px;align-items:end}
-.range-controls label{display:grid;gap:5px;font-weight:700;font-size:13px;color:#bfd6ec}
-.range-controls select,.range-controls input{width:100%;min-width:0;box-sizing:border-box;border-radius:9px;border:1px solid #5a7895;padding:9px;background:#121f39;color:#fff}
-.range-actions{display:flex;gap:10px;flex-wrap:wrap}
-.range-actions button{flex:1;min-width:105px}
-.range-status{min-height:1.5em;font-size:14px;color:#c8d5e6}
-.range-weapon{display:flex;align-items:center;gap:12px}
-.range-weapon svg{height:56px;width:56px;flex:none}
-.range-weapon p{margin:3px 0;font-size:13px;color:#bfd6ec}
-.practice-choices{display:flex;gap:8px;flex-wrap:wrap}
-.practice-choices button[aria-pressed=true],#trajectoryGuide[aria-pressed=true]{border-color:#21dcff;background:#173950;color:#e6fbff}
-.practice-choices button{min-height:40px}
-.range-objective{display:flex;align-items:center;gap:8px;justify-content:space-between}.range-objective button{min-width:42px;min-height:42px;padding:6px}
-#objective{font-size:14px;color:#bfd6ec;margin:8px 0 0}
-[hidden]{display:none!important}
-@media(max-width:550px){.range-controls{grid-template-columns:1fr 1fr}.range-controls label:first-child{grid-column:1/-1}.range-shell{padding:8px}}
+body{background:#09192b;color:#f1f5f9;font-family:system-ui,sans-serif}
+.range-shell{height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.range-header.arcade-top{display:flex;padding:5px 8px;gap:8px;border-bottom:1px solid #39526d;min-height:0}
+.range-header h1{margin:0;font-size:clamp(16px,2vw,22px);color:var(--arcade-gold);white-space:nowrap}
+.range-shell .arcade-btn{min-width:0;min-height:40px;border-radius:10px;padding:5px 10px;font-size:clamp(12px,1.45vw,15px);line-height:1.1}
+.range-shell .icon{width:40px;flex:none;font-size:19px;padding:0}
+.range-shell #backToBattle{flex:none}
+.arcade-actions{align-items:center;gap:5px}
+.practice-choices{display:flex;justify-content:center;gap:4px;flex:1;min-width:0}
+.practice-choices button{flex:1 1 auto;max-width:175px}
+.range-shell button[aria-pressed=true]{border-color:#21dcff;color:#e6fbff;background:#153c56;box-shadow:inset 0 -3px #29d5ff}
+.range-stage{position:relative;min-height:0;min-width:0}
+#field{position:absolute;inset:0;width:100%;height:100%;display:block;background:#07172f}
+.range-notice{position:absolute;top:6px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;border-radius:10px;
+ text-align:center;pointer-events:none;background:#061528df;color:#dbecff;padding:5px 12px;font-size:clamp(12px,1.5vw,16px);line-height:1.35}
+#objective{margin:0}#status{font-weight:800;color:#ffdc6f}
+.range-controls{border-top:1px solid #39526d;padding:7px 9px;display:grid;align-items:center;
+ grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr)) auto auto minmax(78px,.65fr);gap:10px}
+.loadout,.range-weapon{display:flex;min-width:0;align-items:center;gap:7px}
+.range-weapon svg{height:46px;width:46px;flex:none}
+.range-weapon div{display:none}.range-weapon p{margin:2px 0;font-size:13px;color:#c5dbed}
+.range-controls label{display:grid;grid-template-columns:auto auto;align-items:center;min-width:0;color:#bfd6ec;font-size:14px;font-weight:700}
+.range-controls label span{color:#fff;justify-self:end;font-variant-numeric:tabular-nums}
+.range-controls select,.range-controls input{width:100%;min-width:0;margin:0;grid-column:1/-1}
+.range-controls select{border-radius:10px;border:1px solid #536b85;padding:7px;background:#10223b;color:#fff;font:700 14px system-ui;height:46px}
+.range-controls select:disabled{opacity:1;-webkit-text-fill-color:#e2efff}
+.range-controls input{height:34px;accent-color:#22d4fb;touch-action:none}
+.range-controls button{height:100%}
+.range-controls #fire{font-size:clamp(16px,2vw,22px);background:linear-gradient(155deg,#ffe76d,#ffad25)}
+@media (max-width:980px) and (orientation:landscape){
+ .range-header h1,.long{display:none}
+ .range-header.arcade-top,.range-controls{gap:6px;padding:4px 5px}
+ .range-shell .arcade-btn{padding:4px 6px;min-height:37px}
+ .range-controls label,.range-controls select{font-size:12px}
+ .range-controls select{padding:3px}
+ .range-controls{grid-template-columns:minmax(0,1.45fr) repeat(2,minmax(0,1fr)) auto auto minmax(66px,.62fr)}
+ .range-weapon svg{width:34px;height:34px}
+}
+@media (max-width:720px) and (orientation:landscape){
+ .arcade-actions,.practice-choices,.range-header.arcade-top{gap:3px}
+ .range-shell .arcade-btn{padding:3px 4px;font-size:11px}
+ .range-shell .icon{width:34px;font-size:16px}
+ .range-weapon{display:none}
+ .range-controls{gap:5px}
+ .range-notice{font-size:11px;padding:3px 6px;top:3px}
+}
+@media (orientation:portrait){
+ .range-header.arcade-top{flex-wrap:wrap;gap:5px}
+ .range-header h1{display:block;flex:1;text-align:center}
+ .practice-choices{order:4;flex:1 0 100%;gap:4px}
+ .practice-choices .arcade-btn{font-size:clamp(11px,3vw,14px);padding:4px;max-width:none}
+ .long{display:none}
+ .range-controls{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:10px}
+ .loadout{grid-column:1/-1;display:grid;gap:7px}
+ .range-weapon div{display:block}
+ .range-controls label{grid-column:span 3}
+ .range-controls input{height:42px}
+ .range-controls button{grid-column:span 2}
+ .range-controls #fire{grid-row:3;grid-column:1/3}
+ .range-controls .arcade-btn{min-height:46px}
+ .range-notice{max-width:94%;min-width:70%;text-wrap:balance}
+ #objective span{display:block;font-weight:bold;color:#8bdefd}
+}
+@media (max-height:680px) and (orientation:portrait){
+ .loadout{display:flex}
+ .range-weapon div{display:none}
+ .range-controls{padding:5px;gap:5px}
+ .range-controls input{height:34px}
+}
+@media(max-width:360px){
+ .range-header.arcade-top{padding:4px}
+ .range-header h1{font-size:14px}
+ .range-shell .arcade-btn{padding:3px 4px}
+ .range-shell .icon{width:34px}
+}
+@media (max-width:540px) and (orientation:landscape){
+ .range-shell #backToBattle{font-size:0;width:32px;gap:0}
+ #backToBattle:before{content:'←';font-size:18px}
+ .range-controls{grid-template-columns:minmax(0,1.25fr) repeat(2,minmax(0,1fr)) auto auto 56px}
+ .range-controls label{font-size:11px}
+}
 </style></head>
 <body><main class="range-shell">
-<header class="range-header"><h1>Tank Tactics · Test Range</h1>
-<nav><a class="arcade-btn" id="backToBattle" href="index.html">Back to battle</a><a class="arcade-btn gold arcade-home-link" href="../index.html">🏠 Arcade home</a></nav></header>
-<section class="arcade-panel" aria-label="Solo practice">
-<div class="practice-choices" id="practiceModes"></div>
-<div class="range-objective"><p id="objective"></p><button class="arcade-btn" type="button" id="readGoal" aria-label="Read practice instructions">🔊</button></div>
+<header class="range-header arcade-top">
+<a class="arcade-btn" id="backToBattle" href="index.html" aria-label="Back to battle">← Back<span class="long">to battle</span></a>
+<h1>Test Range</h1>
+<div class="practice-choices" id="practiceModes" role="group" aria-label="Practice modes"></div>
+<nav class="arcade-actions"><button class="arcade-btn icon" type="button" id="readGoal" aria-label="Read practice instructions">🔊</button>
+<a class="arcade-btn icon arcade-home-link" href="../index.html" aria-label="Arcade home">🏠</a></nav>
+</header>
+<section class="range-stage" aria-label="Solo practice">
+<canvas id="field" width="1000" height="560" aria-label="Practice battlefield"></canvas>
+<div class="range-notice"><p id="objective"></p><div id="status" role="status"></div></div>
 </section>
-<canvas id="field" class="range-canvas" width="1000" height="560" aria-label="Practice battlefield"></canvas>
-<section class="arcade-panel"><div class="range-weapon" id="weaponInfo"></div><div class="range-controls">
-<label for="weapon">Weapon<select id="weapon"></select></label>
+<section class="range-controls" aria-label="Aiming controls">
+<div class="loadout"><div class="range-weapon" id="weaponInfo"></div><select id="weapon" aria-label="Weapon"></select></div>
 <label for="angle">Angle <span id="angleOut">45°</span><input type="range" id="angle" min="0" max="180" value="45"></label>
 <label for="power">Power <span id="powerOut">55%</span><input type="range" id="power" min="1" max="100" value="55"></label>
-</div><div class="range-actions"><button class="arcade-btn gold" id="fire">FIRE</button><button class="arcade-btn" id="reset">Reset terrain</button><button class="arcade-btn" id="trajectoryGuide" aria-pressed="false">Trajectory guide</button></div><div class="range-status" id="status" role="status"></div></section>
+<button class="arcade-btn" id="reset">Reset terrain</button>
+<button class="arcade-btn" id="trajectoryGuide" aria-label="Trajectory guide" aria-pressed="false"><span class="long">Trajectory</span>Guide</button>
+<button class="arcade-btn gold" id="fire">FIRE</button>
+</section>
 </main><script src="../arcade-save.js"></script><script src="../arcade-speech.js"></script><script type="module" src="range.js"></script></body></html>

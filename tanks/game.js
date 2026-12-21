@@ -213,7 +213,9 @@ function animate(before,after,kind='fire') {
   const shot=kind==='fire'?after.lastShot:null, move=kind==='move'?after.lastMove:null;
   if(!shot&&!move){render();scheduleCpu();return;}
   const duration=shot?Math.min(preferences.speed==='fast'?1400:4200,Math.max(900,shot.duration*1000/30/(preferences.speed==='fast'?2:1))):650;
-  // Older damage numbers keep drifting when the next turn begins.
+  // Do not carry a prior shot’s damage into a new action.
+  floatingDamage=[];
+  $('damageFloats')?.replaceChildren();
   animation={before,shot,move,track:shot?flightTrack(shot):null,started:performance.now(),duration,tick:0,impactPlayed:false,numberSeen:new Set(),points:before.tanks.map(t=>t.score)};
   scoreStarted=0;sound(kind,shot?.weaponId);render();
 }
@@ -418,12 +420,6 @@ function setNote(id,text) {
 }
 function describeShot(game) {
   const shot=game.lastShot;
-  const move=game.lastMove;
-  if(move?.effects.length){
-    if(game.tanks[move.actor].hp!==undefined)return 'Mine detonated';
-    const points=move.scoreGain.flatMap((amount,seat)=>amount?[`P${seat+1} +${amount}`]:[]);
-    return points.length?`Mine detonated · ${points.join(' · ')}`:'Mine detonated · No points';
-  }
   if(!shot)return !session?openingHint:'';
   if(game.rules&&game.rules.mode!=='classic'){
     const critical=shot.effects.some(e=>e.critical);
@@ -433,13 +429,12 @@ function describeShot(game) {
   const weapon=weaponById(shot.weaponId);
   const prefix=`${weapon.name} · ${shot.angle}° / ${shot.power}%`;
   const points=shot.scoreGain.flatMap((amount,seat)=>amount?[`P${seat+1} +${amount}`]:[]);
-  const selfHit=shot.effects.some(e=>e.weaponId===shot.weaponId&&weapon.kind!=='mine'&&e.damageHits?.some(([seat])=>seat===shot.actor));
-  const mine=shot.effects.some(e=>weaponById(e.weaponId)?.kind==='mine'&&e.kind==='explosion');
+  const selfHit=shot.effects.some(e=>e.weaponId===shot.weaponId&&e.damageHits?.some(([seat])=>seat===shot.actor));
   if(!points.length){
-    const noPoints=shot.effects.every(e=>e.kind==='miss')?'Miss':shot.effects.some(e=>e.kind==='mine')?'Mine planted':'No points';
+    const noPoints=shot.effects.every(e=>e.kind==='miss')?'Miss':'No points';
     return `${prefix} · ${noPoints}`;
   }
-  return [prefix,...points,...(selfHit?['Self-hit']:[]),...(mine?['Mine detonated']:[])].join(' · ');
+  return [prefix,...points,...(selfHit?['Self-hit']:[])].join(' · ');
 }
 function render() {
   canvasDirty=true;
@@ -505,13 +500,11 @@ function render() {
     $('statusDot').style.background=tank.color;
     $('statusDot').style.boxShadow=`0 0 12px ${tank.color}`;
     setNote('shotRecap',playback?'':describeShot(game));
-    const mines=(animation?.before||game).mines;
-    setNote('mineSummary',mines.length?'Mine labels show player and shots left. Moving close can trigger one sooner.':'');
   }else{
     $('headline').textContent=session?'Waiting in the lobby':'Ready to roll?';
     $('shotCount').textContent='0 / 20';
     $('terrainLabel').textContent=(room?.state?.terrainType||$('terrain').value).toUpperCase();
-    setNote('shotRecap','');setNote('mineSummary','');
+    setNote('shotRecap','');
   }
   renderLobby();renderResult();
   const covered=!$('setup').hidden||!$('lobby').hidden||!$('result').hidden;
@@ -769,6 +762,7 @@ function weaponPicker(catalog=false) {
         if(!details.open||details.children.length>1)return;
         const stats=node('div','','weapon-stats');
         stats.append(node('span',`Damage ${weapon.damage}`));
+        stats.append(node('span',weapon.splash>=75?'Wide splash':weapon.splash<=25?'Precision':'Splash'));
         if(weapon.count>1)stats.append(node('span',`${weapon.count} impacts`));
         if(weapon.bounces)stats.append(node('span',`${weapon.bounces} bounces`));
         const preview=node('div','','terrain-swatch');
@@ -793,11 +787,11 @@ function rules() {
     'Classic: ten shots each. Highest individual score wins. Damage to yourself or a teammate gives points to an opponent.',
     'Deathmatch: each tank starts with 500 HP. Keep firing until one team remains. Fresh weapons arrive after every ten shots.',
     'Survival: fight stronger waves. Recover up to 100 HP and reload each wave. Downed teammates return with 100 HP.',
-    'In health battles, friendly fire hurts, direct blasts hit 20% harder, mines can chain and big drops cost health. Stay clear of your teammate!',
+    'In health battles, friendly fire hurts, direct blasts hit 20% harder and big drops cost health. Stay clear of your teammate!',
     'Wind is optional. The arrow shows which way the wind pushes your shot.',
     'Before firing, you may move left or right. Each tank gets four moves for the whole game, each up to five tank lengths. Moving keeps your turn.',
     'Terrain sketches show the solid resulting ground against the dashed original surface. Bedrock limits depth, and tunnels collapse into open trenches.',
-    'Every weapon launches in an arc. Energy rounds release their effect on impact. Other weapons roll, bounce, dig, build or leave mines. Mines can explode after later shots or when a tank moves close.',
+    'Every weapon launches in an arc. Energy rounds release their effect on impact. Other weapons roll, bounce, dig, build or spread out. All hits finish before the next turn. Moving is safe.',
     'Your local battle saves after each action when browser storage is available. Multiplayer rooms save your seat so you can reconnect.'
   ])list.append(node('li',value));
   modal('How to play',[list],[{label:`Browse ${WEAPONS.length} weapons`,style:'primary',run:()=>weaponPicker(true)},{label:'Got it',run:closeModal}],'rules');
@@ -811,7 +805,7 @@ function settings() {
   if(!hud.compact)body.push(node('p','A saved shot resumes at the next turn after a reload.'),
     node('p',`Multiplayer turn sound is ${alert?.soundEnabled?'on':'off'}. Desktop turn notifications use your browser notification setting.`));
   if(hud.compact){
-    const details=[$('aimStep'),$('previousShot'),$('shotRecap'),$('mineSummary')]
+    const details=[$('aimStep'),$('previousShot'),$('shotRecap')]
       .filter(el=>!el.hidden).map(el=>el.textContent);
     if(details.length)body.push(node('p',details.join(' · ')));
     actions.push({label:'Read instructions',run:()=>{closeModal();$('aimRead').click();}},

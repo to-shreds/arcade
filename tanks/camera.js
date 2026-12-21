@@ -1,5 +1,6 @@
 // Display coordinates only. The trace is already resolved by the game engine.
 import { WIDTH, HEIGHT } from './engine.js';
+import { weaponById } from './weapons.js';
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const smooth=t=>t*t*(3-2*t);
@@ -29,7 +30,9 @@ export function flightTrack(shot){
       }
     }
   }
-  const blast=shot.effects.filter(e=>e.kind==='explosion'&&(e.radius>=45||e.critical))
+  // Expanded splash is for scoring. Reserve a camera push for a heavy shell.
+  const blast=shot.effects.filter(e=>e.kind==='explosion'&&
+    ((weaponById(e.weaponId)?.radius??e.radius)>=45||e.critical))
     .sort((a,b)=>b.radius-a.radius)[0];
   return {ceiling,blast};
 }

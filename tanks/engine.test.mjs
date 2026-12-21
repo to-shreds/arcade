@@ -125,18 +125,37 @@ test('terrain builders, rolling bombs, tunnels and electric chains use their mec
   const tunnel = applyAction(armed(weaponById('worm-trail')), { ...action, weaponId: 'worm-trail' });
   assert.ok(tunnel.terrain.filter(y => y > 400).length >= 20, 'underground tunnel leaves a collapsed channel');
 });
-test('mines persist with fuse until later shots, preserve ownership and resume exactly', () => {
-  const start = armed(weaponById('slow-bloom'));
-  let game = applyAction(start, { type: 'fire', weaponId: 'slow-bloom', angle: 45, power: 35 });
-  assert.equal(game.mines.length, 3);
-  assert.ok(game.mines.every(mine => mine.fuse === 3 && mine.owner === 0));
-  const restored = validateGame(JSON.parse(JSON.stringify(game)));
-  const fire = { type: 'fire', weaponId: game.tanks[game.turn].inventory[0], angle: 90, power: 1 };
-  assert.deepEqual(applyAction(game, fire), applyAction(restored, fire));
-  game = applyAction(game, fire);
-  assert.ok(game.mines.every(mine => mine.fuse === 2));
-  for (let index = 0; index < 2; index++) game = applyAction(game, { type: 'fire', weaponId: game.tanks[game.turn].inventory[0], angle: 90, power: 1 });
-  assert.ok(!game.mines.some(mine => mine.id.startsWith('1:')));
+test('all eight former mine IDs spend their damage during the firing turn', () => {
+  const ids = ['time-bomb','twin-timers','minefield','slow-bloom','popcorn-mines','buried-clock','jack-in-the-box','stink-bomb'];
+  assert.equal(WEAPONS.filter(w => w.kind === 'salvo').length, ids.length);
+  assert.ok(WEAPONS.every(w=>w.kind!=='mine' && !('fuse' in w)));
+  for (const id of ids) {
+    const w=weaponById(id);
+    const start=armed(w);
+    const after=applyAction(start,{type:'fire',weaponId:id,angle:45,power:50});
+    assert.deepEqual(after.mines,[]);
+    assert.equal(after.lastShot.effects.filter(e=>e.kind==='explosion').length,w.count);
+    assert.ok(after.lastShot.scoreGain[0]>0,id);
+    assert.ok(after.lastShot.effects.every(e=>e.tick<after.lastShot.duration && e.weaponId===id));
+    const restored=validateGame(JSON.parse(JSON.stringify(after)));
+    const move=applyAction(restored,{type:'move',distance:-30});
+    assert.deepEqual(move.lastMove.effects,[]);
+    assert.deepEqual(move.tanks.map(t=>t.score),after.tanks.map(t=>t.score));
+    const fire={type:'fire',weaponId:after.tanks[1].inventory[0],angle:90,power:1};
+    assert.deepEqual(applyAction(after,fire),applyAction(restored,fire));
+    assert.equal(applyAction(move,fire).lastShot.launchTick,0);
+  }
+});
+test('spread gives credit for near misses and preserves focused shots', () => {
+  for (const [id,power] of [['cannonball',50],['stitcher',49],['triple-split',56],['pillow-puff',50]]) {
+    const state=armed(weaponById(id));
+    for(const delta of [-2,2]){
+      const gain=applyAction(state,{type:'fire',weaponId:id,angle:45,power:power+delta}).lastShot.scoreGain[0];
+      assert.ok(gain>0 && gain<weaponById(id).damage,id);
+    }
+  }
+  const start=armed(weaponById('pinpoint'));
+  assert.equal(applyAction(start,{type:'fire',weaponId:'pinpoint',angle:45,power:52}).lastShot.scoreGain[0],0);
 });
 test('hard CPU aims arcing energy payloads at an available target', () => {
   let game = createGame({ seed: 881, terrainType: 'flat' });

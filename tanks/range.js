@@ -2,6 +2,7 @@ import { WEAPONS, weaponById } from './weapons.js';
 import { previewFlight } from './engine.js';
 import { drawBattle, weaponSvg, terrainSummary } from './graphics.js';
 import { CHALLENGES, practiceField, firePractice, challengeHit } from './practice.js';
+import { groundFrame, flightTrack, playbackFrame } from './camera.js';
 
 const $ = id => document.getElementById(id);
 const canvas = $('field');
@@ -29,19 +30,28 @@ function info() {
   const desc = document.createElement('p');
   heading.textContent = w.name;
   desc.textContent = `${w.description} ${terrainSummary(w)}`;
+  weaponSelect.title = desc.textContent;
   summary.append(heading,desc);
   $('weaponInfo').append(summary);
 }
 
 function render(now = performance.now()) {
   cancelAnimationFrame(frame);
-  const scale = canvas.clientWidth / 1000;
+  const width = canvas.clientWidth, height = canvas.clientHeight;
+  if(!width || !height) return;
+  const dpr = Math.min(2,window.devicePixelRatio || 1,1920/width);
+  if(canvas.width !== Math.round(width*dpr)) canvas.width = Math.round(width*dpr);
+  if(canvas.height !== Math.round(height*dpr)) canvas.height = Math.round(height*dpr);
+  const camera = game => groundFrame(game,width,height);
+  const view = frame => ({viewportTop:frame.top,viewportLeft:frame.left,viewportWidth:frame.width,displayScale:width/frame.width});
   const aims = [aim(),{angle:135,power:55}];
   if (animation) {
     const fraction = Math.min(1,(now-animation.start)/animation.duration);
     const { before, after } = animation;
     if (fraction < 1) {
-      drawBattle(canvas,after,{aims,animation:{before,shot:after.lastShot,tick:fraction*after.lastShot.duration},time:now,displayScale:scale});
+      const shot=after.lastShot, tick=fraction*shot.duration;
+      const cameraFrame=playbackFrame(camera(before),camera(after),animation.track,tick,shot.duration);
+      drawBattle(canvas,after,{aims,animation:{before,shot,tick},time:now,...view(cameraFrame)});
       frame = requestAnimationFrame(render);
       return;
     }
@@ -50,12 +60,12 @@ function render(now = performance.now()) {
   // Both the guide and the barrel follow the practice player between shots.
   const preview = {...field, turn:0};
   const guide = guideOn ? previewFlight(preview,0,aims[0]) : null;
-  drawBattle(canvas,preview,{aims,guide,time:now,displayScale:scale});
+  drawBattle(canvas,preview,{aims,guide,time:now,...view(camera(preview))});
 }
 
 let readingGoal=false;
 $('readGoal').onclick=()=>{
-  const onerror=()=>{ $('readGoal').textContent='Voice unavailable'; };
+  const onerror=()=>{ $('status').textContent='Voice unavailable'; };
   $('readGoal').textContent='🔊';
   readingGoal=window.ArcadeSpeech?.speak($('objective').textContent,{onerror})||false;
   if(!readingGoal)onerror();
@@ -67,9 +77,12 @@ function updateControls() {
   fireButton.disabled = !!animation || finished();
   weaponSelect.disabled = !!animation || !!challenge;
   $('angle').disabled = $('power').disabled = !!animation;
-  $('reset').textContent = challenge ? 'Retry challenge' : 'Reset terrain';
+  $('reset').textContent = challenge ? 'Retry' : 'Reset';
+  $('reset').setAttribute('aria-label',challenge ? 'Retry challenge' : 'Reset terrain');
   if (challenge) {
-    $('objective').textContent = `${challenge.description} ${hits}/${challenge.hits} hits · ${challenge.shots-attempts} shots left.`;
+    const tally=document.createElement('span');
+    tally.textContent=hits+'/'+challenge.hits+' hits · '+(challenge.shots-attempts)+' shots left.';
+    $('objective').replaceChildren(challenge.description+' ',tally);
   } else {
     $('objective').textContent = 'Choose a weapon, set angle and power, then tap Fire. Try as many shots as you like.';
   }
@@ -121,7 +134,7 @@ fireButton.addEventListener('click',()=>{
       render();
       return;
     }
-    animation = {before,after,start:performance.now(),duration:Math.max(900,Math.min(4200,after.lastShot.duration*1000/30))};
+    animation = {before,after,track:flightTrack(after.lastShot),start:performance.now(),duration:Math.max(900,Math.min(4200,after.lastShot.duration*1000/30))};
     $('status').textContent = 'Shot in flight…';
     updateControls();
     frame = requestAnimationFrame(render);
@@ -148,7 +161,7 @@ for (const kind of ['angle','power']) $(kind).addEventListener('input',()=>{
   $(kind+'Out').textContent = $(kind).value+(kind==='angle'?'°':'%');
   if (!animation) render();
 });
-window.addEventListener('resize',()=>{ if (!animation) render(); });
+new ResizeObserver(()=>{ if (!animation) render(); }).observe(canvas);
 document.addEventListener('visibilitychange',()=>{
   if (document.hidden && animation) {
     cancelAnimationFrame(frame);

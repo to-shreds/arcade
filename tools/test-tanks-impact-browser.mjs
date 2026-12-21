@@ -116,12 +116,14 @@ try{
  await page.locator('#moveDistance').evaluate(el=>{el.value='3';el.dispatchEvent(new Event('input',{bubbles:true}));});
  assert.equal(await page.inputValue('#moveDistance'),'3');
  await page.click('#moveRight');
- await page.waitForFunction(()=>TanksGame.getState()?.lastMove?.intendedTo===220);
+ await page.waitForFunction(()=>TanksGame.getState()?.lastMove?.to===220);
  const move=await page.evaluate(()=>TanksGame.getState());
- assert.ok(move.tanks[0].x<220&&move.tanks[0].x>=45);
- assert.ok(move.lastMove.effects.some(e=>e.pushes?.some(p=>p[0]===0)));
+ assert.equal(move.tanks[0].x,220);
+ assert.deepEqual(move.mines,[]);
+ assert.deepEqual(move.lastMove.effects,[]);
+ assert.deepEqual(move.lastMove.scoreGain,[0,0]);
  assert.equal(move.tanks[0].movesLeft,3);
- checks.push('Walking into an armed mine throws the tank without spending a shot');
+ checks.push('Legacy mine disappears on restore and moving is safe');
  await page.waitForFunction(()=>!TanksGame.getDebug().animating,null,{timeout:10000});
  if(!await page.isVisible('#moveDistance'))await page.click('#moveToggle');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]]){

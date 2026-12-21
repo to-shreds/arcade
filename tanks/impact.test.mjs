@@ -46,7 +46,7 @@ test('misses do not knock tanks, and impacts stop at world edges',()=>{
  assert.ok(result.tanks[1].x-result.tanks[0].x>=36);
  validateGame(result);
 });
-test('mine triggered by a voluntary move throws tank without corrupting the move checkpoint',()=>{
+test('legacy mine saves load without traps, delayed damage or lost progress',()=>{
  const state=createGame({seed:171,terrainType:'flat'});
  const weapon=weaponById('time-bomb');
  state.mines=[{id:'practice:0',weaponId:weapon.id,owner:1,
@@ -57,16 +57,19 @@ test('mine triggered by a voluntary move throws tank without corrupting the move
  assert.equal(after.shotsTotal,0);
  assert.equal(after.turn,0);
  assert.equal(after.tanks[0].movesLeft,3);
- assert.equal(after.lastMove.intendedTo,210);
- assert.equal(after.lastMove.to,after.tanks[0].x);
- assert.ok(after.tanks[0].x<210,'mine blast throws the advancing tank backward');
- assert.ok(after.lastMove.effects.some(e=>e.pushes?.some(p=>p[0]===0)));
+ assert.equal(after.lastMove.to,210);
+ assert.deepEqual(after.lastMove.effects,[]);
+ assert.deepEqual(after.lastMove.scoreGain,[0,0]);
+ assert.deepEqual(validateGame(state).mines,[]);
+ assert.deepEqual(after.mines,[]);
  assert.deepEqual(validateGame(JSON.parse(JSON.stringify(after))),after);
- const original=state.tanks[0].x;
- const fired=after.lastMove.effects.find(e=>e.pushes?.some(p=>p[0]===0));
- assert.equal(tankImpactAtTick(210,0,after.lastMove.effects,fired.tick-1).x,210);
- assert.equal(tankImpactAtTick(210,0,after.lastMove.effects,360).x,after.tanks[0].x);
- assert.equal(original,130,'starting tank position was not mutated');
+ assert.equal(state.tanks[0].x,130);
+ assert.equal(state.mines.length,1);
+ delete state.mines[0].weaponId;
+ const before=validateGame(state);
+ const action={type:'fire',weaponId:state.tanks[0].inventory[0],angle:45,power:38};
+ assert.deepEqual(applyAction(state,action),applyAction(before,action));
+ assert.deepEqual(before.tanks,state.tanks);
 });
 test('all weapons preserve bounded positions, ordered tanks, deterministic saves and valid traces',()=>{
  let displacements=0;

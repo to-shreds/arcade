@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.11-dots.1",
-  "generatedAt": "2026-12-21T05:40:08.356Z",
-  "fileCount": 697,
-  "totalBytes": 40701713,
+  "version": "2.17.12-tanks.1",
+  "generatedAt": "2026-12-21T05:49:15.729Z",
+  "fileCount": 698,
+  "totalBytes": 40728343,
   "files": [
     {
       "path": "adventure/game.json",
@@ -3062,23 +3062,23 @@
     },
     {
       "path": "tanks/camera.js",
-      "bytes": 2889,
-      "sha256": "a3efb582db7475961c770ed2c691d44f6cf47ca3095c8dc67a7925e8c9a42197"
+      "bytes": 3049,
+      "sha256": "2cce9a777c6c4801958b98a09fc080cbc10c841055b33d41e70bc488f755ce75"
     },
     {
       "path": "tanks/engine.js",
-      "bytes": 54083,
-      "sha256": "871fbb133204118105e9366e85bc33886dc3c7aa58957f779c91c713180fb823"
+      "bytes": 52910,
+      "sha256": "549f4b8d79d58a4e3b75c253b45927eb9b294f2b81778c823895d6ac82b99621"
     },
     {
       "path": "tanks/fun-weapons.js",
       "bytes": 9019,
-      "sha256": "a3f0cdff4dcd825108981bfd3c510548027bd1adf75a9bc7d6204d9e9bdb6b82"
+      "sha256": "c87f80f7dc3785bf15f5c07145109afb588d697745c7a7f5f4e43222d89e295a"
     },
     {
       "path": "tanks/game.js",
-      "bytes": 65307,
-      "sha256": "a24d35368c97fcf7ef129e99f933a9fccfb1742b534d953db1833f8427b97e8b"
+      "bytes": 64701,
+      "sha256": "5962ff3da47c33d04d98b3f2f96117357ccc78f14b0b3daefa7f560a469a7f22"
     },
     {
       "path": "tanks/game.json",
@@ -3087,8 +3087,8 @@
     },
     {
       "path": "tanks/graphics.js",
-      "bytes": 32986,
-      "sha256": "b161fedcc460ed76c4786e648cfb7e86129b84a3b5920a3f7243b6d353b74842"
+      "bytes": 31920,
+      "sha256": "ec8fd5fd559185b99804b4f9edfe5c7151534086b03032b4c13b2b8d9a9b5c85"
     },
     {
       "path": "tanks/icon.svg",
@@ -3097,38 +3097,38 @@
     },
     {
       "path": "tanks/index.html",
-      "bytes": 27271,
-      "sha256": "e55139c933c39c061b5c4c0423f9ed97ef96534b9cf0b2cb550ec85dde67e48e"
+      "bytes": 27214,
+      "sha256": "c265b6dc024ace8bc587ca6397a293f2fb2a1deb2aa8d0dfc4cbb1c95d1e347d"
     },
     {
       "path": "tanks/play-guide.css",
-      "bytes": 16888,
-      "sha256": "0b439db42ec27b46d342f3f541b3d3db299ac96a9a8d5e8cc08c0417f2636219"
+      "bytes": 16862,
+      "sha256": "5db6c465900ae05135d5aaa4145763b481a658640534d8aeb6d7d24c5eb70253"
     },
     {
       "path": "tanks/play-guide.js",
-      "bytes": 10552,
-      "sha256": "0c1fd1531646f1bd28b5fd10515b7b9156fd245a3ec16d42f01f766d349e5929"
+      "bytes": 10577,
+      "sha256": "12e1d5a98ef1128caab00538a77e0faa3a916e9241378a844bff40de575e3777"
     },
     {
       "path": "tanks/practice.js",
-      "bytes": 1903,
-      "sha256": "bdcd417ed9c7448aad2bb0827a59d30d99393f64fe2354a9f1bc08a66a345a11"
+      "bytes": 1846,
+      "sha256": "e2aec32f36323c99953018be668a42ce126cbdc3a9800f1ef9c98d3db554ae27"
     },
     {
       "path": "tanks/range.html",
-      "bytes": 3738,
-      "sha256": "868bd7496549f677555a628edf68a71911c130d9233c4ce8520cbe51e41ce2b0"
+      "bytes": 7001,
+      "sha256": "bce870b3ac977d17596f9e63363d8bf5f55349476a7b86ce7881c644452d62c9"
     },
     {
       "path": "tanks/range.js",
-      "bytes": 6391,
-      "sha256": "6c29c17ae23a9a83a39d867e13ae45b574cb9a4d2bebb276fe2717f1a7fe9c47"
+      "bytes": 7298,
+      "sha256": "4fff11da88ce95349e9ad695029b485741be86a39475defd6bd6450f21918e1b"
     },
     {
       "path": "tanks/README.md",
-      "bytes": 12127,
-      "sha256": "09ebf5523bbfb8eed6283d0bbcbe0143ced25d177200c86a1b24bdb162c9b3ee"
+      "bytes": 12412,
+      "sha256": "d0f8e72a8344ff91720e81741107b445aa76f27f03354fcdb99c07aba76beaca"
     },
     {
       "path": "tanks/solo-worker.js",
@@ -3137,28 +3137,33 @@
     },
     {
       "path": "tanks/solo.js",
-      "bytes": 3949,
-      "sha256": "4265b8fd7643c0ea0bb948269df1dcf7f55619aa56e1ce593bcb6ee0083073e1"
+      "bytes": 3630,
+      "sha256": "64945fd8dbc9d071924cc0d236192853a7265c23d75ed4c6487f7b53d525ece1"
+    },
+    {
+      "path": "tanks/spectacle.js",
+      "bytes": 24089,
+      "sha256": "cc9d866fbb669f44c203407c06ca1717d3fb0ac5cebaeae6627c2e71789401d7"
     },
     {
       "path": "tanks/terrain-rules.js",
-      "bytes": 6180,
-      "sha256": "dda03d0a1db29dea405a6f576ba2dfcc5d78b23d9271f1855320b9d3e72e3e25"
+      "bytes": 6214,
+      "sha256": "e4f9b0e99c6c033b93be431d44fa07c556f3d8c94234d6fd28621677ccd95c93"
     },
     {
       "path": "tanks/weapon-art.js",
-      "bytes": 13949,
-      "sha256": "32fe5069f8d82c5b5822ecaaa7c7a13f93594c970ca5b82c0596a7bf34bcb211"
+      "bytes": 13950,
+      "sha256": "39c1c6bb2bc97ce2f5fdc2bbdb7922035fad52b50be33faf3c8f921f9a2de9c7"
     },
     {
       "path": "tanks/weapons.js",
-      "bytes": 18906,
-      "sha256": "e7f282603855497147a21cb1cfacd19dc9ec391118b875507b22878a6b2154a6"
+      "bytes": 20193,
+      "sha256": "2035bc2f0f798aae4504970806108bde1b0c639ec3e8ae08b2e17c325f27857f"
     },
     {
       "path": "tanks/WEAPONS.md",
-      "bytes": 15779,
-      "sha256": "a60e8b4e4875bc9a1a82dd12a9a60eb0d632a62b93074605007d330b3f78edbc"
+      "bytes": 15662,
+      "sha256": "ad44ac00953d2228476db204415564da51c591873d099842e8ce61f571832079"
     },
     {
       "path": "tic-tac-toe/game.json",

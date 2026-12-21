@@ -71,16 +71,15 @@ test('solo CPU can reposition without gaining extra shots or moving twice in one
   assert.equal(applyAction(after,shot).turn,0);
 });
 
-test('Hard can choose a mine after weighing the next exchange', () => {
-  let game = createGame({ seed:2769253908, terrainType:'flat' });
-  while (game.shotsTotal < 3) game = applyAction(game,planSoloTurn(game,game.turn === 1 ? 'hard' : 'easy'));
-  const intent = planSoloTurn(game,'hard');
-  const placed = applyAction(game,intent);
+test('Hard uses a former mine as a scoring shot, with no future trap', () => {
+  let game = createGame({seed:42,terrainType:'flat',starter:1});
+  if(!game.tanks[1].inventory.includes('minefield')) game.tanks[1].inventory[0]='minefield';
+  const intent=chooseCpuAction(game,'hard',{weaponIds:['minefield']});
+  const fired=applyAction(game,intent);
   assert.equal(intent.weaponId,'minefield');
-  assert.notEqual(chooseCpuAction(game,'hard').weaponId,intent.weaponId);
-  assert.ok(placed.mines.some(mine=>mine.owner===1));
+  assert.ok(fired.lastShot.scoreGain[1]>0);
+  assert.deepEqual(fired.mines,[]);
 });
-
 test('all three challenges are winnable with real shots and keep the practice shooter on the left', () => {
   const solutions = { ridge:[[52,42]], bounce:[[8,34]], 'two-hits':[[8,82],[8,78]] };
   for (const challenge of CHALLENGES) {

@@ -16,9 +16,12 @@ excavation fallback; it is not the current weapon terrain specification.
 The distance falloff exponent controls whether damage is concentrated at the
 center or spread more gently across a blast.
 
-Mines retain their owner and count down once per subsequent shot. Nearby tanks
-can trigger them immediately, including by moving. Any mines still present at
-the end of the twentieth shot detonate before the final score is decided.
+Impact salvos detonate from the center outward within one shot. The original
+IDs remain usable in saved hands. Existing traps disappear harmlessly on load.
+The listed radius describes the base blast. Enemy splash and falloff come from
+`tune` in `weapons.js`. Self-hits and friendly fire keep their original radius.
+Spread volleys vary launch speed as well as angle to separate symmetric arcs.
+Buried charges reach back up their own shaft without extra craters or points.
 The terrain is a height map, so underground tunnels appear as collapsed surface
 channels. Tanks settle onto changed terrain after each impact.
 
@@ -118,7 +121,7 @@ a real arc. Each energy payload releases its special effect **on impact**.
 | Laser Pencil | Pinpoint glowing orb follows an arc before a precise spark. | damage 94; width 4px; reach 1100px; craterScale 0.2× |
 | Light Bar | Broad luminous payload arcs into a wide flash. | damage 82; width 28px; reach 420px; craterScale 0.4× |
 | Plasma Lance | Hot spinning energy shell arcs into a focused burst. | damage 90; width 12px; reach 850px; craterScale 0.65× |
-| Flashlight | Shorter-range chunky light shell arcs into a broad flash. | damage 70; width 58px; reach 180px; craterScale 0.2× |
+| Flashlight | Shorter-range chunky light shell arcs into a broad flash. | damage 70; width 58px; reach 235px; craterScale 0.2× |
 | Cutting Ray | Arcing cutting charge digs a narrow trench after it lands. | damage 85; width 7px; reach 630px; craterScale 1.6× |
 | Sun Column | Brilliant energy ball arcs into a wide sunburst. | damage 78; width 40px; reach 570px; craterScale 0.75× |
 
@@ -133,16 +136,18 @@ a real arc. Each energy payload releases its special effect **on impact**.
 | Ember Shower | Fifteen tiny fire impacts cover a wide nearby area. | damage 80; count 15; spread 65°; reach 220px; radius 10px |
 | Blowtorch | Two concentrated fire impacts travel a long, tight path. | damage 98; count 2; spread 4°; reach 330px; radius 15px |
 
-## Mine
+## Impact salvos
 
-| Weapon | Behavior | Parameters |
+| Weapon | Behavior | Total base damage |
 | --- | --- | --- |
-| Time Bomb | One compact timed blast at the landing point. | damage 96; count 1; spread 0°; fuse 1; depth 0px; radius 25px |
-| Twin Timers | Two timed blasts remain closely grouped. | damage 94; count 2; spread 12°; fuse 2; depth 0px; radius 23px |
-| Minefield | Five timed blasts cover a medium-width strip. | damage 86; count 5; spread 55°; fuse 1; depth 0px; radius 20px |
-| Slow Bloom | Three large timed blasts spread across a broad area. | damage 90; count 3; spread 72°; fuse 3; depth 0px; radius 33px |
-| Popcorn Mines | Nine tiny timed blasts cover a very wide strip. | damage 80; count 9; spread 100°; fuse 2; depth 0px; radius 12px |
-| Buried Clock | One large timed blast digs a deep crater. | damage 88; count 1; spread 0°; fuse 4; depth 22px; radius 40px |
+| Alarm Slam | One ringing blast | 96 |
+| Double Chime | Two nearby blasts | 94 |
+| Firecracker Row | Five blasts over 110 units | 86 |
+| Boom Bouquet | Three blasts over 144 units | 90 |
+| Popcorn Burst | Nine kernels across 200 units | 80 |
+| Clock Crusher | One deep crater | 88 |
+| Jack-in-the-Box | One punch at the landing point | 94 |
+| Stink Bomb | A wide puff at the landing point | 87 |
 
 ## Builder
 
@@ -210,7 +215,7 @@ Eight kid-friendly collections introduce six new weapons apiece. All 132 weapons
 
 Tank Tactics now adds authoritative horizontal movement from sufficiently
 strong hits. The strength threshold depends on the hit's scored damage and
-the weapon family. Kinetic shells, bouncers, rollers and mines push harder
+the weapon family. Kinetic shells, bouncers, rollers and impact salvos push harder
 than beams, fire or light electrical contact. The per-impact displacement is
 capped at 75 world units. Tanks cannot cross one another or leave the
 playfield, and they settle onto the modified height-map terrain. This

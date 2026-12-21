@@ -1,3 +1,4 @@
+import { drawFlight, customShell, drawImpact, drawScene, react } from './spectacle.js';
 import { WIDTH, HEIGHT, createGame, launchSpeed } from './engine.js';
 import { weaponById } from './weapons.js';
 import { blastProfile, terrainAtTick, weaponTerrainProfile, terrainSummary, cutChannel, buildTerrain, excavateTerrain } from './terrain-rules.js';
@@ -160,7 +161,7 @@ function drawWeaponSignature(ctx,e,tick,index,weapon) {
       ctx.beginPath();ctx.moveTo(x-2,e.y);ctx.quadraticCurveTo(x-5,y+8,x,y);
       ctx.quadraticCurveTo(x+5,y+7,x+3,e.y);ctx.stroke();
     }
-  }else if(kind==='mine'){
+  }else if(kind==='salvo'){
     const R=r*(.2+f*.65);
     for(let i=0;i<n;i++){const a=i*2*Math.PI/n+phase;
       line(ctx,[e.x+Math.cos(a)*R,e.y+Math.sin(a)*R],[e.x+Math.cos(a)*(R+4),e.y+Math.sin(a)*(R+4)]);
@@ -204,11 +205,11 @@ function drawClassicProjectileMark(ctx,weapon,tick){
 
 function drawProjectile(ctx,path,tick,index,viewportTop,displayScale,weapon){
   const p=path.points;if(!p?.length||tick<p[0][2]||tick>p[p.length-1][2]+3)return;
-  let at=p[0],previous=p[0];ctx.save();ctx.lineWidth=2;ctx.strokeStyle=path.color||'#ffce3a';ctx.globalAlpha=.5;ctx.beginPath();
-  const start=Math.max(0,p.findIndex(q=>q[2]>=tick-15)-1);previous=p[start];at=previous;let heading=0;ctx.moveTo(previous[0],previous[1]);
-  for(let i=start+1;i<p.length;i++){heading=Math.atan2(p[i][1]-previous[1],p[i][0]-previous[0]);if(p[i][2]>tick){const f=(tick-previous[2])/Math.max(1,p[i][2]-previous[2]);at=[previous[0]+(p[i][0]-previous[0])*f,previous[1]+(p[i][1]-previous[1])*f,tick];ctx.lineTo(at[0],at[1]);break;}ctx.lineTo(p[i][0],p[i][1]);previous=at=p[i];}ctx.stroke();ctx.globalAlpha=1;
+  ctx.save();
+  const {at,heading,scale}=drawFlight(ctx,path,tick,index,weapon,displayScale);
   if(at[1]<viewportTop+10){ctx.fillStyle=path.color||'#ffce3a';ctx.beginPath();ctx.moveTo(at[0],viewportTop+10);ctx.lineTo(at[0]-5,viewportTop+20);ctx.lineTo(at[0]+5,viewportTop+20);ctx.closePath();ctx.fill();ctx.restore();return;}
-  ctx.translate(at[0],at[1]);ctx.rotate(heading);ctx.fillStyle=path.color||'#ffce3a';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=13;
+  ctx.translate(at[0],at[1]);ctx.rotate(heading);ctx.scale(scale,scale);ctx.fillStyle=path.color||'#ffce3a';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=13;
+  if(customShell(ctx,weapon?.id)){ctx.restore();return;}
   if(path.kind==='beam'||path.kind==='lightning'){
     // Energy shells are luminous balls in midair, never straight muzzle rays.
     ctx.fillStyle=path.color||'#a5eaff';circle(ctx,0,0,6);
@@ -224,8 +225,9 @@ function drawProjectile(ctx,path,tick,index,viewportTop,displayScale,weapon){
   ctx.restore();
 }
 
-function drawEffect(ctx,e,tick,index,weapon){
-  const age=tick-e.tick,duration=e.duration||({flame:40,earth:25,mine:40,beam:14,lightning:17,wave:40,drill:28,tunnel:28,miss:18}[e.kind]||28);if(age<0||age>duration)return;
+function drawEffect(ctx,e,tick,index,weapon,seed=0){
+  const age=tick-e.tick,duration=e.duration||({flame:40,earth:25,beam:14,lightning:17,wave:40,drill:28,tunnel:28,miss:18}[e.kind]||28);if(age<0||age>duration)return;
+  if(drawImpact(ctx,e,tick,index,weapon,seed))return;
   const f=age/duration,r=Math.max(3,e.radius||16),c=e.color||'#ffce3a';ctx.save();ctx.globalAlpha=1-f;ctx.fillStyle=c;ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=18;
   if(e.kind==='beam'||e.kind==='lightning'){
     // Curved aftershock for new lightning and backwards-compatible old beams.
@@ -261,8 +263,6 @@ function drawEffect(ctx,e,tick,index,weapon){
   }else if(['earth','drill','tunnel','bore','cut'].includes(e.kind)){
     ctx.shadowBlur=0;for(let n=0;n<14;n++){const a=hash(index*71+n)*Math.PI*2,dist=r*f*(.4+hash(n*991+index));ctx.save();ctx.translate(e.x+Math.cos(a)*dist,e.y+Math.sin(a)*dist+f*f*27);ctx.rotate(a+f*4);ctx.fillStyle=n%3?'#af956d':c;ctx.fillRect(-2,-2,5*(1-f),5*(1-f));ctx.restore();}
     ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,r*(.2+f),Math.PI,Math.PI*2);ctx.stroke();
-  }else if(e.kind==='mine'||e.kind==='mine-arm'){
-    ctx.strokeStyle=c;ctx.lineWidth=2;ctx.beginPath();ctx.arc(e.x,e.y,8+f*25,0,Math.PI*2);ctx.stroke();circle(ctx,e.x,e.y-5,5);
   }else if(e.kind==='miss'){
     ctx.shadowBlur=0;ctx.fillStyle='#abc3de';for(let n=0;n<5;n++)circle(ctx,e.x+(hash(n+index)*2-1)*20*f,e.y-f*24+hash(n*17)*8,4*(1-f));
   }else{
@@ -339,7 +339,7 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     ctx.drawImage(bg,WIDTH-1,0,1,HEIGHT,WIDTH-1,0,-viewportLeft+1,HEIGHT);
   }
   if(animation?.shot){
-    const recent=animation.shot.effects.filter(e=>e.kind!=='miss'&&e.kind!=='mine'&&animation.tick>=e.tick&&animation.tick-e.tick<9);
+    const recent=animation.shot.effects.filter(e=>e.kind!=='miss'&&animation.tick>=e.tick&&animation.tick-e.tick<9);
     const strength=Math.min(4,recent.reduce((n,e)=>Math.max(n,(1-(animation.tick-e.tick)/9)*(e.radius||10)/12),0));
     ctx.translate(Math.sin(animation.tick*2.7)*strength,Math.cos(animation.tick*2.1)*strength*.65);
   }
@@ -352,10 +352,7 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
   if(animation?.before&&shot&&shot.terrainVersion!==1){const events=shot.effects||[];terrain=game.terrain.map((y,i)=>{const old=animation.before.terrain[i],x=i*WIDTH/(game.terrain.length-1);if(old===y)return y;let reveal=shot.duration-12;for(const e of events){if(Math.abs(x-e.x)<Math.max(30,blastProfile(e.radius||40,weaponById(shot.weaponId)?.craterScale||1).width))reveal=Math.min(reveal,e.tick);}const f=Math.max(0,Math.min(1,(tick-reveal)/10));return old+(y-old)*f;});tanks=game.tanks.map((tank,i)=>({...tank,y:Math.min(ground(terrain,tank.x-12),ground(terrain,tank.x),ground(terrain,tank.x+12))}));}
   if(animation?.move){
     const move=animation.move;
-    // An armed mine fires at tick 18; finish the voluntary movement before
-    // its separate blast can physically throw the moving tank.
-    const firstMineTick=move.effects?.find(e=>e.kind==='explosion')?.tick;
-    const travelTicks=firstMineTick===undefined?24:Math.max(1,Math.min(24,firstMineTick));
+    const travelTicks=24;
     const f=Math.min(1,tick/travelTicks),requested=move.intendedTo??move.to;
     const travelling=move.from+(requested-move.from)*(1-Math.pow(1-f,3));
     if(move.terrainVersion===1)terrain=terrainAtTick(animation.before.terrain,move.effects,tick);
@@ -387,14 +384,6 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     line(ctx,[(i-1)*step,terrain[i-1]],[i*step,terrain[i]]);
   }
 
-  for(const mine of game.mines||[]){
-    const y=ground(terrain,mine.x)-4;
-    ctx.fillStyle='#131d2b';ctx.strokeStyle=mine.color||'#ffce3a';ctx.lineWidth=3;
-    ctx.beginPath();ctx.moveTo(mine.x,y-14);ctx.lineTo(mine.x+12,y);
-    ctx.lineTo(mine.x,y+8);ctx.lineTo(mine.x-12,y);ctx.closePath();ctx.fill();ctx.stroke();
-    ctx.font=`800 ${Math.min(24,10/displayScale)}px system-ui`;ctx.textAlign='center';
-    ctx.fillStyle='#fff3bb';ctx.fillText(`P${mine.owner+1} · ${mine.fuse}`,mine.x,y-20);
-  }
   if(movePreview && !animation){
     const tank=tanks[movePreview.seat], x=movePreview.x;
     const y=Math.min(ground(terrain,x-12),ground(terrain,x),ground(terrain,x+12));
@@ -414,11 +403,26 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
       ctx.restore();
     }
   }
-  const shooting=!!animation;for(let i=0;i<tanks.length;i++){if((animation?.before||game).tanks[i].hp===0)continue;const tank=tanks[i],a=shot?.actor===i?shot.angle:(aims[i]?.angle??(i?135:45));const recoil=shot?.actor===i&&tick>=(shot.launchTick||0)&&tick<(shot.launchTick||0)+9?Math.sin((tick-(shot.launchTick||0))/9*Math.PI)*3:0;drawTank(ctx,{...tank,x:tank.x-Math.cos(a*Math.PI/180)*recoil},a,!shooting&&!game.finished&&game.turn===i,time);ctx.font=`800 ${Math.min(32,12/displayScale)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#eff6ff';ctx.shadowColor='#081529';ctx.shadowBlur=4;const team=tanks.length>2;
+  const shooting=!!animation;
+  for(let i=0;i<tanks.length;i++){
+    if((animation?.before||game).tanks[i].hp===0)continue;
+    const tank=tanks[i],a=shot?.actor===i?shot.angle:(aims[i]?.angle??(i?135:45));
+    const recoil=shot?.actor===i&&tick>=(shot.launchTick||0)&&tick<(shot.launchTick||0)+9?Math.sin((tick-(shot.launchTick||0))/9*Math.PI)*3:0;
+    ctx.save();
+    react(ctx,shot,i,tank,tick,false);
+    drawTank(ctx,{...tank,x:tank.x-Math.cos(a*Math.PI/180)*recoil},a,!shooting&&!game.finished&&game.turn===i,time);
+    ctx.restore();
+    ctx.font=`800 ${Math.min(32,12/displayScale)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#eff6ff';ctx.shadowColor='#081529';ctx.shadowBlur=4;const team=tanks.length>2;
     const label=team?`${tank.team?'B':'A'}${i+1}`:`${i+1} · ${tank.name}`;
     const room=Math.max(34,Math.min(310,2*Math.min(tank.x,WIDTH-tank.x)-4));
     ctx.fillText(label,tank.x,tank.y+16/displayScale,team?Math.min(50,room):room);ctx.shadowBlur=0;}
-  if(shot){const w=weaponById(shot.weaponId);for(let i=0;i<shot.paths.length;i++)drawProjectile(ctx,shot.paths[i],tick,i,viewportTop,displayScale,w);for(let i=0;i<shot.effects.length;i++)drawEffect(ctx,shot.effects[i],tick,i,weaponById(shot.effects[i].weaponId)||w);}
+  if(shot){
+    const w=weaponById(shot.weaponId),seed=game.seed+shot.sequence*79;
+    for(let i=0;i<shot.paths.length;i++)drawProjectile(ctx,shot.paths[i],tick,i,viewportTop,displayScale,w);
+    for(let i=0;i<shot.effects.length;i++)drawEffect(ctx,shot.effects[i],tick,i,weaponById(shot.effects[i].weaponId)||w,seed);
+    drawScene(ctx,shot,tick,tanks,viewportLeft,viewportWidth);
+    tanks.forEach((tank,i)=>react(ctx,shot,i,tank,tick,true));
+  }
   if(animation?.move){const move=animation.move;for(let i=0;i<(move.effects||[]).length;i++)drawEffect(ctx,move.effects[i],tick,i,weaponById(move.effects[i].weaponId));}
   // Each score event is a separate lightweight number. Numbers keep rising
   // after the shot ends; they never alter points or block the next turn.
@@ -467,7 +471,7 @@ export function terrainPreviewSvg(w) {
   else if(w.kind==='drill'){cutChannel(terrain,reference,500,500,Math.min(9,p.width/2),w.depth);excavateTerrain(terrain,500,300+w.depth,w.radius,w.craterScale,{...p,connected:true});}
   else if(w.kind==='tunnel'){cutChannel(terrain,reference,360,360+w.reach,Math.max(4,p.width*.45),w.depth);for(let i=0;i<w.count;i++)excavateTerrain(terrain,360+w.reach*i/Math.max(1,w.count-1),300+w.depth,w.radius,w.craterScale,{...p,connected:true});}
   else if(['cluster','burst','wave'].includes(w.kind))for(let i=0;i<Math.min(w.count,6);i++)excavateTerrain(terrain,380+i*48,300,w.radius,w.craterScale,p);
-  else excavateTerrain(terrain,500,300+(w.kind==='mine'?w.depth:0),w.radius,w.craterScale,{...p,connected:w.kind==='mine'});
+  else excavateTerrain(terrain,500,300,w.radius,w.craterScale,p);
   // Identical axes for every weapon. Do not make a pinprick look like a canyon
   // by independently zooming each preview to its own excavation bounds.
   const lo=55,hi=215,sy=y=>48+(y-300)*.4;
