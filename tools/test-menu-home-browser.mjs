@@ -69,7 +69,10 @@ try{
     page.on('pageerror',error=>errors.push('dots: '+error.message));
     try{
       await page.goto(fixture.base+'/dots/');
-      await page.locator('[onclick="DotsGame.startGame(5,5)"]')[gesture]();
+      await page.locator('.grid-options [data-rows="5"]')[gesture]();
+      assert.equal(await page.locator('#menuOverlay').isVisible(),true);
+      assert.equal(await page.locator('.grid-options [aria-pressed=true]').getAttribute('data-rows'),'5');
+      await page.locator('#dotsStart')[gesture]();
       const before=await page.evaluate(()=>{DotsGame.saveGame();return localStorage.getItem('arcade_dots_save_v1');});
       await page.locator('#dotsMenuButton')[gesture]();
       await page.locator('#dotsPauseMenu').waitFor({state:'visible'});

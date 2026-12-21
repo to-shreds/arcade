@@ -1721,7 +1721,6 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   #g-dots #menuOverlay.dots-cpu-setup #dotsAiWrap .dots-ai-btn{min-height:44px!important;font-size:17px!important}
   #g-dots #menuOverlay.dots-cpu-setup .dots-sec-title{font-size:11px!important;line-height:1.3!important}
   #g-dots #menuOverlay.dots-cpu-setup .dots-mode-btn,#g-dots #menuOverlay.dots-cpu-setup .dots-grid-card .grid-btn{font-size:12px!important;min-height:35px!important}
-  #g-dots #menuOverlay.dots-cpu-setup .dots-grid-card .grid-btn:last-child{grid-column:1/-1}
 }
 #dotsSkillLabel{color:#eee;letter-spacing:normal;font-weight:500;margin-left:4px}
 @media(max-height:450px){#g-dots #menuOverlay #dotsAiWrap .dots-ai-btn{min-height:28px!important}}
@@ -1768,8 +1767,8 @@ html body #g-dots #dotsModeOnline.dots-sel{opacity:1;border-width:2px!important}
 }
 </style>
 <style>
+html body #g-dots #dotsStart{background:#ffd23f;color:#13203a;font-weight:900}
 html body #g-dots .dots-grid-card .grid-btn{height:auto!important;white-space:normal!important;line-height:1.15!important}
-html body #g-dots .dots-grid-card .grid-options .grid-btn:last-child{grid-column:1/-1}
 @media(max-width:560px){
   #g-dots .top>.row:nth-child(2){display:grid!important;grid-template-columns:minmax(0,1fr)!important}
   #g-dots #scoreDisp,#g-dots .status-pill{width:100%!important;min-width:0!important;min-height:30px!important;gap:4px!important}
@@ -1831,7 +1830,7 @@ html body #g-dots .dots-grid-card .grid-options .grid-btn:last-child{grid-column
                         <div class="dots-menu-head">
                             <h1 class="splash-title">DOTS</h1>
                             <button class="dots-menu-home" type="button" onclick="goToMenu()">Back to Arcade</button>
-                            <div class="menu-sub">Choose how to play, then tap a board size to start.</div>
+                            <div class="menu-sub">Choose your settings, then tap Start Game.</div>
                         </div>
 
                         <div class="dots-settings-grid">
@@ -1888,13 +1887,14 @@ html body #g-dots .dots-grid-card .grid-options .grid-btn:last-child{grid-column
                             </div>
 
                             <div class="dots-section-card dots-grid-card">
-                                <div class="dots-sec-title">TAP A BOARD TO START</div>
+                                <div class="dots-sec-title">BOARD SIZE</div>
                                 <div class="grid-options">
-                                    <button class="grid-btn" onclick="DotsGame.startGame(5,5)">5 x 5 (Quick)</button>
-                                    <button class="grid-btn arcade-primary-action" onclick="DotsGame.startGame(8,8)">Start Game · 8×8</button>
-                                    <button class="grid-btn" onclick="DotsGame.startGame(10,10)">10 x 10 (Large)</button>
-                                    <button class="grid-btn" onclick="DotsGame.startGame(13,8)">8 x 13 (Full Screen)</button>
-                                    <button class="grid-btn" onclick="DotsGame.loadGame()">Load Saved Game</button>
+                                    <button type="button" class="grid-btn" data-rows="5" data-cols="5" aria-pressed="false">5×5 (Quick)</button>
+                                    <button type="button" class="grid-btn dots-sel" data-rows="8" data-cols="8" aria-pressed="true">8×8 (Standard)</button>
+                                    <button type="button" class="grid-btn" data-rows="10" data-cols="10" aria-pressed="false">10×10 (Large)</button>
+                                    <button type="button" class="grid-btn" data-rows="13" data-cols="8" aria-pressed="false">8×13 (Full Screen)</button>
+                                    <button type="button" class="grid-btn" onclick="DotsGame.loadGame()">Load Saved Game</button>
+                                    <button type="button" class="grid-btn arcade-primary-action" id="dotsStart">Start Game</button>
                                 </div>
                                 <div id="dotsSetupSaveStatus" class="dots-online-state" role="status" hidden></div>
                             </div>
@@ -2745,7 +2745,7 @@ const FeedbackSys = (function(){
             }else if(online.room.status === 'lobby'){
                 if(onlineIsHost()){
                     setOnlineMessage(members.length >= wanted
-                        ? 'Everyone is here. Pick a grid to start room ' + online.code + '.'
+                        ? 'Everyone is here. Tap Start Game to begin room ' + online.code + '.'
                         : 'Room ' + online.code + ': waiting for ' + members.length + ' of ' + wanted + ' players.');
                 }else{
                     setOnlineMessage('Joined ' + online.code + '. Waiting for the host to start.');
@@ -3001,7 +3001,7 @@ const FeedbackSys = (function(){
             online = {code:'',token:'',transport:'',playerId:'',seat:0,username:'',room:null,socket:null,socketEpoch:online.socketEpoch+1,retryTimer:0,retryCount:0,busy:false,applying:false,restoreRequired:false,messageIsError:false,lastVersion:-1,lastRevision:-1};
             mode = 'pvp'; playerCount = 2; showTurnSplash = true; teamPlay = false;
             menuOverlay.style.display = 'flex'; winnerOverlay.style.display = 'none';
-            syncMenuUI(); updateOnlineControls(); status('Pick a mode, choose colors, then pick a grid');
+            syncMenuUI(); updateOnlineControls(); status('Choose your settings, then tap Start Game.');
         }
         async function leaveOnlineRoom(){
             if(online.busy) return false;
@@ -3361,7 +3361,7 @@ const FeedbackSys = (function(){
             menuOverlay.style.display = 'flex';
             winnerOverlay.style.display = 'none';
             syncMenuUI();
-            status(mode === 'online' && online.room ? 'Online room ' + online.code : "Pick a mode, choose colors, then pick a grid");
+            status(mode === 'online' && online.room ? 'Online room ' + online.code : "Choose your settings, then tap Start Game.");
         }
         function openPauseMenu(){
             if(!pauseMenu.hidden)return;
@@ -3382,12 +3382,24 @@ const FeedbackSys = (function(){
             if(menuReturnFocus && menuReturnFocus.isConnected)menuReturnFocus.focus({preventScroll:true});
             if(resumeCpu && menuOverlay.style.display === 'none' && mode === 'cpu' && turn === 2 && claimed !== TOTAL)maybeCpu();
         }
+        const boardSizes = menuOverlay.querySelectorAll('.grid-options button[data-rows]');
+        boardSizes.forEach(button => button.addEventListener('click', () => {
+            boardSizes.forEach(size => {
+                size.classList.toggle('dots-sel', size === button);
+                size.setAttribute('aria-pressed', String(size === button));
+            });
+        }));
+        document.getElementById('dotsStart').addEventListener('click', () => {
+            const size = menuOverlay.querySelector('.grid-options [aria-pressed="true"]').dataset;
+            startGame(Number(size.rows), Number(size.cols));
+        });
+
         async function startGame(rows, cols){
             closePauseMenu(false);
             if(mode === 'online'){
                 if(!online.room){ setOnlineMessage('Create or join a room first.', true); return false; }
                 if(online.room.status !== 'lobby'){ setOnlineMessage('This room has already started.', true); return false; }
-                if(!onlineIsHost()){ setOnlineMessage('Waiting for the host to pick the grid.', true); return false; }
+                if(!onlineIsHost()){ setOnlineMessage('Waiting for the host to start.', true); return false; }
                 const wanted = Math.max(2, Number(online.room.maxPlayers) || playerCount);
                 if(onlineMembers().length < wanted){ setOnlineMessage('Wait for all ' + wanted + ' players before starting.', true); return false; }
                 online.busy = true; updateOnlineControls(); setOnlineMessage('Starting the match…');
@@ -3432,7 +3444,7 @@ const FeedbackSys = (function(){
             HO = null; VO = null; boxOwner = null; scores = null;
             history = []; boxAnim = []; claimed = 0; lastMove = null; particles = [];
             syncMenuUI();
-            status("Pick a mode, choose colors, then pick a grid");
+            status("Choose your settings, then tap Start Game.");
         }
         function saveStateHistory(){
             if(history.length > 50) history.shift();

@@ -1,3 +1,7 @@
+## Dots setup | Tested locally, pending web release | December 21, 2026 ET
+
+Board size is a setting with 8×8 selected initially. Only Start Game launches a new board. Preserve the shared hint change and the separate Load Saved Game action. Passed 12 Chromium touch checks across three layouts and both difficulty tests. Online play was not retested. Standalone Library copy is Arcade-Dots.html. Include this change in the next web publish using the live guards below.
+
 ## Turn announcements 2.17.10 | LIVE | December 20, 2026 ET
 
 [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50730674855) bffdc0e on migration/arcade-cloudflare. Next publish guards are 4d7413a8-d8b7-40bb-a467-70ab4c5a1f5f and 2.17.10-turn-cues.1-cf-976d7b5ef016c4ac (697 files). Rollback web a73bc1fc-2841-482d-a866-3a45b6082372. Room Worker unchanged. Preserve the 2.17.9 camera.

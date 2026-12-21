@@ -23,7 +23,7 @@ try {
     await p.locator('#dotsModeCpu').tap();
     await pressLevels('#dotsAiWrap .dots-ai-btn','[aria-pressed=true]',10);
     assert.ok(await p.locator('#dotsSkillLabel').innerText());
-    await p.locator('[onclick="DotsGame.startGame(8,8)"]').tap();
+    await p.locator('#dotsStart').tap();
     const c = await p.locator('#c').boundingBox(), step = c.width/8.4;
     await p.touchscreen.tap(c.x + step*.7, c.y + step*.7);
     await p.touchscreen.tap(c.x + step*1.7, c.y + step*.7);

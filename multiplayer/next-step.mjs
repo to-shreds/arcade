@@ -149,7 +149,7 @@ export function stepFor(doc,folder) {
   }
   const start=[...doc.querySelectorAll('button.arcade-primary-action,#startBtn,#play,#startGame,#startCampaign,#localStart,#modeCpu,#btnApply,#startJobBtn,#start,.ck-play-main,.hm-play-main')].find(el=>visible(el)&&/^start game/i.test(words(el)));
   if (start && !see('#custom-overlay') && !see('#global-settings-modal')) {
-    const option={dots:'board size',time:'clock activity',maze:'maze size',math:'level',blackjack:'player count',minesweeper:'difficulty',trivia:'category'}[folder];
+    const option={time:'clock activity',maze:'maze size',math:'level',blackjack:'player count',minesweeper:'difficulty',trivia:'category'}[folder];
     return [option?'Tap Start Game or choose another '+option+'.':'Choose how to play, then tap Start Game.'];
   }
   if(see('#menuOverlay')||see('#pauseMenu')||see('#pauseOverlay'))return ['Choose a menu option or return to the game.'];

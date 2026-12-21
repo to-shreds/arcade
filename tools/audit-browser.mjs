@@ -21,7 +21,7 @@ const sizes = args.includes('--quick') ? [{ name: 'narrow', width: 320, height: 
 const launch = {
   'make-10': '#startBtn', balloons: '[onclick="BalloonGame.start()"]', blackjack: '[onclick="BJGame.init(1)"]',
   checkers: '[onclick="CheckersGame.start(\'pvp\')"]', chess: '#modePvp', time: '[onclick="ClockGame.start(1)"]', insultinator: '#pickNice',
-  dots: '[onclick="DotsGame.startGame(5,5)"]', hangman: '[onclick="HangmanGame.startRandom()"]',
+  dots: '#dotsStart', hangman: '[onclick="HangmanGame.startRandom()"]',
   solitaire: '#startBtn', jigsaw: '#startBtn', codebreaking: '#play', math: '[onclick="MathGame.start(1)"]',
   spelling: '#play', maze: '[onclick="MazeGame.start(12,12)"]', memory: '#startBtn',
   minesweeper: '[data-preset="easy"], [data-level="easy"], [data-diff="easy"]',

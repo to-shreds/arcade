@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.10-turn-cues.1",
-  "generatedAt": "2026-12-21T04:47:19.891Z",
+  "version": "2.17.11-dots.1",
+  "generatedAt": "2026-12-21T05:40:08.356Z",
   "fileCount": 697,
-  "totalBytes": 40700984,
+  "totalBytes": 40701713,
   "files": [
     {
       "path": "adventure/game.json",
@@ -702,8 +702,8 @@
     },
     {
       "path": "dots/index.html",
-      "bytes": 245654,
-      "sha256": "52aa5b0e0b9d04f0f4502023b8329e5f1a3fbf7445198d662969177155d98873"
+      "bytes": 246401,
+      "sha256": "2986dfbfbdae2f935d3589c217a6e233849e6002d729e6b517590576157234c8"
     },
     {
       "path": "encyclopedia/encyclopedia.mjs",
@@ -1187,8 +1187,8 @@
     },
     {
       "path": "multiplayer/next-step.mjs",
-      "bytes": 15917,
-      "sha256": "4c447d0b7be21994186a655834ffa72d128e93213fb1827059b44da58b81ef7e"
+      "bytes": 15899,
+      "sha256": "c28e3ef8da779926947bfb88a7d0b83bb4d7bd2c6c65e172a87fc33d764214e9"
     },
     {
       "path": "multiplayer/party.mjs",
