@@ -1,3 +1,11 @@
+## Turn announcements 2.17.10 | LIVE | December 20, 2026 ET
+
+[Arcade web](https://github.com/to-shreds/arcade/actions/runs/50730674855) bffdc0e on migration/arcade-cloudflare. Next publish guards are 4d7413a8-d8b7-40bb-a467-70ab4c5a1f5f and 2.17.10-turn-cues.1-cf-976d7b5ef016c4ac (697 files). Rollback web a73bc1fc-2841-482d-a866-3a45b6082372. Room Worker unchanged. Preserve the 2.17.9 camera.
+
+Refresh each device, then enable Emphasize turn changes in Arcade Settings. Optional speech depends on the browser. Timed choices are 1, 1.5 (default), and 2 seconds, plus Until tapped. Keep arcade.turnCues.v1 device-local, preserve the existing chime preference, and avoid duplicate splashes, repeat moves, and simultaneous co-op cues. Adapters use ArcadeTurns in multiplayer/arcade-multiplayer.js and multiplayer/shared-activity.js.
+
+Verified live manifest, offline runtime, 39 automated checks, tools/test-turn-cues.mjs (13 local starts, dismissal, timer and speech requests), and paired Memory against the local Worker including a miss and extra move. Next device check is speech and timing on the kids’ tablets. Library copies are Arcade-2.17.10-web.zip and Arcade-Turn-Preview.html.
+
 ## Tank Tactics 2.17.9 | LIVE | December 20, 2026 ET
 
 [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50730429043) dd92c3a on migration/arcade-cloudflare. Next publish guards are a73bc1fc-2841-482d-a866-3a45b6082372 and 2.17.9-tanks.1-cf-40cb790742773ada (697 files). Rollback web 68d9d3eb-cebf-40fd-9308-b728582054bd. Room Worker unchanged. Refresh both devices.
