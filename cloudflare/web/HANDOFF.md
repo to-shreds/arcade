@@ -1,3 +1,11 @@
+## Guess Who 2.17.8 | December 20, 2026 ET
+
+[Room Worker](https://github.com/to-shreds/arcade/actions/runs/50728424349) ae8a724 on main, ed2a94e2-ed2c-40d0-8794-8f87458c092f. [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50728600630) 3988090 on migration/arcade-cloudflare. Next publish guards are 68d9d3eb-cebf-40fd-9308-b728582054bd and 2.17.8-turns.1-cf-78d9a74901c1a80d (696 files). Previous web 45b421ef-def9-4f13-943c-f70509825683 and room Worker 0bd9cfb9-bd62-4b5e-a3dc-cb01ca236479.
+
+Refresh both devices. Keep the board fitted, turn separate from the clue, and My card visible. Tap to flip either way, hold to inspect, or confirm a guess. Only Yes and No are accepted. Vibration is opt-in where supported. Only the remaining total is shared, never card identities. Count updates validate the round and increment revision without advancing the action version. Preserve the shared 120-face deck, name checks and room expiry.
+
+289 Worker tests passed. Paired browser checks covered counts, guesses, manual responses, a rematch, reconnect, and four screen sizes. [HTML archive](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/artifacts/Arcade-Guess-Who-2.17.8.html). No new APK needed.
+
 ## Online names and Guess Who 2.17.7 | December 20, 2026 ET
 
 [Room Worker](https://github.com/to-shreds/arcade/actions/runs/50702575495) 4215481 on main, 52512bcd-5e01-4a88-8d45-06355909fa80. [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50702670621) b29e5d3 on migration/arcade-cloudflare. Next web publish guards are 45b421ef-def9-4f13-943c-f70509825683 and 2.17.7-names.1-cf-5b8ac46dc36c80b6 (696 files). Previous web 3cf1ee6f-7494-4a84-82ff-ce3b09d22a7f and Worker 293a757a-cd0e-44fc-b843-4a857f215aa5. Keep client and room admission rules aligned.
