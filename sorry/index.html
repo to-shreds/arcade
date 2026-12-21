@@ -330,7 +330,7 @@ button:disabled{opacity:.35;transform:none;cursor:default}
       <div class="setup-actions"><button class="big-btn primary" id="startBtn" type="button">START LOCAL GAME</button><button class="big-btn load" id="setupLoadBtn" type="button">LOAD SAVED GAME</button><button class="big-btn back" id="setupBackBtn" type="button">BACK TO ARCADE</button></div>
     </div>
     <div class="online-setup hidden" id="onlineSetupFields">
-      <div class="online-name-box"><label for="onlineName">Your name</label><input class="name-input" id="onlineName" value="Player" maxlength="18" autocomplete="nickname" autocapitalize="words" enterkeyhint="done"></div>
+      <div class="online-name-box"><label for="onlineName">Your name</label><input class="name-input" id="onlineName" placeholder="Your name" maxlength="18" autocomplete="nickname" autocapitalize="words" enterkeyhint="done"></div>
       <div class="online-status" id="multiplayerTransportStatus" aria-live="polite">Internet</div>
       <div class="setup-grid">
         <div class="setup-box"><div class="setup-label">Room Size</div><div class="choice-row" style="--count:3" id="onlinePlayerCountChoices"><button class="choice active" data-value="2" type="button">2</button><button class="choice" data-value="3" type="button">3</button><button class="choice" data-value="4" type="button">4</button></div></div>
@@ -652,7 +652,7 @@ function canCurrentPlayerAct(){
   const roomTurn=online.room&&online.room.turn;
   return online.status==="connected"&&!online.syncing&&!online.restoreRequired&&online.room&&online.room.status==="active"&&roomTurn&&Number(roomTurn.seat)===Number(online.seat)&&Number(currentTurnSeat())===Number(online.seat);
 }
-function onlineUsername(){const entered=($("onlineName").value||"Player").trim().replace(/\s+/g," ").slice(0,18)||"Player";return window.ArcadeMultiplayer&&typeof ArcadeMultiplayer.preferredUsername==="function"?ArcadeMultiplayer.preferredUsername(entered):entered;}
+function onlineUsername(){const entered=$("onlineName").value.trim().replace(/\s+/g," ").slice(0,18);return window.ArcadeMultiplayer&&typeof ArcadeMultiplayer.preferredUsername==="function"?ArcadeMultiplayer.preferredUsername(entered):entered;}
 function cleanRoomTransport(value,legacy){return(value===undefined||value===null||value==="")&&legacy?"cloudflare":value==="nearby"||value==="cloudflare"?value:"";}
 function currentRoomTransport(){const status=window.ArcadeMultiplayer&&ArcadeMultiplayer.getStatus?ArcadeMultiplayer.getStatus():null;return cleanRoomTransport(status&&(status.pinnedTransport||status.effectiveTransport||(status.nearby?"nearby":"cloudflare")),false)||"cloudflare";}
 function pinSavedRoomTransport(transport){const selected=cleanRoomTransport(transport,false);if(!selected)throw new TypeError("Saved room transport is invalid.");if(window.ArcadeMultiplayer&&typeof ArcadeMultiplayer.pinRoomTransport==="function")return ArcadeMultiplayer.pinRoomTransport(selected);if(selected==="nearby")throw new Error("Nearby Arcade is unavailable. This saved room will not be sent to the Internet.");return selected;}
@@ -2150,7 +2150,7 @@ function updateSetupMode(){
   Array.from($("playModeChoices").querySelectorAll(".play-mode")).forEach(function(button){button.classList.toggle("active",button.dataset.value===setup.playMode);});
   $("localSetupFields").classList.toggle("hidden",setup.playMode!=="local");$("onlineSetupFields").classList.toggle("hidden",setup.playMode!=="online");
   if(setup.playMode==="online"){
-    const name=$("onlineName");if(!name.dataset.touched){name.value=($("name0").value||"Player").trim().slice(0,18)||"Player";}
+
     syncOnlineResumeButton();
   }
 }

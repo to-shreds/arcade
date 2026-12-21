@@ -383,7 +383,8 @@ test("authenticated chat summary counts retained unread messages without joining
  const request=(path,body,token)=>mf.dispatchFetch("http://worker"+path,{method:body===undefined?"GET":"POST",headers:headers(token),...(body===undefined?{}:{body:JSON.stringify(body)})});
  const host=await(await request("/api/arcade/rooms",{game:"chat",username:"Host",chatProtocol:2})).json();
  const root="/api/arcade/rooms/"+host.code;
- const guest=await(await request(root+"/join",{username:"Guest"})).json();
+ assert.equal((await request(root+"/join",{username:"Guest 1234"})).status,400);
+ const guest=await(await request(root+"/join",{username:"Jess"})).json();
  const summary=async user=>(await(await request(root+"/chat-summary",undefined,user.token)).json());
  const denied=await request(root+"/chat-summary",undefined,"invalid-token");assert.equal(denied.status,401);
  const initial=await summary(guest);assert.deepEqual(initial,{ok:true,code:host.code,playerId:guest.playerId,title:"Arcade Chat",unread:0,latestIncoming:0,readThrough:0,revision:guest.room.revision});

@@ -11,7 +11,7 @@ No, or Not sure before taking their own turn. Custom answers are not verified
 and never drive automatic elimination. Players can flip or restore cards
 without consuming a turn; Undo affects only those private card changes.
 
-A correct final guess wins. An incorrect final guess loses immediately.
+A correct guess wins. A miss records No and passes the turn without revealing the secret.
 Resignation awards the round to the other player. Leaving ends an active round
 without a score. Both players must approve a rematch; scores carry forward and
 the starting player alternates. The first round's starting player is randomized.

@@ -470,12 +470,16 @@ test("online join uses a roomy native field and preserves typed character order"
     assert.equal(document.querySelector("#startPane").hidden, false);
     document.querySelector("#onlineJoinOpenBtn").click();
     input.value = "abc234";
+    document.querySelector("#onlineJoinForm").dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));
+    assert.equal(calls.length,0);
+    assert.match(document.querySelector("#onlineJoinStatus").textContent,/name/i);
+    document.querySelector("#chessJoinName").value="Morgan";
     document.querySelector("#onlineJoinForm").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     await new Promise((resolve) => dom.window.setTimeout(resolve, 30));
 
     assert.equal(calls.length, 1);
     assert.match(calls[0].url, /\/api\/chess\/rooms\/ABC234\/join$/);
-    assert.deepEqual(JSON.parse(calls[0].options.body), {});
+    assert.deepEqual(JSON.parse(calls[0].options.body), {username:"Morgan"});
     assert.equal(input.value, "ABC234");
     assert.match(document.querySelector("#modeText").textContent, /ONLINE ABC234/);
     assert.notEqual(document.activeElement, input);
@@ -634,6 +638,7 @@ test("failed fresh Chess create/join releases transport but terminal saved resum
 
     document.querySelector("#onlineJoinOpenBtn").click();
     const input = document.querySelector("#onlineJoinCode");
+    document.querySelector("#chessJoinName").value="Morgan";
     input.value = "XYZ789";
     document.querySelector("#onlineJoinForm").dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
     await new Promise((resolve) => dom.window.setTimeout(resolve, 25));

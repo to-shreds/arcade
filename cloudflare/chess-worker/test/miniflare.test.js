@@ -64,7 +64,9 @@ test("two independent clients create, join, reconnect and synchronize through Mi
   const first = await create.json();
   const code = first.room.code;
 
-  const join = await mf.dispatchFetch(`http://worker/api/chess/rooms/${code}/join`, { method: "POST", headers: headers(), body: "{}" });
+  const unnamed = await mf.dispatchFetch(`http://worker/api/chess/rooms/${code}/join`,{method:"POST",headers:headers(),body:"{}"});
+  assert.equal(unnamed.status,400);
+  const join = await mf.dispatchFetch(`http://worker/api/chess/rooms/${code}/join`, { method: "POST", headers: headers(), body: JSON.stringify({username:"Jess"}) });
   assert.equal(join.status, 200);
   const second = await join.json();
   assert.equal(first.side, "w");
@@ -151,7 +153,7 @@ test("two independent clients create, join, reconnect and synchronize through Mi
   await leavingSocketClosed;
   const revoked = await mf.dispatchFetch(`http://worker/api/chess/rooms/${code}/state`, { headers: { Origin: ORIGIN, authorization: `Bearer ${first.token}` } });
   assert.equal(revoked.status, 401);
-  const replacement = await mf.dispatchFetch(`http://worker/api/chess/rooms/${code}/join`, { method: "POST", headers: headers(), body: "{}" });
+  const replacement = await mf.dispatchFetch(`http://worker/api/chess/rooms/${code}/join`, { method: "POST", headers: headers(), body: JSON.stringify({username:"Jess"}) });
   assert.equal(replacement.status, 410);
 
   const badOrigin = await mf.dispatchFetch(`http://worker/api/chess/rooms/${code}/state`, { headers: { Origin: "https://evil.example", authorization: `Bearer ${first.token}` } });

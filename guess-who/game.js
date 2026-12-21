@@ -71,7 +71,6 @@ function updateTransport() {
   const saved = savedSession();
   $('resume').hidden = !saved;
   $('resume').textContent = saved ? `Resume room ${saved.session.code}` : 'Resume saved room';
-  if (!identity && !$('nickname').value && saved?.session.username) $('nickname').value = saved.session.username;
   $('invite').hidden = !session || !nearby;
   renderConnection();
 }
@@ -269,7 +268,7 @@ function renderBoard() {
   }
   $('remaining').textContent = selecting ? 'Choose your secret face' : `${24-notes.down.length} ${24-notes.down.length === 1 ? 'possibility' : 'possibilities'}`;
   for (const button of document.querySelectorAll('[data-mode]')) { button.classList.toggle('selected', mode === button.dataset.mode); button.setAttribute('aria-pressed', String(mode === button.dataset.mode)); }
-  $('boardHelp').textContent = mode === 'guess' ? 'Tap a face to make your final guess. A wrong guess loses the round.' : mode === 'inspect' ? 'Tap any face for a larger portrait and its traits.' : 'Flip cards to rule people out. Inspect shows a larger portrait and its traits.';
+  $('boardHelp').textContent = mode === 'guess' ? 'Tap a face. A match wins. A miss passes the turn.' : mode === 'inspect' ? 'Tap any face for a larger portrait and its traits.' : 'Flip cards to rule people out. Inspect shows a larger portrait and its traits.';
 }
 function renderPlayers() {
   const entries = (room?.members || []).map(p => {
@@ -309,7 +308,7 @@ function render() {
     if (room.status === 'lobby') { headline = room.ready ? 'Both detectives are here' : 'Waiting for the other detective'; subline = room.ready ? 'The room host can start the round.' : `Share room ${room.code}. Your name is now locked.`; }
     else if (state.phase === 'selecting') { headline = state.myCharacterId ? 'Your secret is locked in' : 'Pick your secret character'; subline = state.myCharacterId ? 'Waiting for the other player. Your choice stays hidden.' : 'Tap a face, then confirm. You cannot change it during the round.'; }
     else if (state.phase === 'answering') { headline = state.pending.answerBy === session.playerId ? 'Answer their question' : 'Waiting for an answer'; subline = state.pending.answerBy === session.playerId ? 'Your own question comes next.' : `${playerName(state.pending.answerBy)} is checking their secret.`; $('pendingText').textContent = state.pending.text; }
-    else if (state.phase === 'playing') { headline = ownTurn() ? 'Your turn, detective!' : `${playerName(room.turn?.playerId)}’s turn`; subline = ownTurn() ? 'Ask one question or make your final guess.' : 'You can still flip cards and inspect the board.'; }
+    else if (state.phase === 'playing') { headline = ownTurn() ? 'Your turn, detective!' : `${playerName(room.turn?.playerId)}’s turn`; subline = ownTurn() ? 'Ask one question or guess a face.' : 'You can still flip cards and inspect the board.'; }
     else { headline = room.result?.type === 'guess-who' ? (room.result.winnerPlayerId === session.playerId ? 'Mystery solved. You win!' : `${playerName(room.result.winnerPlayerId)} wins!`) : 'The other player left'; subline = room.result?.type === 'guess-who' ? `Round ${state.round} complete. Both players can request a rematch.` : 'This round ended without a winner. Leave to create a new room.'; renderResult(); }
   }
   $('headline').textContent = headline; $('subline').textContent = subline;
@@ -367,13 +366,13 @@ function characterModal(id, kind) {
     body.push(text('p','Keep this face secret. Your choice cannot change until the next round.'));
     modal(`Choose ${c.name}?`,body,[{label:`Lock in ${c.name}`,style:'gold',run:async()=>{ if (await action('choose',{characterId:id})) closeModal(); }}],`choose:${id}`);
   } else if (kind === 'guess') {
-    body.push(text('p','This is your final guess. If it is wrong, you lose this round.'));
-    modal(`Is it ${c.name}?`,body,[{label:'Keep looking',run:closeModal},{label:`Guess ${c.name}`,style:'danger',run:async()=>{ if(await action('guess',{characterId:id})) closeModal(); }}],`guess:${id}`);
+    body.push(text('p','A match wins. If you’re wrong, the other player goes next.'));
+    modal(`Is it ${c.name}?`,body,[{label:'Keep looking',run:closeModal},{label:`Guess ${c.name}`,style:'gold',run:async()=>{ if(await action('guess',{characterId:id})) closeModal(); }}],`guess:${id}`);
   } else modal(kind === 'secret' ? `Your secret: ${c.name}` : c.name,body,canFlip() && kind !== 'secret' ? [{label:notes.down.includes(id)?'Put card back':'Rule out this face',run:()=>{flip(id);closeModal();}}] : [],kind === 'secret' ? 'secret' : null);
 }
 function settings() {
   const sound = mp?.getTurnAlertSettings();
-  const body = [text('p','Choose a secret face. On your turn, ask one yes/no question or make a final guess. A wrong final guess loses the round. Flip cards on your own board whenever you like.'),
+  const body = [text('p','Choose a secret face. On your turn, ask one yes/no question or guess a face. A miss passes the turn. Flip cards on your own board whenever you like.'),
     text('p','Built-in questions get an automatic, accurate answer. Custom questions go to your opponent. Answering a custom question does not use up their next question. “Not sure” passes the turn without a clue.'),
     text('p','Undo only changes your private flipped cards, not a question or guess. Your secret is available under My secret; it stays hidden from the other device until the round ends.'),
     text('p',`Turn sound is ${sound?.soundEnabled ? 'on' : 'off'}. Desktop notifications require browser permission and an open Arcade page.`)];

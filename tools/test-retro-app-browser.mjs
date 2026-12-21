@@ -185,7 +185,7 @@ try{
     assert.equal(await page.locator('#recentGames .recent-game strong').textContent(),'★ Family Fixture');
     await page.locator('#recentGames button[aria-label="See all recently played games"]').click();assert.equal(await page.locator('#viewFilter').inputValue(),'recent');
     assert.equal(await page.locator('#gameGrid .game-card').count(),1);
-    await page.locator('#joinRoom').click();await page.locator('#joinCode').fill(`ABCDEF.${'a'.repeat(48)}`);await page.locator('#joinForm button[type="submit"]').click();await page.waitForFunction(()=>document.querySelector('#roomRole').textContent==='Guest');
+    await page.locator('#joinRoom').click();await page.locator('#joinName').fill('Bob');await page.locator('#joinCode').fill(`ABCDEF.${'a'.repeat(48)}`);await page.locator('#joinForm button[type="submit"]').click();await page.waitForFunction(()=>document.querySelector('#roomRole').textContent==='Guest');
     await page.locator('[data-tab="saves"]').click();for(const id of ['saveState','loadState','exportState','importState','exportRam','importRam'])assert(await page.locator(`#${id}`).isDisabled(),`guest ${id} disabled`);
     await page.locator('[data-tab="cheats"]').click();for(const id of ['browseCheats','addCheat','importCheats','disableCheats'])assert(await page.locator(`#${id}`).isDisabled(),`guest ${id} disabled`);
     await page.locator('[data-tab="game"]').click();await page.locator('#menuHome').click();await page.waitForURL(url=>!url.pathname.includes('/retro/'));
@@ -246,7 +246,7 @@ try{
     assert.equal(await frame.evaluate(async()=>(await import('/retro/app.mjs')).internetAllowed()),false);assert(await frame.locator('#playScreen').isVisible());assert.equal(await frame.evaluate(()=>Boolean(__retroEmulator.capabilities)),true,'host can continue its local game');
     const before=await frame.evaluate(()=>__heldRequests.length);await frame.locator('#databaseResults button').click();await frame.waitForFunction(()=>document.querySelector('#databaseStatus').textContent.includes('Go online'));assert.equal(await frame.evaluate(()=>__heldRequests.length),before,'Nearby cannot start another public cheat request');
     await page.evaluate(()=>sendNearby(false));assert.equal(await frame.evaluate(async()=>(await import('/retro/app.mjs')).internetAllowed()),true);
-    await frame.locator('[data-close="cheatBrowserOverlay"]').click();await frame.locator('#closeMenu').click();await frame.locator('#backLibrary').click();await frame.locator('#joinRoom').click();await frame.locator('#joinCode').fill(`ABCDEF.${'a'.repeat(48)}`);await frame.locator('#joinForm button[type="submit"]').click();await frame.waitForFunction(()=>__retroRoom.room&&!__retroRoom.isHost);
+    await frame.locator('[data-close="cheatBrowserOverlay"]').click();await frame.locator('#closeMenu').click();await frame.locator('#backLibrary').click();await frame.locator('#joinRoom').click();await frame.locator('#joinName').fill('Bob');await frame.locator('#joinCode').fill(`ABCDEF.${'a'.repeat(48)}`);await frame.locator('#joinForm button[type="submit"]').click();await frame.waitForFunction(()=>__retroRoom.room&&!__retroRoom.isHost);
     await page.evaluate(()=>sendNearby(true));await frame.locator('#libraryScreen').waitFor({state:'visible'});assert.equal(await frame.evaluate(()=>__retroRoom.room),null);await context.close();
   }
 
@@ -353,7 +353,7 @@ try{
       globalThis.__nextSyncRoom={mode:'sync',game:{id:game.id,title:game.title,system:game.system,players:2},sync:await syncManifest(game,__nextSyncConfiguration)};globalThis.__guestGame=game;
       globalThis.__guestSaveWrites=0;const write=RetroLibrary.prototype.putSave;RetroLibrary.prototype.putSave=function(...args){__guestSaveWrites++;return write.apply(this,args);};
     },Array.from(nes.buffer));
-    await page.locator('#joinRoom').click();await page.locator('#joinCode').fill('ABCDEF.'+'a'.repeat(48));await page.locator('#joinForm button[type="submit"]').click();
+    await page.locator('#joinRoom').click();await page.locator('#joinName').fill('Bob');await page.locator('#joinCode').fill('ABCDEF.'+'a'.repeat(48));await page.locator('#joinForm button[type="submit"]').click();
     await page.waitForFunction(()=>document.querySelector('#syncOpenFile').disabled===false);assert(await page.locator('#syncGamePicker').isVisible());
     await page.screenshot({path:'test-results/retro-app/netplay-guest-'+viewport.width+'.png'});
     await page.locator('#syncRomPicker').setInputFiles({...nes,buffer:Buffer.from([9,8,7])});await page.waitForFunction(()=>document.querySelector('#syncStatus').textContent.includes('different game file'));

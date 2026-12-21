@@ -1034,6 +1034,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       <div id="joinPane" hidden>
         <p class="joinIntro">Enter the six-character code shown on the other player's screen.</p>
         <form id="onlineJoinForm" class="joinCodeForm" novalidate>
+          <label class="joinCodeLabel" for="chessJoinName">Your name</label>
+          <input id="chessJoinName" maxlength="24" autocomplete="off" placeholder="Your name" style="width:100%;box-sizing:border-box;font-size:17px;padding:12px;color:white;background:#11182c;border:1px solid var(--gold);border-radius:12px">
           <label class="joinCodeLabel" for="onlineJoinCode">Room code</label>
           <input id="onlineJoinCode" type="text" maxlength="6" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" pattern="[A-HJ-NP-Za-hj-np-z2-9]{6}" aria-describedby="onlineJoinStatus" placeholder="ABC234">
           <div class="joinCodeActions"><button id="onlineJoinBack" class="ui-btn ghost" type="button">Back</button><button id="onlineJoinBtn" class="ui-btn primary" type="submit">Join Room</button></div>
@@ -1119,6 +1121,12 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     if(!output) return;
     const nearby = !!(current && (current.effectiveTransport || (current.nearby ? "nearby" : "cloudflare")) === "nearby");
     const identity = nearby && current.identity;
+    const joinName=$("#chessJoinName");
+    if(joinName){
+      if(identity)joinName.value=identity.nickname;
+      else if(joinName.readOnly)joinName.value="";
+      joinName.readOnly=!!identity;
+    }
     output.textContent = nearby ? ("Nearby Arcade · " + current.connected + " connected" + (identity ? " · " + (identity.avatar ? identity.avatar + " " : "") + identity.nickname : "")) : "Internet";
   }
   if(window.ArcadeMultiplayer && typeof ArcadeMultiplayer.onStatus === "function") ArcadeMultiplayer.onStatus(syncMultiplayerTransport);
@@ -3345,7 +3353,7 @@ clearSelection();
       if(!online.room.ready) status = "Waiting for another player";
       else {
         const opponent = online.side === "w" ? "b" : "w";
-        status = online.room.presence && !online.room.presence[opponent] ? "Opponent disconnected. Their seat is saved." : "Connected as " + (online.side === "w" ? "White" : "Black");
+        status = online.room.presence && !online.room.presence[opponent] ? "Opponent disconnected. Their seat is saved." : "Connected as " + (online.side === "w" ? "White" : "Black") + (online.room.blackName ? " · " + online.room.blackName + " (Black)" : "");
       }
     }
     $("#onlineStatus").textContent = online.actionBusy ? "Saving to the room…" : status;
@@ -3526,8 +3534,10 @@ clearSelection();
     const saved = storedOnlineSession();
     if(saved && saved.code === code){ reconnectToken = saved.token; restoredTransport = saved.transport; }
     try{
+      const username=$("#chessJoinName").value.trim();
+      if(!reconnectToken && !username){status.textContent="Enter your name to join.";$("#chessJoinName").focus();return;}
       if(restoredTransport) pinSavedRoomTransport(restoredTransport);
-      const body = await onlineFetch("/api/chess/rooms/"+code+"/join",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(reconnectToken?{reconnectToken}:{})});
+      const body = await onlineFetch("/api/chess/rooms/"+code+"/join",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(reconnectToken?{reconnectToken}:{username})});
       await beginOnline(body, restoredTransport);
       receivedSession = true;
     }catch(error){

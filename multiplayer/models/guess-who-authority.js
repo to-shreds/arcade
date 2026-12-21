@@ -135,7 +135,9 @@ export function applyGuessWhoAction(room, member, action) {
     const correct = character.id === state.secrets[other.playerId];
     state.history.push({ id: `q${room.version}`, kind: 'guess', askerId: member.playerId,
       text: `Is it ${faceName(character.id,state.board)}?`, characterId: character.id, answer: correct });
-    finish(room, correct ? member : other, { reason: correct ? 'correct-guess' : 'wrong-guess', guesserPlayerId: member.playerId, guess: character.id });
+    if (state.history.length > 128) state.history.shift();
+    if (correct) finish(room, member, { reason: 'correct-guess', guesserPlayerId: member.playerId, guess: character.id });
+    else nextTurn(room, other);
     return;
   }
   fail(400, 'Unsupported Guess Who action');
