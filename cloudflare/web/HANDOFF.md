@@ -1,3 +1,11 @@
+## Online names and Guess Who 2.17.7 | December 20, 2026 ET
+
+[Room Worker](https://github.com/to-shreds/arcade/actions/runs/50702575495) 4215481 on main, 52512bcd-5e01-4a88-8d45-06355909fa80. [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50702670621) b29e5d3 on migration/arcade-cloudflare. Next web publish guards are 45b421ef-def9-4f13-943c-f70509825683 and 2.17.7-names.1-cf-5b8ac46dc36c80b6 (696 files). Previous web 3cf1ee6f-7494-4a84-82ff-ce3b09d22a7f and Worker 293a757a-cd0e-44fc-b843-4a857f215aa5. Keep client and room admission rules aligned.
+
+Refresh both devices. Ask for a name on each fresh Internet join, including links, Home, party invitations, Chess, shared play, and Retro. Preserve saved seat reconnects and locked Nearby names. Guess Who misses record No and pass the turn without scoring or revealing secrets. Custom questions come first, presets below, and Random Question sends one unused preset immediately. Keep the 13 replacement portraits in faces-clear.webp and the shared 120-face deck from 2.17.5.
+
+Verified 281 Worker tests, Home and invite flows, standalone two-player play, and live checks. [HTML archive](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/artifacts/Arcade-Guess-Who-2.17.7.html). No new APK needed.
+
 ## Guess Who 2.17.5 | December 20, 2026 ET
 
 [Room Worker](https://github.com/to-shreds/arcade/actions/runs/50696124014) b1ef075 on main, 293a757a-cd0e-44fc-b843-4a857f215aa5, supports facePool 1. [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50696250337) ae035b2 on migration/arcade-cloudflare. Next web publish guards are a70af334-5836-4533-abb2-ca84979afb8d and 2.17.5-guess-pool.1-cf-b7cf7946d9f00c52 (695 files). Roll back web to dd362a92-2357-4b3e-bd3c-801909d96934 before considering any room rollback. Preserve active shuffled rooms.

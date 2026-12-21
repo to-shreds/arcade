@@ -1,3 +1,11 @@
+## Online names and Guess Who 2.17.7 | December 20, 2026 ET
+
+[Room Worker](https://github.com/to-shreds/arcade/actions/runs/50702575495) 4215481 on main, 52512bcd-5e01-4a88-8d45-06355909fa80. [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50702670621) b29e5d3 on migration/arcade-cloudflare. Next web publish guards are 45b421ef-def9-4f13-943c-f70509825683 and 2.17.7-names.1-cf-5b8ac46dc36c80b6 (696 files). Previous web 3cf1ee6f-7494-4a84-82ff-ce3b09d22a7f and Worker 293a757a-cd0e-44fc-b843-4a857f215aa5. Keep client and room admission rules aligned.
+
+Refresh both devices. Ask for a name on each fresh Internet join, including links, Home, party invitations, Chess, shared play, and Retro. Preserve saved seat reconnects and locked Nearby names. Guess Who misses record No and pass the turn without scoring or revealing secrets. Custom questions come first, presets below, and Random Question sends one unused preset immediately. Keep the 13 replacement portraits in faces-clear.webp and the shared 120-face deck from 2.17.5.
+
+Verified 281 Worker tests, Home and invite flows, standalone two-player play, and live checks. [HTML archive](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/artifacts/Arcade-Guess-Who-2.17.7.html). No new APK needed.
+
 ## Windows download | December 20, 2026 ET
 
 [Arcade for Windows](https://private.toshreds.com/arcade-windows) is live on the private portal. Signed-in browser download and signed-out denial verified for the unchanged Arcade Live 1.0 ZIP. Keep the link private. Physical laptop checks remain pending.
