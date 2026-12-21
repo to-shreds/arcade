@@ -1,6 +1,16 @@
-## Dots setup | Tested locally, pending web release | December 21, 2026 ET
+## Tank Tactics 2.17.12 | READY | December 21, 2026 ET
 
-Board size is a setting with 8×8 selected initially. Only Start Game launches a new board. Preserve the shared hint change and the separate Load Saved Game action. Passed 12 Chromium touch checks across three layouts and both difficulty tests. Online play was not retested. Standalone Library copy is Arcade-Dots.html. Include this change in the next web publish using the live guards below.
+[Arcade web](https://github.com/to-shreds/arcade/actions/runs/50738217014) 51a063d on migration/arcade-cloudflare. [Room Worker](https://github.com/to-shreds/arcade/actions/runs/50737875810) 6f08458 on main, 51dd7af3-4e08-4ad1-9068-2d4a3746fe4b. Next web publish guards are 83671009-8741-4610-a974-8cfccd1f76af and 2.17.12-tanks.1-cf-c11c836047aaaf50 (698 files). Prior web 4d7413a8-d8b7-40bb-a467-70ab4c5a1f5f and room Worker ed2a94e2-ed2c-40d0-8794-8f87458c092f. Keep the two engines aligned. Legacy main uses 2.15.0-room-compat.5. The web release includes the pending Dots setup from 8b69126 and retains the turn announcements.
+
+The original 132 IDs remain valid. All damage resolves during the shot. Never reintroduce traps on movement, countdowns or later turns. Eight former mine IDs produce immediate salvos. Legacy hazards are validated and discarded without points or terrain changes. More forgiving enemy splash is separate from friendly fire and crater geometry. The shared renderer in tanks/spectacle.js draws from the recorded shot clock only. The Test Range uses the available height and the battle camera, including during rotation.
+
+Verified 70 Tank Tactics tests, 289 Worker checks, 132 scoring previews, 15 flight styles, 1,236 rendered frames, eight Test Range sizes, mid-shot rotation, solo, shared-device play, two browser clients against the local room Worker, reconnect, rematch, turn cues and 21 matching production files. Both release jobs passed. The separate legacy web suite was running at verification. Nearby rules passed. This environment lacks a LAN connection for physical pairing.
+
+Refresh both devices. In the [Test Range](https://arcade.toshreds.com/arcade/tanks/range.html?challenge=1), verify touch and rotation on the phone. Browser tests cover these layouts. Physical Android and two-device Nearby play remain device checks.
+
+## Dots setup | LIVE with 2.17.12 | December 21, 2026 ET
+
+Board size is a setting with 8×8 selected initially. Only Start Game launches a new board. Preserve the shared hint change and the separate Load Saved Game action. Passed 12 Chromium touch checks across three layouts and both difficulty tests. Online play was not retested. Standalone Library copy is Arcade-Dots.html. Published with Tank Tactics 2.17.12.
 
 ## Turn announcements 2.17.10 | LIVE | December 20, 2026 ET
 
