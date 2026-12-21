@@ -289,7 +289,7 @@ function renderHistory() {
   $('clueList').replaceChildren(...history.slice().reverse().map(h => {
     const item = document.createElement('div'); item.className = 'clue';
     item.append(text('div', h.askerId === session.playerId ? 'You asked' : `${playerName(h.askerId)} asked`, 'who'));
-    item.append(text('span',h.text),text('span',h.answer === null ? 'Not sure' : h.answer ? 'Yes' : 'No',`answer${h.answer === false ? ' no' : h.answer === null ? ' unsure' : ''}`));
+    item.append(text('span',h.text),text('span',h.answer === null ? 'Skipped' : h.answer ? 'Yes' : 'No',`answer${h.answer === false ? ' no' : h.answer === null ? ' unsure' : ''}`));
     return item;
   }));
 }
@@ -373,7 +373,7 @@ function characterModal(id, kind) {
 function settings() {
   const sound = mp?.getTurnAlertSettings();
   const body = [text('p','Choose a secret face. On your turn, ask one yes/no question or guess a face. A miss passes the turn. Flip cards on your own board whenever you like.'),
-    text('p','Built-in questions get an automatic, accurate answer. Custom questions go to your opponent. Answering a custom question does not use up their next question. “Not sure” passes the turn without a clue.'),
+    text('p','Built-in questions get an automatic, accurate answer. Custom questions go to your opponent. Answering a custom question does not use up their next question.'),
     text('p','Undo only changes your private flipped cards, not a question or guess. Your secret is available under My secret; it stays hidden from the other device until the round ends.'),
     text('p',`Turn sound is ${sound?.soundEnabled ? 'on' : 'off'}. Desktop notifications require browser permission and an open Arcade page.`)];
   const actions = [{label:sound?.soundEnabled ? 'Mute turn sound' : 'Enable turn sound', run:()=>{mp?.setTurnSoundEnabled(!sound?.soundEnabled);settings();}},
@@ -391,7 +391,7 @@ $('start').onclick = () => action('start');
 $('question').onchange = updateButtons; $('customText').oninput = updateButtons;
 $('ask').onclick = async () => { const id = $('question').value; if (id && await action('ask',{questionId:id})) { $('question').value=''; updateButtons(); } };
 $('customForm').onsubmit = async event => { event.preventDefault(); const value=$('customText').value.trim(); if(value.length>=3 && await action('ask',{text:value})) { $('customText').value=''; updateButtons(); } };
-for(const el of document.querySelectorAll('[data-answer]')) el.onclick = () => action('answer',{answer:el.dataset.answer === 'unsure' ? 'unsure' : el.dataset.answer === 'yes'});
+for(const el of document.querySelectorAll('[data-answer]')) el.onclick = () => action('answer',{answer:el.dataset.answer === 'yes'});
 for(const el of document.querySelectorAll('[data-mode]')) el.onclick = () => { if (el.dataset.mode === 'guess' && !ownTurn()) return; mode=el.dataset.mode; renderBoard(); };
 $('undo').onclick = () => { if(notes.undo.length && canFlip()) {notes.down=notes.undo.pop();save();renderBoard();updateButtons();} };
 $('autoFlip').onchange = () => { notes.autoFlip=$('autoFlip').checked; if(notes.autoFlip)applyClues(false);save(); };

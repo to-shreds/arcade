@@ -7,7 +7,7 @@ same character.
 
 A built-in question is answered by the room authority from the character's
 actual traits. A custom question goes to the other player, who answers Yes,
-No, or Not sure before taking their own turn. Custom answers are not verified
+No before taking their own turn. Custom answers are not verified
 and never drive automatic elimination. Players can flip or restore cards
 without consuming a turn; Undo affects only those private card changes.
 

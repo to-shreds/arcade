@@ -92,7 +92,7 @@ test('all canonical Guess Who questions agree with every character record', asyn
   }
 });
 
-test('custom questions require the opponent to answer before asking; unsure is supported', async () => {
+test('custom questions require the opponent to answer before asking; only binary answers are allowed', async () => {
   const {model,act,turn,other}=await fixture();const a=await turn(),b=other(a);
   await rejectedUnchanged(model,()=>act(a,'ask',{text:'a\n<script>'}),400);
   await rejectedUnchanged(model,()=>act(a,'ask',{text:'a'.repeat(161)}),400);
@@ -101,8 +101,9 @@ test('custom questions require the opponent to answer before asking; unsure is s
   await rejectedUnchanged(model,()=>act(b,'ask',{questionId:'hat'}),409);
   await rejectedUnchanged(model,()=>act(a,'answer',{answer:true}),403);
   await rejectedUnchanged(model,()=>act(b,'answer',{answer:'yes'}),400);
-  const answered=await act(b,'answer',{answer:'unsure'});
-  assert.equal(answered.state.pending,null);assert.equal(answered.state.history[0].answer,null);
+  await rejectedUnchanged(model,()=>act(b,'answer',{answer:'unsure'}),400);
+  const answered=await act(b,'answer',{answer:false});
+  assert.equal(answered.state.pending,null);assert.equal(answered.state.history[0].answer,false);
   assert.equal(answered.turn.playerId,b.playerId);assert.equal(answered.turn.number,question.turn.number);
   assert.equal(answered.state.phase,'playing');await act(b,'ask',{questionId:'hat'});
 });
@@ -206,4 +207,21 @@ test('shuffled boards are shared, reconnectable and exhaust the pool before repe
     assert.equal(end.result.winnerPlayerId,turn.playerId);
     await act(a,'rematch');await act(b,'rematch');
   }
+});
+
+test('private flips share only a count, never consume a turn or invalidate a pending question',async()=>{
+ const {model,act,turn,other}=await fixture();
+ const a=await turn(),b=other(a),before=await model.load();
+ const counts=await act(b,'card-count',{round:1,count:3});
+ assert.equal(counts.version,before.version);
+ assert.equal(counts.opponentCount,undefined);
+ assert.equal(counts.state.opponentCount,24);
+ const q=await act(a,'ask',{text:'Are they smiling?'});
+ assert.equal(q.state.opponentCount,3);
+ assert.equal(q.state.cardCounts,undefined);
+ await model.act(a.token,{type:'card-count',round:1,count:1,expectedVersion:before.version});
+ const answer=await model.act(b.token,{type:'answer',answer:true,expectedVersion:q.version});
+ assert.equal(answer.state.opponentCount,1);
+ for (const fields of [{round:1,count:-1},{round:1,count:25},{round:1,count:1.5},{round:1,count:4,down:['ada']},{round:0,count:1}])
+   await rejectedUnchanged(model,()=>act(a,'card-count',fields));
 });

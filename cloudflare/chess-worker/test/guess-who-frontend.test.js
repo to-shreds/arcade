@@ -71,7 +71,7 @@ test('Guess Who browser clients play a full round with private notes, safe custo
  await first.click('applyClues');assert.ok(first.w.document.querySelectorAll('.person.down').length>0);
  other.input('customText','Do they like <img src=x onerror="window.BAD=1">?');other.$('customForm').dispatchEvent(new other.w.Event('submit',{cancelable:true}));
  await wait(()=>!first.$('answerPanel').hidden,'answer prompt');assert.equal(first.$('pendingText').querySelector('img'),null);
- first.w.document.querySelector('[data-answer="unsure"]').click();await wait(()=>first.$('headline').textContent==='Your turn, detective!','answerer gets own turn');
+ first.w.document.querySelector('[data-answer="no"]').click();await wait(()=>first.$('headline').textContent==='Your turn, detective!','answerer gets own turn');
  await wait(()=>!first.$('leave').disabled,'answer settled');
  first.w.document.querySelector('[data-mode="guess"]').click();first.w.document.querySelector(`[data-character="${first===a?'ben':'ada'}"]`).click();await first.confirm();
  await wait(()=>!a.$('result').hidden&&!b.$('result').hidden,'result');assert.equal(first.$('resultTitle').textContent,'You win! 🎉');

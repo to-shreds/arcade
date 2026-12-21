@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-room-compat.3",
-  "generatedAt": "2026-12-21T00:38:51.012Z",
+  "version": "2.15.0-room-compat.4",
+  "generatedAt": "2026-12-21T04:27:13.037Z",
   "fileCount": 682,
-  "totalBytes": 37780356,
+  "totalBytes": 37780865,
   "files": [
     {
       "path": "adventure/game.json",
@@ -737,8 +737,8 @@
     },
     {
       "path": "guess-who/game.js",
-      "bytes": 31570,
-      "sha256": "4a56d7acd4661eb17beaee64aaf8d3f414b487a65720c01f32a9a86110839714"
+      "bytes": 31478,
+      "sha256": "53b1cd096ed9bc421aa08a0b57a6682334d3a6a39e3364a6fddd6a538936ae82"
     },
     {
       "path": "guess-who/game.json",
@@ -752,8 +752,8 @@
     },
     {
       "path": "guess-who/index.html",
-      "bytes": 16515,
-      "sha256": "013ae0bea20e596f3cdd1708a1bf3f91c33ddb32ae8f1a898895328daf02ccd4"
+      "bytes": 16450,
+      "sha256": "2d46a82f8f77e4dcb57a22e80111824900ae77775710a33681ba0aca45d1d670"
     },
     {
       "path": "guess-who/portraits.js",
@@ -762,8 +762,8 @@
     },
     {
       "path": "guess-who/README.md",
-      "bytes": 4042,
-      "sha256": "3b4ba6c050b34355be9fc4a838ada43a92927ace1a92a143bd50350b2e319f6d"
+      "bytes": 4029,
+      "sha256": "1cab842ad39294510523674acb8d0c8a868576dbb6879c6408cd8ab0cdd4c195"
     },
     {
       "path": "hangman/game.json",
@@ -1072,8 +1072,8 @@
     },
     {
       "path": "multiplayer/models/generic-room-model.js",
-      "bytes": 33007,
-      "sha256": "d3231fbf376bbb3512ab6fd1686d7c0e37a04ab936fedcd5078ce41c5d2ac8b4"
+      "bytes": 33232,
+      "sha256": "bcadd8a33afe180533883148cf0cc2f87170c82c3b3710c1ea7752a67b98e8ed"
     },
     {
       "path": "multiplayer/models/generic-transition-validators.js",
@@ -1082,8 +1082,8 @@
     },
     {
       "path": "multiplayer/models/guess-who-authority.js",
-      "bytes": 8696,
-      "sha256": "72646cd96e3e12b4996ec2098e0083deb64319888bda257fcbde3a901c446d25"
+      "bytes": 9150,
+      "sha256": "93224df46e8f92cf3f8c5bd8c0d986ea1730a1143718e04800ae967406ec60eb"
     },
     {
       "path": "multiplayer/models/guess-who-data.js",

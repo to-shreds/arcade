@@ -44,7 +44,7 @@ async def main():
   await other.locator('details.custom').evaluate('(el)=>el.open=true')
   await other.locator('#customText').fill('Do they like <img src=x onerror="window.BAD=1">?');await other.locator('#askCustom').click()
   await actor.locator('#answerPanel').wait_for(state='visible');assert await actor.locator('#pendingText img').count()==0
-  await actor.locator('[data-answer="unsure"]').click();await actor.wait_for_function('document.getElementById("headline").textContent==="Your turn, detective!"')
+  await actor.locator('[data-answer="no"]').click();await actor.wait_for_function('document.getElementById("headline").textContent==="Your turn, detective!"')
   await actor.locator('[data-mode="guess"]').click();target='ben' if actor==a else 'ada'
   await actor.locator(f'[data-character="{target}"]').click();await actor.locator('#modalActions button').last.click()
   await a.locator('#result').wait_for(state='visible');await b.locator('#result').wait_for(state='visible')

@@ -492,7 +492,8 @@ export class GenericRoomModel {
       if (type !== "chat-read") member.lastChatActionAt = stamp;
       trimChat(room);
     } else {
-      if (type !== "leave") requireExactVersion(room, action);
+      // Board counts are tied to a round. They update the revision without invalidating concurrent questions.
+      if (type !== "leave" && !(room.game === "guess-who" && type === "card-count")) requireExactVersion(room, action);
       if (room.game === "guess-who" && type !== "leave") {
         applyGuessWhoAction(room, member, action);
       } else if (room.game === "tanks" && type !== "leave") {
@@ -575,7 +576,7 @@ export class GenericRoomModel {
 
     room.revision++;
     if (type === "chat" || type === "chat-edit" || type === "chat-delete" || type === "chat-react") room.chatVersion++;
-    else if (type !== "rename" && !(room.chatFeatures === 2 && typeof type === "string" && type.startsWith("chat-"))) room.version++;
+    else if (!(room.game === "guess-who" && type === "card-count") && type !== "rename" && !(room.chatFeatures === 2 && typeof type === "string" && type.startsWith("chat-"))) room.version++;
     await this.save(room);
     return this.public(room, member.playerId, connectedPlayerIds);
   }
