@@ -1,3 +1,13 @@
+## Tank Tactics 2.17.9 | LIVE | December 20, 2026 ET
+
+[Arcade web](https://github.com/to-shreds/arcade/actions/runs/50730429043) dd92c3a on migration/arcade-cloudflare. Next publish guards are a73bc1fc-2841-482d-a866-3a45b6082372 and 2.17.9-tanks.1-cf-40cb790742773ada (697 files). Rollback web 68d9d3eb-cebf-40fd-9308-b728582054bd. Room Worker unchanged. Refresh both devices.
+
+Use the single landscape header and shared camera coordinates in tanks/camera.js, game.js, play-guide.js and graphics.js. Move swaps controls in place. During other turns and playback the dock retracts. The clock is local. High shots track vertically with tank markers, large hits briefly zoom, and volleys have no repeated captions. No changes to saves, physics, weapons or room messages.
+
+67 tests passed including every weapon’s camera trace. Chromium covered solo, two players on one device, two clients with a local room Worker, turn handoff, room code, reconnect, rematch, movement, saves, rotation, Test Range and the HTML download. Production files and manifest matched. Physical Android and native Nearby pairing remain untested. Weapon spread and animation ideas are proposals only.
+
+[HTML archive](https://github.com/to-shreds/ProjectStatus/blob/main/projects/arcade/artifacts/Arcade-Tank-Tactics-2.17.9.html) SHA-256 06f8a8a12b6348cf5c27c458ef2593e68c807bd103f04936c3f3f4240efbdd45. Local files open the hosted game for Internet rooms.
+
 ## Guess Who 2.17.8 | December 20, 2026 ET
 
 [Room Worker](https://github.com/to-shreds/arcade/actions/runs/50728424349) ae8a724 on main, ed2a94e2-ed2c-40d0-8794-8f87458c092f. [Arcade web](https://github.com/to-shreds/arcade/actions/runs/50728600630) 3988090 on migration/arcade-cloudflare. Next publish guards are 68d9d3eb-cebf-40fd-9308-b728582054bd and 2.17.8-turns.1-cf-78d9a74901c1a80d (696 files). Previous web 45b421ef-def9-4f13-943c-f70509825683 and room Worker 0bd9cfb9-bd62-4b5e-a3dc-cb01ca236479.
