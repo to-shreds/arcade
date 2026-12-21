@@ -145,3 +145,9 @@ Local progress is stored through `ArcadeSave`, including resolved terrain, inven
 Multiplayer stores only the room reconnection credentials under a transport-specific browser key. Room state is authoritative and never replaces the local autosave. Only the room host can choose lobby terrain or start the battle. Each player selects their own color. Both players must request a rematch, which alternates the starting player.
 
 `engine.js` is the shared deterministic simulation. `weapons.js` retains the stable 84 original IDs and includes the 48 additions from `fun-weapons.js`. `terrain-rules.js` is the shared excavation model. `weapon-art.js` supplies all 132 offline SVG drawings and `graphics.js` handles canvas visuals. `battle-view.js` owns the local-only display preference. `game.js` owns UI, local autosave and the versioned room client. The read-only `window.TanksGame` hook returns cloned state and debug snapshots for automated verification.
+
+## Landscape phones
+
+The compact battle header contains the scoreboard, room code, connection indicator and settings. Open settings for sound, spoken instructions, fullscreen, New game or Leave room. Move switches between fine aiming and movement in the same space. The dock retracts during playback and other players’ turns. The corner timer measures local play in this session and has no effect on turns.
+
+The camera in `camera.js` uses the already resolved shot trace. It follows high arcs, marks the positions of tanks below the screen and briefly focuses on large impacts. The dock never changes the aiming scale. Drag input, damage indicators and previous-shot guides use the same camera coordinates as the renderer.

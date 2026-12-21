@@ -115,3 +115,170 @@
 .ruleReadout{display:flex;align-items:center;justify-content:center;gap:6px;margin-block:6px}
 .ruleReadout #readRule{min-width:40px;min-height:40px;padding:3px 5px;font-size:15px;flex:none}
 .setup-card .ruleReadout #matchRule{margin:0;line-height:1.35}
+
+/* Landscape phones. The header and dock share their space with the existing
+   controls. None of the turn messages participate in the battlefield fit. */
+#battleTime {display:none}
+.battle-wide {
+  --top-size:clamp(36px,8.2dvh,60px);
+  --tap:clamp(32px,7.5dvh,48px);
+  --edge:max(5px,env(safe-area-inset-left));
+  --end:max(5px,env(safe-area-inset-right));
+  --cap:calc(var(--top-size) + env(safe-area-inset-top));
+}
+.battle-wide .arcade-top {
+  display:flex;align-items:center;inset:0 0 auto;height:var(--cap);min-height:0;
+  padding:env(safe-area-inset-top) var(--end) 0 var(--edge);
+  gap:clamp(4px,.85vw,14px);border:0;border-radius:0;
+  background:#09172c;box-shadow:0 1px #9fc9ed33;backdrop-filter:none
+}
+.battle-wide .arcade-top .arcade-title,.battle-wide #home .label,
+.battle-wide #landscape,.battle-wide #newGame,.battle-wide #leave,.battle-wide #invite,
+.battle-wide #terrainLabel,.battle-wide .match-meta br,.battle-wide .score-gain {display:none}
+.battle-wide .arcade-top .arcade-btn {
+  min-height:var(--tap);padding:0;min-width:var(--tap);font-size:clamp(17px,3.6dvh,24px);
+  background:none;border:none;flex:none;border-radius:8px
+}
+.battle-wide .arcade-actions {flex:none;align-items:center;gap:3px}
+.battle-wide .arcade-actions [data-party-entry] {border:0!important;background:none!important}
+.battle-wide .arcade-top .scores {
+  position:static;flex:1;min-width:0;max-width:1040px;width:auto;margin:auto;
+  gap:clamp(4px,1vw,14px);transform:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)
+}
+.battle-wide .arcade-top .scores.team-strip {
+  grid-template-columns:minmax(0,1fr) auto repeat(calc(var(--seats) - 1),minmax(0,1fr));gap:4px
+}
+.battle-wide .arcade-top .scores.team-strip.allies {
+  grid-template-columns:repeat(2,minmax(0,1fr)) auto repeat(calc(var(--seats) - 2),minmax(0,1fr))
+}
+.battle-wide .scores .match-meta {display:block;line-height:1;white-space:nowrap}
+.battle-wide .match-meta strong {font-size:clamp(11px,2.6dvh,17px);color:#d9e6fc;font-variant-numeric:tabular-nums}
+.battle-wide .score-card {
+  min-height:0;height:calc(var(--top-size) - 4px);border:0;border-left:3px solid var(--tank-color);
+  padding:1px clamp(5px,1vw,12px);gap:6px;border-radius:5px;
+  background:#ffffff09;box-shadow:none;backdrop-filter:none
+}
+.battle-wide .score-card.current {
+  background:color-mix(in srgb,var(--tank-color) 19%,#0a192e);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--tank-color) 55%,transparent)
+}
+.battle-wide .score-card svg {display:block;width:clamp(29px,4.5vw,58px);height:auto;max-height:calc(var(--top-size) - 7px)}
+.battle-wide .score-card .score-name {font-size:clamp(11px,2.85dvh,18px);line-height:1.15}
+.battle-wide .score-card .score-meta {
+  font-size:clamp(9px,2.3dvh,14px);color:#c5d3e7;white-space:nowrap;
+  margin:0;line-height:1.2;overflow:hidden;text-overflow:ellipsis
+}
+.battle-wide .score-card .score-value {font-size:clamp(18px,4.6dvh,30px)}
+.battle-wide .score-card.up-next .score-value {align-self:flex-start;font-size:clamp(15px,4dvh,26px)}
+.battle-wide .score-card.up-next::after {top:auto;bottom:1px;right:4px;font-size:8px}
+.battle-wide .score-card.up-next {padding-right:5px}
+.battle-wide #roomBar {
+  position:static;transform:none;flex:none;width:auto;min-height:0;gap:0;
+  padding:0;border:none;background:transparent
+}
+.battle-wide #connection {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.battle-wide #roomBar #roomCode {
+  min-height:var(--tap);padding:0 8px;font:800 clamp(12px,2.65dvh,17px)/1 system-ui;letter-spacing:1px;
+  gap:6px;color:#eff6ff;border:1px solid #acccee41;background:#152843
+}
+.battle-wide #roomCode::before {content:"";width:7px;height:7px;border-radius:50%;background:var(--arcade-red)}
+.battle-wide #roomCode[data-state=Live]::before {background:var(--arcade-green);box-shadow:0 0 7px #47ee804f}
+.battle-wide #roomCode[data-state=Syncing]::before {background:var(--arcade-gold)}
+.battle-wide #battlefield {box-shadow:none}
+.battle-wide #battleTime {
+  display:block;position:absolute;z-index:3;top:calc(var(--cap) + 8px);left:var(--edge);
+  font:700 clamp(11px,2.55dvh,16px)/1.4 ui-monospace,monospace;color:#c3ddf6;
+  padding:2px 6px;background:#07162985;border-radius:5px;pointer-events:none
+}
+.battle-wide #statusBar {
+  top:calc(var(--cap) + 7px);left:50%;right:auto;transform:translateX(-50%);
+  width:max-content;max-width:70%;min-height:0;display:grid;
+  grid-template-columns:auto minmax(0,1fr);gap:2px 7px;
+  padding:4px 11px;border:0;border-radius:9px;background:#06172bc7;
+  pointer-events:none;backdrop-filter:none;text-align:center
+}
+.battle-wide #statusBar #headline {
+  font-size:clamp(13px,3.2dvh,20px);line-height:1.25;white-space:normal;overflow-wrap:anywhere;overflow:hidden;
+  max-width:100%;text-overflow:ellipsis;letter-spacing:.2px
+}
+.battle-wide #statusBar.acting #headline {color:#ffe078;text-transform:uppercase;letter-spacing:.6px}
+.battle-wide #statusBar #aimStep,.battle-wide #statusBar #aimRead,.battle-wide #mineSummary {display:none}
+.battle-wide #statusBar .battle-note,.battle-wide #previousShot {
+  grid-column:1/-1;font-size:clamp(10px,2.4dvh,15px);line-height:1.2
+}
+.battle-wide #previousShot {color:#d1eaff}
+.battle-wide #statusBar.in-flight {animation:tank-caption 1.4s ease forwards}
+@keyframes tank-caption {0%,70%{opacity:1}100%{opacity:0}}
+.battle-wide #message {font-size:12px;max-width:82%;padding:5px 10px}
+.damage-number.brief {animation-duration:2100ms}
+.battle-wide #controls {
+  grid-template-columns:minmax(0,.7fr) repeat(2,minmax(0,1.25fr)) minmax(52px,.37fr) minmax(66px,.47fr);
+  grid-template-areas:"weapon angle power move fire";
+  bottom:0;left:0;width:100%;border:0;border-top:1px solid #8fc5e43d;border-radius:0;
+  padding:2px var(--end) max(2px,env(safe-area-inset-bottom)) var(--edge);
+  gap:clamp(5px,.95vw,16px);background:#09192ef5;box-shadow:none;backdrop-filter:none;
+  transform:none;transition:transform .16s ease-out,visibility 0s
+}
+#controls.watching {pointer-events:none;visibility:hidden;transform:translate(-50%,115%)}
+.battle-wide #controls.watching {transform:translateY(110%);transition:transform .16s ease-in,visibility 0s .16s}
+.battle-wide #controls #weapon,.battle-wide #controls #moveToggle,.battle-wide #controls #fire {
+  align-self:stretch;height:auto;min-height:0;margin:2px 0;border-radius:9px;
+  padding:2px 5px;gap:4px;font-size:clamp(12px,3dvh,18px)
+}
+.battle-wide #controls #weaponIcon svg {width:clamp(26px,3.8vw,48px);height:auto}
+.battle-wide #controls #weaponName {font-size:clamp(11px,2.6dvh,16px);line-height:1.1;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.battle-wide #controls #weaponCount,.battle-wide #weapon .chevron {display:none}
+.battle-wide #controls #fire {
+  font-size:clamp(15px,3.75dvh,25px);letter-spacing:.5px;
+  background:linear-gradient(150deg,#ffe469,#ffac21);box-shadow:inset 0 1px #fff4a1
+}
+.battle-wide #controls :is(#angleControl,#powerControl) {padding:0;min-width:0}
+.battle-wide .control-head {
+  justify-content:center;gap:5px;line-height:1;color:#c9d7ef;
+  font-size:clamp(11px,2.6dvh,16px);height:clamp(17px,4dvh,26px)
+}
+.battle-wide .control-head input[type=number] {
+  font-size:clamp(12px,2.85dvh,18px);width:3.1em;height:100%;line-height:1;
+  padding:0 4px;border-radius:5px;background:#182f50;color:#fff
+}
+.battle-wide .measure {height:100%}
+.battle-wide .precision-slider {gap:4px}
+.battle-wide .precision-step,.battle-wide .precision-slider input[type=range] {
+  height:var(--tap);min-height:0;margin:0;touch-action:none
+}
+.battle-wide .precision-step {width:var(--tap);flex-basis:var(--tap);font-size:clamp(16px,3.7dvh,23px)}
+.battle-wide .precision-slider input[type=range] {appearance:none;background:none}
+.battle-wide .precision-slider input[type=range]::-webkit-slider-runnable-track {height:6px;border-radius:6px;background:#4d6582}
+.battle-wide .precision-slider input[type=range]::-webkit-slider-thumb {
+  appearance:none;height:20px;width:20px;border-radius:50%;margin-top:-7px;background:var(--arcade-cyan);
+  border:2px solid #bdf8ff;box-shadow:0 1px 6px #040c21aa
+}
+.battle-wide #controls:has(#moveToggle[aria-expanded=true]) {
+  grid-template-areas:"weapon rail rail move fire"
+}
+.battle-wide #controls:has(#moveToggle[aria-expanded=true]) :is(#angleControl,#powerControl) {display:none}
+.battle-wide #controls #moveControl:not([hidden]) {
+  grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 10px;
+  margin:0;padding:0;border:0
+}
+.battle-wide #controls #moveControl .control-head {grid-area:1/1}
+.battle-wide #controls #moveControl .precision-slider {grid-area:2/1}
+.battle-wide #controls #moveControl .move-buttons {grid-area:2/2}
+.battle-wide #controls #moveControl .move-buttons button {min-height:var(--tap);padding:0 1px;font-size:clamp(11px,2.65dvh,16px)}
+.battle-wide #controls #moveControl #movesLeft {grid-area:1/2;text-align:center}
+.battle-wide #controls #moveControl #moveNote {bottom:100%;font-size:11px}
+#modal[data-kind=settings] .settings-toggles label {white-space:nowrap}
+#modal[data-kind=settings] .settings-toggles select {width:auto}
+#modal[data-kind=settings] .modal-actions {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
+@media (max-width:740px){
+  .battle-wide .score-card>div:first-child,.battle-wide #controls #weaponIcon{display:none}
+  .battle-wide .score-card {gap:3px;padding:1px 4px}
+  .battle-wide .arcade-top .scores {gap:4px}
+  .battle-wide #roomBar #roomCode {padding:0 4px;letter-spacing:0}
+  .battle-wide #controls {grid-template-columns:minmax(0,.8fr) repeat(2,minmax(0,1.3fr)) 48px 55px}
+  .battle-wide #controls #weapon {padding-inline:2px}
+  .battle-wide .team-strip .score-value {font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .battle-wide #controls,.battle-wide #controls.watching {transition:none}
+}

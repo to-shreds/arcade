@@ -3,7 +3,8 @@ import { nextSeat, createGame, applyAction, validateGame, cpuLevel, moveDestinat
 import { terrainAtTick } from './terrain-rules.js';
 import { WEAPONS, weaponById } from './weapons.js';
 import { drawBattle, tankSvg, weaponSvg, terrainSummary, terrainPreviewSvg, tankImpactAtTick } from './graphics.js';
-import { initBattleView } from './battle-view.js';
+import { groundFrame, flightTrack, playbackFrame } from './camera.js';
+import { initBattleView, initBattleHud } from './battle-view.js';
 import { openingSuggestion, planSoloTurn } from './solo.js';
 
 const $ = id => document.getElementById(id);
@@ -21,7 +22,7 @@ let socket = null, reconnectTimer = null, pollTimer = null, cpuTimer = null, ret
 let cpuWorker = null, cpuRequest = null, lastRoomContact = 0, roomRequestFailed = false;
 let openingHint = '', movePreviewDirection = 0;
 let animation = null, floatingDamage = [], frame = 0, renderedTurn = '', scoreFrom = [0,0], scoreStarted = 0, soundContext = null, canvasDirty = true, lastDraw = 0, localAimsBackup = null;
-let preferences = { sound:true, speed:'normal' }, modalKind = '', lobbyDraftKey = '', camera = {height:HEIGHT,top:0}, chosenOwnColor = false, chosenSecondColor = false;
+let preferences = { sound:true, speed:'normal' }, modalKind = '', lobbyDraftKey = '', camera = {height:HEIGHT,top:0,width:WIDTH,left:0}, chosenOwnColor = false, chosenSecondColor = false;
 const prefs = read('arcade.tanks.preferences.v1');
 if (prefs && typeof prefs === 'object') preferences = {sound:prefs.sound !== false,speed:['normal','fast'].includes(prefs.speed)?prefs.speed:'normal'};
 
@@ -96,6 +97,7 @@ async function saveBattle() {
   return saved;
 }
 async function beginLocal(game) {
+  hud.resetTime();
   cancelCpu();stopAnimation();localGame=game;aims=initialAims(game);openingHint='';movePreviewDirection=0;
   soloStart=playMode==='cpu'?clone(game):null;
   if(!game.rules&&playMode==='cpu'&&(difficulty==='easy'||difficulty==='casual')&&game.turn===0){
@@ -141,9 +143,10 @@ function positionDamageNumber(item) {
   const stage=$('arena')?.getBoundingClientRect();
   const field=$('battlefield')?.getBoundingClientRect();
   if(!item.element||!stage||!field?.width||!field?.height)return;
-  const x=field.left-stage.left+item.x/WIDTH*field.width+item.offset;
+  const x=field.left-stage.left+(item.x-camera.left)/camera.width*field.width+item.offset;
   const y=field.top-stage.top+(item.y-camera.top)/camera.height*field.height;
   item.element.style.left=Math.max(22,Math.min(stage.width-22,x))+'px';
+  item.element.hidden=y<0||y>stage.height;
   item.element.style.top=Math.max(16,Math.min(stage.height-16,y))+'px';
   item.element.style.setProperty('--rise',Math.max(44,y-10)+'px');
 }
@@ -151,6 +154,7 @@ function showDamageNumber(item) {
   const layer=$('damageFloats');
   const span=node('span',(item.hp?'−':'+')+item.amount,'damage-number'+(item.reduced?' reduced':''));
   if(item.hp)span.classList.add('health-loss');
+  if(hud.compact&&!item.reduced)span.classList.add('brief');
   item.element=span;
   positionDamageNumber(item);
   layer.append(span);
@@ -178,8 +182,8 @@ function collectDamageNumbers(playback, now, instant=false) {
       const ground=groundAt({terrain},impact.x);
       const item={
         x:effect.pushes?.find(p=>p[0]===seat)?.[1]??impact.x,
-        y:Math.min(ground-32,HEIGHT-34),amount,hp:playback.before.tanks[seat].hp!==undefined,
-        offset:((i+seat*3)%5-2)*18,born:now,reduced:instant
+        y:Math.min(ground-50,HEIGHT-34),amount,hp:playback.before.tanks[seat].hp!==undefined,
+        offset:((i+2)%5-2)*18,born:now,reduced:instant
       };
       floatingDamage.push(item);
       showDamageNumber(item);
@@ -203,7 +207,7 @@ function animate(before,after,kind='fire') {
   if(!shot&&!move){render();scheduleCpu();return;}
   const duration=shot?Math.min(preferences.speed==='fast'?1400:4200,Math.max(900,shot.duration*1000/30/(preferences.speed==='fast'?2:1))):650;
   // Older damage numbers keep drifting when the next turn begins.
-  animation={before,shot,move,started:performance.now(),duration,tick:0,impactPlayed:false,numberSeen:new Set(),points:before.tanks.map(t=>t.score)};
+  animation={before,shot,move,track:shot?flightTrack(shot):null,started:performance.now(),duration,tick:0,impactPlayed:false,numberSeen:new Set(),points:before.tanks.map(t=>t.score)};
   scoreStarted=0;sound(kind,shot?.weaponId);render();
 }
 async function localAction(intent, cpu=false) {
@@ -355,6 +359,9 @@ function renderConnection() {
   $('connection').textContent=`${nearby?'Nearby':'Internet'} · ${state}`;
   $('connection').title=live?'Live battle updates':polling?'Checking for battle updates every few seconds':'Connection lost. Checking again automatically.';
   $('roomCode').textContent=session.code;
+  $('roomCode').dataset.state=state;
+  $('roomCode').title=$('connection').textContent+' · Copy room code';
+  $('roomCode').setAttribute('aria-label','Copy room code '+session.code+', '+$('connection').textContent);
 }
 function updateTransport() {
   $('setupTransport').textContent=`Multiplayer · ${transport()==='nearby'?'Nearby Arcade':'Internet'}`;
@@ -431,6 +438,8 @@ function render() {
   canvasDirty=true;
   const game=currentGame();
   $('roomBar').hidden=!session;
+  $('statusBar').classList.toggle('in-flight',!!animation?.shot);
+  $('statusBar').classList.toggle('acting',ownTurn()&&!animation);
   $('saveWarning').hidden=!!session||!$('saveWarning').textContent;
   renderConnection();
   if(game){
@@ -441,10 +450,13 @@ function render() {
     const aim=aims[visibleSeat];
     const scores=document.querySelector('.scores'), multi=game.tanks.length>2;
     scores.classList.toggle('team-strip',multi);
+    scores.classList.toggle('allies',multi&&game.rules?.formation.startsWith('2'));
     scores.style.setProperty('--seats',game.tanks.length);
     for(let i=2;i<4;i++) $('score'+i).hidden=i>=game.tanks.length;
     const hp=game.rules&&game.rules.mode!=='classic';
     const next=nextSeat(game);
+    const divider=multi&&hud.compact&&game.rules?.formation.startsWith('2')?$('score1'):$('score0');
+    if(divider.nextElementSibling!==$('matchInfo'))divider.after($('matchInfo'));
     for(let i=0;i<game.tanks.length;i++){
       const t=(animation?.before||game).tanks[i];
       $('name'+i).textContent=multi?t.name:`${i+1} · ${t.name}`;
@@ -475,11 +487,11 @@ function render() {
     if(playback) $('headline').textContent=animation.shot?`${tank.name} fires ${weapon?.name||'a shot'}`:`${tank.name} is moving`;
     else if(game.finished) $('headline').textContent=game.winner===null?'It is a tie!':`${game.tanks[game.winner].name} wins!`;
     else if(session&&room.status==='finished') $('headline').textContent='This room has ended';
-    else if(session) $('headline').textContent=ownTurn()?'Your turn':`${tank.name}’s turn`;
+    else if(session||(hud.compact&&playMode==='cpu')) $('headline').textContent=ownTurn()?'Your turn':`${tank.name}’s turn`;
     else $('headline').textContent=computerTurn(game)?`${tank.name} is lining up a shot`:`P${visibleSeat+1} · ${tank.name}’s turn`;
     if(!playback && !game.finished && !game.waveCleared){
       const extras=[];
-      if(game.rules?.mode==='survival'&&multi)extras.push(`Wave ${game.rules.wave}`);
+      if(game.rules?.mode==='survival'&&multi&&!hud.compact)extras.push(`Wave ${game.rules.wave}`);
       if(game.rules?.wind)extras.push(game.wind===0?'Calm':`Wind ${game.wind<0?'←':'→'} ${Math.abs(game.wind)}`);
       if(extras.length)$('headline').textContent=extras.join(' · ')+' · '+$('headline').textContent;
     }
@@ -496,7 +508,7 @@ function render() {
   }
   renderLobby();renderResult();
   const covered=!$('setup').hidden||!$('lobby').hidden||!$('result').hidden;
-  for(const element of [document.querySelector('.arcade-top'),$('controls'),$('roomBar')])element.inert=covered;
+  for(const element of [document.querySelector('.arcade-top'),$('roomBar')])element.inert=covered;
   updateButtons();drawScores(performance.now());resizeCanvas();
 }
 function renderLobby() {
@@ -564,6 +576,9 @@ function moveTarget(game, direction) {
 }
 function updateButtons() {
   const game=currentGame(),allowed=canAct();
+  const watching=!!game&&(!ownTurn()||!!animation);
+  $('controls').classList.toggle('watching',watching);
+  $('controls').inert=watching||!$('setup').hidden||!$('lobby').hidden||!$('result').hidden;
   for(const id of ['weapon','angle','angleNumber','power','powerNumber','fire'])$(id).disabled=!allowed;
   const movable=allowed&&game.tanks[game.turn].movesLeft>0;
   const left=movable&&moveTarget(game,-1),right=movable&&moveTarget(game,1);
@@ -599,10 +614,45 @@ function drawScores(now) {
   }
   if(fraction===1){scoreFrom=game.tanks.map(t=>t.score);scoreStarted=0;}
 }
+function setCamera(view) {
+  const canvas=$('battlefield');
+  camera={...view,height:view.width*canvas.height/canvas.width};
+  for(const damage of floatingDamage)if(damage.element?.isConnected)positionDamageNumber(damage);
+}
+function updateCamera(){
+  if(!hud.compact||!animation?.startFrame)return;
+  const a=animation;
+  setCamera(playbackFrame(a.startFrame,a.endFrame,a.track,a.tick,a.shot?.duration||30));
+}
 function resizeCanvas() {
   const arena=$('arena'),rect=arena.getBoundingClientRect();
   const stageWidth=Math.max(1,rect.width),stageHeight=Math.max(1,rect.height);
   const state=currentGame(),before=animation?.before;
+  const canvas=$('battlefield'), controls=$('controls'), roomDock=$('roomBar');
+  const statusBottom=$('statusBar').getBoundingClientRect().bottom;
+  if(hud.compact){
+    roomDock.style.removeProperty('top');
+    $('message').style.top=(statusBottom+4)+'px';
+    const top=document.querySelector('.arcade-top').getBoundingClientRect().bottom-rect.top;
+    const height=Math.max(1,stageHeight-top);
+    const clear=Math.max(72,height-controls.offsetHeight);
+    // Extend the lower ground behind the dock, preserving the aiming scale.
+    const pixels=Math.min(2048,Math.max(WIDTH,Math.round(stageWidth*devicePixelRatio)));
+    const rows=Math.round(height*pixels/stageWidth);
+    if(canvas.width!==pixels)canvas.width=pixels;
+    if(canvas.height!==rows)canvas.height=rows;
+    canvas.style.width=stageWidth+'px';canvas.style.height=height+'px';
+    canvas.style.left='50%';canvas.style.top=(top+height/2)+'px';
+    const end=groundFrame(state,stageWidth,clear);
+    if(animation){
+      animation.startFrame=groundFrame(before,stageWidth,clear);
+      animation.endFrame=end;
+      updateCamera();
+    }else setCamera(end);
+    canvasDirty=true;
+    return;
+  }
+  if(canvas.width!==WIDTH)canvas.width=WIDTH;
   const terrains=[state?.terrain,before?.terrain].filter(Boolean);
   // Fit the complete ground profile, not merely the heights of the tanks.
   const lowest=terrains.length?Math.max(...terrains.flat()):480;
@@ -611,30 +661,26 @@ function resizeCanvas() {
   const minimum=portrait?560:stageHeight<530?340:430;
   const viewHeight=Math.round(Math.min(HEIGHT,Math.max(minimum,lowest-highest+115)));
   const midpoint=(highest+lowest)/2-20;
-  camera.height=viewHeight;
-  camera.top=Math.round(Math.max(0,Math.min(HEIGHT-viewHeight,midpoint-viewHeight/2)));
-  const statusBottom=$('statusBar').getBoundingClientRect().bottom;
-  const roomDock=$('roomBar');
+  const viewTop=Math.round(Math.max(0,Math.min(HEIGHT-viewHeight,midpoint-viewHeight/2)));
   roomDock.style.top=`${statusBottom+5}px`;
   $('message').style.top=`${(roomDock.hidden?statusBottom:roomDock.getBoundingClientRect().bottom)+5}px`;
   const topElements=['.arcade-top','.scores','#statusBar','#roomBar']
     .map(sel=>document.querySelector(sel)).filter(el=>el&&!el.hidden&&getComputedStyle(el).display!=='none');
   const top=Math.max(rect.top+10,...topElements.map(el=>el.getBoundingClientRect().bottom+6));
-  const controls=$('controls').getBoundingClientRect();
-  const bottom=Math.min(rect.bottom-10,controls.top-7);
+  const bottom=Math.min(rect.bottom-10,rect.bottom-controls.offsetHeight-parseFloat(getComputedStyle(controls).bottom)-7);
   const availableHeight=Math.max(72,bottom-top);
   const width=Math.min(Math.max(1,stageWidth-4),availableHeight*WIDTH/viewHeight);
   const height=width*viewHeight/WIDTH;
-  const canvas=$('battlefield');
   const x=stageWidth/2,y=Math.max(0,(top+bottom)/2-rect.top);
   if(canvas.height!==viewHeight)canvas.height=viewHeight;
   canvas.style.width=`${width}px`;canvas.style.height=`${height}px`;
   canvas.style.left=`${x}px`;canvas.style.top=`${y}px`;
-  for(const damage of floatingDamage)if(damage.element?.isConnected)positionDamageNumber(damage);
+  setCamera({left:0,top:viewTop,width:WIDTH});
   canvasDirty=true;
 }
 function tick(now) {
   frame=requestAnimationFrame(tick);const game=currentGame();if(!game||suspended||document.hidden)return;
+  hud.updateTime(now,game,$('setup').hidden&&$('result').hidden);
   if(animation){const fraction=Math.min(1,(now-animation.started)/animation.duration);animation.tick=animation.shot?fraction*animation.shot.duration:fraction*30;
     collectDamageNumbers(animation,now);
     const effectTick=animation.shot?.effects.find(e=>e.kind==='explosion'||e.kind==='flame')?.tick;
@@ -646,9 +692,10 @@ function tick(now) {
   }
   floatingDamage=floatingDamage.filter(item=>now-item.born<(item.reduced?1100:8400));
   if(canvasDirty||(animation&&now-lastDraw>=30)){
+    updateCamera();
     const preview=movePreviewDirection&&canAct()&&game.tanks[game.turn].movesLeft?moveTarget(game,movePreviewDirection):null;
-    drawBattle($('battlefield'),game,{aims,animation,time:now,viewportTop:camera.top,
-      displayScale:Math.max(.2,$('battlefield').clientWidth/WIDTH),
+    drawBattle($('battlefield'),game,{aims,animation,time:now,viewportTop:camera.top,viewportLeft:camera.left,viewportWidth:camera.width,
+      displayScale:Math.max(.2,$('battlefield').clientWidth/camera.width),
       movePreview:preview?.allowed?{seat:game.turn,x:preview.x}:null});
     guide.paint(game);lastDraw=now;canvasDirty=false;
   }drawScores(now);
@@ -656,7 +703,7 @@ function tick(now) {
 
 function closeModal() { if($('modal').open)$('modal').close();modalKind=''; }
 function modal(title,body,actions=[],kind='') {
-  closeModal();modalKind=kind;$('modalTitle').textContent=title;$('modalBody').replaceChildren(...body);$('modalActions').replaceChildren(...actions.map(({label,style='',run})=>{const b=node('button',label,`arcade-btn ${style}`);b.type='button';b.onclick=run;return b;}));$('modal').showModal();updateButtons();
+  closeModal();modalKind=kind;$('modal').dataset.kind=kind;$('modalTitle').textContent=title;$('modalBody').replaceChildren(...body);$('modalActions').replaceChildren(...actions.map(({label,style='',run})=>{const b=node('button',label,`arcade-btn ${style}`);b.type='button';b.onclick=run;return b;}));$('modal').showModal();updateButtons();
 }
 function weaponPicker(catalog=false) {
   const game=currentGame();
@@ -751,7 +798,29 @@ function rules() {
 function settings() {
   const switches=node('div','','settings-toggles');const soundLabel=node('label',''),input=document.createElement('input');input.type='checkbox';input.checked=preferences.sound;input.onchange=()=>{preferences.sound=input.checked;write('arcade.tanks.preferences.v1',preferences);};soundLabel.append(input,node('span','Battle sounds'));
   const speedLabel=node('label','Animation speed'),speed=document.createElement('select');speed.innerHTML='<option value="normal">Normal</option><option value="fast">Fast</option>';speed.value=preferences.speed;speed.onchange=()=>{preferences.speed=speed.value;write('arcade.tanks.preferences.v1',preferences);};speedLabel.append(speed);switches.append(soundLabel,speedLabel);
-  const alert=mp?.getTurnAlertSettings();modal('Settings',[switches,node('p','A saved shot resumes at the next turn after a reload.'),node('p',`Multiplayer turn sound is ${alert?.soundEnabled?'on':'off'}. Desktop turn notifications use your browser notification setting.`)],[{label:'How to play',run:rules},{label:'Test Range',run:()=>openPractice(false)},{label:'Solo challenges',run:()=>openPractice(true)},{label:alert?.soundEnabled?'Mute turn sound':'Enable turn sound',run:()=>{mp?.setTurnSoundEnabled(!alert?.soundEnabled);settings();}},{label:'Enable notifications',run:async()=>{await mp?.requestTurnNotifications();closeModal();}}],'settings');
+  const alert=mp?.getTurnAlertSettings();
+  const actions=[];
+  const body=[switches];
+  if(!hud.compact)body.push(node('p','A saved shot resumes at the next turn after a reload.'),
+    node('p',`Multiplayer turn sound is ${alert?.soundEnabled?'on':'off'}. Desktop turn notifications use your browser notification setting.`));
+  if(hud.compact){
+    const details=[$('aimStep'),$('previousShot'),$('shotRecap'),$('mineSummary')]
+      .filter(el=>!el.hidden).map(el=>el.textContent);
+    if(details.length)body.push(node('p',details.join(' · ')));
+    actions.push({label:'Read instructions',run:()=>{closeModal();$('aimRead').click();}},
+      {label:$('landscape').getAttribute('aria-pressed')==='true'?'Exit wide view':'Full screen',
+        run:()=>{closeModal();$('landscape').click();}});
+    if(session){
+      body.push(node('p',$('connection').textContent+' · '+session.code));
+      if(!$('invite').hidden)actions.push({label:'Invite',run:()=>{closeModal();$('invite').click();}});
+      actions.push({label:'Leave room',style:'danger',run:askLeave});
+    }else actions.push({label:'New game',run:confirmNew});
+  }
+  actions.push({label:'How to play',run:rules},{label:'Test Range',run:()=>openPractice(false)},
+    {label:'Solo challenges',run:()=>openPractice(true)},
+    {label:alert?.soundEnabled?'Mute turn sound':'Enable turn sound',run:()=>{mp?.setTurnSoundEnabled(!alert?.soundEnabled);settings();}},
+    {label:'Enable notifications',run:async()=>{await mp?.requestTurnNotifications();closeModal();}});
+  modal('Settings',body,actions,'settings');
 }
 function confirmNew() {
   if(session){message('Use the room rematch button after this battle, or Leave to start a different game.');return;}
@@ -855,7 +924,10 @@ function askLeave() {
 }
 async function copyRoomCode() {
   if(!session)return;
-  try{await navigator.clipboard.writeText(session.code);message('Room code copied.');}
+  try{
+    await navigator.clipboard.writeText(session.code);message('Room code copied.');
+    setTimeout(()=>{if($('message').textContent==='Room code copied.')setNote('message','');},1500);
+  }
   catch{modal('Room code',[node('p',session.code)],[{label:'Done',run:closeModal}],'code');}
 }
 
@@ -914,7 +986,7 @@ window.addEventListener('keydown',event=>{
   else if(event.key==='ArrowRight'&&canAct()){event.preventDefault();stepSlider('angle',-1);}
 });
 
-Object.defineProperty(window,'TanksGame',{value:Object.freeze({getState:()=>currentGame()?clone(currentGame()):null,getDebug:()=>({mode:session?'network':playMode,animating:!!animation,busy,camera:{top:camera.top,height:camera.height},damageNumbers:floatingDamage.map(d=>({x:d.x,y:d.y,amount:d.amount,ageMs:Math.max(0,performance.now()-d.born)})),session:session?{code:session.code,playerId:session.playerId,transport:session.transport}:null,room:room?clone(room):null}),getWeapons:()=>clone(WEAPONS),capture:()=>capture()}),writable:false});
+Object.defineProperty(window,'TanksGame',{value:Object.freeze({getState:()=>currentGame()?clone(currentGame()):null,getDebug:()=>({mode:session?'network':playMode,animating:!!animation,busy,camera:{...camera},damageNumbers:floatingDamage.map(d=>({x:d.x,y:d.y,amount:d.amount,ageMs:Math.max(0,performance.now()-d.born)})),session:session?{code:session.code,playerId:session.playerId,transport:session.transport}:null,room:room?clone(room):null}),getWeapons:()=>clone(WEAPONS),capture:()=>capture()}),writable:false});
 const query=new URLSearchParams(location.search),joinCode=(query.get('room')||query.get('join')||query.get('code')||'').toUpperCase().slice(0,6);$('joinCode').value=joinCode;if(joinCode||query.get('online')==='1')$('mode').value='network';
 if(joinCode||query.get('online')==='1')save?.setExternalSession(true);
 for(const seat of [2,3]){
@@ -922,6 +994,7 @@ for(const seat of [2,3]){
   for(const child of el.querySelectorAll('[id]'))child.id=child.id.slice(0,-1)+seat;
   document.querySelector('.scores').append(el);
 }
+const hud=initBattleHud(render);
 const guide=initPlayGuide({currentGame,canAct,resizeCanvas,previewMove,getCamera:()=>camera});
 initBattleView(resizeCanvas);updateSetup();render();frame=requestAnimationFrame(tick);
 mp?.onStatus(updateTransport);

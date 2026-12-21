@@ -182,8 +182,16 @@ try {
     try {
       await localStart(page);
       await fastAnimations(page);
+      const aiming = await geometry(page);
       await page.locator('#moveToggle').click();
       const layout = await geometry(page);
+      if(await page.locator('body.battle-wide').count()){
+        assert.equal(layout.canvas.width,viewport.width);
+        assert.deepEqual(layout.canvas,aiming.canvas);
+        assert.ok(await page.locator('#angleNumber').isHidden());
+        layout.controls=layout.controls.map((control,i)=>control.id.endsWith('Number')?aiming.controls[i]:control);
+        await page.locator('#moveToggle').click();
+      }
       await snapshot(page, `playing-${viewport.width}x${viewport.height}`);
       assert.ok(layout.scrollWidth <= layout.width + 1, 'Game has no horizontal document overflow');
       assert.ok(layout.canvas.width > 200 && layout.canvas.height > 80, 'Battlefield remains legible');
@@ -303,6 +311,56 @@ try {
       await page.evaluate(()=>document.querySelector('#test-arsenal-gallery')?.remove());
       return { count: catalog.length, uniqueRenderedIcons: new Set(catalog.map(weapon => weapon.hash)).size, weapons: catalog };
     } finally { await snapshot(page, 'last-arsenal').catch(() => {}); await context.close(); }
+  });
+  await run('landscape duel, shared flight, aim controls and menu', async () => {
+    const host=await pageFor({width:844,height:390}), guest=await pageFor({width:740,height:360});
+    const a=host.page,b=guest.page,pages=[a,b];
+    try {
+      for(const page of pages)await page.locator('#onlineModeButton').click();
+      await a.fill('#nickname','Blue');await a.click('#create');
+      await a.waitForFunction(()=>TanksGame.getDebug().room?.code&&!TanksGame.getDebug().busy);
+      const code=(await debug(a)).room.code;
+      await b.fill('#nickname','Red');await b.fill('#joinCode',code);await b.click('#join');
+      await a.waitForFunction(()=>TanksGame.getDebug().room?.ready);
+      await Promise.all(pages.map(settled));await a.click('#startRoom');
+      for(const page of pages)await page.waitForFunction(()=>!!TanksGame.getState());
+      await sameState(a,b);
+      for(const page of pages){
+        await page.waitForFunction(()=>document.querySelector('#roomCode').dataset.state==='Live');
+        assert.equal(await page.locator('.arcade-top #roomCode').innerText(),code);
+        assert.equal(await page.locator('#landscape').isVisible(),false);
+        assert.equal(await page.locator('#leave').isVisible(),false);
+      }
+      await host.context.grantPermissions(['clipboard-read','clipboard-write']);
+      await a.click('#roomCode');assert.equal(await a.evaluate(()=>navigator.clipboard.readText()),code);
+      const active=pages[(await state(a)).turn],other=active===a?b:a;
+      assert.equal(await active.innerText('#headline'),'YOUR TURN');
+      assert.ok(await active.isVisible('#fire'));assert.ok(await other.isHidden('#fire'));
+      const prior=(await debug(active)).camera,field=await active.locator('#battlefield').boundingBox();
+      const tank=await active.evaluate(()=>{const g=TanksGame.getState();return g.tanks[g.turn];});
+      const x=field.x+(tank.x-prior.left)*field.width/prior.width;
+      const y=field.y+(tank.y-15-prior.top)*field.height/prior.height;
+      await active.mouse.move(x,y);await active.mouse.down();await active.mouse.move(x,y-83);await active.mouse.up();
+      assert.equal(await active.inputValue('#angle'),'90');
+      await active.fill('#powerNumber','100');await active.press('#powerNumber','Tab');
+      await active.click('#moveToggle');assert.deepEqual((await debug(active)).camera,prior);
+      await active.click('#moveToggle');await active.click('#fire');
+      await Promise.all(pages.map(page=>page.waitForFunction(()=>TanksGame.getDebug().animating&&document.querySelector('#controls').inert)));
+      await Promise.all(pages.map(page=>page.waitForFunction(()=>TanksGame.getDebug().camera.top<100)));
+      await snapshot(active,'landscape-flight');
+      await Promise.all(pages.map(settled));await sameState(a,b);
+      await other.waitForSelector('#fire',{state:'visible'});await active.waitForSelector('#fire',{state:'hidden'});
+      assert.equal((await state(a)).shotsTotal,1);
+      assert.deepEqual(await active.locator('#battlefield').boundingBox(),field);
+      await snapshot(other,'landscape-your-turn');await snapshot(active,'landscape-their-turn');
+      await a.click('#settings');await a.getByRole('button',{name:'Leave room',exact:true}).click();
+      await a.getByRole('button',{name:'Stay',exact:true}).click();
+      assert.equal((await debug(a)).room.code,code);
+      await a.click('#settings');await a.getByRole('button',{name:'Leave room',exact:true}).click();
+      await a.getByRole('button',{name:'Leave room',exact:true}).click();
+      await a.waitForSelector('#setup',{state:'visible'});
+      return {width:field.width, height:field.height};
+    } finally { await host.context.close();await guest.context.close(); }
   });
   await run('two real online clients, animation, authority, reconnect and resume', async () => {
     const left = await pageFor(), right = await pageFor({ width: 390, height: 844 });

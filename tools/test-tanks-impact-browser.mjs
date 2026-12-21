@@ -69,7 +69,7 @@ try{
  // Read the shot's live presentation in one step: on a slow runner the animation can finish
  // between separate reads, which moves the turn on before the score highlight is checked.
  const live=await page.evaluate(()=>({state:TanksGame.getState(),headline:document.querySelector('#headline').innerText,
-   current:document.querySelector('#score0').classList.contains('current'),weapon:document.querySelector('#weaponName').innerText,
+   current:document.querySelector('#score0').classList.contains('current'),weapon:document.querySelector('#weaponName').textContent,
    locked:document.querySelector('#anglePlus').disabled,animating:TanksGame.getDebug().animating}));
  const after=live.state;
  assert.ok(after.lastShot.scoreGain[0]>50);
@@ -78,7 +78,7 @@ try{
   assert.equal(live.current,true,'The firing player stays highlighted while the shot animates');
   assert.equal(live.locked,true,'Steppers locked during a shot');
  }
- assert.equal(live.weapon,'Cannon-BONK');
+ assert.equal(live.weapon,'Cannon-BONK');assert.match(live.headline,/Cannon-BONK/);
  assert.ok(after.tanks[1].x>before.tanks[1].x);
  assert.equal(after.tanks[1].movesLeft,4);
  const replay=await page.evaluate(async(b)=>{
@@ -126,12 +126,16 @@ try{
  if(!await page.isVisible('#moveDistance'))await page.click('#moveToggle');
  for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]]){
   await page.setViewportSize({width,height});await page.waitForTimeout(200);
-  const bounds=await page.evaluate(()=>{
-    const ids=['angleMinus','anglePlus','powerMinus','powerPlus','moveMinus','movePlus'];
+  const compact=await page.locator('body.battle-wide').count();
+  const measure=ids=>page.evaluate(ids=>{
     const r=ids.map(id=>{const x=document.getElementById(id).getBoundingClientRect();
       return {id,left:x.left,right:x.right,top:x.top,bottom:x.bottom,width:x.width,height:x.height};});
     return {overflow:document.documentElement.scrollWidth>innerWidth+2,buttons:r};
-  });
+  },ids);
+  const bounds=await measure(['moveMinus','movePlus']);
+  if(compact)await page.click('#moveToggle');
+  bounds.buttons.push(...(await measure(['angleMinus','anglePlus','powerMinus','powerPlus'])).buttons);
+  if(compact)await page.click('#moveToggle');
   assert.equal(bounds.overflow,false,'Horizontal overflow at '+width+'x'+height);
   for(const b of bounds.buttons)assert.ok(b.width>=25&&b.height>=29&&b.left>=-1&&b.right<=width+1&&b.top>=-1&&b.bottom<=height+1,JSON.stringify({width,height,b}));
   await page.screenshot({path:path.join(out,'impact-'+width+'x'+height+'.png')});
@@ -207,7 +211,11 @@ try{
    assert.ok(fit.arena.width>=width-1&&fit.arena.height>=height-1,'Full-screen stage: '+width+'x'+height);
    assert.ok(fit.canvas.left>=-1&&fit.canvas.right<=width+1,'Both terrain ends are visible');
    assert.ok(fit.canvas.top>=fit.scores.bottom-4,'Canvas below upper HUD');
-   assert.ok(fit.canvas.bottom<=fit.controls.top+4,'Canvas above lower HUD');
+   if(await page.locator('body.battle-wide').count()){
+     const groundBottom=fit.canvas.top+(fit.maxY-fit.camera.top)*fit.canvas.height/fit.camera.height;
+     assert.ok(groundBottom+20<=fit.controls.top,'Ground and labels above dock');
+     assert.ok(fit.canvas.width>=width-1&&fit.canvas.bottom>=height-1,'World extends behind the dock');
+   }else assert.ok(fit.canvas.bottom<=fit.controls.top+4,'Canvas above lower HUD');
    assert.ok(fit.camera.top<=fit.minY&&fit.camera.top+fit.camera.height>=fit.maxY,
      'Every ground sample fits within camera bounds');
    await page.screenshot({path:path.join(out,'full-stage-'+width+'x'+height+'.png')});

@@ -207,7 +207,7 @@ function drawProjectile(ctx,path,tick,index,viewportTop,displayScale,weapon){
   let at=p[0],previous=p[0];ctx.save();ctx.lineWidth=2;ctx.strokeStyle=path.color||'#ffce3a';ctx.globalAlpha=.5;ctx.beginPath();
   const start=Math.max(0,p.findIndex(q=>q[2]>=tick-15)-1);previous=p[start];at=previous;let heading=0;ctx.moveTo(previous[0],previous[1]);
   for(let i=start+1;i<p.length;i++){heading=Math.atan2(p[i][1]-previous[1],p[i][0]-previous[0]);if(p[i][2]>tick){const f=(tick-previous[2])/Math.max(1,p[i][2]-previous[2]);at=[previous[0]+(p[i][0]-previous[0])*f,previous[1]+(p[i][1]-previous[1])*f,tick];ctx.lineTo(at[0],at[1]);break;}ctx.lineTo(p[i][0],p[i][1]);previous=at=p[i];}ctx.stroke();ctx.globalAlpha=1;
-  if(at[1]<viewportTop+10){ctx.fillStyle=path.color||'#ffce3a';ctx.beginPath();ctx.moveTo(at[0],viewportTop+10);ctx.lineTo(at[0]-5,viewportTop+20);ctx.lineTo(at[0]+5,viewportTop+20);ctx.closePath();ctx.fill();ctx.font=`700 ${Math.min(28,11/displayScale)}px system-ui`;ctx.textAlign='center';ctx.fillText('IN FLIGHT',at[0],viewportTop+20+14/displayScale);ctx.restore();return;}
+  if(at[1]<viewportTop+10){ctx.fillStyle=path.color||'#ffce3a';ctx.beginPath();ctx.moveTo(at[0],viewportTop+10);ctx.lineTo(at[0]-5,viewportTop+20);ctx.lineTo(at[0]+5,viewportTop+20);ctx.closePath();ctx.fill();ctx.restore();return;}
   ctx.translate(at[0],at[1]);ctx.rotate(heading);ctx.fillStyle=path.color||'#ffce3a';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=13;
   if(path.kind==='beam'||path.kind==='lightning'){
     // Energy shells are luminous balls in midair, never straight muzzle rays.
@@ -314,9 +314,30 @@ function tankOnGround(tank, terrain, position) {
   return {...tank,x,y:Math.min(ground(terrain,x-12),ground(terrain,x),ground(terrain,x+12))-hop,hop,tilt};
 }
 
-export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewportTop=0,displayScale=1,floatingDamage=[],guide=null,movePreview=null}={}) {
-  const ctx=canvas.getContext('2d');if(!ctx||!game)return;ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,WIDTH,canvas.height);ctx.translate(0,-viewportTop);
-  ctx.drawImage(backdrop(canvas,game.seed),0,0);
+export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewportTop=0,viewportLeft=0,viewportWidth=WIDTH,displayScale=1,floatingDamage=[],guide=null,movePreview=null}={}) {
+  const ctx=canvas.getContext('2d');if(!ctx||!game)return;
+  const zoom=canvas.width/viewportWidth, bottom=viewportTop+canvas.height/zoom;
+  ctx.setTransform(zoom,0,0,zoom,-viewportLeft*zoom,-viewportTop*zoom);
+  const bg=backdrop(canvas,game.seed);
+  ctx.fillStyle='#07172f';
+  ctx.fillRect(viewportLeft,viewportTop,viewportWidth,canvas.height/zoom);
+  if(viewportTop<0){
+    // Continue the star field above the original sky for high shots.
+    ctx.fillStyle='#b9d6f89c';
+    for(let i=0;i<180;i++){
+      const y=-hash(i*173+23)*1800;
+      if(y>=viewportTop&&y<bottom)circle(ctx,hash(i*61+game.seed)*WIDTH,y,.5+hash(i+1));
+    }
+  }
+  if(bottom>HEIGHT){
+    ctx.fillStyle='#132c2b';ctx.fillRect(viewportLeft,HEIGHT-1,viewportWidth,bottom-HEIGHT+1);
+  }
+  ctx.drawImage(bg,0,0);
+  // On very short screens extra world width may be needed for steep slopes.
+  if(viewportLeft<0){
+    ctx.drawImage(bg,0,0,1,HEIGHT,viewportLeft,0,-viewportLeft+1,HEIGHT);
+    ctx.drawImage(bg,WIDTH-1,0,1,HEIGHT,WIDTH-1,0,-viewportLeft+1,HEIGHT);
+  }
   if(animation?.shot){
     const recent=animation.shot.effects.filter(e=>e.kind!=='miss'&&e.kind!=='mine'&&animation.tick>=e.tick&&animation.tick-e.tick<9);
     const strength=Math.min(4,recent.reduce((n,e)=>Math.max(n,(1-(animation.tick-e.tick)/9)*(e.radius||10)/12),0));
@@ -343,7 +364,12 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
       return tankOnGround(tank,terrain,tankImpactAtTick(initial,i,move.effects,tick));
     });
   }
-  const earth=ctx.createLinearGradient(0,250,0,HEIGHT);earth.addColorStop(0,'#557f58');earth.addColorStop(.18,'#354d39');earth.addColorStop(.5,'#263a34');earth.addColorStop(1,'#132c2b');terrainPath(ctx,terrain);ctx.fillStyle=earth;ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle='#64806325';ctx.lineWidth=2;for(let band=0;band<7;band++){ctx.beginPath();for(let x=0;x<=WIDTH;x+=10){const y=340+band*36+9*Math.sin(x/82+band);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}for(let i=0;i<130;i++){ctx.fillStyle=i%3?'#8fac6920':'#040e182b';circle(ctx,hash(i*21)*WIDTH,300+hash(i*32+game.seed)*260,1+hash(i*91)*2);}ctx.restore();
+  const earth=ctx.createLinearGradient(0,250,0,HEIGHT);earth.addColorStop(0,'#557f58');earth.addColorStop(.18,'#354d39');earth.addColorStop(.5,'#263a34');earth.addColorStop(1,'#132c2b');if(viewportLeft<0){
+    ctx.fillStyle=earth;
+    ctx.fillRect(viewportLeft-5,terrain[0],-viewportLeft+6,HEIGHT-terrain[0]);
+    ctx.fillRect(WIDTH-1,terrain.at(-1),-viewportLeft+6,HEIGHT-terrain.at(-1));
+  }
+  terrainPath(ctx,terrain);ctx.fillStyle=earth;ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle='#64806325';ctx.lineWidth=2;for(let band=0;band<7;band++){ctx.beginPath();for(let x=0;x<=WIDTH;x+=10){const y=340+band*36+9*Math.sin(x/82+band);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();}for(let i=0;i<130;i++){ctx.fillStyle=i%3?'#8fac6920':'#040e182b';circle(ctx,hash(i*21)*WIDTH,300+hash(i*32+game.seed)*260,1+hash(i*91)*2);}ctx.restore();
   const initial=originalSurface(game),step=WIDTH/(terrain.length-1);
   // Cut faces show warm strata rather than magically growing new grass.
   ctx.save();terrainPath(ctx,terrain);ctx.clip();
@@ -376,6 +402,17 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     line(ctx,[tank.x,tank.y-5],[x,y-5]);ctx.setLineDash([]);ctx.globalAlpha=.55;
     drawTank(ctx,{...tank,x,y},aims[movePreview.seat]?.angle??45,false,time);
     ctx.restore();
+  }
+  // Retain both tank positions on a high tracking shot, even if the ground
+  // has passed the bottom edge. These markers never affect aiming or physics.
+  if(shot&&viewportTop<0){
+    for(const tank of tanks){
+      if(tank.hp===0||tank.y-18<bottom)continue;
+      ctx.save();ctx.translate(tank.x,bottom-13/displayScale);ctx.scale(1/displayScale,1/displayScale);
+      ctx.fillStyle=tank.color;ctx.beginPath();ctx.moveTo(-5,0);ctx.lineTo(5,0);ctx.lineTo(0,6);ctx.fill();
+      ctx.scale(.68,.68);drawTank(ctx,{...tank,x:0,y:-4,tilt:0},tank.x<WIDTH/2?45:135,false,time);
+      ctx.restore();
+    }
   }
   const shooting=!!animation;for(let i=0;i<tanks.length;i++){if((animation?.before||game).tanks[i].hp===0)continue;const tank=tanks[i],a=shot?.actor===i?shot.angle:(aims[i]?.angle??(i?135:45));const recoil=shot?.actor===i&&tick>=(shot.launchTick||0)&&tick<(shot.launchTick||0)+9?Math.sin((tick-(shot.launchTick||0))/9*Math.PI)*3:0;drawTank(ctx,{...tank,x:tank.x-Math.cos(a*Math.PI/180)*recoil},a,!shooting&&!game.finished&&game.turn===i,time);ctx.font=`800 ${Math.min(32,12/displayScale)}px system-ui`;ctx.textAlign='center';ctx.fillStyle='#eff6ff';ctx.shadowColor='#081529';ctx.shadowBlur=4;const team=tanks.length>2;
     const label=team?`${tank.team?'B':'A'}${i+1}`:`${i+1} · ${tank.name}`;

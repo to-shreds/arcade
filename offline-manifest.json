@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.8-turns.1",
-  "generatedAt": "2026-12-21T04:30:00.042Z",
-  "fileCount": 696,
-  "totalBytes": 40664869,
+  "version": "2.17.9-tanks.1",
+  "generatedAt": "2026-12-21T04:44:13.814Z",
+  "fileCount": 697,
+  "totalBytes": 40685378,
   "files": [
     {
       "path": "adventure/game.json",
@@ -3057,8 +3057,13 @@
     },
     {
       "path": "tanks/battle-view.js",
-      "bytes": 3080,
-      "sha256": "01d4032c152e17dd3a08650f4dbaa5999cbf51564c59ae7a5c80cc2f8705dba6"
+      "bytes": 4702,
+      "sha256": "03e950af845fa1f17d3d32fa7561e7ea4061e563413383ec2d7826c013189b57"
+    },
+    {
+      "path": "tanks/camera.js",
+      "bytes": 2889,
+      "sha256": "a3efb582db7475961c770ed2c691d44f6cf47ca3095c8dc67a7925e8c9a42197"
     },
     {
       "path": "tanks/engine.js",
@@ -3072,8 +3077,8 @@
     },
     {
       "path": "tanks/game.js",
-      "bytes": 61150,
-      "sha256": "762a9c37d67c82836a9660e5717476f6c98ef0f81350cb96d296aa34828b2d38"
+      "bytes": 64907,
+      "sha256": "1e120866d21308d9765879c6bc6e72f310550fa8e5ffa9060dd32baa2e5ba7f1"
     },
     {
       "path": "tanks/game.json",
@@ -3082,8 +3087,8 @@
     },
     {
       "path": "tanks/graphics.js",
-      "bytes": 31456,
-      "sha256": "d5e4dfd8c4f3dc0401a0af94b74d71e21ebdf9dc95512790ec6bc63f811729f0"
+      "bytes": 32986,
+      "sha256": "b161fedcc460ed76c4786e648cfb7e86129b84a3b5920a3f7243b6d353b74842"
     },
     {
       "path": "tanks/icon.svg",
@@ -3097,13 +3102,13 @@
     },
     {
       "path": "tanks/play-guide.css",
-      "bytes": 7027,
-      "sha256": "be4f1ac73c8b9ec14d8098d30bed75d8c1619bcc8a26807f7a07b7b7273b506d"
+      "bytes": 16888,
+      "sha256": "0b439db42ec27b46d342f3f541b3d3db299ac96a9a8d5e8cc08c0417f2636219"
     },
     {
       "path": "tanks/play-guide.js",
-      "bytes": 10428,
-      "sha256": "a5e015b95b6275551d9d33fb12e431a70dff6f0168a94c1487d26f3ced788423"
+      "bytes": 10552,
+      "sha256": "0c1fd1531646f1bd28b5fd10515b7b9156fd245a3ec16d42f01f766d349e5929"
     },
     {
       "path": "tanks/practice.js",
@@ -3122,8 +3127,8 @@
     },
     {
       "path": "tanks/README.md",
-      "bytes": 11401,
-      "sha256": "6d09b36376b4a1b2d20cf7050fdbe81214f36f8cd6846c77b7c070b9977a02d8"
+      "bytes": 12127,
+      "sha256": "09ebf5523bbfb8eed6283d0bbcbe0143ced25d177200c86a1b24bdb162c9b3ee"
     },
     {
       "path": "tanks/solo-worker.js",

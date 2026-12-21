@@ -59,3 +59,37 @@ export function initBattleView(resize) {
   window.visualViewport?.addEventListener('resize', resize);
   draw();
 }
+
+// Keep one set of live buttons, scores and room credentials across rotation.
+// The shell can add a party shortcut to .arcade-actions at any time.
+export function initBattleHud(refresh) {
+  const media=matchMedia('(orientation: landscape) and (max-height: 600px), (min-aspect-ratio: 37/20) and (max-height: 800px)');
+  const $=id=>document.getElementById(id);
+  const bar=document.querySelector('.arcade-top'), actions=bar.querySelector('.arcade-actions');
+  const scores=document.querySelector('.scores'), room=$('roomBar');
+  const clock=document.createElement('span');
+  clock.id='battleTime';
+  clock.setAttribute('aria-label','Elapsed play time on this device');
+  clock.textContent='00:00';
+  $('arena').append(clock);
+  function arrange(){
+    document.body.classList.toggle('battle-wide',media.matches);
+    if(media.matches)actions.before(scores,room);
+    else bar.after(room,scores);
+  }
+  media.addEventListener('change',()=>{arrange();refresh();});
+  arrange();
+  let match='',elapsed=0,previous=0;
+  function updateTime(now,game,playing){
+    if(!playing||!game){previous=0;return;}
+    if(match!==game.seed){match=game.seed;elapsed=previous=0;}
+    const lastSecond=Math.floor(elapsed/1000);
+    if(previous)elapsed+=Math.min(now-previous,1000);
+    previous=now;
+    const seconds=Math.floor(elapsed/1000);
+    if(seconds===lastSecond&&elapsed>0)return;
+    const label=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');
+    if(clock.textContent!==label)clock.textContent=label;
+  }
+  return {get compact(){return media.matches;},updateTime,resetTime(){match='';}};
+}

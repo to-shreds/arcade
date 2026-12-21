@@ -186,8 +186,8 @@ export function initPlayGuide({currentGame,canAct,resizeCanvas,previewMove,getCa
   canvas.addEventListener('pointerdown',event=>{
     if(!canAct()||!event.isPrimary||event.button!==0||drag||isMoving())return;
     const g=currentGame(), t=g.tanks[g.turn], rect=canvas.getBoundingClientRect();
-    const scale=rect.width/WIDTH;
-    const x=rect.left+t.x*scale, y=rect.top+(t.y-15-getCamera().top)*scale;
+    const scale=rect.width/getCamera().width;
+    const x=rect.left+(t.x-getCamera().left)*scale, y=rect.top+(t.y-15-getCamera().top)*scale;
     if(Math.hypot(event.clientX-x,event.clientY-y)>Math.max(30,35*scale))return;
     canvas.setPointerCapture(event.pointerId);
     drag={id:event.pointerId,x,y,startX:event.clientX,startY:event.clientY,game:g,reach:Math.max(75,Math.min(210,rect.width*.34,rect.height*.55))};
@@ -216,10 +216,11 @@ export function initPlayGuide({currentGame,canAct,resizeCanvas,previewMove,getCa
   for(const type of ['lostpointercapture','pointerup','pointercancel']) canvas.addEventListener(type,endDrag);
   function paint(g) {
     if(!canAct()||isMoving())return;
-    const ctx=canvas.getContext('2d'), s=WIDTH/Math.max(1,canvas.clientWidth), prior=previous(g);
+    const ctx=canvas.getContext('2d'), s=getCamera().width/Math.max(1,canvas.clientWidth), prior=previous(g);
     if(!prior&&!drag?.moved)return;
     ctx.save();
-    ctx.setTransform(1,0,0,1,0,-getCamera().top);
+    const view=getCamera(), scale=canvas.width/view.width;
+    ctx.setTransform(scale,0,0,scale,-view.left*scale,-view.top*scale);
     if(prior) {
       ctx.lineWidth=1.5*s;
       ctx.lineCap='round';

@@ -87,9 +87,22 @@ try{
   await page.setViewportSize({width,height});await page.waitForTimeout(180);
   const layout=await page.evaluate(()=>{
    const rect=s=>{const r=document.querySelector(s).getBoundingClientRect();return{x:r.x,y:r.y,right:r.right,bottom:r.bottom,width:r.width,height:r.height};};
-   return{overflow:document.documentElement.scrollWidth>innerWidth+2,title:rect('.arcade-title'),actions:rect('.arcade-actions'),boxes:['#home','#landscape','#arena','#weapon','#angle','#power','#moveDistance','#angleMinus','#anglePlus','#powerMinus','#powerPlus','#moveMinus','#movePlus','#moveLeft','#moveRight','#fire'].map(rect)};
+   const compact=document.body.classList.contains('battle-wide');
+   const boxes=['#home','#settings','#arena','#weapon','#moveDistance','#moveMinus','#movePlus','#moveLeft','#moveRight','#fire'];
+   if(!compact)boxes.push('#landscape','#angle','#power','#angleMinus','#anglePlus','#powerMinus','#powerPlus');
+   return{compact,overflow:document.documentElement.scrollWidth>innerWidth+2,title:rect('.arcade-title'),actions:rect('.arcade-actions'),boxes:boxes.map(rect)};
   });
   assert.equal(layout.overflow,false);assert.ok(layout.title.right<=layout.actions.x+1);
+  if(layout.compact){
+   assert.equal(layout.title.width,0);
+   assert.equal(await page.isVisible('#landscape'),false);
+   await page.click('#moveToggle');
+   for(const id of ['angle','power','angleMinus','anglePlus','powerMinus','powerPlus']){
+    const r=await page.locator('#'+id).boundingBox();
+    assert.ok(r&&r.width>=28&&r.x>=0&&r.x+r.width<=width&&r.y+r.height<=height,id);
+   }
+   await page.click('#moveToggle');
+  }
   for(const r of layout.boxes)assert.ok(r.width>0&&r.height>0&&r.x>=-1&&r.right<=width+1&&r.y>=-1&&r.bottom<=height+1,JSON.stringify({width,height,r}));
   await page.screenshot({path:path.join(out,`${width}x${height}.png`)});
  }
