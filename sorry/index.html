@@ -699,7 +699,13 @@ function createGame(){
   startTurn();
   saveGame(false);
 }
-function currentPlayer(){return state.players[state.turn];}
+window.ArcadeTurns?.watch(remote=>{
+    if(isOnlineGame())return remote(online.room,online.playerId);
+    if(!state||state.winner!==null||!el.setupOverlay.classList.contains('hidden')||state.players.filter(p=>!p.cpu).length<2)return null;
+    const p=currentPlayer();
+    return p.cpu?null:{seat:state.turn,name:p.name,color:COLORS[p.colorIndex].hex};
+  });
+  function currentPlayer(){return state.players[state.turn];}
 function nextPlayerIndex(fromIndex){
   if(!isOnlineGame())return(fromIndex+1)%state.players.length;
   const activeSeats=new Set((online.room&&online.room.members||[]).map(function(member){return Number(member.seat);}));

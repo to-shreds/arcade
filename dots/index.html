@@ -2469,7 +2469,12 @@ const FeedbackSys = (function(){
         function syncGlobalContrast(){
             highContrast = document.body.classList.contains('high-contrast');
         }
-        let mode = 'pvp';
+        window.ArcadeTurns?.watch(remote=>{
+    if(mode==='online')return remote(online.room,online.playerId);
+    if(mode!=='pvp'||!HO||menuOverlay.style.display!=='none'||claimed===TOTAL)return null;
+    return {seat:turn-1,name:getPlayerName(turn),color:getPlayerColor(turn)};
+  });
+  let mode = 'pvp';
         let playerCount = 2;
         let cpuLevel = 3;
         let cpuThinking = false;
@@ -3214,7 +3219,7 @@ const FeedbackSys = (function(){
         }
         function maybeShowTurnSplash(){
             clearTurnSplash();
-            if(!showTurnSplash || mode !== 'pvp' || claimed === TOTAL || !turnSplashOverlay) return;
+            if(window.ArcadeTurns?.enabled() || !showTurnSplash || mode !== 'pvp' || claimed === TOTAL || !turnSplashOverlay) return;
             if(turnSplashName) turnSplashName.textContent = getPlayerName(turn || 1);
             if(turnSplashTeam){
                 turnSplashTeam.textContent = teamModeActive() ? getTeamName(getTeamNoForPlayer(turn || 1)) : '';
@@ -3590,6 +3595,7 @@ const FeedbackSys = (function(){
                     scoreEl.appendChild(separator);
                 }
                 const part = document.createElement('span');
+                if(index+1===(teamModeActive()?getTeamNoForPlayer(turn):turn))part.dataset.up='';
                 part.style.color = entry.color;
                 part.textContent = entry.text;
                 scoreEl.appendChild(part);

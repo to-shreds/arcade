@@ -2360,7 +2360,12 @@ const FeedbackSys = (function(){
 
         let cpuDifficulty = 3;
         const SAVE_KEY = 'arcade_checkers_save_v1';
-        let gameStarted = false;
+        window.ArcadeTurns?.watch(remote=>{
+    if(mode==='online')return remote(online.room,online.playerId);
+    if(mode!=='pvp'||!gameStarted||menu.style.display!=='none'||winOv.style.display==='flex')return null;
+    return {seat:seatForTurn(turn),name:turn===1?'Red':'Black',color:turn===1?redColor:blackColor,avatar:turn===1?'🔴':'⚫'};
+  });
+  let gameStarted = false;
         let moveCount = 0;
         let heldSave = null;
         let cpuTimer = 0;

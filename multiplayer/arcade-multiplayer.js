@@ -199,7 +199,163 @@
     }catch(_error){ return false; }
   }
 
-  function playTurnChime(){
+  // Read the actor from accepted game state. The cue never writes to a save or room.
+  const cueKey = 'arcade.turnCues.v1';
+  function cueSettings(){
+    let s;
+    try { s = JSON.parse(storedValue(cueKey)); } catch {}
+    return {enabled:s?.enabled===true, speech:s?.speech===true,
+      duration:[0,1000,1500,2000].includes(s?.duration)?s.duration:1500};
+  }
+  function installCues(){
+    let prefs=cueSettings(), readGame, readShared, interval, timer, last='', layer, card, icon, title, hint, badge, utterance;
+    const faces=['🦊','🐼','🐸','🦁','🐳','🐯','🐙','🐨'];
+    const colors=['#46dafa','#ff89c5','#97ed74','#ffce57','#c1a3ff','#ff976b','#79ffd8','#c8d7ff'];
+    const every=root.setInterval?.bind(root), stop=root.clearInterval?.bind(root);
+    function online(room,self){
+      if(!room) return null;
+      if(room.side && room.game?.turn){
+        if(!room.ready || room.game.result?.over) return null;
+        const white=room.game.turn==='w';
+        return {seat:white?0:1,name:white?room.whiteName||'White':room.blackName||'Black',
+          avatar:white?'♔':'♚',mine:room.side===room.game.turn,code:room.code};
+      }
+      if(room.status!=='active'||!room.turn||room.state?.phase==='selecting')return null;
+      const id=room.state?.pending?.answerBy||room.turn.playerId;
+      const member=room.members?.find(p=>id?p.playerId===id:p.seat===room.turn.seat);
+      const seat=member?.seat??room.turn.seat;
+      const me=room.playerId||self;
+      return {seat,name:member?.username,avatar:member?.avatar,mine:!!(id&&me?id===me:room.seat===seat),code:room.code};
+    }
+    function dismiss(){
+      bridgeCancel(timer);
+      if(card) card.hidden=true;
+    }
+    function clear(){
+      dismiss();last='';
+      if(layer)layer.hidden=true;
+      root.document?.documentElement?.removeAttribute('data-turn-seat');
+      root.document?.documentElement?.style.removeProperty('--turnAccent');
+      if(utterance && root.speechSynthesis)try{root.speechSynthesis.cancel();}catch{}
+      utterance=null;
+    }
+    function build(){
+      const d=root.document;
+      layer=d.createElement('div');
+      layer.id='arcade-turn-cue';
+      layer.dataset.sharedUi='turn-cue';
+      layer.style.cssText='position:fixed;inset:0;z-index:2147483646;pointer-events:none';
+      const box=layer.attachShadow({mode:'open'});
+      box.innerHTML=`<style>
+      *{box-sizing:border-box} [hidden]{display:none!important}
+      .rim,section{position:absolute;inset:0}
+      .rim{border:4px solid var(--cue);box-shadow:inset 0 0 18px var(--cue);border-radius:10px}
+      .badge{position:absolute;top:0;left:50%;transform:translateX(-50%);background:#101932;
+        color:white;border:2px solid var(--cue);border-top:0;border-radius:0 0 14px 14px;
+        font:900 clamp(11px,2vmin,15px)/1.15 system-ui;padding:2px 10px;max-width:54vw;
+        overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+      section{display:grid;place-items:center;pointer-events:auto;background:#040919ad;touch-action:none}
+      article{width:min(88vw,530px);max-height:94dvh;overflow:auto;text-align:center;background:#101932;
+        border:4px solid var(--cue);border-radius:30px;box-shadow:0 0 32px var(--cue);
+        padding:clamp(10px,4vmin,34px);color:white;font-family:system-ui}
+      b{display:block;font-size:clamp(42px,13vmin,94px);line-height:1.25}
+      strong{display:block;font-size:clamp(23px,7vmin,52px);line-height:1.1;font-weight:950;
+        overflow-wrap:anywhere;text-transform:uppercase;color:var(--ink);margin:8px 0}
+      small{display:block;font-size:16px;font-weight:700;margin-top:14px}
+      @media(prefers-reduced-motion:no-preference){
+        .badge{animation:pulse 2s ease-in-out infinite}
+        @keyframes pulse{50%{box-shadow:0 0 14px var(--cue);transform:translateX(-50%) scale(1.06)}}
+        article{animation:appear .16s ease-out}
+        @keyframes appear{from{opacity:.4;transform:scale(.86)}}
+      }</style><div class="rim"></div><div class="badge"></div>
+      <section hidden><article role="status" aria-live="polite"><b></b><strong></strong><small></small></article></section>`;
+      card=box.querySelector('section');icon=box.querySelector('b');title=box.querySelector('strong');
+      hint=box.querySelector('small');badge=box.querySelector('.badge');
+      // Use existing scoreboard elements so the cue cannot change board dimensions.
+      const style=d.createElement('style');
+      const players=['#scoreBar .chip','#scoreDisp span:nth-child(odd)','#players .player',
+        '.score-card','.playerCard','.scorechip','.scoreCard','.score-row','.player-seat'];
+      const current=['#scoreBar .chip[data-up]','#scoreDisp span[data-up]','#players .player.current',
+        '.score-card.current','.score-card.active','.scorechip.active','.scoreCard.active',
+        '.score-row:has(.frame.current)','.player-seat.active'];
+      for(let i=0;i<8;i++)current.push('html[data-turn-seat="'+i+'"] .playerCard[data-player="'+i+'"]');
+      style.textContent=`
+      html[data-turn-seat] :is(${players}){opacity:.65;transition:opacity .18s}
+      html[data-turn-seat] :is(${current}){opacity:1;outline:2px solid var(--turnAccent);outline-offset:-2px;
+        font-weight:900;filter:brightness(1.12)}
+      html[data-turn-seat] :is(#turnName,#ttt-turn,#turnText,#turnCopy,#turnPill){font-weight:900;text-shadow:0 0 7px var(--turnAccent)}
+      `;
+      d.head.append(style);
+      d.body.append(layer);
+    }
+    function sample(){
+      const d=root.document;
+      if(!prefs.enabled||!d?.body||d.hidden)return;
+      const shared=readShared?.();
+      const actor=shared===undefined?readGame?.(online):shared;
+      if(actor===undefined)return; // playback in progress
+      if(!actor){if(last)clear();return;}
+      const seat=Number(actor.seat)||0;
+      const key=[actor.code||'local',seat,actor.mine].join('/');
+      if(key===last)return;
+      clear();
+      if(!layer)build();
+      last=key;
+      const mine=actor.mine, name=String(actor.name||('Player '+(seat+1))).slice(0,40);
+      const who=mine?'Your turn!':name+'’s turn!';
+      const color=mine===true?'#50efa0':mine===false?'#ff777f':
+        typeof actor.color==='string'&&CSS.supports('color',actor.color)?actor.color:colors[seat%8];
+      d.documentElement.style.setProperty('--turnAccent',color);
+      const avatar=actor.avatar||faces[seat%8];
+      const mark=mine===true?'▶ ':mine===false?'⏸ ':'';
+      d.documentElement.dataset.turnSeat=seat;
+      layer.style.setProperty('--cue',color);
+      layer.style.setProperty('--ink','color-mix(in srgb, '+color+' 55%, white)');
+      layer.hidden=false;
+      badge.textContent=mark+avatar+' '+(mine?'YOUR TURN':name);
+      icon.textContent=mark+avatar;title.textContent=who;
+      hint.textContent=prefs.duration?'':'Tap to continue';
+      card.hidden=false;
+      if(prefs.duration)timer=bridgeLater(dismiss,prefs.duration);
+      playTurnChime(mine===false);
+      if(prefs.speech && root.speechSynthesis && root.SpeechSynthesisUtterance)try{
+        utterance=new root.SpeechSynthesisUtterance(who);
+        const current=utterance;
+        current.onend=current.onerror=()=>{if(utterance===current)utterance=null;};
+        root.speechSynthesis.speak(current);
+      }catch{}
+    }
+    function refresh(){
+      prefs=cueSettings();
+      if(interval)stop(interval);
+      interval=null;
+      if(!prefs.enabled){if(last)clear();return;}
+      if((readGame||readShared)&&every){
+        interval=every(sample,85);
+        bridgeLater(sample,0);
+      }
+    }
+    function guard(event){
+      if(!prefs.enabled||!readGame&&!readShared)return;
+      if(event.type==='pointerdown'||event.type==='keydown')sample();
+      if(!card||card.hidden)return;
+      event.stopImmediatePropagation();
+      const accept=event.type==='click'||event.type==='keydown'&&['Enter',' '].includes(event.key);
+      if(!prefs.duration&&accept&&!event.repeat)dismiss();
+      if(event.cancelable&&!['pointerdown','pointerup','touchstart','touchend','mousedown','mouseup'].includes(event.type))event.preventDefault();
+    }
+    for(const type of ['pointerdown','pointerup','mousedown','mouseup','click','dblclick','touchstart','touchend','keydown','keyup','contextmenu'])
+      root.addEventListener(type,guard,{capture:true,passive:false});
+    root.addEventListener('storage',e=>{if(e.key===cueKey||e.key===null)refresh();});
+    root.addEventListener('pageshow',refresh);
+    root.addEventListener('pagehide',()=>{if(interval)stop(interval);if(last)clear();});
+    return {get:cueSettings,set(value){storeValue(cueKey,JSON.stringify(value));refresh();},
+      enabled:()=>prefs.enabled,watch(fn){readGame=fn;refresh();},
+      shared(fn){readShared=()=>fn(online);refresh();}};
+  }
+  if(root.document && root.setInterval) root.ArcadeTurns=installCues();
+
+  function playTurnChime(descending=false){
     if(!turnSoundEnabled()) return false;
     const context = audioContext();
     if(!context) return false;
@@ -208,6 +364,7 @@
       try{
         const now = Number(context.currentTime) || 0;
         const tones = [{ frequency: 740, start: now, stop: now + 0.085 }, { frequency: 988, start: now + 0.09, stop: now + 0.19 }];
+        if(descending) [tones[0].frequency,tones[1].frequency]=[988,740];
         for(const tone of tones){
           const oscillator = context.createOscillator();
           const gain = context.createGain();
@@ -391,7 +548,7 @@
     if(!becameMine) return false;
     const alert = { gameId: detail.gameId, roomCode: detail.roomCode, turnKey: detail.turnKey };
     const bridged = bridgeAvailable && post({ type: "turn-alert", ...alert });
-    deliverTurnAlert(alert, { notification: !bridged });
+    deliverTurnAlert(alert, { notification: !bridged, sound: !root.ArcadeTurns?.enabled() || root.document?.hidden });
     return true;
   }
 

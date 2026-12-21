@@ -27,7 +27,12 @@ const tutor = createTutor({node, cpuLevel, modal, close: closeModal, changed() {
 }});
 
 // A room can coexist with a saved local match. Ignore the local setting in that room.
-function cpuLevel() { return !session && playMode === 'cpu' ? difficulty : null; }
+window.ArcadeTurns?.watch(remote=>{
+    if(session)return remote(room,session.playerId);
+    if(!$('setup').hidden||!localGame||localGame.finished||playMode!=='hotseat')return null;
+    return {seat:localGame.turn,name:localGame.players[localGame.turn].name};
+  });
+  function cpuLevel() { return !session && playMode === 'cpu' ? difficulty : null; }
 function currentGame() { return session ? room?.state?.game || null : localGame; }
 function ownSeat() { return session ? room?.members.find(member => member.playerId === session.playerId)?.seat ?? -1 : localGame?.turn ?? 0; }
 function rackSeat() { return session ? ownSeat() : playMode === 'cpu' ? 0 : localGame?.turn ?? 0; }

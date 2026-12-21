@@ -188,7 +188,11 @@ let currentPlayer=0;
 let currentFrame=0;
 let rack=[];
 let rolling=false;
-let gameActive=false;
+window.ArcadeTurns?.watch(remote=>{
+    if(!gameActive||players.length<2||!setup.hidden)return null;
+    return {seat:currentPlayer,name:players[currentPlayer].name,color:players[currentPlayer].color};
+  });
+  let gameActive=false;
 let startX=0;
 let aim=0;
 let spin=0;

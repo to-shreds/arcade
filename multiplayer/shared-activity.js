@@ -46,6 +46,11 @@
     math:'#math-menu', minesweeper:'#startOverlay .panel',
     'orb-slicer':'#orb-overlay', trivia:'#cat-menu', bowling:'#setup .setup-card'
   };
+  root.ArcadeTurns?.shared(remote=>{
+    if(!active)return undefined;
+    if(surface && (activity!=='bug-squish'||teamReady||appliedSequence<0))return null;
+    return remote(room,client?.session?.playerId);
+  });
   function isController(){ return !!(active && room?.status === 'active' && room.turn?.playerId === client?.session?.playerId); }
   function isSpectator(){ return active && (!isController() || !connected || switching || awaitingAuthority); }
   function isGameCallback(){ return isSpectator(); }

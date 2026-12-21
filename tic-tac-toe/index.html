@@ -2242,7 +2242,12 @@ const FeedbackSys = (function(){
         const SAVE_KEY = 'arcade_tictactoe_save_v1';
         let cpuDifficulty = (window.ArcadeStore ? ArcadeStore.getStr('ttt_cpu_difficulty','normal') : 'normal');
         let board = Array(9).fill('');
-        let turn = 'X';
+        window.ArcadeTurns?.watch(remote=>{
+    if(mode==='online')return onlineRoundOver?null:remote(onlineRoom,roomClient?.session?.playerId);
+    if(mode!=='pvp'||menu.style.display!=='none'||winnerInfo())return null;
+    return {seat:turn==='X'?0:1,name:turn,avatar:symbolFor(turn),color:turn==='X'?'#ff5252':'#00e5ff'};
+  });
+  let turn = 'X';
         let locked = false;
         let scoreX = 0, scoreO = 0;
         let cpuTimer = null, roundTimer = null, timerGeneration = 0;

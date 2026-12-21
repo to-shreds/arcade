@@ -270,6 +270,20 @@ export class ArcadeShellController {
       upgrade.querySelector("input").value = LEGACY_ANDROID_APK;
       settings.querySelector(".arcade-settings-list").before(upgrade);
     }
+    const turns=window.ArcadeTurns;
+    if(turns){
+      const first=settings.querySelector('#turnSoundSetting').closest('.arcade-setting');
+      first.insertAdjacentHTML('beforebegin', `
+        <div class="arcade-setting"><div><strong>Emphasize turn changes</strong><small>Show a large banner and a glowing border on this device.</small></div><button type="button" id="turnEmphasis" aria-label="Emphasize turn changes"></button></div>
+        <div class="arcade-setting"><div><strong>Speak turn announcements</strong><small id="turnVoiceHelp">Read the turn aloud when emphasis is on.</small></div><button type="button" id="turnVoice" aria-label="Speak turn announcements"></button></div>
+        <div class="arcade-setting"><label for="turnDuration">Announcement duration</label><select id="turnDuration" style="padding:8px;border-radius:10px;background:#13243c;color:white;font:inherit;max-width:48%"><option value="1000">1 second</option><option value="1500">1.5 seconds</option><option value="2000">2 seconds</option><option value="0">Until tapped</option></select></div>`);
+      const voice=!!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+      if(!voice)settings.querySelector('#turnVoiceHelp').textContent='Speech is unavailable in this browser.';
+      const change=patch=>{turns.set({...turns.get(),...patch});this._renderSettings();};
+      settings.querySelector('#turnEmphasis').onclick=()=>change({enabled:!turns.get().enabled});
+      settings.querySelector('#turnVoice').onclick=()=>change({speech:!turns.get().speech});
+      settings.querySelector('#turnDuration').onchange=e=>change({duration:Number(e.target.value)});
+    }
     document.body.append(settings);
 
     const toastStack = document.createElement("div");
@@ -840,6 +854,18 @@ export class ArcadeShellController {
   _renderSettings(){
     const alerts = window.ArcadeMultiplayer;
     const settings = alerts?.getTurnAlertSettings?.() || { soundEnabled: true, notificationsEnabled: false, notificationsSupported: false, notificationPermission: "unsupported", windows: false };
+    const cues=window.ArcadeTurns?.get();
+    if(cues && $('#turnEmphasis')){
+      for(const [selector,on] of [['#turnEmphasis',cues.enabled],['#turnVoice',cues.speech]]){
+        const button=$(selector);
+        button.textContent=on?'On':'Off';
+        button.setAttribute('aria-pressed',String(on));
+        button.classList.toggle('on',on);
+      }
+      $('#turnVoice').disabled=!cues.enabled||!window.speechSynthesis||!window.SpeechSynthesisUtterance;
+      $('#turnDuration').value=String(cues.duration);
+      $('#turnDuration').disabled=!cues.enabled;
+    }
     const sound = $("#turnSoundSetting");
     if(sound){
       sound.textContent = settings.soundEnabled ? "Sound On" : "Muted";

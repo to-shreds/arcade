@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.9-tanks.1",
-  "generatedAt": "2026-12-21T04:44:13.814Z",
+  "version": "2.17.10-turn-cues.1",
+  "generatedAt": "2026-12-21T04:47:19.891Z",
   "fileCount": 697,
-  "totalBytes": 40685378,
+  "totalBytes": 40700984,
   "files": [
     {
       "path": "adventure/game.json",
@@ -62,8 +62,8 @@
     },
     {
       "path": "arcade-shell.js",
-      "bytes": 88107,
-      "sha256": "d2fe575af7bc0e9e55e4d251920f66fc03254ceb4d6f9f34f091344a5197c998"
+      "bytes": 90337,
+      "sha256": "c23de4708f59d414b9957a8d25dd49ac458441e3cbe2fc9f1a0295ad001eebb8"
     },
     {
       "path": "arcade-speech.js",
@@ -432,8 +432,8 @@
     },
     {
       "path": "blackjack/index.html",
-      "bytes": 125151,
-      "sha256": "947c14dfc29e185a6f525f95e19d2396c708c745c46cf819406202e73bfcf1df"
+      "bytes": 125361,
+      "sha256": "9ac271ef94a98c8f60a1f2c7d720c6bcf5c49b1d31e8d98740aafb44156106a3"
     },
     {
       "path": "bounce-boxes/game.json",
@@ -462,8 +462,8 @@
     },
     {
       "path": "bowling/index.html",
-      "bytes": 46938,
-      "sha256": "eda659dc83003cf4f75b572bb83935f20b617c5ddff7eff0a5ba3e59f69e1ded"
+      "bytes": 47148,
+      "sha256": "93b6f7e36d9cd25eb92e1671caf15ec6285ad531e8682dc3e380a8516ce8767b"
     },
     {
       "path": "bug-squish/game.json",
@@ -542,8 +542,8 @@
     },
     {
       "path": "checkers/index.html",
-      "bytes": 211337,
-      "sha256": "b11bbd8217b45c6ef205d49c7c02bb3a4e20272faaa402955711ec729b2c06d3"
+      "bytes": 211683,
+      "sha256": "2290355a97744f457bf6cdc2e8949e905ffcf49c30aefac791958b6e314bfa0c"
     },
     {
       "path": "chess/game.json",
@@ -557,8 +557,8 @@
     },
     {
       "path": "chess/index.html",
-      "bytes": 165087,
-      "sha256": "824294ae9a7ff18df095c249ef4e5cca5364d068fde0e7f102ff5701f0ac67e0"
+      "bytes": 165421,
+      "sha256": "decb7ae2968659bd870c86850b3249fd1bcc92d04c34f857c4e4128625044b75"
     },
     {
       "path": "codebreaking/game.json",
@@ -702,8 +702,8 @@
     },
     {
       "path": "dots/index.html",
-      "bytes": 245243,
-      "sha256": "c40949d338363ddff25c62b67440eb4d1e45aaa8f8ab3e52576f3bda3d4b28c0"
+      "bytes": 245654,
+      "sha256": "52aa5b0e0b9d04f0f4502023b8329e5f1a3fbf7445198d662969177155d98873"
     },
     {
       "path": "encyclopedia/encyclopedia.mjs",
@@ -772,8 +772,8 @@
     },
     {
       "path": "guess-who/game.js",
-      "bytes": 36480,
-      "sha256": "afdaa3f90cb2b25683ea3ac9e9875f74a8271b5feca8153a3e201ff57604c1ae"
+      "bytes": 36579,
+      "sha256": "027e8dc1985dc3e43891835b4161e9d8d24a417886df806c6ff63c894d3b493e"
     },
     {
       "path": "guess-who/game.json",
@@ -892,8 +892,8 @@
     },
     {
       "path": "make-10/index.html",
-      "bytes": 67683,
-      "sha256": "0be75db0107fa62297b392cd8034e6cf939acceef61cb947831f58005d020223"
+      "bytes": 67943,
+      "sha256": "bc9b6676d2e176b124921cd9604318c13db146e353d786364fdfc25e7c8bdeee"
     },
     {
       "path": "manifest.webmanifest",
@@ -947,8 +947,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 151861,
-      "sha256": "fde6f21161cc89cad3d81ac89f3c9f370d60c8fbf2d7bfda6a633a47416ae1e5"
+      "bytes": 152283,
+      "sha256": "3e4080250b2c8e3566733cdce9d18f7be89f2882f3b09a6bfe676e33145171d6"
     },
     {
       "path": "memory/online-model.js",
@@ -1002,8 +1002,8 @@
     },
     {
       "path": "monopoly/index.html",
-      "bytes": 175012,
-      "sha256": "acc665ea299d1be462bf985c1b555b439a047c7773bb83dbe5642acfc45b0dbe"
+      "bytes": 175331,
+      "sha256": "b90e6d257c1f43d1ec43f141d6a53097c984554f7eeb9aea3d21b18dca00712e"
     },
     {
       "path": "monster-dentist/game.json",
@@ -1082,8 +1082,8 @@
     },
     {
       "path": "multiplayer/arcade-multiplayer.js",
-      "bytes": 47044,
-      "sha256": "f03284f30f77aaff9a28e368402bdf8f572136b4aa72b1c18341749f7203814f"
+      "bytes": 56021,
+      "sha256": "c51c09a84b9e60d45051e2ee53822569936de3d8326703db3f5135f6e1f982cc"
     },
     {
       "path": "multiplayer/arcade-shell-core.mjs",
@@ -1207,8 +1207,8 @@
     },
     {
       "path": "multiplayer/shared-activity.js",
-      "bytes": 46045,
-      "sha256": "f822f6076dde40171deb5d8ea361b5882a04c06a65c1b5093a181c1aa5aa14d5"
+      "bytes": 46259,
+      "sha256": "4163f9de70eca867f42e94a933162ada9c14d600a3b4f57baba3b8570f68220b"
     },
     {
       "path": "multiplayer/shared-room-client.js",
@@ -2952,8 +2952,8 @@
     },
     {
       "path": "shuffleboard/index.html",
-      "bytes": 68374,
-      "sha256": "068804518467b8aaf5e8f25d6a4c1a6d53b9ef637a117fa296b9c25f0588d87e"
+      "bytes": 68595,
+      "sha256": "a06d74d129ee6f7f9e546cd87ba0306fb8006272d0f57fd91c813d6d29386072"
     },
     {
       "path": "silly-face-lab/game.json",
@@ -3022,8 +3022,8 @@
     },
     {
       "path": "sorry/index.html",
-      "bytes": 164325,
-      "sha256": "0db0a49910b5628cfb27c367684f90518109dfbff6541d433b8e64738522f7a2"
+      "bytes": 164685,
+      "sha256": "4f336bc768d1d444ea619c402c5f865aa7b44cc8ff584f7e8be4f387fc87e81f"
     },
     {
       "path": "spelling/game.json",
@@ -3077,8 +3077,8 @@
     },
     {
       "path": "tanks/game.js",
-      "bytes": 64907,
-      "sha256": "1e120866d21308d9765879c6bc6e72f310550fa8e5ffa9060dd32baa2e5ba7f1"
+      "bytes": 65307,
+      "sha256": "a24d35368c97fcf7ef129e99f933a9fccfb1742b534d953db1833f8427b97e8b"
     },
     {
       "path": "tanks/game.json",
@@ -3172,8 +3172,8 @@
     },
     {
       "path": "tic-tac-toe/index.html",
-      "bytes": 174643,
-      "sha256": "4f4d50641cd8c9e72eccdf8b0be3f5ca851b1d7341193667646fe76c415c6d00"
+      "bytes": 174968,
+      "sha256": "d81bdbd9ef055172c59a3cc31449d0f41d4240b867236c4a67b2beade4fe4cfe"
     },
     {
       "path": "tic-tac-toe/room-client.js",
@@ -3427,8 +3427,8 @@
     },
     {
       "path": "upwords/game.js",
-      "bytes": 53368,
-      "sha256": "310f40f881e4bd80054ea437778caeabe972a024a5a5a787bd76b963dfcf69f8"
+      "bytes": 53636,
+      "sha256": "8770426c44fc95f93a93e0cc4c8a8595635cdc8a7f71ad230814f493e77de86a"
     },
     {
       "path": "upwords/game.json",

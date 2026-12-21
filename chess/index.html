@@ -1311,6 +1311,11 @@ html body #setupModal .modalPanel{overflow-y:auto!important;overscroll-behavior:
   let pendingPromotion = null;
   let cpuThinking = false;
   const SAVE_KEY = "arcade_chess_save_v1";
+  window.ArcadeTurns?.watch(remote=>{
+    if(settings.mode==='online')return remote(online.room);
+    if(settings.mode!=='pvp'||!gameStarted||state.gameOver||currentPly!==moves.length)return null;
+    return state.turn==='w'?{seat:0,name:'White',avatar:'♔',color:'#ffffff'}:{seat:1,name:'Black',avatar:'♚',color:'#818ba6'};
+  });
   let gameStarted = false;
   let heldSave = null;
   let cpuTimer = 0;

@@ -166,7 +166,13 @@ html body #setupOverlay .playModeCard[data-play-mode="local"]{min-height:40px!im
     function clamp(n,a,b){return Math.max(a,Math.min(b,n));}
     function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
     function deepClone(v){return JSON.parse(JSON.stringify(v));}
-    function current(){return state&&state.players[state.turnIndex];}
+    window.ArcadeTurns?.watch(remote=>{
+    if(onlineSession)return remote(onlineRoom,onlineSession.playerId);
+    if(!state||state.gameOver||!$('#setupOverlay').classList.contains('hidden'))return null;
+    const p=player(onlineActorSeat());
+    return p?{seat:p.id,name:p.name,color:p.color,avatar:p.token}:null;
+  });
+  function current(){return state&&state.players[state.turnIndex];}
     function player(id){return state&&state.players.find(p=>p.id===id);}
     function activePlayers(){return state?state.players.filter(p=>!p.bankrupt):[];}
     function deed(id){return state&&state.deeds[id];}

@@ -41,7 +41,10 @@ function showMessage(value = '', setup = false) {
 }
 function player(id) { return room?.members.find(p => p.playerId === id); }
 function playerName(id) { return player(id)?.username || 'The other player'; }
-function ownTurn() { return room?.status === 'active' && room.state.phase === 'playing' && room.turn?.playerId === session?.playerId; }
+window.ArcadeTurns?.watch(remote=>{
+    return session?remote(room,session.playerId):null;
+  });
+  function ownTurn() { return room?.status === 'active' && room.state.phase === 'playing' && room.turn?.playerId === session?.playerId; }
 function ownClues() { return room?.state.history.filter(h => h.askerId === session?.playerId) || []; }
 function canFlip() { return !!room && room.status === 'active' && ['playing','answering'].includes(room.state.phase); }
 

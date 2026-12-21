@@ -1414,6 +1414,10 @@ const BJGame = (function(){
   let deck = new Deck();
   let players = [];
   let dealerHand = null;
+  window.ArcadeTurns?.watch(remote=>{
+    if(players.length<2||!['betting','action'].includes(phase)||!players[pIdx])return null;
+    return {seat:pIdx,name:players[pIdx].name,color:players[pIdx].color};
+  });
   let pIdx = 0, hIdx = 0;
   let advanceTimeout = null;
   let phase = 'setup';

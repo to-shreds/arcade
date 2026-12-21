@@ -1176,6 +1176,11 @@ html body.memory-game #turnRuleOptions[hidden]{display:none!important}
   let state = null;
   const SAVE_KEY = "arcade_memory_save_v1";
   const ONLINE_NAME_KEY = "arcade_memory_online_name_v1";
+  window.ArcadeTurns?.watch(remote=>{
+    if(onlineMode)return remote(onlineRoom,roomClient?.session?.playerId);
+    if(!meaningful()||state.players<2||!startOverlay.classList.contains('hidden'))return null;
+    return {seat:state.turn-1,name:state.names[state.turn-1],color:'rgb('+playerColor(state.turn)+')'};
+  });
   let onlineMode = false;
   let onlineRoom = null;
   let onlineActionBusy = false;
@@ -1923,6 +1928,7 @@ html body.memory-game #turnRuleOptions[hidden]{display:none!important}
   let undoStack = [];
   let matchResolveDue = 0;
   function showTurnSplash(){
+    if(window.ArcadeTurns?.enabled()){hideTurnSplash();return;}
     if(!state || state.players <= 1 || onlineMode) return;
     state.awaitingTurn = true;
     const name = state.names[state.turn-1] || `Player ${state.turn}`;
@@ -2283,7 +2289,7 @@ function renderScoreBar(){
         const chip = document.createElement("div");
         chip.className = "chip";
         if(state.teams[state.turn-1] === teamNo){
-          chip.style.boxShadow = "0 0 0 2px rgba(255,255,255,0.16) inset";
+          chip.dataset.up=""; chip.style.boxShadow = "0 0 0 2px rgba(255,255,255,0.16) inset";
         }
         const badge = document.createElement("div");
         badge.className = "team-badge";
@@ -2317,7 +2323,7 @@ function renderScoreBar(){
       chip.appendChild(label);
       chip.appendChild(score);
       if(p === state.turn){
-        chip.style.boxShadow = "0 0 0 2px rgba(255,255,255,0.16) inset";
+        chip.dataset.up=""; chip.style.boxShadow = "0 0 0 2px rgba(255,255,255,0.16) inset";
       }
       scoreBar.appendChild(chip);
     }

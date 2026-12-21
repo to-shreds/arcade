@@ -650,6 +650,11 @@ html body #modalBack .modal{overflow-y:auto!important}
 
   const PUCK_RADII = { 1: 11, 2: 13, 3: 15, 4: 17, 5: 19 };
 
+  window.ArcadeTurns?.watch(remote=>{
+    if(!state.running||state.players.length<2)return null;
+    const p=state.players[state.currentPlayer];
+    return {seat:state.currentPlayer,name:p.name,color:p.color.fill};
+  });
   const state = {
     running: false,
     players: [],

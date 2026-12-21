@@ -26,7 +26,14 @@ let preferences = { sound:true, speed:'normal' }, modalKind = '', lobbyDraftKey 
 const prefs = read('arcade.tanks.preferences.v1');
 if (prefs && typeof prefs === 'object') preferences = {sound:prefs.sound !== false,speed:['normal','fast'].includes(prefs.speed)?prefs.speed:'normal'};
 
-function currentGame() { return session ? room?.state?.game || null : localGame; }
+window.ArcadeTurns?.watch(remote=>{
+    if(animation)return undefined;
+    if(session)return room?.state?.phase==='playing'?remote(room,session.playerId):null;
+    if(!$('setup').hidden||!localGame||localGame.finished||playMode!=='hotseat'||computerTurn(localGame))return null;
+    const tank=localGame.tanks[localGame.turn];
+    return {seat:localGame.turn,name:tank.name,color:tank.color};
+  });
+  function currentGame() { return session ? room?.state?.game || null : localGame; }
 function roomKey(transport) { return `arcade.tanks.room.${transport}.v1`; }
 function transport() { return mp?.getStatus()?.effectiveTransport || 'cloudflare'; }
 function savedRoom() {

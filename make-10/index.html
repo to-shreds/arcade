@@ -997,6 +997,11 @@ html body #startOverlay #make10More[hidden]{display:none!important}
 <script>
 (() => {
   const defaultNames = ['Player 1', 'Player 2', 'Player 3', 'Player 4'];
+  window.ArcadeTurns?.watch(remote=>{
+    if(!meaningful()||state.players.length<2)return null;
+    const p=state.players[state.currentPlayer];
+    return {seat:state.currentPlayer,name:p.name,color:p.color};
+  });
   const state = {
     playerCount: 1,
     players: [],
@@ -1195,6 +1200,7 @@ html body #startOverlay #make10More[hidden]{display:none!important}
   }
 
   function showTurnSplash(label) {
+    if(window.ArcadeTurns?.enabled())return;
     if (state.playerCount <= 1 || state.over) return;
     const currentName = state.players[state.currentPlayer]?.name || `Player ${state.currentPlayer + 1}`;
     els.turnOverlaySub.textContent = label || 'Next turn:';
