@@ -162,7 +162,7 @@ See [Comic Library](comic-reader/README.md) for use and limitations.
 
 ## Release 2.13.0
 
-**Monster Forge** adds a full-screen creature-creation activity for Logan,
+**Monster Forge** adds a full-screen creature-creation activity,
 distinct from Silly Face Lab. Draw on a canvas with brush colors, optional
 mirrored strokes and filled areas. Add, drag, rotate, resize, recolor and
 layer 33 monster parts, or generate a surprise starting creature.
