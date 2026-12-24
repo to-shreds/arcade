@@ -4,9 +4,9 @@ This branch covers the room Worker and legacy installed clients. Keep both branc
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.
 
-## Web Push compatibility | Candidate | December 23, 2026 ET
+## Web Push compatibility | LIVE | December 24, 2026 ET
 
-The locked Worker runtime does not accept the error redirect mode. Web Push now uses manual mode and rejects redirected responses without forwarding credentials. A Miniflare regression at the configured date reproduces the earlier failure and verifies success and redirect refusal against local stand-ins. Keep both checks. No live delivery test, deployment, or paid Actions were run to prepare this candidate. Verify a real notification on a registered device after release.
+The locked Worker runtime does not accept the error redirect mode. Web Push now uses manual mode and rejects redirected responses without forwarding credentials. A Miniflare regression at the configured date reproduces the earlier failure and verifies success and redirect refusal against local stand-ins. Keep both checks. [Published 9c16780](https://github.com/to-shreds/arcade/actions/runs/51517717039) as Worker 2101c07c-5569-4ed2-8cd5-1c013e28b827. The previous release is recorded below. Verify delivery on a registered device with the app closed.
 
 ## Tank Tactics room rules | LIVE | December 21, 2026 ET
 
