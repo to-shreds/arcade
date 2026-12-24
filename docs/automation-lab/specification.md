@@ -6,7 +6,7 @@ Build a substantial new educational activity called Automation Lab within my exi
 
 Automation Lab should be a visual programming and automation environment inspired by Android Tasker, Scratch, and simple electronic logic systems, but designed specifically for a child who has never programmed before.
 
-The intended initial user is my eight-year-old son, Logan. I will introduce him to the concepts, but the ultimate objective is for him to independently design, execute, troubleshoot, and save his own workflows.
+After a short introduction, beginners should be able to design, execute, troubleshoot, and save their own workflows independently.
 
 This should be a genuinely capable visual programming environment that happens to include educational challenges. It should not be a collection of educational mini-games masquerading as a programming environment.
 
@@ -28,7 +28,7 @@ The foundational concepts are:
 - Debugging
 - Breaking complex problems into simpler instructions
 
-The activity should have enough depth that it remains useful for several years as Logan becomes more proficient.
+The activity should have enough depth that it remains useful for several years as learners become more proficient.
 
 This is an implementation assignment, not a request for another proposal or architectural plan.
 
@@ -1364,6 +1364,6 @@ That QA handoff should identify the exact candidate commit, architecture, contro
 
 The independent reviewer should be instructed to challenge the implementation rather than merely confirm your conclusions.
 
-The overarching objective is to give Logan a useful, enjoyable, genuine programming environment that he can eventually operate independently.
+The overarching objective is to give beginners a useful, enjoyable programming environment they can eventually operate independently.
 
 Prioritize correctness, intuitiveness, extensibility, and long-term educational value.
