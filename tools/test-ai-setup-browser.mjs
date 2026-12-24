@@ -6,10 +6,10 @@ const fixture = await startStaticFixture();
 const browser = await chromium.launch(browserLaunchOptions);
 const context = await browser.newContext({viewport:{width:450,height:800},serviceWorkers:'block'});
 const page = await context.newPage();
-const request = 'Scarlett and mom are Girls Rule, against dad and Logan, who are Girls Drool, alternating turns starting with mom, on the biggest board.';
+const request = 'Ava and Lee are Red Stars, against Jo and Eli, who are Blue Sky, alternating turns starting with Lee, on the biggest board.';
 const memory = {
-  players:[{name:'Mom',team:1},{name:'Dad',team:2},{name:'Scarlett',team:1},{name:'Logan',team:2}],
-  teamNames:['Girls Rule','Girls Drool'],size:'5x9',matchSize:2,turnRule:'always'
+  players:[{name:'Lee',team:1},{name:'Jo',team:2},{name:'Ava',team:1},{name:'Eli',team:2}],
+  teamNames:['Red Stars','Blue Sky'],size:'5x9',matchSize:2,turnRule:'always'
 };
 let proposals = 0;
 let mock = memory;
@@ -47,6 +47,7 @@ async function attempt(match) {
 }
 try {
   await page.goto(fixture.base+'/memory/');
+  await page.locator('#memoryCustom summary').click();
   await page.locator('#memoryAiSetup').click();
   await page.locator('#personal-ai-instruction').fill(request);
   assert.equal(await page.locator('#personal-ai-token').count(),0,'No token input');
@@ -71,20 +72,20 @@ try {
   assert.equal(requests[0].instruction,request);
   let state = await read();
   assert.equal(state.turn,1);
-  assert.deepEqual(state.names.slice(0,4),['Mom','Dad','Scarlett','Logan']);
+  assert.deepEqual(state.names.slice(0,4),['Lee','Jo','Ava','Eli']);
   assert.deepEqual(state.teams,[1,2,1,2]);
-  assert.deepEqual(state.teamNames.slice(0,2),['Girls Rule','Girls Drool']);
+  assert.deepEqual(state.teamNames.slice(0,2),['Red Stars','Blue Sky']);
   assert.deepEqual([state.cols,state.rows,state.turnRule],[5,9,'always']);
   assert.equal(state.teamMode,true);
   state = await attempt(true);
-  assert.equal(state.turn,2,'Dad follows Mom after a match');
+  assert.equal(state.turn,2,'Jo follows Lee after a match');
   assert.deepEqual(state.scores.slice(0,4),[1,0,0,0]);
   state = await attempt(false);
-  assert.equal(state.turn,3,'Scarlett follows Dad after a miss');
+  assert.equal(state.turn,3,'Ava follows Jo after a miss');
   state = await attempt(true);
-  assert.equal(state.turn,4,'Logan follows Scarlett after a match');
+  assert.equal(state.turn,4,'Eli follows Ava after a match');
   state = await attempt(false);
-  assert.equal(state.turn,1,'The rotation returns to Mom');
+  assert.equal(state.turn,1,'The rotation returns to Lee');
   await page.evaluate(saved => window.MemoryGame.autosave.restore(saved), state);
   assert.equal((await read()).turnRule,'always','New save preserves its rule');
   delete state.turnRule;

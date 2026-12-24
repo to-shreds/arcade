@@ -814,6 +814,13 @@ html body.memory-game #turnRuleOptions[hidden]{display:none!important}
   html body.memory-game #startOverlay .opt .choice-btn{min-width:0!important;min-height:36px!important;padding:5px 1px!important;font-size:12px!important}
 }
 </style>
+<style>
+#memoryPresets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+#memoryPresets button{min-height:54px;line-height:1.25}
+#memorySummary{margin:9px 0;text-align:center;color:#dfebff;font-size:14px;line-height:1.35}
+#memoryCustom summary{cursor:pointer;font-weight:800;color:#b8dcff;min-height:40px;line-height:40px;text-align:center;list-style-position:inside}
+#memoryCustom[open] summary{margin-bottom:8px}
+</style>
 </head>
 <body class="memory-game">
   <div id="game" aria-label="Memory Match game">
@@ -839,6 +846,13 @@ html body.memory-game #turnRuleOptions[hidden]{display:none!important}
       </div>
       
 
+      <div id="memoryPresets" role="group" aria-label="Difficulty">
+        <button class="choice-btn" type="button" data-size="3x4" data-match="2">Easy</button>
+        <button class="choice-btn" type="button" data-size="4x4" data-match="2">Medium</button>
+        <button class="choice-btn" type="button" data-size="4x6" data-match="3">Hard</button>
+      </div>
+      <div id="memorySummary" role="status"></div>
+      <details id="memoryCustom"><summary>Custom settings</summary>
       <div class="row">
         <div class="opt">
           <label>Players</label>
@@ -931,10 +945,12 @@ html body.memory-game #turnRuleOptions[hidden]{display:none!important}
 
       <div class="opt" id="turnRuleOptions" style="margin:8px 0"><label for="turnRuleSel">Turn rule (local games)</label><select id="turnRuleSel" style="width:100%;padding:8px"><option value="miss">Keep playing after a match</option><option value="always">Alternate every turn</option></select></div>
 
+      <button type="button" class="btn-large" id="memoryAiSetup" style="margin-top:8px">AI SETUP</button>
+      </details>
       <div class="panel-footer"><div class="hr"></div>
       <button class="btn-large memory-play-main" id="startBtn">Start Game</button>
       <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">LOAD SAVED GAME</button>
-      <button type="button" class="btn-large" id="memoryAiSetup" style="margin-top:8px">AI SETUP</button>
+
       <button type="button" class="arcade-online-button" id="memoryOnlineToggle" data-online-toggle aria-controls="memoryOnlineSetup" aria-expanded="false">Online multiplayer</button>
       <section class="memory-online arcade-online-panel" id="memoryOnlineSetup" aria-label="Online multiplayer" hidden>
         <div class="memory-online-title">ONLINE MULTIPLAYER</div>
@@ -1744,6 +1760,7 @@ html body.memory-game #turnRuleOptions[hidden]{display:none!important}
   $("memoryAiSetup").addEventListener("click",openAiMemory);
   $("memoryAiMenu").addEventListener("click",openAiMemory);
 
+  const preferenceKey="arcade.memory.board.v1";
   function startNewGame(){
     if(onlineMode){ leaveOnlineRoom().then((left) => { if(left) startNewGame(); }); return; }
     onlineMode = false;
@@ -1754,6 +1771,8 @@ html body.memory-game #turnRuleOptions[hidden]{display:none!important}
     try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
     if(state && state.timer) clearInterval(state.timer);
     const players = Math.max(1, Math.min(8, parseInt(playersSel.value, 10) || 1));
+    // Only the board and match rule persist here. Player identities stay out.
+    try { localStorage.setItem(preferenceKey,JSON.stringify([sizeSel.value,matchSel.value])); } catch {}
     const rawNames = [name1?.value, name2?.value, name3?.value, name4?.value, name5?.value, name6?.value, name7?.value, name8?.value].map(v => (v||"").trim());
     const names = rawNames.map((v, i) => v ? v : `Player ${i+1}`);
     const rawTeams = [team1?.value, team2?.value, team3?.value, team4?.value, team5?.value, team6?.value, team7?.value, team8?.value].map((v, i) => Math.max(1, Math.min(4, parseInt(v, 10) || ((i % 4) + 1))));
@@ -2790,6 +2809,35 @@ function renderScoreBar(){
   setupChoiceGroup(playersSel, extraPlayersChoices, refreshPlayerTeamUI);
   setupChoiceGroup(sizeSel, sizeChoices);
   setupChoiceGroup(matchSel, matchChoices);
+  const presets = Array.from(document.querySelectorAll("#memoryPresets button"));
+  function refreshSummary(){
+    const players=Number(playersSel.value);
+    const match=Number(matchSel.value);
+    const [w,h]=sizeSel.value.split("x").map(Number);
+    const count=Math.floor(w*h/match);
+    let custom=true;
+    for(const preset of presets){
+      const selected=preset.dataset.size===sizeSel.value&&preset.dataset.match===matchSel.value;
+      preset.classList.toggle("active",selected);
+      preset.setAttribute("aria-pressed",String(selected));
+      if(selected)custom=false;
+    }
+    $("memorySummary").textContent=(custom?"Custom · ":"")+players+(players===1?" player":" players")+
+      " · "+w+" × "+h+" · "+count+(match===2?" pairs":" triples");
+  }
+  for(const preset of presets)preset.addEventListener("click",()=>{
+    setSelectValue(sizeSel,preset.dataset.size);
+    setSelectValue(matchSel,preset.dataset.match);
+  });
+  for(const field of [playersSel,sizeSel,matchSel])field.addEventListener("change",refreshSummary);
+  try{
+    const saved=JSON.parse(localStorage.getItem(preferenceKey));
+    if(Array.isArray(saved)&&Array.from(sizeSel.options).some(option=>option.value===saved[0])&&["2","3"].includes(saved[1])){
+      setSelectValue(sizeSel,saved[0]);
+      setSelectValue(matchSel,saved[1]);
+    }
+  }catch{}
+  refreshSummary();
   setupChoiceGroup(team1, teamChoices1, refreshPlayerTeamUI);
   setupChoiceGroup(team2, teamChoices2, refreshPlayerTeamUI);
   setupChoiceGroup(team3, teamChoices3, refreshPlayerTeamUI);

@@ -70,7 +70,13 @@ try {
     const label = `${viewport.width}x${viewport.height}`;
     const context = await browser.newContext({ viewport });
     const page = await pageIn(context, label);
-    assert.equal(await page.locator('#sort').inputValue(), 'alpha', 'first visit defaults to A-Z');
+    assert.equal(await page.locator('#sort').inputValue(), 'home', 'first visit defaults to Home');
+    assert.equal(await page.locator('#grid .card').first().getAttribute('data-arcade-folder'),'memory');
+    assert.equal(await page.locator('#roomCode').isVisible(),false);
+    await page.locator('#onlineHome').click();
+    assert.equal(await page.locator('#roomCode').isVisible(),true);
+    await page.locator('#onlineHome').click();
+    await page.locator('#sort').selectOption('alpha');
     await expectShown(page, titles(alpha(available)), 'enabled catalog is alphabetical');
     assert.equal(await page.locator('#grid .card').filter({ hasText: 'Backyard Baseball' }).count(), 0, 'disabled game is excluded');
 
@@ -203,7 +209,7 @@ try {
   assert.deepEqual(await history(page), beforeInvalid, 'unavailable launch does not enter Recent');
   await page.reload();
   await page.waitForFunction(() => window.ArcadeShell && !document.querySelector('#grid.loading'));
-  assert.equal(await page.locator('#sort').inputValue(), 'alpha', 'reload starts in A-Z');
+  assert.equal(await page.locator('#sort').inputValue(), 'home', 'reload starts on Home');
   await page.locator('#sort').selectOption('recent');
   await expectShown(page, titles(expected.map(folder => byFolder.get(folder))), 'history survives a real page reload');
   const sibling = await pageIn(context, 'same-device-tab');
@@ -227,6 +233,7 @@ try {
   await retryPage.getByRole('button', { name: 'Try again' }).waitFor();
   catalogUnavailable = false;
   await retryPage.getByRole('button', { name: 'Try again' }).click();
+  await retryPage.locator('#sort').selectOption('alpha');
   await expectShown(retryPage, titles(alpha(available)), 'catalog can recover without reloading Home');
   await retryPage.route('**/paint-lab/index.html', route => route.fulfill({ status: 503, contentType: 'text/html', body: 'Unavailable' }));
   await retryPage.getByRole('button', { name: 'Paint Lab', exact: true }).click();

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.17.12-tanks.1",
-  "generatedAt": "2026-12-21T05:49:15.729Z",
+  "version": "2.18.0-home.1",
+  "generatedAt": "2026-12-24T02:06:33.363Z",
   "fileCount": 698,
-  "totalBytes": 40728343,
+  "totalBytes": 40737699,
   "files": [
     {
       "path": "adventure/game.json",
@@ -817,8 +817,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 22132,
-      "sha256": "f267b7a7547f30221e610e5b26104dc4ad81bba8fb6eb0537d6ee93f9357dbe8"
+      "bytes": 28407,
+      "sha256": "ce17d31d068f07f277785cb2484e957c20f6f0cc60ac9f8a99068ac648dd71ce"
     },
     {
       "path": "insultinator/game.json",
@@ -947,8 +947,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 152283,
-      "sha256": "3e4080250b2c8e3566733cdce9d18f7be89f2882f3b09a6bfe676e33145171d6"
+      "bytes": 154832,
+      "sha256": "9ce9dc9a42c1401586a477f9622910811762ee35d489a17d2d4a753dd5450976"
     },
     {
       "path": "memory/online-model.js",
@@ -1097,8 +1097,8 @@
     },
     {
       "path": "multiplayer/home-join.mjs",
-      "bytes": 4562,
-      "sha256": "eed66e22143456fb1416f3ef659373b0c380ccb9e99eb620bf87243379534596"
+      "bytes": 5094,
+      "sha256": "d2d872e41ec791c1826e14ed258fe0e0fe286af5439e36c04df42c58087a816c"
     },
     {
       "path": "multiplayer/join.mjs",

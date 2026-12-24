@@ -52,6 +52,7 @@ try{
     return code;
   };
   const code=await hostRoom();
+  await guest.click('#onlineHome');
   await guest.fill('#roomCode',code);
   await guest.press('#roomCode','Enter');
   const active=(p,folder)=>p.waitForFunction(folder=>document.querySelector('iframe')?.contentWindow.ArcadeSharedActivity?.getState().activity===folder&&document.querySelector('iframe')?.contentWindow.ArcadeSharedActivity.getState().connected,folder);

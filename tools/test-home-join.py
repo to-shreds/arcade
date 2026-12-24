@@ -44,6 +44,7 @@ def check(pw, base, api):
     def enter(page, code, direct=False):
         page.goto(base+('?join='+code if direct else ''),wait_until='domcontentloaded')
         if not direct:
+            page.locator('#onlineHome').click()
             page.locator('#roomCode').fill(code.lower())
             page.locator('#roomCode').press('Enter')
     def identify(page):

@@ -9,6 +9,23 @@ if (row) {
     <button type="submit">Join</button><button type="button" id="partyHome" hidden>Group</button>
     <span id="roomNotice" role="status"></span>`;
   row.prepend(form);
+  const online=document.querySelector('#onlineHome');
+  function expand(open){
+    if(!online)return;
+    row.hidden=!open;
+    online.setAttribute('aria-expanded',String(open));
+  }
+  if(online){
+    online.hidden=false;
+    expand(false);
+    online.onclick=()=>{
+      expand(row.hidden);
+      if(!row.hidden)form.querySelector('input').focus();
+    };
+    form.onkeydown=event=>{
+      if(event.key==='Escape'){expand(false);online.focus();}
+    };
+  }
   form.addEventListener('click', e => e.stopPropagation());
   const input = form.querySelector('input'), submit = form.querySelector('[type=submit]');
   const notice = form.querySelector('#roomNotice'), party = form.querySelector('#partyHome');
@@ -16,7 +33,7 @@ if (row) {
   window.addEventListener('arcade:party', e => { party.hidden = !e.detail?.active; });
   let revision=0;
   input.oninput = () => {revision++;notice.textContent = '';};
-  window.addEventListener('arcade:game-opened',()=>{revision++;notice.textContent='';});
+  window.addEventListener('arcade:game-opened',()=>{revision++;notice.textContent='';expand(false);});
   function nextRound(folder){
     const item=window.ArcadeCatalogItems?.find(t=>t.folder===folder);
     const button=document.createElement('button');
@@ -58,6 +75,7 @@ if (row) {
       // Only close the frame this form actually opened, never another game.
       if (opened && opened===document.querySelector('#shellGameFrame')) window.ArcadeShell?.goHome();
       else if(!stillHere())return;
+      expand(true);
       notice.textContent = error?.message || 'Could not connect. Check your code and try again.';
       if(error?.nextRound)nextRound(error.nextRound);
     } finally {
@@ -73,6 +91,7 @@ if (row) {
     if(!document.querySelector('#shellGameFrame')&&!input.value){
       history.replaceState(history.state, '', url);
       if (/^[a-z0-9]{6}$/i.test(code)) {
+        expand(true);
         input.value = code;
         const open = () => {
           if (document.hidden || document.prerendering) return;
@@ -83,7 +102,7 @@ if (row) {
         document.addEventListener('visibilitychange', open);
         document.addEventListener('prerenderingchange', open);
         open();
-      } else notice.textContent = 'Check the six characters in your room code.';
+      } else { expand(true); notice.textContent = 'Check the six characters in your room code.'; }
     }
   }
 }

@@ -21,7 +21,7 @@ try{
   await page.click('#turnEmphasis');
   await page.selectOption('#turnDuration','0');
   const starts={
-    memory:"#playersChoices [data-value='2']|#startBtn",
+    memory:"#memoryCustom summary|#playersChoices [data-value='2']|#startBtn",
     'tic-tac-toe':null,
     checkers:null,
     chess:'#modePvp',
