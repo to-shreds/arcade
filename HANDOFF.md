@@ -4,6 +4,10 @@ This branch covers the room Worker and legacy installed clients. Keep both branc
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.
 
+## Web Push compatibility | Candidate | December 23, 2026 ET
+
+The locked Worker runtime does not accept the error redirect mode. Web Push now uses manual mode and rejects redirected responses without forwarding credentials. A Miniflare regression at the configured date reproduces the earlier failure and verifies success and redirect refusal against local stand-ins. Keep both checks. No live delivery test, deployment, or paid Actions were run to prepare this candidate. Verify a real notification on a registered device after release.
+
 ## Tank Tactics room rules | LIVE | December 21, 2026 ET
 
 [Worker release](https://github.com/to-shreds/arcade/actions/runs/50737875810) 6f08458 on main. Active Worker 51dd7af3-4e08-4ad1-9068-2d4a3746fe4b. Prior Worker ed2a94e2-ed2c-40d0-8794-8f87458c092f. The matching Arcade web release is 51a063d on migration/arcade-cloudflare, version 2.17.12-tanks.1-cf-c11c836047aaaf50. Legacy Pages keeps the separate 2.15.0-room-compat.5 manifest.

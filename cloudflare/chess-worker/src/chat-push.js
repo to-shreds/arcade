@@ -70,9 +70,10 @@ export async function sendPush(pair,subscription,payload,{fetcher=fetch,now=Date
  const endpoint=validateEndpoint(subscription.endpoint),body=await encryptPush(subscription,payload),authorization=await vapidAuthorization(pair,endpoint,now);
  const topicKey=await crypto.subtle.importKey("raw",unb64(subscription.keys.auth),{name:"HMAC",hash:"SHA-256"},false,["sign"]);
  const topic=b64url(await crypto.subtle.sign("HMAC",topicKey,utf("arcade-chat:"+payload.code))).slice(0,32);
- const response=await fetcher(endpoint,{method:"POST",redirect:"error",headers:{Authorization:authorization,"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream",TTL:"300",Urgency:"high",Topic:topic},body,signal:AbortSignal.timeout(7000)});
+ const response=await fetcher(endpoint,{method:"POST",redirect:"manual",headers:{Authorization:authorization,"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream",TTL:"300",Urgency:"high",Topic:topic},body,signal:AbortSignal.timeout(7000)});
  // Never log an endpoint, payload, credentials or provider body.
  try{await response.body?.cancel()}catch{}
+ if(response.status>=300&&response.status<400)throw Error("Push redirect refused");
  return response.status
 }
 function blank(){return {subscriptions:[],jobs:[],sequence:0}}
