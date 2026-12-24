@@ -4,17 +4,17 @@ This branch covers the hosted web app. Keep both branches aligned on room protoc
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.
 
-## Home and Memory 2.18.0 | Candidate | December 23, 2026 ET
+## Home and Memory 2.18.0 | LIVE | December 24, 2026 ET
 
-The candidate builds 698 files as 2.18.0-home.1-cf-ec67f233c708f401. Base is the separate Coach fix 28280a6. Keep this UI work out of the runtime-only release. Refresh both production guards before publishing any subsequent UI release.
+[Published 4cc897d](https://github.com/to-shreds/arcade/actions/runs/51517724507) as Worker 01b85a14-a270-4350-9edb-530510339ced with the coach fix from 28280a6. The public manifest reports 698 files and 2.18.0-home.1-cf-ec67f233c708f401. Refresh the deployment guards before the next release.
 
 Home lists editable favorites first, then recent launches, then the rest of the catalog once. Memory is initially pinned and can be unpinned permanently on the device. Open the star to edit and reorder. A–Z, favorites only, recency and search remain available. Online reveals room entry. Direct invitations bypass the toggle. Memory presets affect the board and match count. Custom settings retain the local and team options, all ten boards, and AI setup. The only new Memory preferences stored are board and match size.
 
-Local checks passed for catalog browsing at four sizes, pinning, reordering, removing all favorites, recent deduplication, custom Memory starts at three sizes, saved and online Memory play, AI setup and offline snapshots. No live or hardware rollout for this work. Keep legacy Pages, APKs, TV, and room compatibility intact.
+Local checks passed for catalog browsing at four sizes, pinning, reordering, removing all favorites, recent deduplication, custom Memory starts at three sizes, saved and online Memory play, AI setup and offline snapshots. Physical device acceptance remains open. Keep legacy Pages, APKs, TV, and room compatibility intact.
 
-## Word Coach compatibility | Candidate | December 23, 2026 ET
+## Word Coach compatibility | LIVE | December 24, 2026 ET
 
-The locked Worker runtime does not accept the error redirect mode. Word Coach now uses manual mode and rejects redirected responses without forwarding credentials. A Miniflare regression at the configured date reproduces the earlier failure and verifies success and redirect refusal against local stand-ins. Keep both checks. No live delivery test, deployment, or paid Actions were run to prepare this candidate. Verify a real hint from an approved device after release.
+The locked Worker runtime does not accept the error redirect mode. Word Coach now uses manual mode and rejects redirected responses without forwarding credentials. A Miniflare regression at the configured date reproduces the earlier failure and verifies success and redirect refusal against local stand-ins. Keep both checks. Verify a real hint from an approved device.
 
 ## Tank Tactics 2.17.12 | READY | December 21, 2026 ET
 
