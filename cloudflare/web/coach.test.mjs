@@ -73,7 +73,7 @@ test('cache hits recheck device, never forward credentials across providers',asy
   assert.equal(JSON.stringify(phone).includes(auth),false);
   assert.equal(JSON.stringify(verify).includes(env.ONEPLUS_API_KEY),false);
   for(const item of calls) {
-    assert.equal(item.init.redirect,'error');
+    assert.equal(item.init.redirect,'manual');
     assert.equal(item.init.credentials,'omit');
     assert.equal(item.init.headers.Cookie,undefined);
   }
@@ -120,4 +120,40 @@ test('burst cap on one device does not throttle other devices',async t=>{
   for(let i=0;i<30;i++) assert.equal((await send(hint,options)).status,502);
   assert.equal((await send(hint,options)).status,429);
   assert.notEqual((await send()).status,429);
+});
+
+test('Worker runtime sends authorized requests and stops on redirected verification',async()=>{
+  const {createRequire}=await import('node:module');
+  const {readFileSync}=await import('node:fs');
+  const require=createRequire(new URL('../chess-worker/package.json',import.meta.url));
+  const {Miniflare,Response:FakeResponse}=require('miniflare');
+  const compatibilityDate=readFileSync(new URL('./wrangler.toml',import.meta.url),'utf8')
+    .match(/compatibility_date\s*=\s*"(.*?)"/)[1];
+  const urls=[];
+  const worker=new Miniflare({
+    compatibilityDate, bindings:env,
+    modules:[
+      {type:'ESModule',path:'fixture.mjs',contents:"import {handleCoach} from './coach.mjs';export default {fetch:handleCoach};"},
+      {type:'ESModule',path:'coach.mjs',contents:readFileSync(new URL('./coach.mjs',import.meta.url),'utf8')},
+    ],
+    outboundService:async request=>{
+      urls.push(new URL(request.url).hostname);
+      await request.arrayBuffer();
+      if(urls.length===1)return FakeResponse.json({connected:true});
+      if(urls.length===2)return FakeResponse.json({choices:[{message:{content:'{"clue":"Think about it."}'}}]});
+      return new FakeResponse(null,{status:307,headers:{Location:'https://example.invalid/blocked'}});
+    }
+  });
+  try {
+    const run=()=>worker.dispatchFetch(url,{method:'POST',headers:{Authorization:auth,Origin:host,'Content-Type':'application/json'},body:JSON.stringify(hint)});
+    const ok=await run();
+    assert.equal(ok.status,200);
+    assert.deepEqual(await ok.json(),{clue:'Think about it.'});
+    const refused=await run();
+    assert.equal(refused.status,401);
+    await refused.text();
+    assert.equal(urls.length,3);
+    assert.equal(urls[0],urls[2]);
+    assert.equal(urls[1],'ai.toshreds.com');
+  } finally {await worker.dispose();}
 });

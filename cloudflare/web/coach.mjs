@@ -110,7 +110,7 @@ async function post(url,headers,data,ms,max) {
   const controller=new AbortController();
   const timer=setTimeout(()=>controller.abort(),ms);
   try {
-    const res=await fetch(url,{method:'POST',credentials:'omit',redirect:'error',signal:controller.signal,
+    const res=await fetch(url,{method:'POST',credentials:'omit',redirect:'manual',signal:controller.signal,
       headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(data)});
     if (!res.ok) { await res.body?.cancel(); return null; }
     return await json(res,max);
