@@ -16,7 +16,7 @@ test('full-width aiming frame keeps slopes, barrel and labels clear of the contr
   }
 });
 
-test('ordinary flights stay still, high volleys pan as one and large blasts briefly focus',()=>{
+test('ordinary flights and large blasts stay still while high volleys pan as one',()=>{
   const v={width:WIDTH,top:130,left:0};
   const shot={duration:100,paths:[{points:[[50,400,0],[500,250,40],[950,400,80]]}],effects:[]};
   const frame=t=>playbackFrame(v,v,track,t,100);
@@ -28,7 +28,7 @@ test('ordinary flights stay still, high volleys pan as one and large blasts brie
   assert.deepEqual(frame(0),v);
   assert.ok(frame(40).top<=-530);
   assert.deepEqual(frame(80),v);
-  assert.ok(frame(90).width<WIDTH);
+  for(let t=80;t<=100;t++)assert.deepEqual(frame(t),v);
   assert.deepEqual(frame(100),v);
 });
 

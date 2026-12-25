@@ -1,6 +1,5 @@
 // Display coordinates only. The trace is already resolved by the game engine.
 import { WIDTH, HEIGHT } from './engine.js';
-import { weaponById } from './weapons.js';
 
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const smooth=t=>t*t*(3-2*t);
@@ -30,11 +29,7 @@ export function flightTrack(shot){
       }
     }
   }
-  // Expanded splash is for scoring. Reserve a camera push for a heavy shell.
-  const blast=shot.effects.filter(e=>e.kind==='explosion'&&
-    ((weaponById(e.weaponId)?.radius??e.radius)>=45||e.critical))
-    .sort((a,b)=>b.radius-a.radius)[0];
-  return {ceiling,blast};
+  return {ceiling};
 }
 
 export function playbackFrame(base,end,track,tick,duration){
@@ -44,10 +39,10 @@ export function playbackFrame(base,end,track,tick,duration){
   // changes the zoom or moves the horizon.
   const settle=smooth(clamp(1-(duration-tick)/Math.min(18,duration),0,1));
   let top=base.top+(end.top-base.top)*settle;
-  let left=base.left+(end.left-base.left)*settle;
-  let width=base.width+(end.width-base.width)*settle;
+  const left=base.left+(end.left-base.left)*settle;
+  const width=base.width+(end.width-base.width)*settle;
   if(!track)return {left,top,width};
-  const {ceiling,blast}=track;
+  const {ceiling}=track;
   // A short look-ahead and release soften the transition at the top edge.
   // Normal arcs never enter this band, so the field stays still.
   const margin=width*.045;
@@ -58,13 +53,5 @@ export function playbackFrame(base,end,track,tick,duration){
   }
   lift*=smooth(Math.min(1,tick/5));
   top-=lift;
-  if(blast&&lift===0&&tick>blast.tick&&tick<blast.tick+20){
-    const phase=clamp((tick-blast.tick)/Math.min(duration-blast.tick,20),0,1);
-    const focus=.045*Math.sin(phase*Math.PI)**2;
-    // Limit lateral motion to keep a tank at either world edge in frame.
-    left+=clamp(blast.x-left,width*.45,width*.55)*focus;
-    top+=(blast.y-top)*focus;
-    width*=1-focus;
-  }
   return {left,top,width};
 }

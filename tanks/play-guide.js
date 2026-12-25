@@ -1,6 +1,7 @@
 // Read-only battle guidance. The normal controls remain the only way to send
 // an action. Demonstrations run on a separate practice field.
-import { WIDTH, HEIGHT } from './engine.js';
+import { playbackClock } from './playback.js';
+import { WIDTH, HEIGHT, PIVOT_HEIGHT } from './engine.js';
 import { drawBattle } from './graphics.js';
 import { practiceField, firePractice } from './practice.js';
 
@@ -50,18 +51,17 @@ function createTheatre() {
     description.textContent=weapon.description;
     dialog.showModal();
     back.focus();
-    const duration=Math.min(3400,Math.max(1600,shot.duration*22));
     const run=()=>{
       stop();
-      const start=performance.now();
+      const clock=playbackClock(shot);
       const draw=now=>{
         if (!dialog.open) return;
-        const ratio=Math.min(1,Math.max(0,(now-start)/duration));
-        drawBattle(canvas,after,{aims:[aim],animation:ratio<1?{before,shot,tick:ratio*shot.duration}:null,
+        const {tick,done}=clock(now);
+        drawBattle(canvas,after,{aims:[aim],animation:done?null:{before,shot,tick},
           time:now, displayScale:Math.max(.2,canvas.clientWidth/WIDTH)});
-        if(ratio<1) frame=requestAnimationFrame(draw);
+        if(!done) frame=requestAnimationFrame(draw);
       };
-      draw(start);
+      draw(performance.now());
     };
     repeat.onclick=run;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -187,7 +187,7 @@ export function initPlayGuide({currentGame,canAct,resizeCanvas,previewMove,getCa
     if(!canAct()||!event.isPrimary||event.button!==0||drag||isMoving())return;
     const g=currentGame(), t=g.tanks[g.turn], rect=canvas.getBoundingClientRect();
     const scale=rect.width/getCamera().width;
-    const x=rect.left+(t.x-getCamera().left)*scale, y=rect.top+(t.y-15-getCamera().top)*scale;
+    const x=rect.left+(t.x-getCamera().left)*scale, y=rect.top+(t.y-PIVOT_HEIGHT-getCamera().top)*scale;
     if(Math.hypot(event.clientX-x,event.clientY-y)>Math.max(30,35*scale))return;
     canvas.setPointerCapture(event.pointerId);
     drag={id:event.pointerId,x,y,startX:event.clientX,startY:event.clientY,game:g,reach:Math.max(75,Math.min(210,rect.width*.34,rect.height*.55))};
@@ -238,7 +238,7 @@ export function initPlayGuide({currentGame,canAct,resizeCanvas,previewMove,getCa
       const t=g.tanks[g.turn], rad=Number(el('angle').value)*Math.PI/180;
       const len=drag.reach*s*Number(el('power').value)/100;
       ctx.setLineDash([]); ctx.strokeStyle='#ffe178';ctx.lineWidth=2*s;
-      ctx.beginPath();ctx.moveTo(t.x,t.y-15);ctx.lineTo(t.x+len*Math.cos(rad),t.y-15-len*Math.sin(rad));ctx.stroke();
+      ctx.beginPath();ctx.moveTo(t.x,t.y-PIVOT_HEIGHT);ctx.lineTo(t.x+len*Math.cos(rad),t.y-PIVOT_HEIGHT-len*Math.sin(rad));ctx.stroke();
     }
     ctx.restore();
   }

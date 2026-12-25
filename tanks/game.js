@@ -3,6 +3,7 @@ import { nextSeat, createGame, applyAction, validateGame, cpuLevel, moveDestinat
 import { terrainAtTick } from './terrain-rules.js';
 import { WEAPONS, weaponById } from './weapons.js';
 import { drawBattle, tankSvg, weaponSvg, terrainSummary, terrainPreviewSvg, tankImpactAtTick } from './graphics.js';
+import { playbackClock } from './playback.js';
 import { groundFrame, flightTrack, playbackFrame } from './camera.js';
 import { initBattleView, initBattleHud } from './battle-view.js';
 import { openingSuggestion, planSoloTurn } from './solo.js';
@@ -21,6 +22,7 @@ let session = null, room = null, busy = false, joining = false, generation = 0;
 let socket = null, reconnectTimer = null, pollTimer = null, cpuTimer = null, retries = 0, refreshing = false, suspended = false;
 let cpuWorker = null, cpuRequest = null, lastRoomContact = 0, roomRequestFailed = false;
 let openingHint = '', movePreviewDirection = 0;
+const playbackQueue = [];
 let animation = null, floatingDamage = [], frame = 0, renderedTurn = '', scoreFrom = [0,0], scoreStarted = 0, soundContext = null, canvasDirty = true, lastDraw = 0, localAimsBackup = null;
 let preferences = { sound:true, speed:'normal' }, modalKind = '', lobbyDraftKey = '', camera = {height:HEIGHT,top:0,width:WIDTH,left:0}, chosenOwnColor = false, chosenSecondColor = false;
 const prefs = read('arcade.tanks.preferences.v1');
@@ -33,7 +35,8 @@ window.ArcadeTurns?.watch(remote=>{
     const tank=localGame.tanks[localGame.turn];
     return {seat:localGame.turn,name:tank.name,color:tank.color};
   });
-  function currentGame() { return session ? room?.state?.game || null : localGame; }
+function currentGame() { return session ? room?.state?.game || null : localGame; }
+function visibleGame() { return animation?.after || currentGame(); }
 function roomKey(transport) { return `arcade.tanks.room.${transport}.v1`; }
 function transport() { return mp?.getStatus()?.effectiveTransport || 'cloudflare'; }
 function savedRoom() {
@@ -143,7 +146,7 @@ function sound(kind='fire',weaponId=null) {
   }catch{}
 }
 function stopAnimation() {
-  animation=null;floatingDamage=[];
+  animation=null;playbackQueue.length=0;floatingDamage=[];
   $('damageFloats')?.replaceChildren();
 }
 function positionDamageNumber(item) {
@@ -200,6 +203,15 @@ function collectDamageNumbers(playback, now, instant=false) {
   if(floatingDamage.length>64)floatingDamage=floatingDamage.slice(-64);
 }
 function animate(before,after,kind='fire') {
+  // A second device can finish its replay sooner. Keep accepting room
+  // versions immediately but play consecutive actions in order.
+  if(animation){playbackQueue.push({before,after,kind});return;}
+  // The other player's aim arrives with the shot. Keep the barrel there
+  // after playback instead of snapping it back to the initial angle.
+  if(session&&kind==='fire'&&after.lastShot){
+    const {actor,angle,power}=after.lastShot;
+    Object.assign(aims[actor],{angle,power});
+  }
   guide.record(before,after,kind);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced||document.hidden||suspended){
@@ -212,11 +224,11 @@ function animate(before,after,kind='fire') {
   }
   const shot=kind==='fire'?after.lastShot:null, move=kind==='move'?after.lastMove:null;
   if(!shot&&!move){render();scheduleCpu();return;}
-  const duration=shot?Math.min(preferences.speed==='fast'?1400:4200,Math.max(900,shot.duration*1000/30/(preferences.speed==='fast'?2:1))):650;
+  const clock=playbackClock(shot,preferences.speed==='fast');
   // Do not carry a prior shot’s damage into a new action.
   floatingDamage=[];
   $('damageFloats')?.replaceChildren();
-  animation={before,shot,move,track:shot?flightTrack(shot):null,started:performance.now(),duration,tick:0,impactPlayed:false,numberSeen:new Set(),points:before.tanks.map(t=>t.score)};
+  animation={before,after,shot,move,clock,track:shot?flightTrack(shot):null,tick:0,impactPlayed:false,numberSeen:new Set(),points:before.tanks.map(t=>t.score)};
   scoreStarted=0;sound(kind,shot?.weaponId);render();
 }
 async function localAction(intent, cpu=false) {
@@ -438,7 +450,7 @@ function describeShot(game) {
 }
 function render() {
   canvasDirty=true;
-  const game=currentGame();
+  const game=visibleGame();
   $('roomBar').hidden=!session;
   $('statusBar').classList.toggle('in-flight',!!animation?.shot);
   $('statusBar').classList.toggle('acting',ownTurn()&&!animation);
@@ -597,7 +609,7 @@ function updateButtons() {
   guide.update();
 }
 function drawScores(now) {
-  const game=currentGame();if(!game)return;
+  const game=visibleGame();if(!game)return;
   const fraction=scoreStarted?Math.min(1,(now-scoreStarted)/850):1;
   for(let i=0;i<game.tanks.length;i++){
     if(game.tanks[i].hp!==undefined){
@@ -627,9 +639,9 @@ function updateCamera(){
 function resizeCanvas() {
   const arena=$('arena'),rect=arena.getBoundingClientRect();
   const stageWidth=Math.max(1,rect.width),stageHeight=Math.max(1,rect.height);
-  const state=currentGame(),before=animation?.before;
+  const state=visibleGame(),before=animation?.before;
   const canvas=$('battlefield'), controls=$('controls'), roomDock=$('roomBar');
-  const statusBottom=$('statusBar').getBoundingClientRect().bottom;
+  const status=$('statusBar').getBoundingClientRect(),statusBottom=status.bottom;
   if(hud.compact){
     roomDock.style.removeProperty('top');
     $('message').style.top=(statusBottom+4)+'px';
@@ -653,25 +665,29 @@ function resizeCanvas() {
     return;
   }
   if(canvas.width!==WIDTH)canvas.width=WIDTH;
-  const terrains=[state?.terrain,before?.terrain].filter(Boolean);
-  // Fit the complete ground profile, not merely the heights of the tanks.
-  const lowest=terrains.length?Math.max(...terrains.flat()):480;
-  const highest=terrains.length?Math.min(...terrains.flat()):300;
-  const portrait=stageHeight>stageWidth;
-  const minimum=portrait?560:stageHeight<530?340:430;
-  const viewHeight=Math.round(Math.min(HEIGHT,Math.max(minimum,lowest-highest+115)));
-  const midpoint=(highest+lowest)/2-20;
-  const viewTop=Math.round(Math.max(0,Math.min(HEIGHT-viewHeight,midpoint-viewHeight/2)));
-  roomDock.style.top=`${statusBottom+5}px`;
-  $('message').style.top=`${(roomDock.hidden?statusBottom:roomDock.getBoundingClientRect().bottom)+5}px`;
-  const topElements=['.arcade-top','.scores','#statusBar','#roomBar']
-    .map(sel=>document.querySelector(sel)).filter(el=>el&&!el.hidden&&getComputedStyle(el).display!=='none');
-  const top=Math.max(rect.top+10,...topElements.map(el=>el.getBoundingClientRect().bottom+6));
-  const bottom=Math.min(rect.bottom-10,rect.bottom-controls.offsetHeight-parseFloat(getComputedStyle(controls).bottom)-7);
+  // The 190..540 terrain envelope fits in a fixed window. In particular
+  // don't fit the *result* of an upcoming crater as soon as Fire is pressed.
+  const viewHeight=stageHeight>stageWidth?HEIGHT:430;
+  roomDock.style.top=(statusBottom+5)+'px';
+  $('message').style.top=((roomDock.hidden?statusBottom:roomDock.getBoundingClientRect().bottom)+5)+'px';
+  // The caption expands over empty sky. Neither its line count nor the extra
+  // movement rail is part of the viewport, even when the controls slide away.
+  const captionHeight=stageWidth<=680?82:64;
+  const roomHeight=roomDock.hidden?0:roomDock.offsetHeight+5;
+  const top=Math.max(rect.top+10,status.top+captionHeight+roomHeight+6);
+  const rail=$('moveControl');
+  const extra=rail.hidden?0:rail.offsetHeight+parseFloat(getComputedStyle(rail).marginTop);
+  const dock=controls.offsetHeight-extra;
+  const bottom=Math.min(rect.bottom-10,rect.bottom-dock-parseFloat(getComputedStyle(controls).bottom)-7);
   const availableHeight=Math.max(72,bottom-top);
   const width=Math.min(Math.max(1,stageWidth-4),availableHeight*WIDTH/viewHeight);
   const height=width*viewHeight/WIDTH;
-  const x=stageWidth/2,y=Math.max(0,(top+bottom)/2-rect.top);
+  // Let the top of the sky sit behind the caption on short screens so
+  // opening Move cannot cover either tank or its label.
+  const railSpace=stageWidth<=680?74:54;
+  const center=Math.min((top+bottom)/2,bottom-railSpace-height/2);
+  const x=stageWidth/2,y=Math.max(0,center-rect.top);
+  const viewTop=Math.max(HEIGHT,540+Math.ceil(22*WIDTH/width))-viewHeight;
   if(canvas.height!==viewHeight)canvas.height=viewHeight;
   canvas.style.width=`${width}px`;canvas.style.height=`${height}px`;
   canvas.style.left=`${x}px`;canvas.style.top=`${y}px`;
@@ -679,15 +695,21 @@ function resizeCanvas() {
   canvasDirty=true;
 }
 function tick(now) {
-  frame=requestAnimationFrame(tick);const game=currentGame();if(!game||suspended||document.hidden)return;
+  frame=requestAnimationFrame(tick);let game=visibleGame();if(!game||suspended||document.hidden)return;
   hud.updateTime(now,game,$('setup').hidden&&$('result').hidden);
-  if(animation){const fraction=Math.min(1,(now-animation.started)/animation.duration);animation.tick=animation.shot?fraction*animation.shot.duration:fraction*30;
+  if(animation){
+    const {tick,done}=animation.clock(now);
+    animation.tick=tick;
     collectDamageNumbers(animation,now);
     const effectTick=animation.shot?.effects.find(e=>e.kind==='explosion'||e.kind==='flame')?.tick;
-    if(!animation.impactPlayed&&(effectTick===undefined?fraction>.65:animation.tick>=effectTick)){animation.impactPlayed=true;sound('impact',animation.shot?.weaponId);}
-    if(fraction===1){
+    if(!animation.impactPlayed&&(effectTick===undefined?tick>(animation.shot?.duration||30)*.65:tick>=effectTick)){animation.impactPlayed=true;sound('impact',animation.shot?.weaponId);}
+    if(done){
       scoreFrom=animation.points.map((points,seat)=>Math.min(points,game.tanks[seat].score));
-      scoreStarted=now;animation=null;render();scheduleCpu();
+      scoreStarted=now;animation=null;
+      const next=playbackQueue.shift();
+      if(next)animate(next.before,next.after,next.kind);
+      else {render();scheduleCpu();}
+      game=visibleGame();
     }
   }
   floatingDamage=floatingDamage.filter(item=>now-item.born<(item.reduced?1100:8400));
@@ -987,7 +1009,7 @@ window.addEventListener('keydown',event=>{
   else if(event.key==='ArrowRight'&&canAct()){event.preventDefault();stepSlider('angle',-1);}
 });
 
-Object.defineProperty(window,'TanksGame',{value:Object.freeze({getState:()=>currentGame()?clone(currentGame()):null,getDebug:()=>({mode:session?'network':playMode,animating:!!animation,busy,camera:{...camera},damageNumbers:floatingDamage.map(d=>({x:d.x,y:d.y,amount:d.amount,ageMs:Math.max(0,performance.now()-d.born)})),session:session?{code:session.code,playerId:session.playerId,transport:session.transport}:null,room:room?clone(room):null}),getWeapons:()=>clone(WEAPONS),capture:()=>capture()}),writable:false});
+Object.defineProperty(window,'TanksGame',{value:Object.freeze({getState:()=>currentGame()?clone(currentGame()):null,getDebug:()=>({mode:session?'network':playMode,animating:!!animation,playbackTick:animation?.tick??null,busy,camera:{...camera},damageNumbers:floatingDamage.map(d=>({x:d.x,y:d.y,amount:d.amount,ageMs:Math.max(0,performance.now()-d.born)})),session:session?{code:session.code,playerId:session.playerId,transport:session.transport}:null,room:room?clone(room):null}),getWeapons:()=>clone(WEAPONS),capture:()=>capture()}),writable:false});
 const query=new URLSearchParams(location.search),joinCode=(query.get('room')||query.get('join')||query.get('code')||'').toUpperCase().slice(0,6);$('joinCode').value=joinCode;if(joinCode||query.get('online')==='1')$('mode').value='network';
 if(joinCode||query.get('online')==='1')save?.setExternalSession(true);
 for(const seat of [2,3]){

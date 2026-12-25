@@ -1,5 +1,6 @@
 import { drawFlight, customShell, drawImpact, drawScene, react } from './spectacle.js';
-import { WIDTH, HEIGHT, createGame, launchSpeed } from './engine.js';
+import { effectDuration } from './playback.js';
+import { WIDTH, HEIGHT, createGame, launchSpeed, muzzle, BARREL_LENGTH, PIVOT_HEIGHT, DT, GRAVITY } from './engine.js';
 import { weaponById } from './weapons.js';
 import { blastProfile, terrainAtTick, weaponTerrainProfile, terrainSummary, cutChannel, buildTerrain, excavateTerrain } from './terrain-rules.js';
 export { terrainSummary } from './terrain-rules.js';
@@ -45,7 +46,20 @@ function drawTank(ctx,tank,angle,active,time){
   ctx.fillStyle='#516880';for(let i=-12;i<=12;i+=8){circle(ctx,i,-2,2.7);ctx.fillStyle='#516880';}
   ctx.fillStyle=tank.color;ctx.strokeStyle='#c9f3ff';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-17,-7);ctx.lineTo(-10,-12);ctx.lineTo(11,-12);ctx.lineTo(18,-7);ctx.closePath();ctx.fill();ctx.stroke();
   ctx.beginPath();ctx.ellipse(0,-14,8,6,0,Math.PI,0);ctx.lineTo(8,-12);ctx.lineTo(-8,-12);ctx.closePath();ctx.fill();ctx.stroke();
-  const radians=angle*Math.PI/180, end=[Math.cos(radians)*25,-14-Math.sin(radians)*25];ctx.lineCap='round';ctx.strokeStyle='#071426';ctx.lineWidth=6;line(ctx,[0,-15],end);ctx.strokeStyle=tank.color;ctx.lineWidth=3.8;line(ctx,[0,-15],end);ctx.strokeStyle='#ffffff8f';ctx.lineWidth=.8;line(ctx,[1,-16],[end[0]+1,end[1]-1]);
+  // The hull is drawn three units above the ground. Align the gun, drag
+  // origin and guide with the launch pivot, independent of the slope.
+  ctx.save();ctx.translate(0,3-PIVOT_HEIGHT);
+  const radians=angle*Math.PI/180;
+  if(active){
+    ctx.lineWidth=1.25;ctx.strokeStyle='#ffe195bf';
+    line(ctx,[14,0],[41,0]);line(ctx,[32,0],[32,-3]);
+    ctx.beginPath();ctx.arc(0,0,29,0,-radians,true);ctx.stroke();
+  }
+  ctx.rotate(-radians);ctx.lineCap='round';
+  ctx.strokeStyle='#071426';ctx.lineWidth=6;line(ctx,[0,0],[BARREL_LENGTH,0]);
+  ctx.strokeStyle=tank.color;ctx.lineWidth=3.8;line(ctx,[0,0],[BARREL_LENGTH,0]);
+  ctx.strokeStyle='#ffffff8f';ctx.lineWidth=.8;line(ctx,[1,-.9],[BARREL_LENGTH-1,-.9]);
+  ctx.restore();
   ctx.fillStyle='#ffce3a';circle(ctx,-12,-9,1.3);
   if(active){ctx.fillStyle=tank.color;const b=Math.sin(time/400)*2;ctx.beginPath();ctx.moveTo(-5,-52+b);ctx.lineTo(5,-52+b);ctx.lineTo(0,-45+b);ctx.closePath();ctx.fill();}
   ctx.restore();
@@ -226,7 +240,7 @@ function drawProjectile(ctx,path,tick,index,viewportTop,displayScale,weapon){
 }
 
 function drawEffect(ctx,e,tick,index,weapon,seed=0){
-  const age=tick-e.tick,duration=e.duration||({flame:40,earth:25,beam:14,lightning:17,wave:40,drill:28,tunnel:28,miss:18}[e.kind]||28);if(age<0||age>duration)return;
+  const age=tick-e.tick,duration=effectDuration(e);if(age<0||age>duration)return;
   if(drawImpact(ctx,e,tick,index,weapon,seed))return;
   const f=age/duration,r=Math.max(3,e.radius||16),c=e.color||'#ffce3a';ctx.save();ctx.globalAlpha=1-f;ctx.fillStyle=c;ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=18;
   if(e.kind==='beam'||e.kind==='lightning'){
@@ -338,11 +352,6 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     ctx.drawImage(bg,0,0,1,HEIGHT,viewportLeft,0,-viewportLeft+1,HEIGHT);
     ctx.drawImage(bg,WIDTH-1,0,1,HEIGHT,WIDTH-1,0,-viewportLeft+1,HEIGHT);
   }
-  if(animation?.shot){
-    const recent=animation.shot.effects.filter(e=>e.kind!=='miss'&&animation.tick>=e.tick&&animation.tick-e.tick<9);
-    const strength=Math.min(4,recent.reduce((n,e)=>Math.max(n,(1-(animation.tick-e.tick)/9)*(e.radius||10)/12),0));
-    ctx.translate(Math.sin(animation.tick*2.7)*strength,Math.cos(animation.tick*2.1)*strength*.65);
-  }
   let terrain=game.terrain,tanks=game.tanks;const shot=animation?.shot,tick=animation?.tick||0;
   if(animation?.before&&shot?.terrainVersion===1){
     terrain=terrainAtTick(animation.before.terrain,shot.effects,tick);
@@ -452,11 +461,14 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     if(guide.kind!=='miss')circle(ctx,guide.x,guide.y,Math.max(4,3/displayScale));
     ctx.restore();
   }else if(!shooting&&!game.finished){
-    const tank=tanks[game.turn],aim=aims[game.turn]||{},a=(aim.angle??45)*Math.PI/180;
+    const aim=aims[game.turn]||{},a=(aim.angle??45)*Math.PI/180;
     const speed=launchSpeed(weaponById(aim.weaponId),aim.power??55);
-    const ox=tank.x+Math.cos(a)*23,oy=tank.y-15-Math.sin(a)*23;
+    // Show the center of a volley. Apply wind and gravity before each step
+    // in the same order as flight(), including the very first dot.
+    let {x,y}=muzzle(game,game.turn,aim.angle??45);
+    let vx=Math.cos(a)*speed,vy=-Math.sin(a)*speed;
     for(let n=1;n<=12;n++){
-      const t=n*.035,x=ox+Math.cos(a)*speed*t,y=oy-Math.sin(a)*speed*t+55*t*t;
+      vx+=(game.wind||0)*DT;vy+=GRAVITY*DT;x+=vx*DT;y+=vy*DT;
       if(x<0||x>WIDTH||y>=ground(terrain,x))break;
       ctx.globalAlpha=.6-n*.035;ctx.fillStyle='#e2f4ff';circle(ctx,x,y,1.8);
     }ctx.globalAlpha=1;

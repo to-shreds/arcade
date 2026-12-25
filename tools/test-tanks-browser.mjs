@@ -357,6 +357,23 @@ try {
       assert.equal((await state(a)).shotsTotal,1);
       assert.deepEqual(await active.locator('#battlefield').boundingBox(),field);
       await snapshot(other,'landscape-your-turn');await snapshot(active,'landscape-their-turn');
+      // Reduced motion on one device should never cut short the other
+      // device's playback, even if the reply arrives during the same shot.
+      await active.emulateMedia({reducedMotion:'reduce'});
+      await other.fill('#angleNumber','90');await other.press('#angleNumber','Tab');
+      await other.fill('#powerNumber','100');await other.press('#powerNumber','Tab');
+      await other.click('#fire');
+      await active.waitForFunction(()=>TanksGame.getState().shotsTotal===2&&!TanksGame.getDebug().animating);
+      await other.waitForFunction(()=>TanksGame.getDebug().playbackTick>3);
+      const firing=await other.textContent('#headline');
+      await active.click('#fire');
+      await other.waitForFunction(()=>TanksGame.getState().shotsTotal===3);
+      assert.equal(await other.textContent('#headline'),firing);
+      assert.ok(await other.isDisabled('#fire'));
+      await other.waitForFunction(earlier=>TanksGame.getDebug().animating&&document.querySelector('#headline').textContent!==earlier,firing);
+      await Promise.all(pages.map(settled));await sameState(a,b);
+      assert.ok(await other.isEnabled('#fire'));
+      assert.deepEqual(await active.locator('#battlefield').boundingBox(),field);
       await a.click('#settings');await a.getByRole('button',{name:'Leave room',exact:true}).click();
       await a.getByRole('button',{name:'Stay',exact:true}).click();
       assert.equal((await debug(a)).room.code,code);

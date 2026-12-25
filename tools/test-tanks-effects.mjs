@@ -112,4 +112,65 @@ try{
  assert.equal(counts.weapons,132);
  assert.deepEqual(errors,[]);
  console.log('PASS eight Test Range sizes, mid-shot rotation, deterministic visual playback',counts);
+ await page.goto(base+'/tanks/');
+ await page.waitForFunction(()=>window.TanksGame && window.ArcadeSave?.getAdapter());
+ // Measure actual transformed barrel strokes, not just the slider or engine angle.
+ const angles=await page.evaluate(async()=>{
+   const {createGame,muzzle}=await import('./engine.js'), {drawBattle}=await import('./graphics.js');
+   const g=createGame({seed:4,terrainType:'hilly'}), canvas=document.createElement('canvas');
+   canvas.width=1500;canvas.height=840;
+   const ctx=canvas.getContext('2d'), oldMove=ctx.moveTo.bind(ctx), oldLine=ctx.lineTo.bind(ctx);
+   let from,end;
+   const point=(x,y)=>new DOMPoint(x,y).matrixTransform(ctx.getTransform());
+   ctx.moveTo=(x,y)=>{if(Math.abs(ctx.lineWidth-3.8)<.001&&ctx.strokeStyle===g.tanks[0].color)from=point(x,y);oldMove(x,y);};
+   ctx.lineTo=(x,y)=>{if(Math.abs(ctx.lineWidth-3.8)<.001&&ctx.strokeStyle===g.tanks[0].color)end=point(x,y);oldLine(x,y);};
+   return [0,30,45,60,75,90,120,135,180].map(angle=>{
+     const m=muzzle(g,0,angle);
+     drawBattle(canvas,g,{aims:[{angle,power:55,weaponId:'stitcher'}]});
+     const measured=Math.atan2(from.y-end.y,end.x-from.x)*180/Math.PI;
+     return {angle,measured,error:Math.hypot(end.x/1.5-m.x,end.y/1.5-m.y)};
+   });
+ });
+ for(const {angle,measured,error} of angles){
+   assert.ok(Math.abs(measured-angle)<.001&&error<.001,JSON.stringify({angle,measured,error}));
+ }
+ await page.evaluate(async()=>{
+   const {createGame}=await import('./engine.js');
+   window.resetBattle=()=>{
+     const game=createGame({seed:4,terrainType:'hilly'});
+     game.tanks[0].inventory=['cannonball',...game.tanks[0].inventory.filter(id=>id!=='cannonball')].slice(0,10);
+     ArcadeSave.getAdapter().restore({schema:1,mode:'hotseat',difficulty:'normal',game,
+       aims:[{angle:8,power:65,weaponId:'cannonball'}]});
+   };
+   window.fieldBox=()=>{
+     const {camera}=TanksGame.getDebug(),r=document.querySelector('#battlefield').getBoundingClientRect();
+     return [r.x,r.y,r.width,r.height,camera.left,camera.top,camera.width];
+   };
+ });
+ for(const [width,height] of [[320,568],[390,844],[833,385],[1536,709],[1280,800]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>resetBattle());
+   await page.waitForTimeout(180);
+   const aiming=await page.evaluate(()=>fieldBox());
+   await page.click('#moveToggle');
+   assert.deepEqual(await page.evaluate(()=>fieldBox()),aiming);
+   assert.ok(await page.evaluate(()=>{
+     const [,top,w,,,,span]=fieldBox(), {camera}=TanksGame.getDebug(),game=TanksGame.getState();
+     return top+(Math.max(...game.terrain)-camera.top)*w/span+20<=document.querySelector('#controls').getBoundingClientRect().top;
+   }),'Move stays clear of both tanks at '+width);
+   await page.click('#moveToggle');
+   await page.click('#fire');
+   await page.waitForFunction(()=>TanksGame.getDebug().playbackTick>6);
+   assert.deepEqual(await page.evaluate(()=>fieldBox()),aiming);
+   if(width===1280){
+     await page.waitForFunction(()=>TanksGame.getDebug().playbackTick>=TanksGame.getState().lastShot.duration);
+     assert.ok(await page.isDisabled('#fire'));
+     assert.deepEqual(await page.evaluate(()=>fieldBox()),aiming);
+     await page.waitForFunction(()=>!TanksGame.getDebug().animating);
+     assert.deepEqual(await page.evaluate(()=>fieldBox()),aiming);
+     assert.ok(await page.isEnabled('#fire'));
+   }
+ }
+ console.log('PASS nine measured barrel angles, level launch pivot and stationary field through Move, Fire and handoff');
+ assert.deepEqual(errors,[]);
 }finally{await browser?.close();server.close();}

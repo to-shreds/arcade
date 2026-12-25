@@ -1,4 +1,5 @@
 import { WEAPONS, weaponById } from './weapons.js';
+import { playbackClock } from './playback.js';
 import { previewFlight } from './engine.js';
 import { drawBattle, weaponSvg, terrainSummary } from './graphics.js';
 import { CHALLENGES, practiceField, firePractice, challengeHit } from './practice.js';
@@ -46,10 +47,10 @@ function render(now = performance.now()) {
   const view = frame => ({viewportTop:frame.top,viewportLeft:frame.left,viewportWidth:frame.width,displayScale:width/frame.width});
   const aims = [aim(),{angle:135,power:55}];
   if (animation) {
-    const fraction = Math.min(1,(now-animation.start)/animation.duration);
+    const {tick,done}=animation.clock(now);
     const { before, after } = animation;
-    if (fraction < 1) {
-      const shot=after.lastShot, tick=fraction*shot.duration;
+    if (!done) {
+      const shot=after.lastShot;
       const cameraFrame=playbackFrame(camera(before),camera(after),animation.track,tick,shot.duration);
       drawBattle(canvas,after,{aims,animation:{before,shot,tick},time:now,...view(cameraFrame)});
       frame = requestAnimationFrame(render);
@@ -134,7 +135,7 @@ fireButton.addEventListener('click',()=>{
       render();
       return;
     }
-    animation = {before,after,track:flightTrack(after.lastShot),start:performance.now(),duration:Math.max(900,Math.min(4200,after.lastShot.duration*1000/30))};
+    animation = {before,after,track:flightTrack(after.lastShot),clock:playbackClock(after.lastShot)};
     $('status').textContent = 'Shot in flight…';
     updateControls();
     frame = requestAnimationFrame(render);

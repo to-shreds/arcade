@@ -4,11 +4,13 @@ import { excavateTerrain, weaponTerrainProfile, cutChannel, buildTerrain, terrai
 export const WIDTH = 1000;
 export const HEIGHT = 560;
 export const TANK_WIDTH = 30;
+export const PIVOT_HEIGHT = 15, BARREL_LENGTH = 23;
 export const MAX_MOVE = TANK_WIDTH * 5;
 export const TERRAIN_SAMPLES = 251;
 const STEP = WIDTH / (TERRAIN_SAMPLES - 1);
 const MIN_X = 45, MAX_X = WIDTH - MIN_X, MIN_GROUND = 190, MAX_GROUND = 540;
-const GRAVITY = 110, DT = 1 / 30, MAX_TICKS = 360;
+export const GRAVITY = 110, DT = 1 / 30;
+const MAX_TICKS = 360;
 const MAX_POINTS = 1100, MAX_EFFECTS = 120, MAX_MINES = 64;
 const COLORS = ['#35cbea', '#f877ad'];
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -242,9 +244,9 @@ function blast(state, trace, actor, weapon, x, y, damage, radius, tick, kind = '
     ...(scored.length ? { damageHits: scored } : {}),
     ...(patch ? { terrain: patch, terrainDuration: 6 } : {}) });
 }
-function muzzle(state, actor, angle) {
+export function muzzle(state, actor, angle) {
   const tank = state.tanks[actor], radians = angle * Math.PI / 180;
-  return { x: tank.x + Math.cos(radians) * 23, y: tank.y - 15 - Math.sin(radians) * 23 };
+  return { x: tank.x + Math.cos(radians) * BARREL_LENGTH, y: tank.y - PIVOT_HEIGHT - Math.sin(radians) * BARREL_LENGTH };
 }
 // Keep the former ray weapons' distinct effective ranges while every
 // initial projectile follows the same gravity-controlled ballistic rules.
