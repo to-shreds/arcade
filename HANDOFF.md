@@ -1,5 +1,10 @@
 # Arcade | main
 
+## December 25, 2026 | Build storage
+
+CI uploads expire after one day. Preserve release binaries, checksums, and needed evidence in their existing durable destinations during the release. Run compatible checks on trusted local devices first. Keep required platform tests, signing, and deployment checks intact. No application release in this change.
+
+
 This branch covers the room Worker and legacy installed clients. Keep both branches aligned on room protocols and game rules. The other active branch is `migration/arcade-cloudflare`. Do not retire legacy clients until the owner confirms both mobile and TV replacements work or accepts retirement.
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.

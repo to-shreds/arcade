@@ -50,4 +50,4 @@ jobs:
         with:
           name: arcade-2.13.5-large-books-web
           path: ${{ runner.temp }}/arcade-2.13.5-web.zip
-          retention-days: 7
+          retention-days: 1

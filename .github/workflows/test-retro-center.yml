@@ -81,4 +81,4 @@ jobs:
             test-results/retro-library/
             test-results/catalog/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 1

@@ -58,4 +58,4 @@ jobs:
         with:
           name: arcade-2.9.0-startup-repair
           path: test-results/
-          retention-days: 7
+          retention-days: 1

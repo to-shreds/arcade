@@ -37,7 +37,7 @@ jobs:
         with:
           path: report/
           name: browser-results
-          retention-days: 7
+          retention-days: 1
       - uses: actions/cache/save@v4
         if: success()
         with:
