@@ -92,4 +92,4 @@ jobs:
           name: retro-live-worker-verification
           path: test-results/retro/
           if-no-files-found: ignore
-          retention-days: 14
+          retention-days: 1

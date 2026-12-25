@@ -46,4 +46,4 @@ jobs:
         with:
           name: upwords-preflight-evidence
           path: test-results/
-          retention-days: 7
+          retention-days: 1

@@ -38,4 +38,4 @@ jobs:
         with:
           name: arcade-2.10.0-shared-controls
           path: test-results/new-games/
-          retention-days: 7
+          retention-days: 1

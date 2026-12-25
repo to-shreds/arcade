@@ -55,6 +55,7 @@ jobs:
           if ($app.ExitCode -ne 0 -or !(Test-Path checked.txt) -or !(Select-String -Path checked.txt -SimpleMatch 'password exit passed' -Quiet)) { throw 'Smoke check failed' }
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: Arcade-Live-Windows-x64
           compression-level: 0
           path: windows-wrapper/out/Arcade-Live-Windows-x64.*
