@@ -52,7 +52,7 @@ jobs:
           if (!$app.WaitForExit(90000)) { throw 'Timeout' }
           if (Test-Path checked.txt) { Get-Content checked.txt }
           if (Test-Path check-error.txt) { Get-Content check-error.txt }
-          if ($app.ExitCode -ne 0 -or !(Test-Path checked.txt)) { throw 'Smoke check failed' }
+          if ($app.ExitCode -ne 0 -or !(Test-Path checked.txt) -or !(Select-String -Path checked.txt -SimpleMatch 'password exit passed' -Quiet)) { throw 'Smoke check failed' }
       - uses: actions/upload-artifact@v4
         with:
           name: Arcade-Live-Windows-x64

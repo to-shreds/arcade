@@ -8,7 +8,8 @@ internal sealed class Live : Form
     const string StartUrl = "https://arcade.toshreds.com/arcade/";
     readonly WebView2 web = new() { Dock = DockStyle.Fill };
     readonly Label status = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Text = "Opening Arcade…" };
-    readonly PasswordRetry retry = new();
+    readonly ExitPanel prompt;
+    readonly Button exit = PasswordDialogs.MakeButton("🔒  Exit");
     readonly ParentPassword password;
     readonly string profile;
     readonly bool smoke;
@@ -62,7 +63,8 @@ internal sealed class Live : Form
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         Bounds = Screen.PrimaryScreen!.Bounds;
-        TopMost = !smoke;
+        // Normal z-order keeps Task Manager usable after Ctrl+Alt+Delete.
+        TopMost = false;
         MinimizeBox = MaximizeBox = false;
         BackColor = Color.FromArgb(9,13,30);
         ForeColor = Color.White;
@@ -71,19 +73,35 @@ internal sealed class Live : Form
         var home = PasswordDialogs.MakeButton("🏠  Home");
         home.Dock = DockStyle.Left;
         home.Enabled = false;
-        var exit = PasswordDialogs.MakeButton("🔒  Exit");
         exit.Dock = DockStyle.Right;
         bar.Controls.AddRange([home,exit]);
         Controls.AddRange([web,status,bar]);
         status.BringToFront();
         bar.SendToBack();
         home.Click += (_,_) => web.CoreWebView2.Navigate(StartUrl);
+        prompt = new ExitPanel(password, ResumeGame, () => { unlocked = true; Close(); });
+        Controls.Add(prompt);
+        void ResumeGame()
+        {
+            AcceptButton = CancelButton = null;
+            prompt.Input.Clear();
+            prompt.Hide();
+            bar.Show();
+            web.Enabled = true;
+            web.Show();
+            web.Focus();
+        }
         exit.Click += (_,_) =>
         {
-            using var prompt = PasswordDialogs.VerifyPassword("Exit Arcade", password, retry);
-            if (prompt.ShowDialog(this) == DialogResult.OK) { unlocked = true; Close(); }
-            else web.Focus();
+            // Hide the native browser surface before showing any password UI.
+            web.Enabled = false;
+            web.Hide();
+            bar.Hide();
+            prompt.Open();
+            AcceptButton = prompt.Submit;
+            CancelButton = prompt.Back;
         };
+        Activated += (_,_) => { if (prompt.Visible) prompt.Input.Focus(); };
         FormClosing += (_, e) => { if (!unlocked && e.CloseReason == CloseReason.UserClosing) e.Cancel = true; };
         FormClosed += (_,_) => guard?.Dispose();
         Shown += async (_,_) =>
@@ -179,7 +197,35 @@ internal sealed class Live : Form
         core.Navigate(StartUrl);
         Assert(await done.Task.WaitAsync(TimeSpan.FromSeconds(45)),"live home");
         Assert(await core.ExecuteScriptAsync("typeof showOpenFilePicker==='undefined' && !!document.querySelector('#grid')") == "true","live Arcade DOM and picker guard");
-        unlocked = true;
-        Close();
+        Assert(!TopMost, "normal window order for system recovery");
+        web.Focus();
+        exit.PerformClick();
+        await Task.Delay(350);
+        void VisiblePrompt()
+        {
+            var point = PointToClient(prompt.Input.PointToScreen(new Point(5,5)));
+            Assert(prompt.Visible && !web.Visible && !web.Enabled && GetChildAtPoint(point,GetChildAtPointSkip.Invisible)==prompt
+                && prompt.Input.Visible && prompt.Input.Width > 100 && prompt.Input.Height > 10
+                && ClientRectangle.Contains(point) && prompt.Input.UseSystemPasswordChar, "visible password field above hidden game");
+            Assert(prompt.Input.Focused, "password field has focus");
+        }
+        VisiblePrompt();
+        prompt.Input.Text = "wrong-password";
+        prompt.Submit.PerformClick();
+        Assert(!unlocked && !prompt.Submit.Enabled && prompt.Input.Text.Length==0, "incorrect password rejected and cleared");
+        VisiblePrompt();
+        ProcessDialogKey(Keys.Escape);
+        Assert(!prompt.Visible && web.Visible && web.Enabled && !unlocked,"Escape resumes game");
+        exit.PerformClick();
+        Assert(!prompt.Submit.Enabled, "retry delay survives cancel");
+        prompt.Input.Text = "partial";
+        prompt.Back.PerformClick();
+        Assert(prompt.Input.Text.Length==0 && !prompt.Visible && web.Visible, "Cancel clears input and resumes");
+        exit.PerformClick();
+        await Task.Delay(1350);
+        VisiblePrompt();
+        prompt.Input.Text = "example-only";
+        ProcessDialogKey(Keys.Enter);
+        Assert(unlocked && !Visible, "password exit passed");
     }
 }

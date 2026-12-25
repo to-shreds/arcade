@@ -1,6 +1,9 @@
-Arcade Live 1.0 | Windows 11 Home or Pro, Intel/AMD x64
+Arcade Live 1.1 | Windows 11 Home or Pro, Intel/AMD x64
 
 Extract the entire ZIP. Open ArcadeLive.exe. Keep all files together.
+Updating from 1.0? Close the old app first. Extract to a new folder.
+Your existing password and browser profile stay in this Windows account.
+Exit hides the game. Press Escape or Cancel to resume without reloading.
 No administrator rights needed. Choose and confirm an 8 to 128 character
 parent password on first use. Home reloads the live menu and may interrupt
 a game. Exit requires the password. Games come from arcade.toshreds.com
