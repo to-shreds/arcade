@@ -4,6 +4,14 @@ This branch covers the hosted web app. Keep both branches aligned on room protoc
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.
 
+## Tank Tactics 2.18.1 | LIVE | December 25, 2026 ET
+
+[Published 0992760](https://github.com/to-shreds/arcade/actions/runs/51739719728) to the existing Arcade web Worker. Next publish guards are df3cd933-0cc4-4fa7-9b16-acb559e3b8cc and 2.18.1-tanks.1-cf-f3df6a81fccfa13f (699 assets). Keep 2.18.0 Worker 01b85a14-a270-4350-9edb-530510339ced as the previous version. No changes to room service, scoring, shot outcomes or save schema.
+
+The gun, drag input and guide share one launch pivot. Measure angles from level ground. The short guide includes wind and gravity and represents the center of spread shots. Keep the viewport stable through captions and controls. High shots can still pan. Display timing is in `tanks/playback.js`. Let impacts finish before the 350 ms rest on Normal or 175 ms on Fast. Keep consecutive room replays in order and retain reduced motion.
+
+82 tank and multiplayer model checks passed. Chromium covered nine angles, 132 weapon animations, a rotating Test Range, solo, full local and two-client matches, mixed playback speeds and reconnect. Verified both live pages and all seven changed scripts against the build. Next physical checks are Android landscape handoff and two-device Nearby pairing.
+
 ## Home and Memory 2.18.0 | LIVE | December 24, 2026 ET
 
 [Published 4cc897d](https://github.com/to-shreds/arcade/actions/runs/51517724507) as Worker 01b85a14-a270-4350-9edb-530510339ced with the coach fix from 28280a6. The public manifest reports 698 files and 2.18.0-home.1-cf-ec67f233c708f401. Refresh the deployment guards before the next release.
