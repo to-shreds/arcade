@@ -144,7 +144,7 @@ jobs:
         with:
           name: arcade-browser-checks
           path: test-results/
-          retention-days: 7
+          retention-days: 1
 
   nearby:
     runs-on: ubuntu-latest
@@ -174,4 +174,4 @@ jobs:
         with:
           name: nearby-browser-checks
           path: test-results/nearby-browser/
-          retention-days: 7
+          retention-days: 1

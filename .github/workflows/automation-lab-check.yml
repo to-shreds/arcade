@@ -36,11 +36,13 @@ jobs:
       - run: python3 tools/package-web-release.py --output /tmp/Family-Arcade-Automation-Lab.zip
       - uses: actions/upload-artifact@v4
         with:
+          retention-days: 1
           name: Family-Arcade-Automation-Lab
           path: /tmp/Family-Arcade-Automation-Lab.zip
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 1
           name: automation-lab-evidence
           path: test-results/automation-lab/
           if-no-files-found: ignore
