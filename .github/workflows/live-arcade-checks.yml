@@ -1,0 +1,45 @@
+name: Live Arcade checks
+on:
+  workflow_run:
+    workflows: ["Publish Arcade web release"]
+    types: [completed]
+    branches: [migration/arcade-cloudflare]
+  workflow_dispatch:
+  push:
+    branches: [main, work/live-arcade-checks]
+    paths: ['tools/live-checks/**', '.github/workflows/live-arcade-checks.yml']
+permissions:
+  contents: read
+concurrency:
+  group: live-arcade-checks
+  cancel-in-progress: false
+jobs:
+  browser:
+    if: github.repository == 'to-shreds/arcade' && github.event.repository.private == false && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/live-checks
+      - uses: actions/cache/restore@v4
+        with:
+          path: baseline
+          key: arcade-shots-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: arcade-shots-v1-
+      - name: Exercise public pages with a clean browser
+        run: |
+          python3 -m pip install --disable-pip-version-check 'playwright==1.56.0' 'Pillow==11.3.0'
+          python3 tools/live-checks/probe.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          path: report/
+          name: browser-results
+          retention-days: 7
+      - uses: actions/cache/save@v4
+        if: success()
+        with:
+          path: baseline
+          key: arcade-shots-v1-${{ github.run_id }}-${{ github.run_attempt }}
