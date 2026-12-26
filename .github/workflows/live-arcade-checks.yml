@@ -23,11 +23,12 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: tools/live-checks
+      # The new Quick games row was reviewed at all four widths in run 51876037912.
       - uses: actions/cache/restore@v4
         with:
           path: baseline
-          key: arcade-shots-v1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: arcade-shots-v1-
+          key: arcade-shots-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: arcade-shots-v2-
       - name: Exercise public pages with a clean browser
         run: |
           python3 -m pip install --disable-pip-version-check 'playwright==1.56.0' 'Pillow==11.3.0'
@@ -42,4 +43,4 @@ jobs:
         if: success()
         with:
           path: baseline
-          key: arcade-shots-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: arcade-shots-v2-${{ github.run_id }}-${{ github.run_attempt }}

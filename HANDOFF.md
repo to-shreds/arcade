@@ -11,9 +11,9 @@ The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) 
 
 ## Live Arcade checks | December 25, 2026 ET
 
-The [2.18.2 web run](https://github.com/to-shreds/arcade/actions/runs/51870377995) succeeded, but no automatic browser run appeared. GitHub registers the publisher as “Publish Arcade word coach” while its branch calls it “Publish Arcade web release”. The listener now accepts both names. Keep the branch, same-repository, and success checks. Confirm the automatic trigger on the next web release. If missing, run Live Arcade checks manually on main and inspect its browser-results artifact before it expires after one day.
+[Arcade 2.19.0](https://github.com/to-shreds/arcade/actions/runs/51875906402) triggered the [automatic live checks](https://github.com/to-shreds/arcade/actions/runs/51876037912) on December 25. Keep both publisher names, the repository and branch guards, the 12 percent screenshot threshold, and the GET-only browser restriction.
 
-For 2.18.2, the same four viewport checks passed separately in isolated Chromium using verified public downloads. Keep sessions disposable and GET only. The room Worker and legacy runtime are unchanged.
+The new Dial it in button moved the setup controls at 320, 390 and 844 pixels. All four widths completed Quick Play, firing, CPU response and settings. Review of the old and new setup screenshots confirmed the expected layout change. The next clean browser run establishes the reviewed v2 baseline. It must reach the lower setup controls, fire a practice shot and return before starting a regular game. On any future alert, inspect browser-results before the one-day artifact expires.
 
 ## Web Push compatibility | LIVE | December 24, 2026 ET
 
