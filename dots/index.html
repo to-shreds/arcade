@@ -1380,6 +1380,10 @@ body.reduce-motion.unicorn-mega #g-balloons, body.reduce-motion.unicorn-mega #g-
     
 
         
+        #g-dots #winnerOverlay { justify-content:safe center; gap:14px; text-align:center; }
+        #g-dots #winnerOverlay > * { flex:none; max-width:100%; overflow-wrap:anywhere; margin:0; }
+        #g-dots #finalScores { display:grid; gap:6px; width:min(300px,100%); color:white; font:bold clamp(18px,5vw,23px) system-ui; }
+        #g-dots #finalScores > div { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:4px 12px; border-left:5px solid; background:#222; border-radius:6px; text-align:left; }
         #g-dots #menuOverlay,
         #g-dots #winnerOverlay{
             position: fixed !important;
@@ -2012,6 +2016,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                 </div>
                 <div id="winnerOverlay" class="overlay" style="display:none">
                     <h2 id="winnerText">P1 WINS!</h2>
+                    <div id="finalScores" role="group" aria-label="Final scores"></div>
                     <button class="bigBtn" style="font-size:18px; padding:12px 30px; background:#228833; border:none; color:#fff; border-radius:8px;" id="playAgainBtn">Play Again</button>
                 </div>
             </div>
@@ -3517,23 +3522,26 @@ const FeedbackSys = (function(){
             }catch(e){loadStatus('The saved game could not be opened.');return false;}
         }
 
-        function updateUI(){
+        function scoreEntries(){
             const sc = currentScores();
-            if(!scoreEl) return;
-            scoreEl.replaceChildren();
             const entries = [];
             if(teamModeActive()){
                 const totals = getTeamTotals();
                 for(let t=1;t<=2;t++){
-                    entries.push({color:t===1 ? '#7cd6ff' : '#ffd86b', text:getTeamName(t) + ': ' + (totals[t] || 0)});
+                    entries.push({color:t===1 ? '#7cd6ff' : '#ffd86b', label:getTeamName(t), points:(totals[t] || 0)});
                 }
             } else {
                 const displayedPlayers = mode === 'online' ? occupiedPlayerNumbers() : Array.from({length:activePlayers()}, function(_,index){return index+1;});
                 for(const i of displayedPlayers){
-                    entries.push({color:getPlayerColor(i), text:getPlayerLabel(i) + ': ' + (sc[i] || 0)});
+                    entries.push({color:getPlayerColor(i), label:getPlayerLabel(i), points:(sc[i] || 0)});
                 }
             }
-            entries.forEach(function(entry,index){
+            return entries;
+        }
+        function updateUI(){
+            if(!scoreEl) return;
+            scoreEl.replaceChildren();
+            scoreEntries().forEach(function(entry,index){
                 if(index){
                     const separator = document.createElement('span');
                     separator.style.color = '#777';
@@ -3542,7 +3550,7 @@ const FeedbackSys = (function(){
                 }
                 const part = document.createElement('span');
                 part.style.color = entry.color;
-                part.textContent = entry.text;
+                part.textContent = entry.label + ': ' + entry.points;
                 scoreEl.appendChild(part);
             });
             undoBtn.disabled = !history || history.length === 0;
@@ -3635,6 +3643,18 @@ const FeedbackSys = (function(){
                         winnerText.textContent = 'TIE GAME';
                         winnerText.style.color = '#FFF';
                     }
+                }
+                const finalScores = document.getElementById('finalScores');
+                finalScores.replaceChildren();
+                for(const entry of scoreEntries()){
+                    const row = document.createElement('div');
+                    row.style.borderLeftColor = entry.color;
+                    const name = document.createElement('span');
+                    name.textContent = entry.label;
+                    const points = document.createElement('strong');
+                    points.textContent = entry.points;
+                    row.append(name, points);
+                    finalScores.appendChild(row);
                 }
                 winnerOverlay.style.display = 'flex';
                 lastMove = null;
@@ -3913,6 +3933,15 @@ const FeedbackSys = (function(){
                 ctxC.globalAlpha = 1;
                 particles = particles.filter(function(p){ return p.life > 0; });
             }
+            const initials = [], inks = [];
+            if(mode !== 'cpu' && claimed){
+                for(let i=1;i<=activePlayers();i++){
+                    const name = getPlayerName(i);
+                    if(name === 'Player ' + i) continue;
+                    initials[i] = Array.from(name.normalize())[0].toUpperCase();
+                    inks[i] = relLum(getPlayerColor(i)) > 0.179 ? '#000' : '#fff';
+                }
+            }
             for(let r=0;r<BR;r++){
                 for(let c=0;c<BC;c++){
                     const owner = boxOwner[r][c];
@@ -3925,7 +3954,25 @@ const FeedbackSys = (function(){
                         ctx.beginPath();
                         ctx.arc(cx, cy, (DOT_R * 2.5) * scale, 0, Math.PI * 2);
                         ctx.fill();
-                        if(highContrast) drawOwnerGlyph(cx, cy, owner, 5 * scale);
+                        if(initials[owner] && scale > 0){
+                            const radius = DOT_R * 2.5 * scale;
+                            ctx.save();
+                            ctx.fillStyle = inks[owner];
+                            ctx.font = 'bold ' + radius * 1.35 + 'px Arial, sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillText(initials[owner], cx, cy + radius * 0.05, radius * 1.5);
+                            if(highContrast){
+                                ctx.translate(cx + radius * 0.7, cy + radius * 0.65);
+                                ctx.scale(radius / 18, radius / 18);
+                                ctx.fillStyle = '#fff';
+                                ctx.beginPath();
+                                ctx.arc(0, 0, 6, 0, Math.PI * 2);
+                                ctx.fill();
+                                drawOwnerGlyph(0, 0, owner, 3);
+                            }
+                            ctx.restore();
+                        } else if(highContrast) drawOwnerGlyph(cx, cy, owner, 5 * scale);
                     }
                 }
             }
