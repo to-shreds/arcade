@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.20.0-tanks.1",
-  "generatedAt": "2026-12-26T17:07:09.564Z",
-  "fileCount": 706,
-  "totalBytes": 40844557,
+  "version": "2.20.0-looks.1",
+  "generatedAt": "2026-12-26T23:56:18.754Z",
+  "fileCount": 711,
+  "totalBytes": 40906409,
   "files": [
     {
       "path": "adventure/game.json",
@@ -542,8 +542,8 @@
     },
     {
       "path": "checkers/index.html",
-      "bytes": 211683,
-      "sha256": "2290355a97744f457bf6cdc2e8949e905ffcf49c30aefac791958b6e314bfa0c"
+      "bytes": 211725,
+      "sha256": "8e997f160fd2cda78bc7692762b6171f532fe5de1a0490bc7e553fef7ad1cf0c"
     },
     {
       "path": "chess/game.json",
@@ -812,13 +812,13 @@
     },
     {
       "path": "hangman/index.html",
-      "bytes": 142321,
-      "sha256": "adb8c3287e1897edaafa32633a390c38b0c97806e185d9ffeeb31f54489d2174"
+      "bytes": 142363,
+      "sha256": "4158a995923cf18698ad168dd9e4b50da37fd437e07f4b66c560dde7b932d7ad"
     },
     {
       "path": "index.html",
-      "bytes": 30197,
-      "sha256": "7312f28ee18dc433d50f93ab3e32707e6c566f68b53abbc1b2bc6302e295d2cb"
+      "bytes": 30236,
+      "sha256": "2a0a97f36c68f36352019cd115a5f244bf91eebd45a48885c12befb79288a149"
     },
     {
       "path": "insultinator/game.json",
@@ -849,6 +849,31 @@
       "path": "jigsaw/index.html",
       "bytes": 71753,
       "sha256": "510bcfffb92d422f94bbe6b63bafa460b936df1dd0ad6e5fed10442e35beb955"
+    },
+    {
+      "path": "looks/barlow-latin-500-normal.woff2",
+      "bytes": 21040,
+      "sha256": "00428572dc56b3f18263d9c3304ecf7560aa8a98559ee6e94581e56559ad7603"
+    },
+    {
+      "path": "looks/barlow-latin-600-normal.woff2",
+      "bytes": 21876,
+      "sha256": "1b1776f7ffb134700adea802aee3c0b01e1fd7314a7f6a8edf1857db445b43b3"
+    },
+    {
+      "path": "looks/BARLOW-OFL.txt",
+      "bytes": 4377,
+      "sha256": "186d750eb496a4c17a76385f82be6aea2ac1cf2de074a811d63786cf374ea73f"
+    },
+    {
+      "path": "looks/looks.css",
+      "bytes": 12464,
+      "sha256": "ec5ab7ad029a524d6ad6a88f199235b7064bdf83dbd917029b012fe7e40f5cb4"
+    },
+    {
+      "path": "looks/looks.js",
+      "bytes": 1888,
+      "sha256": "d3869e9a8a28e217c7b9870d29cbc3e44539bf265c2723c2514bd56947af7d16"
     },
     {
       "path": "mad-libs/game.json",
@@ -947,8 +972,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 155098,
-      "sha256": "a07182ed83c4e394a52553cc4dedf8cf6bc37574e558ca720f1613f4353b077d"
+      "bytes": 155140,
+      "sha256": "8056443c322fe76e2e31347cfa2207ba4388c2c1ab6e03800dcc74b5a9c87901"
     },
     {
       "path": "memory/online-model.js",
@@ -987,8 +1012,8 @@
     },
     {
       "path": "mini-golf/index.html",
-      "bytes": 182519,
-      "sha256": "ea0f1b6ae4b846b536cf61033eb78d0560f907d7601e1a56184214be494c6dc5"
+      "bytes": 182561,
+      "sha256": "733d2a37e001ec3a5bcaec9deaa28d0ae86d1375480ced21f9820c91849e0bb9"
     },
     {
       "path": "monopoly/game.json",

@@ -1,0 +1,81 @@
+/* Preview only. Two trial looks for the home screen, Memory, Checkers, Hangman and Mini Golf. */
+@font-face{font-family:Barlow;font-weight:500;src:url(barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:600;src:url(barlow-latin-600-normal.woff2) format("woff2")}
+html[data-look=simple]{--bg:#24262B;--btn:#3A3E47;--line:transparent;--text:#fff;--soft:#C9CDD6;--main:#3F6FB5;--mainText:#fff;--on:#FFC83D;--onText:#1B1D21;--back:#3F6FB5;--face:#fff;--font:Barlow,system-ui,sans-serif;--w:600}
+html[data-look=yellow]{--bg:#000;--btn:#000;--line:#8A7600;--text:#FFE14D;--soft:#FFE14D;--main:#000;--mainText:#FFE14D;--on:#FFE14D;--onText:#000;--back:#000;--face:#262200;--font:Arial,Helvetica,sans-serif;--w:400}
+
+/* The switch under the home screen */
+html[data-look-bar] body{height:calc(100% - 40px)!important}
+html[data-look-bar] .shell-game-layer{bottom:40px!important}
+#lookBar{position:fixed;z-index:2147483646;left:0;right:0;bottom:0;height:40px;display:flex;justify-content:center;gap:4px;background:#000;border-top:1px solid #444}
+html:not(#_):not(#_):not(#_):not(#_):not(#_) #lookBar button{all:unset;box-sizing:border-box;padding:0 18px;height:39px!important;min-height:0!important;padding:0 18px!important;border:0!important;background:none!important;line-height:39px;font:400 15px/39px Arial,sans-serif!important;color:#ccc!important;cursor:pointer}
+html:not(#_):not(#_):not(#_):not(#_):not(#_) #lookBar button[aria-pressed=true]{color:#fff!important;text-decoration:underline!important;text-underline-offset:5px}
+html:not(#_):not(#_):not(#_):not(#_):not(#_) #lookBar button:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+
+/* Everything: one font, one weight, no glow, fade or shadow */
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body *:not(#lookBar *){font-family:var(--font)!important;font-weight:var(--w)!important;text-shadow:none!important;letter-spacing:normal!important;text-transform:none!important}
+html[data-look=yellow]:not(#_):not(#_):not(#_):not(#_) body *:not(option){color:var(--text)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .app,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .game-view,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .overlay,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .shell-game-layer,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .shell-game-frame,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .shell-game-loading,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .memory-game{background:var(--bg)!important;color:var(--text)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) :is(h1,h2,h3,label,p,small,.panel,.ov-title,.ov-sub){color:var(--text)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) button,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) select,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) input:not([type=range]):not([type=color]):not([type=checkbox]){background:var(--btn)!important;color:var(--text)!important;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:none!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) :is(button,select,input):focus-visible{outline:3px solid var(--text)!important;outline-offset:2px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) :is(button.active,button[aria-pressed=true],.hm-diff-btn.active):not(#lookBar button){background:var(--on)!important;color:var(--onText)!important;border-color:var(--on)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) :is(.arcade-primary-action,.ck-play-main,.hm-play-main,.memory-play-main,#startBtn,.mg-shoot){background:var(--main)!important;color:var(--mainText)!important;font-size:20px!important;min-height:50px!important}
+html[data-look=yellow]:not(#_):not(#_):not(#_):not(#_) :is(.arcade-primary-action,.ck-play-main,.hm-play-main,.memory-play-main,#startBtn,.mg-shoot){border-color:var(--text)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .arcade-online-button{opacity:1!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) :is(.panel,.ck-row,.ck-top,.mg-top,.top-bar,.opt,.ck-board-wrap,.mg-canvas-wrap,.ck-pill,.mg-pill,.cat-pill,.pill){background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:var(--text)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) :is(.ck-pill,.mg-pill,.cat-pill,.pill) *{color:var(--text)!important}
+
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) :is(button.active,button[aria-pressed=true]) *{color:inherit!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .mg-diff-btn{display:inline-block!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.mg-diff-btn,#loadStartBtn,.mg-shoot,.overlay h1,#mg-menu .btn-large-opt[onclick*="oad"]){text-transform:lowercase!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.mg-diff-btn,#loadStartBtn,.mg-shoot,.overlay h1,#mg-menu .btn-large-opt[onclick*="oad"])::first-letter{text-transform:uppercase!important}
+/* keep the score clear of the Menu and settings buttons */
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .mg-top{padding-left:90px!important;padding-right:52px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .mg-pill{padding:2px 5px!important;min-width:0!important;font-size:12px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #g-hangman .top-bar{padding-left:84px!important;padding-right:62px!important}
+
+/* Home */
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .app h1{color:var(--text)!important;font-size:28px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .grid .card{background:var(--btn)!important;border:1px solid var(--line)!important;border-radius:8px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .card .players{background:none!important;color:var(--soft)!important;font-size:12px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .card .name{color:var(--text)!important;font-size:15px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #search::placeholder,html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #enterRoom input::placeholder{color:var(--soft)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #nextStep{background:var(--bg)!important;color:var(--text)!important;border-color:var(--line)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .quick-bolt{display:none!important}
+
+/* Memory */
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:8px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card .card-face{border-radius:8px!important;box-shadow:none!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card-back{background:var(--back)!important;border:1px solid var(--line)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card-back .back-mark{display:none!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card-front{background:var(--face)!important;border:1px solid var(--line)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.wrong-flash .card-front{outline:4px solid #E5432F!important;outline-offset:-4px}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.matched .card-front{background:var(--on)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.matched.owner-1 .card-front{background:#5FD8E8!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.matched.owner-2 .card-front{background:#D97BEA!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.matched.owner-3 .card-front{background:#FFD23F!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.matched.owner-4 .card-front{background:#F47C7C!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.matched.owner-5 .card-front{background:#9BE38A!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.matched.owner-6 .card-front{background:#F5A742!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.matched.owner-7 .card-front{background:#6DBDF2!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) body.memory-game #board .card.matched.owner-8 .card-front{background:#F58BB0!important}
+/* Hangman */
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .hm-diff-btn[style*="45, 125, 255"]{background:var(--on)!important;color:var(--onText)!important;border-color:var(--on)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #g-hangman .cat-pill{min-width:0!important;padding:2px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #g-hangman .key{font-size:22px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #g-hangman .key.correct{background:var(--on)!important;color:var(--onText)!important;opacity:1!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #g-hangman .key.wrong{opacity:.35!important;text-decoration:line-through!important}
+html[data-look=yellow]:not(#_):not(#_):not(#_):not(#_) #gallows{filter:sepia(1) saturate(9) brightness(1.05)}
+
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #g-hangman .top-bar{gap:6px!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #g-hangman .top-bar>*{white-space:nowrap!important;flex:0 0 auto!important;font-size:13px!important;text-overflow:clip!important;overflow:visible!important;max-width:none!important}
+
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #g-hangman .hm-left-slot{display:none!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #g-hangman #heart-container{font-size:11px!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important}
+
+/* Mini Golf */
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .mg-stick{background:var(--btn)!important;border-color:var(--line)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .mg-stick-knob{background:var(--on)!important;box-shadow:none!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) #mg-power-slider{accent-color:var(--on)!important}
+html:is([data-look=simple],[data-look=yellow]):not(#_):not(#_):not(#_):not(#_) .mg-stick *{color:var(--soft)!important}
