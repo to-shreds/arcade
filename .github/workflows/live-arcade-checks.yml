@@ -1,7 +1,7 @@
 name: Live Arcade checks
 on:
   workflow_run:
-    workflows: ["Publish Arcade web release"]
+    workflows: ["Publish Arcade web release", "Publish Arcade word coach"]
     types: [completed]
     branches: [migration/arcade-cloudflare]
   workflow_dispatch:
