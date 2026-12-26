@@ -4,7 +4,19 @@ This branch covers the hosted web app. Keep both branches aligned on room protoc
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.
 
-## Tank Tactics 2.18.1 | LIVE | December 25, 2026 ET
+## Arcade 2.18.2 | LIVE | December 25, 2026 ET
+
+[Source](https://github.com/to-shreds/arcade/commit/ee82a61f17945b4046d1e4c8a5fa2f9880c1d1f2) · [Published build](https://github.com/to-shreds/arcade/actions/runs/51870377995) · [Play](https://arcade.toshreds.com/arcade/)
+
+Next publish guards are 6ac6593a-e73c-43a5-b6cd-575e3f3a0052 and 2.18.2-catalog.1-cf-134ec5934938cf11. The previous Worker is df3cd933-0cc4-4fa7-9b16-acb559e3b8cc. The manifest, 20 changed assets, and 699-file web archive matched production byte for byte. Keep the current room protocols and disabled entries intact. The web branch contains the active client. No room service or installed app release was needed.
+
+Home shows saved games newest first and handles joined titles and common searches. Preserve fallback saves during late writes and clears. Keep keyboard focus on the same Home card after a background save. Resizing repeatedly must preserve target sizes. Gameplay fixes include bowling undo, scoring feedback, timed pauses, controller input, Solitaire hints, spelling layout, single-answer Regex repairs, and Dictionary suggestions.
+
+Run npm run test:project-stress, both tools/test-{catalog-recovery,save-order}.mjs scripts, and tools/stress-{action,studios,boards,puzzles}.mjs with Chromium. With the locked Worker dependencies installed, node tools/build-catalog-stress.mjs /tmp/catalog.cjs builds the offline model suite. Run node /tmp/catalog.cjs 8750000 2000 to reproduce the first batch. A new release requires a fresh review of the generated suite. Seed checks exercise catalog behavior and selected rules or shared room checks. Actual interactions require the browser suites.
+
+Passed 10,000 seeds for each enabled entry and separate disabled-entry checks, 114 catalog browser runs, 36 shared room handoffs, 112 multiplayer tests, and 280 Worker tests. The four live Tank Tactics sizes passed separately in Chromium. The automatic browser run did not appear after publication. [Main now listens for both publisher names](https://github.com/to-shreds/arcade/commit/2a7d9cd980a0cfb78cf8b38856e1537d979648c3). Confirm on the next release. Keep the physical phone, TV, and Nearby verification separate.
+
+## Tank Tactics 2.18.1 | Previous release | December 25, 2026 ET
 
 [Published 0992760](https://github.com/to-shreds/arcade/actions/runs/51739719728) to the existing Arcade web Worker. Next publish guards are df3cd933-0cc4-4fa7-9b16-acb559e3b8cc and 2.18.1-tanks.1-cf-f3df6a81fccfa13f (699 assets). Keep 2.18.0 Worker 01b85a14-a270-4350-9edb-530510339ced as the previous version. No changes to room service, scoring, shot outcomes or save schema.
 
