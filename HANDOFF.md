@@ -4,11 +4,25 @@ This branch covers the hosted web app. Keep both branches aligned on room protoc
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.
 
-## Arcade 2.18.2 | LIVE | December 25, 2026 ET
+## Arcade 2.19.0 | LIVE | December 25, 2026 ET
+
+[Play Arcade](https://arcade.toshreds.com/arcade/) · [Source](https://github.com/to-shreds/arcade/commit/3ba53eac15ce53f334923c6bc126ac7d8cb4e51e) · [Publish](https://github.com/to-shreds/arcade/actions/runs/51875906402) · [Live checks](https://github.com/to-shreds/arcade/actions/runs/51876418558)
+
+Next publish guards are f26b4dbe-ed5b-4cb0-b2d3-96699780cb6c and 2.19.0-quick.1-cf-d59e411cb491e02b. The previous Worker is 6ac6593a-e73c-43a5-b6cd-575e3f3a0052. The live manifest, all 28 changed assets, and the 705-file build’s archive matched byte for byte.
+
+From Home, Quick games launches Double box, Dial it in, Find the letter, Race my route, One team, Five more minutes, Clear the table, and Pass the punchline. Each is also available from its original game. These are local rounds. Keep them isolated from the regular game, saved positions, and shared sessions.
+
+Maze, Time, Math, Trivia, Blackjack and Minesweeper separate choosing settings from starting play. Also preserve the Make 10 total and point preview, Codebreaker guess reuse, pictured spelling audio with silent fallback, Simon shapes, and Retro Vault recent cabinets and action labels. Keep both normal and short paths playable. No room protocol or installed client changes.
+
+Chromium passed 114 catalog checks across 57 enabled entries, including 36 save reloads. All eight short games passed both offline HTML and web playthroughs at four sizes. All 26 Retro Vault cabinets passed at five sizes. Also passed 17 shared room flows, 280 Worker tests and 100 release checks. The catalog model suite rebuilt identically. It runs separately from the interface tests. The live listener ran and flagged intentional setup changes. Review of the four screenshots led to the [updated live check](https://github.com/to-shreds/arcade/commit/aab801a0a8334810b32accc516b77aed22aa110d) for practice, lower controls, and normal play. The screenshot threshold remains 12 percent.
+
+For changes to short rounds, run node tools/test-quick-entry.mjs and node tools/test-quick-games.mjs. With locked cloudflare/chess-worker dependencies installed, run node tools/build-quick-games.mjs /tmp/Arcade-Quick-Games.html and node tools/test-quick-games.mjs /tmp/Arcade-Quick-Games.html. Keep quick-games in the offline manifest. Future work includes physical phone and TV testing and a check of cross-device play before considering legacy retirement.
+
+## Arcade 2.18.2 | Previous release | December 25, 2026 ET
 
 [Source](https://github.com/to-shreds/arcade/commit/ee82a61f17945b4046d1e4c8a5fa2f9880c1d1f2) · [Published build](https://github.com/to-shreds/arcade/actions/runs/51870377995) · [Play](https://arcade.toshreds.com/arcade/)
 
-Next publish guards are 6ac6593a-e73c-43a5-b6cd-575e3f3a0052 and 2.18.2-catalog.1-cf-134ec5934938cf11. The previous Worker is df3cd933-0cc4-4fa7-9b16-acb559e3b8cc. The manifest, 20 changed assets, and 699-file web archive matched production byte for byte. Keep the current room protocols and disabled entries intact. The web branch contains the active client. No room service or installed app release was needed.
+The 2.18.2 publish guards were 6ac6593a-e73c-43a5-b6cd-575e3f3a0052 and 2.18.2-catalog.1-cf-134ec5934938cf11. The previous Worker is df3cd933-0cc4-4fa7-9b16-acb559e3b8cc. The manifest, 20 changed assets, and 699-file web archive matched production byte for byte. Keep the current room protocols and disabled entries intact. The web branch contains the active client. No room service or installed app release was needed.
 
 Home shows saved games newest first and handles joined titles and common searches. Preserve fallback saves during late writes and clears. Keep keyboard focus on the same Home card after a background save. Resizing repeatedly must preserve target sizes. Gameplay fixes include bowling undo, scoring feedback, timed pauses, controller input, Solitaire hints, spelling layout, single-answer Regex repairs, and Dictionary suggestions.
 
