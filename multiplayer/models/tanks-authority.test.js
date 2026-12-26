@@ -248,3 +248,21 @@ test('Nearby RPC and WebSockets share Tanks authority, bindings, checkpoint save
   const rematchA = await act('alice', 'rematch'); assert.equal(rematchA.room.status, 'finished');
   const rematchB = await act('bob', 'rematch'); assert.equal(rematchB.room.status, 'active');
 });
+
+test('weapon choices sync without spending ammo and crossings require both seats',async()=>{
+ for(const modern of [false,true]){
+  const {model,a,b,turn,other,act}=await fixture(false);
+  await act(a,'configure',{color:'#321abc',crossing:true});
+  if(modern)await act(b,'configure',{color:'#112233',crossing:true});
+  await act(a,'start');
+  const who=await turn(),game=(await model.load()).state.game;
+  assert.equal(game.crossing,modern);
+  const weaponId=game.tanks[game.turn].inventory[1];
+  await rejectedUnchanged(model,()=>act(other(who),'select',{weaponId}),403);
+  await act(who,'select',{weaponId});
+  const s=(await model.load()).state;
+  assert.equal(s.selectedWeapon,weaponId);assert.deepEqual(s.game,game);
+  await act(who,'fire',{weaponId,angle:50,power:60});
+  assert.equal((await model.load()).state.selectedWeapon,null);
+ }
+});

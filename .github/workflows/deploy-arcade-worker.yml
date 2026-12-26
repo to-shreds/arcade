@@ -59,7 +59,7 @@ jobs:
         run: |
           set -euo pipefail
           api="https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/scripts/arcade-chess"
-          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/deployments" | jq -e '.success and .result.deployments[0].versions == [{"version_id":"51dd7af3-4e08-4ad1-9068-2d4a3746fe4b","percentage":100}]' >/dev/null
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/deployments" | jq -e '.success and .result.deployments[0].versions == [{"version_id":"2101c07c-5569-4ed2-8cd5-1c013e28b827","percentage":100}]' >/dev/null
           # The push compatibility release must not provision a relay or modify secrets.
           if curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api/secrets" | jq -e '.success and ([.result[].name] | contains(["RETRO_TURN_KEY_ID","RETRO_TURN_API_TOKEN"]))' >/dev/null; then
             echo 'relay_setup=existing' >> "$GITHUB_OUTPUT"

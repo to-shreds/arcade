@@ -71,7 +71,7 @@ test('legacy mine saves load without traps, delayed damage or lost progress',()=
  assert.deepEqual(applyAction(state,action),applyAction(before,action));
  assert.deepEqual(before.tanks,state.tanks);
 });
-test('all weapons preserve bounded positions, ordered tanks, deterministic saves and valid traces',()=>{
+test('all weapons preserve bounded positions, separated tanks, deterministic saves and valid traces',()=>{
  let displacements=0;
  for(const weapon of WEAPONS){
    const state=armed(weapon.id);
@@ -80,8 +80,12 @@ test('all weapons preserve bounded positions, ordered tanks, deterministic saves
    assert.deepEqual(a,b,weapon.id);
    assert.deepEqual(validateGame(a),a,weapon.id);
    assert.ok(a.tanks[0].x>=45 && a.tanks[1].x<=955,weapon.id);
-   assert.ok(a.tanks[1].x-a.tanks[0].x>=36,weapon.id);
+   assert.ok(Math.abs(a.tanks[1].x-a.tanks[0].x)>=35.999,weapon.id);
    assert.ok(JSON.stringify(a).length<=65536,weapon.id);
+   for(const e of a.lastShot.effects)if(e.ride&&Math.abs(e.ride.to-e.ride.from)>1){
+     displacements++;
+     assert.equal(a.tanks[e.ride.seat].x,e.ride.to);
+   }
    for(const e of a.lastShot.effects)for(const push of e.pushes||[]){
      displacements++;
      assert.ok(Math.abs(push[2]-push[1])<=75,weapon.id);

@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.15.0-room-compat.5",
-  "generatedAt": "2026-12-21T05:46:25.703Z",
+  "version": "2.15.0-room-compat.6",
+  "generatedAt": "2026-12-26T17:06:26.853Z",
   "fileCount": 682,
-  "totalBytes": 37778561,
+  "totalBytes": 37793340,
   "files": [
     {
       "path": "adventure/game.json",
@@ -1117,8 +1117,8 @@
     },
     {
       "path": "multiplayer/models/tanks-authority.js",
-      "bytes": 12672,
-      "sha256": "6c08592308ccad0410a1600f41b883142955b9d42e4a9d79bfe302917474c017"
+      "bytes": 13911,
+      "sha256": "3bd98e7181c28414818cbb2fcde07bf0a0ab38190738b34cb5709cbd57d18e43"
     },
     {
       "path": "multiplayer/models/upwords-authority.js",
@@ -3002,8 +3002,8 @@
     },
     {
       "path": "tanks/engine.js",
-      "bytes": 52910,
-      "sha256": "549f4b8d79d58a4e3b75c253b45927eb9b294f2b81778c823895d6ac82b99621"
+      "bytes": 60573,
+      "sha256": "c74a8f9ff4924998037a2293acacc4ce1d28ab272113bb05e064504535645c67"
     },
     {
       "path": "tanks/fun-weapons.js",
@@ -3077,8 +3077,8 @@
     },
     {
       "path": "tanks/weapons.js",
-      "bytes": 20193,
-      "sha256": "2035bc2f0f798aae4504970806108bde1b0c639ec3e8ae08b2e17c325f27857f"
+      "bytes": 26070,
+      "sha256": "e92203a8a34c075da8b7cd0639183e583c1e9b3796c2696c4a905018cf8096a6"
     },
     {
       "path": "tanks/WEAPONS.md",
