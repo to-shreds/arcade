@@ -39,3 +39,17 @@ test('two bugs can move independently and saved state scales without restarting 
 test('long sessions retain bounded entities and valid serializable snapshots',()=>{
   const f=fixture();for(let i=0;i<24000;i++)f.game.update(.02);const s=f.state();assert(s.crumbs.length<=8);assert(s.swats.length<=8);assert(s.effects.length<=100);assert(JSON.stringify(s).length<16000);assert(s.bugs.every(b=>Number.isFinite(b.x)&&Number.isFinite(b.y)));assert.throws(()=>f.game.restoreState({mode:'heist',bugs:[]}));
 });
+test('swat warnings retain their hit radius through rotations and save round trips',()=>{
+  const f=fixture(),original=f.state();
+  original.swats=[{x:350,y:270,r:63,wait:.75,life:.34,hit:false}];
+  for (let i=0;i<1000;i++){
+    const w=280+i%320,h=520+(i*19)%830;
+    f.E.W=w;f.E.H=h;f.restore(original);
+    const r=f.state().swats[0].r;
+    f.E.W=h;f.E.H=w;f.game.resize(h,w);
+    const rotated=f.state();
+    assert(Math.abs(rotated.swats[0].r-r)<1e-8);
+    f.E.W=w;f.E.H=h;f.restore(rotated);
+    assert(Math.abs(f.state().swats[0].r-r)<1e-8);
+  }
+});

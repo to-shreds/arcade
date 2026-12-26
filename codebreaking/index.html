@@ -19,15 +19,29 @@ function render(){renderCurrent();$('tries').textContent=`Try ${Math.min(history
 function renderCurrent(){const box=$('current');box.replaceChildren();current.forEach((v,i)=>{const b=document.createElement('button');b.type='button';b.className='slot'+(i===active?' active':'');b.textContent=v;b.dataset.slot=i;b.setAttribute('aria-label',`Spot ${i+1}, ${v||'empty'}`);b.setAttribute('aria-pressed',String(i===active));b.addEventListener('click',()=>{active=i;renderCurrent();box.children[i].focus()});box.appendChild(b)})}
 function renderPalette(){const box=$('palette');box.replaceChildren();pool.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='symbol';b.textContent=v;b.addEventListener('click',()=>put(v));box.appendChild(b)})}
 function renderHistory(){const box=$('guesses');box.replaceChildren();history.forEach((g,n)=>{const row=document.createElement('div');row.className='guess';const code=document.createElement('div');code.className='guess-code';g.code.forEach(v=>{const x=document.createElement('span');x.className='mini-symbol';x.textContent=v;code.appendChild(x)});const clue=document.createElement('div');clue.className='clue';clue.setAttribute('aria-label',describeClue(g));for(let i=0;i<g.exact;i++){const d=document.createElement('span');d.className='dot exact';d.setAttribute('aria-hidden','true');clue.appendChild(d)}for(let i=0;i<g.near;i++){const d=document.createElement('span');d.className='dot near';d.setAttribute('aria-hidden','true');clue.appendChild(d)}if(!g.exact&&!g.near)clue.textContent='❌';row.append(code,clue);box.appendChild(row)})}
-function put(v){if(finished)return;current[active]=v;const next=current.findIndex((x,i)=>!x&&i>active);active=next>=0?next:Math.min(cfg.length-1,active+1);render()}
-function erase(){if(current[active])current[active]='';else if(active>0){active--;current[active]=''}render()}
+function nextSlot(index){
+  // Filling the last spot first or using Peek can leave a gap earlier in the code.
+  for(let step=1;step<cfg.length;step++){
+    const i=(index+step)%cfg.length;
+    if(!current[i])return i;
+  }
+  return index;
+}
+function put(v){if(finished)return;current[active]=v;active=nextSlot(active);render();touch()}
+function erase(){
+  if(finished)return;
+  for(let step=0;step<cfg.length;step++){
+    const i=(active-step+cfg.length)%cfg.length;
+    if(current[i]){current[i]='';active=i;render();touch();return}
+  }
+}
 function clueFor(guess){let exact=0;const s=[],g=[];for(let i=0;i<cfg.length;i++){if(guess[i]===secret[i])exact++;else{s.push(secret[i]);g.push(guess[i])}}let near=0;g.forEach(v=>{const i=s.indexOf(v);if(i>=0){near++;s.splice(i,1)}});return{exact,near}}
 function describeClue({exact,near}){
   if(!exact&&!near)return 'No matching symbols.';
   return `${exact} in the right spot. ${near} right ${near===1?'symbol':'symbols'} in the wrong spot.`;
 }
 function submit(){if(current.some(x=>!x)||finished)return;const clue=clueFor(current);history.push({code:current.slice(),exact:clue.exact,near:clue.near});renderHistory();if(clue.exact===cfg.length){finish(true);return}if(history.length>=cfg.max){finish(false);return}$('robot').textContent=clue.exact?'🤖':'🧐';$('speech').textContent=describeClue(clue);current=Array(cfg.length).fill('');active=0;render();touch()}
-function peek(){if(peeks<=0||finished)return;const open=[];for(let i=0;i<cfg.length;i++)if(current[i]!==secret[i])open.push(i);if(!open.length)return;const i=pick(open);current[i]=secret[i];active=Math.min(cfg.length-1,i+1);peeks--;$('speech').textContent=`Robot hint: spot ${i+1} is ${secret[i]}.`;render();touch()}
+function peek(){if(peeks<=0||finished)return;const open=[];for(let i=0;i<cfg.length;i++)if(current[i]!==secret[i])open.push(i);if(!open.length)return;const i=pick(open);current[i]=secret[i];active=nextSlot(i);peeks--;$('speech').textContent=`Robot hint: spot ${i+1} is ${secret[i]}.`;render();touch()}
 function finish(win){finished=true;$('result').hidden=false;$('resultTitle').textContent=win?'Vault Open!':'Code Revealed';$('resultText').textContent=win?`You cracked the ${mode} code in ${history.length} ${history.length===1?'try':'tries'}!`:'So close. Study the code, then try a new one.';$('winCode').replaceChildren();secret.forEach(v=>{const x=document.createElement('span');x.className='mini-symbol';x.textContent=v;$('winCode').appendChild(x)});$('robot').textContent=win?'🥳':'🤖';if(window.ArcadeSave)ArcadeSave.touch(0)}
 function touch(){if(window.ArcadeSave)ArcadeSave.touch(250)}function leave(){ArcadeSave.goHome()}
 document.querySelectorAll('#modes button').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));$('play').addEventListener('click',start);$('again').addEventListener('click',start);$('resultMenu').addEventListener('click',()=>{$('result').hidden=true;$('start').hidden=false});$('menu').addEventListener('click',()=>{$('start').hidden=false});$('load').addEventListener('click',()=>window.ArcadeSave&&ArcadeSave.load());$('home').addEventListener('click',leave);$('back').addEventListener('click',leave);$('erase').addEventListener('click',erase);$('unlock').addEventListener('click',submit);$('peek').addEventListener('click',peek);

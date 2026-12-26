@@ -6,7 +6,7 @@ window.createPicnicHeist=function(E,isActive){
   const colors=['#00c4db','#ff70cb'];
   let players=1,round=1,delivered=0,target=10,hearts=4,phase='playing',phaseClock=0,time=0,spawnClock=2.5;
   let bugs=[],crumbs=[],swats=[],leaves=[],effects=[],home={x:0,y:0,r:35},preview=false,layoutW=0,layoutH=0,lastHud='';
-  const radius=()=>E.clamp(Math.min(E.W,E.H)*.047,14,27);
+  const radius=(w=E.W,h=E.H)=>E.clamp(Math.min(w,h)*.047,14,27);
   const speed=()=>E.clamp(Math.min(E.W,E.H)*.48,110,240);
   const running=()=>isActive()&&E.isStarted()&&!E.isPaused()&&phase==='playing';
   const dashButton=document.getElementById('heistDash');
@@ -182,7 +182,7 @@ window.createPicnicHeist=function(E,isActive){
     }
   }
   function resize(w,h){
-    if(layoutW>0&&layoutH>0){const sx=w/layoutW,sy=h/layoutH;for(const group of [bugs,crumbs,swats,effects])for(const p of group){p.x*=sx;p.y*=sy;}for(const s of swats)s.r*=Math.min(sx,sy);}
+    if(layoutW>0&&layoutH>0){const sx=w/layoutW,sy=h/layoutH;for(const group of [bugs,crumbs,swats,effects])for(const p of group){p.x*=sx;p.y*=sy;}for(const s of swats)s.r*=radius(w,h)/radius(layoutW,layoutH);}
     layoutW=w;layoutH=h;layouts();
     for(const group of [bugs,crumbs])for(const p of group)Object.assign(p,position(p.x,p.y));
     clearInput();
@@ -191,13 +191,14 @@ window.createPicnicHeist=function(E,isActive){
   function restoreState(s){
     if(!s||s.mode!=='heist'||!Array.isArray(s.bugs)||!s.bugs.length)throw new Error('Invalid Picnic Heist save');
     const num=(n,fallback=0)=>Number.isFinite(Number(n))?Number(n):fallback;
-    const sx=E.W/Math.max(1,num(s.bounds?.w,E.W)),sy=E.H/Math.max(1,num(s.bounds?.h,E.H));
+    const oldW=Math.max(1,num(s.bounds?.w,E.W)),oldH=Math.max(1,num(s.bounds?.h,E.H));
+    const sx=E.W/oldW,sy=E.H/oldH,sr=radius()/radius(oldW,oldH);
     players=s.players===2?2:1;round=E.clamp(Math.floor(num(s.round,1)),1,999);target=E.clamp(Math.floor(num(s.target,10)),1,24);delivered=E.clamp(Math.floor(num(s.delivered)),0,target);hearts=E.clamp(Math.floor(num(s.hearts,4)),0,players===2?5:4);
     phase=['playing','won','gameover'].includes(s.phase)?s.phase:'playing';if(!hearts)phase='gameover';phaseClock=E.clamp(num(s.phaseClock),0,2.3);time=E.clamp(num(s.time),0,1e8);spawnClock=E.clamp(num(s.spawnClock,2),0,3);
     layouts();bugs=s.bugs.slice(0,players).map((b,id)=>({...position(num(b.x)*sx,num(b.y)*sy),id,angle:num(b.angle),bag:E.clamp(Math.floor(num(b.bag)),0,3),dash:E.clamp(num(b.dash),0,.26),cooldown:E.clamp(num(b.cooldown),0,3.5),shield:E.clamp(num(b.shield),0,10),safe:E.clamp(num(b.safe),0,2),anim:num(b.anim)}));
     while(bugs.length<players)bugs.push(freshBugs()[bugs.length]);
     crumbs=(Array.isArray(s.crumbs)?s.crumbs:[]).slice(0,8).map(c=>({...position(num(c.x)*sx,num(c.y)*sy),gold:!!c.gold,turn:num(c.turn)}));
-    swats=(Array.isArray(s.swats)?s.swats:[]).slice(0,8).map(v=>({...position(num(v.x)*sx,num(v.y)*sy),r:E.clamp(num(v.r,radius()*2)*Math.min(sx,sy),8,150),wait:E.clamp(num(v.wait),-1,2),life:E.clamp(num(v.life),0,.34),hit:!!v.hit}));
+    swats=(Array.isArray(s.swats)?s.swats:[]).slice(0,8).map(v=>({...position(num(v.x)*sx,num(v.y)*sy),r:E.clamp(num(v.r,radius(oldW,oldH)*2)*sr,8,150),wait:E.clamp(num(v.wait),-1,2),life:E.clamp(num(v.life),0,.34),hit:!!v.hit}));
     effects=(Array.isArray(s.effects)?s.effects:[]).slice(-100).map(p=>({x:num(p.x)*sx,y:num(p.y)*sy,vx:E.clamp(num(p.vx)*sx,-500,500),vy:E.clamp(num(p.vy)*sy,-500,500),life:E.clamp(num(p.life),0,.6),color:/^#[0-9a-f]{3,8}$/i.test(String(p.color))?p.color:'#ffd700'}));preview=false;layoutW=E.W;layoutH=E.H;clearInput();lastHud='';syncUI();return true;
   }
   function debug(){return{game:'bug-squish',mode:'heist',players,round,delivered,target,hearts,phase,time,bugs:bugs.map(b=>({...b,hidden:hidden(b)})),crumbs:crumbs.map(c=>({...c})),swats:swats.map(s=>({...s})),home:{...home},leaves:leaves.map(l=>({...l})),activePointers:pointers.size};}

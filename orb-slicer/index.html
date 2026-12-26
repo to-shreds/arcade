@@ -1985,7 +1985,7 @@ const FeedbackSys = (function(){
         dpr = Math.min(2, window.devicePixelRatio || 1);
 
         if(oldW>0&&oldH>0&&(oldW!==w||oldH!==h)){
-            const sx=w/oldW,sy=h/oldH,sr=Math.max(.25,Math.min(4,Math.min(sx,sy)));
+            const sx=w/oldW,sy=h/oldH,sr=Math.max(.25,Math.min(4,Math.min(w,h)/Math.min(oldW,oldH)));
             projectiles.forEach(p=>{p.x*=sx;p.y*=sy;p.vx*=sx;p.vy*=sy;p.radius*=sr;});
             particles.forEach(p=>{p.x*=sx;p.y*=sy;p.vx*=sx;p.vy*=sy;p.size*=sr;});
             bladeTrail.forEach(p=>{p.x*=sx;p.y*=sy;});
@@ -2390,7 +2390,7 @@ const FeedbackSys = (function(){
         resize();
         const oldW=Math.max(1,Number(state.bounds&&state.bounds.w)||w);
         const oldH=Math.max(1,Number(state.bounds&&state.bounds.h)||h);
-        const sx=w/oldW,sy=h/oldH,sr=Math.max(.25,Math.min(4,Math.min(sx,sy)));
+        const sx=w/oldW,sy=h/oldH,sr=Math.max(.25,Math.min(4,Math.min(w,h)/Math.min(oldW,oldH)));
         difficulty=normalizeDiff(state.difficulty);
         try{if(window.ArcadeStore)ArcadeStore.setStr('orbslicer_difficulty',difficulty);}catch(e){}
         applyDifficulty(difficulty);syncDifficultyUI();

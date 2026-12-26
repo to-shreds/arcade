@@ -333,7 +333,7 @@ try{
     await page.locator('#switchRoomMode').click();await page.waitForFunction(()=>document.querySelector('#menuStatus').textContent.includes('not available for this emulator'));
     assert.equal(await page.evaluate(()=>__retroRoom.room.mode),'stream','unsupported fallback keeps the existing streaming room');assert.equal(await page.evaluate(()=>__retroEmulator.captureStops||0),await page.evaluate(()=>__priorStops),'unsupported fallback does not stop video capture');
     await page.evaluate(()=>{__retroEmulator.capabilities.netplay=true;});
-    await page.locator('#switchRoomMode').click();await page.waitForFunction(()=>__netplay?.started&&__retroRoom.room?.mode==='sync');
+    await page.locator('#switchRoomMode').click();await page.waitForFunction(()=>globalThis.__netplay?.started&&__retroRoom.room?.mode==='sync');
     assert.equal(await page.evaluate(()=>__retroEmulator.loadCount),1,'switch preserves the existing host emulator');
     assert.equal(await page.locator('#roomCode').textContent(),'ABCDEG','switch creates a new invitation');
     assert.equal(await page.locator('#roomModeLabel').textContent(),'Synchronized play');

@@ -824,7 +824,7 @@ const Game=(()=>{
 
   function resize(){
     if(layoutW>0&&layoutH>0&&(layoutW!==E.W||layoutH!==E.H)){
-      const sx=E.W/layoutW,sy=E.H/layoutH,sr=Math.max(.25,Math.min(4,Math.min(sx,sy)));
+      const sx=E.W/layoutW,sy=E.H/layoutH,sr=Math.min(E.W,E.H)/Math.min(layoutW,layoutH);
       targets.forEach(t=>{if(t.type==='smoke'){t.x*=sx;t.y*=sy;t.vx*=sx;t.vy*=sy;}});
       rescues.forEach(r=>{r.x*=sx;r.y*=sy;r.startX*=sx;r.startY*=sy;});
       steam.forEach(p=>{p.x*=sx;p.y*=sy;p.vx*=sx;p.vy*=sy;p.size*=sr;});
@@ -1166,7 +1166,7 @@ const Game=(()=>{
     if(!state||!Array.isArray(state.targets))throw new Error('Invalid Firefighter Frenzy save');
     resetPointers();preview=false;
     const oldW=Math.max(1,Number(state.bounds&&state.bounds.w)||E.W),oldH=Math.max(1,Number(state.bounds&&state.bounds.h)||E.H);
-    const sx=E.W/oldW,sy=E.H/oldH,sr=Math.max(.25,Math.min(4,Math.min(sx,sy)));
+    const sx=E.W/oldW,sy=E.H/oldH,sr=Math.max(.25,Math.min(4,Math.min(E.W,E.H)/Math.min(oldW,oldH)));
     round=Math.max(1,Math.floor(Number(state.round)||1));
     phase=['fires','smoke','final','celebrate'].includes(state.phase)?state.phase:'fires';
     scene=Math.max(0,Math.min(scenes.length-1,Math.floor(Number(state.scene)||0)));

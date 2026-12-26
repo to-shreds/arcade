@@ -214,7 +214,9 @@
         if(card.rank === state.foundations[card.suit].length + 1) hints.push({from:src.loc, to:{kind:"foundation", suit:card.suit}, text:`Move ${rankName(card.rank)}${card.suit} to its foundation.`});
       }
       state.tableau.forEach((pile, p) => {
-        if(src.loc.kind === "tableau" && src.loc.pile === p) return;
+        // Moving a whole king column to an empty space only swaps two columns.
+        // Keep it legal, but never send the player back and forth with hints.
+        if(src.loc.kind === "tableau" && (src.loc.pile === p || (!pile.length && src.loc.index === 0))) return;
         if(canPlaceKlondike(src.cards[0], pile)) hints.push({from:src.loc, to:{kind:"tableau", pile:p}, text:`Move ${rankName(src.cards[0].rank)}${src.cards[0].suit} onto tableau ${p + 1}.`});
       });
     }

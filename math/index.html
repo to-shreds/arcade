@@ -1914,14 +1914,14 @@ const FeedbackSys = (function(){
                 const find1 = 1 + Math.floor(Math.random()*9);
                 const find2 = 1 + Math.floor(Math.random()*9);
                 a = find1 + find2;
-                q = `${name} finds ${find1} ${thing}, then finds ${find2} more. How many total?`;
+                q = `${name} finds ${find1} ${find1 === 1 ? thing.slice(0,-1) : thing}, then finds ${find2} more. How many total?`;
             } else if(t === 3){
                 const start = 6 + Math.floor(Math.random()*10);
                 const away  = 1 + Math.floor(Math.random()*Math.min(8, start-1));
                 a = start - away;
-                q = `There are ${start} birds. ${away} fly away. How many stay?`;
+                q = `There are ${start} birds. ${away} ${away === 1 ? 'flies' : 'fly'} away. How many stay?`;
             } else if(t === 4){
-                const legs = 2 + Math.floor(Math.random()*3); 
+                const legs = 4;
                 const animals = ['cats','dogs','unicorns'][Math.floor(Math.random()*3)];
                 const n = 2 + Math.floor(Math.random()*4);
                 a = legs * n;

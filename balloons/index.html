@@ -2065,7 +2065,7 @@ else {
             const oldW=width,oldH=height;
             width=canvas.width=canvas.parentElement.clientWidth;height=canvas.height=canvas.parentElement.clientHeight;
             if(oldW>0&&oldH>0&&(oldW!==width||oldH!==height)){
-                const sx=width/oldW,sy=height/oldH,sr=Math.max(.25,Math.min(4,Math.min(sx,sy)));
+                const sx=width/oldW,sy=height/oldH,sr=Math.max(.25,Math.min(4,Math.min(width,height)/Math.min(oldW,oldH)));
                 balloons.forEach(b=>{b.x*=sx;b.y*=sy;b.r*=sr;b.vy*=sy;b.amp*=sx;});
                 particles.forEach(p=>{p.x*=sx;p.y*=sy;p.vx*=sx;p.vy*=sy;p.sz*=sr;});
             }
@@ -2269,7 +2269,7 @@ function checkMilestones(){
             resize();
             const oldW=Math.max(1,Number(state.bounds&&state.bounds.w)||width);
             const oldH=Math.max(1,Number(state.bounds&&state.bounds.h)||height);
-            const sx=width/oldW,sy=height/oldH,sr=Math.max(.25,Math.min(4,Math.min(sx,sy)));
+            const sx=width/oldW,sy=height/oldH,sr=Math.max(.25,Math.min(4,Math.min(width,height)/Math.min(oldW,oldH)));
             const cfg=computeSpeed(state.speedLevel);
             setMode(state.gameMode === 'emoji' ? 'emoji' : 'unicorn');
             speedLevel=cfg.level;speedMult=cfg.mult;baseSpawnRate=cfg.base;minSpawnRate=cfg.minR;

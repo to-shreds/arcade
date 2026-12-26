@@ -291,6 +291,8 @@ function updateControlValues(){startX=Number(controls.position.value)/100*.68;ai
 Object.values(controls).forEach(input=>input.addEventListener('input',updateControlValues));
 function currentRollIndex(){return players[currentPlayer]?.frames[currentFrame]?.rolls.length||0}
 function updateTurn(){
+  for(const input of Object.values(controls))input.disabled=rolling;
+  document.getElementById('newGame').disabled=rolling;
   document.getElementById('undo').disabled=rolling||!undoStack.length;document.getElementById('resultUndo').disabled=!undoStack.length;
   if(!players.length)return;
   const p=players[currentPlayer];const rollIndex=currentRollIndex();
@@ -302,7 +304,7 @@ function updateTurn(){
 function formatMark(value,index,rolls,tenth=false){
   if(value===0)return '–';
   if(value===10&&(index===0||tenth&&(rolls[index-1]===10||index===2&&rolls[0]!==10)))return 'X';
-  if(index>0&&rolls[index-1]!==10&&rolls[index-1]+value===10)return '/';
+  if((index===1||tenth&&index===2&&rolls[0]===10)&&rolls[index-1]!==10&&rolls[index-1]+value===10)return '/';
   return String(value);
 }
 function frameComplete(frame,index){
@@ -393,10 +395,10 @@ function chooseKnocks(){
   return standing.map(pin=>({pin,score:Math.abs(pin.x-curveX(pin.y))*.86+Math.abs(pin.y-.97)*.11+rand(rollNumber*17+pin.id*9)*.045})).sort((a,b)=>a.score-b.score).slice(0,count).map(item=>item.pin);
 }
 function launchRoll(){
-  if(rolling||!gameActive)return;undoStack.push(captureBowlingState());if(undoStack.length>30)undoStack.shift();rolling=true;rollNumber++;ball={x:startX,y:0,visible:true,gutter:false};const duration=2350-power*850;rollAnimation={start:performance.now(),duration,hit:false,finished:false,knocked:[]};rollBtn.disabled=true;statusEl.textContent='Rolling…';startRumble();navigator.vibrate?.(18);startLoop();
+  if(rolling||!gameActive)return;undoStack.push(captureBowlingState());if(undoStack.length>30)undoStack.shift();rolling=true;rollNumber++;ball={x:startX,y:0,visible:true,gutter:false};const duration=2350-power*850;rollAnimation={start:performance.now(),duration,hit:false,finished:false,knocked:[]};updateTurn();statusEl.textContent='Rolling…';startRumble();navigator.vibrate?.(18);startLoop();
 }
 rollBtn.addEventListener('click',launchRoll);
-function undoRoll(){if(!undoStack.length)return;const saved=undoStack.pop();restoreBowlingState(saved);results.hidden=true;statusEl.textContent='Last roll undone. Line it up and try again.';updateAll();saveGame();}
+function undoRoll(){if(rolling||!undoStack.length)return;const saved=undoStack.pop();restoreBowlingState(saved);results.hidden=true;statusEl.textContent='Last roll undone. Line it up and try again.';updateAll();saveGame();}
 document.getElementById('undo').addEventListener('click',undoRoll);document.getElementById('resultUndo').addEventListener('click',undoRoll);
 function animate(now){
   if(!rollAnimation)return;const a=rollAnimation;const t=Math.min(1.18,(now-a.start)/a.duration);ball.y=t*1.08;ball.x=curveX(ball.y);
@@ -413,8 +415,9 @@ function finishRoll(knocked){
   else if(frame.rolls.length===2){if(first===10){if(frame.rolls[1]===10)reset=true}else if(first+frame.rolls[1]===10)reset=true;else complete=true}
   else complete=true;
   let message='';
-  if(knocked===10){message='STRIKE!';burst(players[currentPlayer].color)}
-  else if(frame.rolls.length>=2&&frame.rolls.at(-2)!==10&&frame.rolls.at(-2)+frame.rolls.at(-1)===10){message='SPARE!';burst('#ffd13e')}
+  const mark=formatMark(knocked,frame.rolls.length-1,frame.rolls,currentFrame===9);
+  if(mark==='X'){message='STRIKE!';burst(players[currentPlayer].color)}
+  else if(mark==='/'){message='SPARE!';burst('#ffd13e')}
   else if(knocked===0)message=ball.gutter?'GUTTER':'MISS';
   else message=`${knocked} PIN${knocked===1?'':'S'}`;
   showCallout(message,knocked===10?'#42dcff':message==='SPARE!'?'#ffd13e':'#fff');
@@ -427,7 +430,7 @@ function advanceTurn(){
   resetControls();statusEl.textContent=`${players[currentPlayer].name} is up next.`;saveGame();updateAll();
 }
 function finishGame(){
-  gameActive=false;rolling=false;localStorage.removeItem(SAVE_KEY);if(window.ArcadeSave)ArcadeSave.saveNow();renderScoreboard();const ranked=players.map(p=>({name:p.name,color:p.color,score:scoreFrames(p.frames).total})).sort((a,b)=>b.score-a.score);const top=ranked[0].score;const winners=ranked.filter(p=>p.score===top);document.getElementById('resultTitle').textContent=winners.length>1?'Tie Game!':`${winners[0].name} Wins!`;const podium=document.getElementById('podium');podium.replaceChildren();ranked.forEach((p,i)=>{const row=document.createElement('div');row.className='place';const rank=document.createElement('span');rank.className='rank';rank.textContent=`#${i+1}`;const dot=document.createElement('span');dot.className='mini-ball';dot.style.background=p.color;const name=document.createElement('span');name.textContent=p.name;const score=document.createElement('span');score.className='score';score.textContent=p.score;row.append(rank,dot,name,score);podium.append(row)});burst('#ffd13e',90);setTimeout(()=>results.hidden=false,850)
+  gameActive=false;rolling=false;try{localStorage.removeItem(SAVE_KEY)}catch(_){}if(window.ArcadeSave)ArcadeSave.saveNow();renderScoreboard();const ranked=players.map(p=>({name:p.name,color:p.color,score:scoreFrames(p.frames).total})).sort((a,b)=>b.score-a.score);const top=ranked[0].score;const winners=ranked.filter(p=>p.score===top);document.getElementById('resultTitle').textContent=winners.length>1?'Tie Game!':`${winners[0].name} Wins!`;const podium=document.getElementById('podium');podium.replaceChildren();ranked.forEach((p,i)=>{const row=document.createElement('div');row.className='place';const rank=document.createElement('span');rank.className='rank';rank.textContent=`#${i+1}`;const dot=document.createElement('span');dot.className='mini-ball';dot.style.background=p.color;const name=document.createElement('span');name.textContent=p.name;const score=document.createElement('span');score.className='score';score.textContent=p.score;row.append(rank,dot,name,score);podium.append(row)});burst('#ffd13e',90);setTimeout(()=>results.hidden=false,850)
 }
 function showCallout(text,color){callout.textContent=text;callout.style.color=color;callout.classList.remove('show');void callout.offsetWidth;callout.classList.add('show')}
 function burst(color,count=46){for(let i=0;i<count;i++)confetti.push({x:size.w*.5,y:size.h*.38,vx:(Math.random()-.5)*size.w*.012,vy:-Math.random()*size.h*.016-size.h*.006,g:size.h*.000045,color:Math.random()<.35?color:palette[i%palette.length],life:70+Math.random()*55,rot:Math.random()*6})}
@@ -472,7 +475,9 @@ function cleanPlayers(raw){
 function captureBowlingState(){
   const nowTime=performance.now();
   return{
-    players,currentPlayer,currentFrame,rollNumber,gameActive,rolling,startX,aim,spin,power,ball,
+    // The next roll mutates its frame in place. Undo must keep the pre-roll marks.
+    players:players.map(p=>({...p,frames:p.frames.map(frame=>({...frame,rolls:frame.rolls.slice()}))})),
+    currentPlayer,currentFrame,rollNumber,gameActive,rolling,startX,aim,spin,power,ball:{...ball},
     rack:rack.map(pin=>({...pin})),status:statusEl.textContent,
     rollAnimation:rollAnimation?{
       elapsed:Math.max(0,nowTime-rollAnimation.start),duration:rollAnimation.duration,hit:!!rollAnimation.hit,

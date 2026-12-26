@@ -2210,7 +2210,7 @@ function resize(){
       if(s.points&&s.points.length)s.last=s.points[s.points.length-1];
       else if(s.last){s.last.x*=sx;s.last.y*=sy;}
     }
-    for(const p of particles){p.x*=sx;p.y*=sy;p.vx*=sx;p.vy*=sy;p.r*=Math.min(sx,sy);}
+    for(const p of particles){p.x*=sx;p.y*=sy;p.vx*=sx;p.vy*=sy;p.r*=Math.min(w,h)/Math.min(prevW,prevH);}
   }
   if(customMirror.a&&prevW>0&&prevH>0){
     customMirror.a.x=(customMirror.a.x/prevW)*w;
@@ -2249,7 +2249,7 @@ function restoreState(state){
   openMenu();
   const oldW=Math.max(1,Number(state.bounds&&state.bounds.w)||w);
   const oldH=Math.max(1,Number(state.bounds&&state.bounds.h)||h);
-  const sx=w/oldW,sy=h/oldH,sr=Math.max(.25,Math.min(4,Math.min(sx,sy)));
+  const sx=w/oldW,sy=h/oldH,sr=Math.max(.25,Math.min(4,Math.min(w,h)/Math.min(oldW,oldH)));
   const allowed=new Set(['lift','lcd','stencil','mirror','vmirror','quad','custom','pop']);
   mode=allowed.has(state.mode)?state.mode:'lift';
   liftPlus=!!state.liftPlus;showGuides=state.showGuides!==false;

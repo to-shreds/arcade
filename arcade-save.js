@@ -145,8 +145,9 @@
   }
   function deriveId(){
     var parts = location.pathname.split('/').filter(Boolean);
-    return (parts[parts.length - 2] || parts[parts.length - 1] || document.title || 'item')
-      .replace(/index\.html?$/i, '').replace(/[^a-z0-9_-]+/gi, '-').toLowerCase();
+    if(/\.html?$/i.test(parts[parts.length - 1])) parts.pop();
+    return (parts[parts.length - 1] || document.title || 'item')
+      .replace(/[^a-z0-9_-]+/gi, '-').toLowerCase();
   }
   function readRegistry(){
     try{
@@ -160,6 +161,7 @@
   function setRegistryEntry(entry){
     var registry = readRegistry();
     if(entry){
+      if(savedTime(registry[entry.id]) > savedTime(entry)) return;
       registry[entry.id] = {
         id: entry.id,
         title: entry.title,
@@ -199,40 +201,79 @@
       });
     });
   }
+  function savedTime(entry){
+    var value = entry && Number(entry.updatedAt);
+    return Number.isSafeInteger(value) && value > 0 && value < Number.MAX_SAFE_INTEGER ? value : 0;
+  }
+  function saveTime(id){
+    // Sequential saves from two tabs may share the same millisecond.
+    return Math.max(now(), savedTime(readRegistry()[id]) + 1, savedTime(fallbackRead(id)) + 1);
+  }
+  function fallbackValue(id){
+    try{ return localStorage.getItem(FALLBACK_PREFIX + id); }
+    catch(_){ return null; }
+  }
   function fallbackRead(id){
-    try{ return JSON.parse(localStorage.getItem(FALLBACK_PREFIX + id) || 'null'); }
+    try{ return JSON.parse(fallbackValue(id)); }
     catch(_){ return null; }
   }
   function fallbackWrite(entry){
     try{
-      localStorage.setItem(FALLBACK_PREFIX + entry.id, JSON.stringify(entry));
-      return true;
-    }catch(_){ return false; }
+      var value = JSON.stringify(entry);
+      localStorage.setItem(FALLBACK_PREFIX + entry.id, value);
+      return value;
+    }catch(_){ return null; }
   }
-  function fallbackDelete(id){
+  function fallbackDelete(id, expected){
+    // A different tab may have written its only copy while this transaction ran.
+    if(expected === null || fallbackValue(id) !== expected) return;
     try{ localStorage.removeItem(FALLBACK_PREFIX + id); }catch(_){}
   }
   function readEntry(id){
-    var fallback = fallbackRead(id);
     return idbRequest('readonly', function(store){ return store.get(id); })
       .then(function(stored){
-        if(fallback && (!stored || Number(fallback.updatedAt || 0) > Number(stored.updatedAt || 0))) return fallback;
+        var fallback = fallbackRead(id);
+        if(fallback && (!stored || savedTime(fallback) > savedTime(stored))) return fallback;
         return stored || fallback;
       })
-      .catch(function(){ return fallback; });
+      .catch(function(){ return fallbackRead(id); });
   }
   function writeEntry(entry){
     // A synchronous shadow copy protects navigation-triggered saves when the
     // browser closes the page before IndexedDB finishes its transaction.
-    var shadowSaved = fallbackWrite(entry);
-    return idbRequest('readwrite', function(store){ return store.put(entry); })
-      .then(function(){ fallbackDelete(entry.id); return entry; })
-      .catch(function(error){ if(shadowSaved) return entry; throw error; });
+    var shadow = fallbackWrite(entry);
+    return idbRequest('readwrite', function(store){
+      // Check and replace in one transaction, even if two opens finished out of order.
+      var prior = store.get(entry.id);
+      prior.onsuccess = function(){
+        if(savedTime(prior.result) <= entry.updatedAt) store.put(entry);
+      };
+      return prior;
+    }).then(function(prior){
+      fallbackDelete(entry.id, shadow);
+      return savedTime(prior) > entry.updatedAt ? prior : entry;
+    }).catch(function(error){ if(shadow !== null) return entry; throw error; });
   }
-  function deleteEntry(id){
-    return idbRequest('readwrite', function(store){ return store.delete(id); })
-      .catch(function(){})
-      .then(function(){ fallbackDelete(id); });
+  function deleteEntry(id, target){
+    // A stale tab may discard only the revision it saw or an older copy.
+    // Keep the registry until commit so another tab can advance the timestamp.
+    var shadow = fallbackValue(id);
+    function canRemove(entry){
+      if(!entry) return true;
+      if(!target) return false;
+      if(savedTime(entry) !== savedTime(target)) return savedTime(entry) < savedTime(target);
+      return JSON.stringify(entry) === JSON.stringify(target);
+    }
+    return idbRequest('readwrite', function(store){
+      var prior = store.get(id);
+      prior.onsuccess = function(){ if(canRemove(prior.result)) store.delete(id); };
+      return prior;
+    }).catch(function(){}).then(function(prior){
+      if(canRemove(fallbackRead(id))) fallbackDelete(id, shadow);
+      if(!canRemove(prior) || fallbackValue(id) !== null || savedTime(readRegistry()[id]) > savedTime(target)) return false;
+      setRegistryEntry(null);
+      return true;
+    });
   }
 
   function ageLabel(timestamp){
@@ -347,15 +388,15 @@
         id: adapter.id,
         title: adapter.title,
         version: adapter.version,
-        updatedAt: now(),
+        updatedAt: saveTime(adapter.id),
         summary: typeof summary === 'string' ? summary.slice(0, 160) : '',
         data: clone(resolved)
       };
-      return writeEntry(entry).then(function(){
-        currentEntry = entry;
+      return writeEntry(entry).then(function(saved){
+        currentEntry = saved;
         dirty = false;
-        setRegistryEntry(entry);
-        return entry;
+        setRegistryEntry(saved);
+        return saved;
       });
     }
     if(data && typeof data.then === 'function') return Promise.resolve(data).then(persist);
@@ -512,10 +553,12 @@
   }
   function clearSaved(showToast){
     if(!adapter) return Promise.resolve();
+    var target = currentEntry;
     currentEntry = null;
     dirty = false;
-    setRegistryEntry(null);
-    return deleteEntry(adapter.id).then(function(){ if(showToast) toast('Saved progress cleared.'); });
+    return deleteEntry(adapter.id, target).then(function(cleared){
+      if(showToast) toast(cleared ? 'Saved progress cleared.' : 'A newer save was kept.');
+    });
   }
   function compatible(entry){
     return entry && entry.schema === 1 && entry.id === adapter.id && entry.data !== undefined;
@@ -615,7 +658,7 @@
     wireAutosave();
     var ready = readEntry(adapter.id).then(function(entry){
       if(entry && !compatible(entry)){
-        return deleteEntry(adapter.id).then(function(){ setRegistryEntry(null); return null; });
+        return deleteEntry(adapter.id, entry).then(function(){ return null; });
       }
       currentEntry = entry || null;
       if(entry) setRegistryEntry(entry);

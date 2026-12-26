@@ -97,7 +97,7 @@ test("Arcade settings expose persistent turn sound and explicit desktop notifica
   assert.equal(document.querySelector("#arcadeSettingsOverlay").hidden, true);
 });
 
-test("blocked Nearby storage does not abort the Arcade launcher", async () => {
+test("blocked Nearby storage does not abort the Arcade launcher", async t => {
   installDom("https://to-shreds.github.io/arcade/?game=chess");
   const controller = new ArcadeShellController();
   const calls = [];
@@ -111,6 +111,16 @@ test("blocked Nearby storage does not abort the Arcade launcher", async () => {
   controller._offlineStatus = async () => { calls.push("offline"); };
   controller.openGame = (gameId, roomCode, options) => { calls.push({ gameId, roomCode, options }); return true; };
 
+  // The shell starts its party refresh timer even when Nearby is unavailable.
+  // Own that timer in this test so it cannot keep the worker suite alive.
+  const schedule = globalThis.setInterval;
+  const handles = [];
+  t.mock.method(globalThis, "setInterval", (...args) => {
+    const timer = schedule(...args);
+    handles.push(timer);
+    return timer;
+  });
+  t.after(() => handles.forEach(timer => clearInterval(timer)));
   await assert.doesNotReject(controller.initialize());
   assert.deepEqual(calls, ["catalog", "offline", { gameId: "chess", roomCode: "", options: { history: false } }]);
   assert.match(controller.nearbyUnavailable, /IndexedDB is blocked/);

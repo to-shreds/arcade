@@ -35,6 +35,9 @@ function hashFor(route) {
 function hideCompletions() {
   clearTimeout(completionTimer);
   completionId++;
+  // Removing a focused suggestion can synchronously fire the form's focusout.
+  // Always invalidate pending searches, but never remove the same list twice.
+  if (completions.hidden) return;
   completions.hidden = true;
   completions.replaceChildren();
 }

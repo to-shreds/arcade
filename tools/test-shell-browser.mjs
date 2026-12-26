@@ -94,7 +94,7 @@ try {
   assert.deepEqual(await offlinePage.evaluate(() => JSON.parse(localStorage.getItem('arcade.recent.v1'))), ['paint-lab']);
   await offlinePage.reload();
   await offlinePage.waitForFunction(count => document.querySelectorAll('.card').length === count && window.ArcadeShell, available.length);
-  assert.equal(await offlinePage.locator('#sort').inputValue(), 'alpha');
+  assert.equal(await offlinePage.locator('#sort').inputValue(), 'home');
   await offlinePage.locator('#sort').selectOption('recent');
   assert.equal(await offlinePage.locator('.card').count(), 1);
   assert.equal(await offlinePage.locator('.card[data-arcade-folder="paint-lab"]').count(), 1);
@@ -108,10 +108,10 @@ try {
   assert.equal(await offlinePage.locator('.card[data-arcade-folder="paint-lab"]').count(), 1);
   await offlinePage.reload();
   await offlinePage.waitForFunction(count => document.querySelectorAll('.card').length === count && window.ArcadeShell, available.length);
-  assert.equal(await offlinePage.locator('#sort').inputValue(), 'alpha');
+  assert.equal(await offlinePage.locator('#sort').inputValue(), 'home');
   assert.equal(await offlinePage.locator('#search').inputValue(), '');
   assert.deepEqual(offlineErrors, []);
-  console.log('PWA: complete verified offline snapshot, offline reload, all catalog tiles, shared activity scripts, Paint canvas, Home, recent history, live search, clear, and alphabetical default passed.');
+  console.log('PWA: complete verified offline snapshot, offline reload, all catalog tiles, shared activity scripts, Paint canvas, Home, recent history, live search, clear, and Home default passed.');
   await offlineContext.close();
 } catch (error) {
   if (browser) {

@@ -183,8 +183,18 @@ try {
     await page.locator('#reference-query').fill('orbitng');
     await page.locator('#word-completions').waitFor();
     await page.locator('#reference-query').press('ArrowDown');
+    await page.locator('#word-completions button:focus').waitFor();
+    await page.keyboard.press('Escape');
+    await page.locator('#reference-query:focus').waitFor();
+    await page.locator('#word-completions').waitFor({ state: 'hidden' });
+    await page.locator('#reference-query').fill('orbitng');
+    await page.locator('#word-completions').waitFor();
+    await page.locator('#reference-query').press('ArrowDown');
     await page.keyboard.press('Enter');
     await title(page, 'orbit').waitFor();
+    await page.locator('#reference-query').fill('planets');
+    await activate(page.locator('#word-completions button').first());
+    await title(page, 'planet').waitFor();
     await activate(control(page, 'A–Z'));
     await activate(control(page, 'B'));
     await title(page, 'Words starting with B').waitFor();

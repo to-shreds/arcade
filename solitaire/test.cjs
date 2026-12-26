@@ -26,6 +26,17 @@ assert(E.moveKlondike(manual,{kind:"tableau",pile:1,index:0},{kind:"tableau",pil
 assert.equal(manual.tableau[0].length,2);
 assert.equal(manual.score,0,"rearranging exposed tableau cards must not farm score");
 
+const kings=E.createGame("klondike","king-hints",{drawCount:1});
+kings.tableau=[
+  [{id:"king",suit:"S",rank:13,faceUp:true}],
+  [{id:"hidden",suit:"D",rank:3,faceUp:false},{id:"other-king",suit:"H",rank:13,faceUp:true}],
+  [],[],[],[],[]
+];
+const kingHints=E.hints(kings);
+assert(!kingHints.some(h=>h.from.pile===0),"Hints should not swap equivalent columns");
+assert(kingHints.some(h=>h.from.pile===1&&h.to.pile===2),"Still suggest uncovering a card with a king");
+assert(E.moveKlondike(kings,{kind:"tableau",pile:0,index:0},{kind:"tableau",pile:2}),"Manually rearranging columns stays legal");
+
 const f=E.createGame("freecell","free-test",{});
 assert.equal(f.tableau.reduce((n,p)=>n+p.length,0),52);
 assert.equal(E.maxFreeCellRun(f,0),5);
@@ -75,3 +86,38 @@ assert.equal(wastePair.waste.length,0);assert.equal(wastePair.cleared.length,1);
 assert(E.validateState(wastePair),"cleared waste cards must remain represented in saved Pyramid state");
 
 console.log("Solitaire engine: all rule and deal tests passed.");
+
+// Optional larger sweep: node solitaire/test.cjs --stress
+if(process.argv.includes("--stress")){
+  const variants = [["klondike",{drawCount:1}],["klondike",{drawCount:3}],["spider",{suits:1}],
+    ["spider",{suits:2}],["spider",{suits:4}],["freecell",{}],["pyramid",{}]];
+  const draw = {klondike:E.drawKlondike,pyramid:E.drawPyramid,spider:E.dealSpiderRow};
+  const move = {klondike:E.moveKlondike,spider:E.moveSpider,freecell:E.moveFreeCell};
+  for(const [game,options] of variants){
+    let moves=0;
+    for(let i=0;i<500;i++){
+      const state=E.createGame(game,"board-fixture-"+i,options);
+      for(let j=0;j<20&&!state.won;j++){
+        const choices=E.hints(state);
+        if(!choices.length)break;
+        const {from,to}=choices[(j*37+i)%choices.length];
+        const detail=JSON.stringify({game,options,i,j,from,to});
+        if(game==="klondike"&&from.kind==="tableau"&&from.index===0&&to.kind==="tableau"){
+          assert.ok(state.tableau[to.pile].length,detail);
+        }
+        let ok;
+        if(from.kind==="stock")ok=draw[game](state);
+        else if(game==="pyramid")ok=E.removePyramidPair(state,from,from===to?null:to);
+        else ok=move[game](state,from,to);
+        assert.ok(ok,detail);
+        assert.ok(E.validateState(state),detail);
+        moves++;
+        if(j===15){
+          assert.ok(E.undo(state),detail);
+          assert.ok(E.validateState(state),detail);
+        }
+      }
+    }
+    console.log("PASS",game,options,500,"deals",moves,"moves");
+  }
+}

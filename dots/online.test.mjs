@@ -55,6 +55,15 @@ async function loadDots(fetchImpl, savedSession, arcadeMultiplayer=null){
     return {dom,errors};
 }
 
+function startQuickBoard(document){
+    const quick=document.querySelector('#menuOverlay [data-rows="5"][data-cols="5"]');
+    quick.click();
+    assert.equal(quick.getAttribute('aria-pressed'),'true');
+    assert.equal(document.querySelectorAll('.grid-options [aria-pressed="true"]').length,1);
+    assert.notEqual(document.querySelector('#menuOverlay').style.display,'none','Changing board size leaves setup open');
+    document.querySelector('#dotsStart').click();
+}
+
 function pointer(window, element, type, x, y){
     const event=new window.Event(type,{bubbles:true,cancelable:true});
     Object.defineProperties(event,{clientX:{value:x},clientY:{value:y},pointerId:{value:1}});
@@ -184,11 +193,9 @@ test('Dots create, host start, 0-based seat gating and remote state apply', asyn
     document.querySelector('#dotsOnlineCreate').click();
     await new Promise(resolve=>dom.window.setTimeout(resolve,30));
     assert.equal(document.querySelector('#dotsOnlineBadgeCode').textContent,'DQT234');
-    assert.match(document.querySelector('#dotsOnlineState').textContent,/pick a grid/i);
+    assert.match(document.querySelector('#dotsOnlineState').textContent,/tap start game/i);
 
-    const quick=[...document.querySelectorAll('#menuOverlay .grid-btn')].find(button=>button.getAttribute('onclick')?.includes('startGame(5,5)'));
-    assert.ok(quick);
-    quick.click();
+    startQuickBoard(document);
     await new Promise(resolve=>dom.window.setTimeout(resolve,30));
     assert.equal(document.querySelector('#menuOverlay').style.display,'none');
     assert.equal(document.querySelector('#turnText').textContent,'Host');
@@ -330,7 +337,7 @@ test('Dots host and guest preserve canonical inactive configuration slots across
     host.dom.window.document.querySelector('#dotsOnlineName').value='Host';
     host.dom.window.document.querySelector('#dotsOnlineCreate').click();
     await new Promise(resolve=>host.dom.window.setTimeout(resolve,30));
-    [...host.dom.window.document.querySelectorAll('#menuOverlay .grid-btn')].find(button=>button.getAttribute('onclick')?.includes('startGame(5,5)')).click();
+    startQuickBoard(host.dom.window.document);
     await new Promise(resolve=>host.dom.window.setTimeout(resolve,30));
     let canvas=host.dom.window.document.querySelector('#c');
     pointer(host.dom.window,canvas,'pointerdown',52,52);pointer(host.dom.window,canvas,'pointerup',52,52);pointer(host.dom.window,canvas,'pointerdown',127,52);
@@ -478,7 +485,7 @@ test('Dots supports four occupied online seats with explicit server-to-local sea
     dom.window.document.querySelector('#dotsOnlineName').value='Host';
     dom.window.document.querySelector('#dotsOnlineCreate').click();
     await new Promise(resolve=>dom.window.setTimeout(resolve,20));
-    [...dom.window.document.querySelectorAll('#menuOverlay .grid-btn')].find(button=>button.getAttribute('onclick')?.includes('startGame(5,5)')).click();
+    startQuickBoard(dom.window.document);
     await new Promise(resolve=>dom.window.setTimeout(resolve,20));
     state.turn=99;
     version++;

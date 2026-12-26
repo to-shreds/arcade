@@ -948,7 +948,7 @@ html body #startOverlay #make10More[hidden]{display:none!important}
     </div>
     <button type="button" class="make10-more-toggle" id="make10MoreToggle" data-more-toggle aria-controls="make10More" aria-expanded="false">Rules and game length</button>
     <div id="make10More" hidden>
-    <p>For 1-4 players. Pick one or more cards. If the total is 10, 20, 30, or any other multiple of 10, you collect them all. New Row always costs 1 point, and sums above 40 earn a bonus point.</p>
+    <p>Collect a multiple of 10 to earn 1 point per card. A sum above 40 earns 1 extra point. New Row costs 1 point.</p>
     <div class="rules">
       <div class="rulecard"><strong>The table</strong>Choose from six cards at a time.</div>
       <div class="rulecard"><strong>What counts</strong>Singles, pairs, or bigger combos all count if the total is a multiple of 10.</div>
@@ -1138,6 +1138,8 @@ html body #startOverlay #make10More[hidden]{display:none!important}
   }
 
 
+  let draftNames = [];
+
   function buildPlayerButtons() {
     els.playerButtons.innerHTML = '';
     for (let i = 1; i <= 4; i += 1) {
@@ -1145,15 +1147,19 @@ html body #startOverlay #make10More[hidden]{display:none!important}
       btn.textContent = i === 1 ? '1 Player' : `${i} Players`;
       btn.className = i === state.playerCount ? 'selected' : 'secondary';
       btn.addEventListener('click', () => {
+        els.nameInputs.querySelectorAll('input').forEach((input, index) => {
+          draftNames[index] = input.value;
+        });
         state.playerCount = i;
         buildPlayerButtons();
-        buildNameInputs();
+        buildNameInputs(draftNames);
       });
       els.playerButtons.appendChild(btn);
     }
   }
 
-  function buildNameInputs() {
+  function buildNameInputs(names = []) {
+    draftNames = names;
     els.nameInputs.innerHTML = '';
     for (let i = 0; i < state.playerCount; i += 1) {
       const wrap = document.createElement('div');
@@ -1161,7 +1167,8 @@ html body #startOverlay #make10More[hidden]{display:none!important}
       input.type = 'text';
       input.maxLength = 16;
       input.placeholder = defaultNames[i];
-      input.value = state.players[i]?.name || defaultNames[i];
+      input.setAttribute('aria-label', defaultNames[i] + ' name');
+      input.value = names[i] ?? state.players[i]?.name ?? defaultNames[i];
       wrap.appendChild(input);
       els.nameInputs.appendChild(wrap);
     }
@@ -1383,7 +1390,8 @@ html body #startOverlay #make10More[hidden]{display:none!important}
     const currentName = state.players[state.currentPlayer].name;
     const captured = state.selected.length;
     const bonus = sum > 40 ? 1 : 0;
-    state.players[state.currentPlayer].score += captured + bonus;
+    const points = captured + bonus;
+    state.players[state.currentPlayer].score += points;
     state.players[state.currentPlayer].collected += captured;
     const selectedIds = new Set(state.selected);
     state.table = state.table.filter((card) => !selectedIds.has(card.id));
@@ -1391,12 +1399,12 @@ html body #startOverlay #make10More[hidden]{display:none!important}
     state.selected = [];
     if (sum >= 30) showAwesome('AWESOME!');
     if (totalCollected() >= state.goalCards) {
-      setMessage(`${currentName} scored ${sum}!`, bonus ? `${currentName} pushed the game to ${state.goalCards} collected cards and earned a bonus point.` : `${currentName} pushed the game to ${state.goalCards} collected cards.`);
       finishGame();
       return;
     }
     ensurePlayableTable();
-    setMessage(`${currentName} scored ${sum}!`, bonus ? `${currentName} collected ${captured} ${captured === 1 ? 'card' : 'cards'} and earned 1 bonus point.` : `${currentName} collected ${captured} ${captured === 1 ? 'card' : 'cards'}.`);
+    setMessage(`${currentName} earned ${points} ${points === 1 ? 'point' : 'points'}!`,
+      `${captured} ${captured === 1 ? 'card' : 'cards'} totaling ${sum}${bonus ? ' plus 1 bonus point' : ''}.`);
     if (!state.over) advanceTurn();
     renderAll();
   }

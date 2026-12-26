@@ -33,7 +33,11 @@ test("named multiplayer clients inherit the locked Arcade identity", async () =>
     const source = await readFile(new URL(relative, import.meta.url), "utf8");
     assert.match(source, /ArcadeMultiplayer\.preferredUsername/, `${game} uses the shell identity`);
     assert.match(source, /identity\.nickname/, `${game} shows the locked nickname`);
-    assert.match(source, /\.hidden\s*=\s*!!identity|hidden=!!identity/, `${game} hides its nickname editor while Nearby is active`);
+    if (game === "chat-room") {
+      assert.match(source, /input\.readOnly\s*=\s*!!identity/, "Chat displays the locked Nearby name without allowing edits");
+    } else {
+      assert.match(source, /\.hidden\s*=\s*!!identity|hidden=!!identity/, `${game} hides its nickname editor while Nearby is active`);
+    }
   }
 });
 

@@ -93,6 +93,13 @@ try{
         await page.goto(fixture.base+'/'+game+'/index.html');
         const panel=page.locator('#startOverlay .panel');await panel.waitFor({state:'visible'});
         if(game!=='memory')await panel.locator('[data-shared-open]').waitFor({state:'attached'});
+        if(game==='memory'){
+          // The compact presets now fit in landscape. Exercise the taller custom menu.
+          const custom=panel.locator('#memoryCustom > summary');
+          await reveal(page,panel,custom,gesture);
+          await custom[gesture==='touch'?'tap':'click']();
+          await panel.locator('#memoryCustom[open]').waitFor({state:'visible'});
+        }
         const initial=await panel.evaluate(el=>({top:el.scrollTop,client:el.clientHeight,scroll:el.scrollHeight,overflow:getComputedStyle(el).overflowY}));
         assert.equal(initial.overflow,'auto','The initial menu allows native vertical scrolling');
         const target=game==='memory'?panel.locator('#loadStartBtn'):panel.locator('[data-shared-open]').last();

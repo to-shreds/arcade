@@ -127,7 +127,34 @@
     const check=$("#checkAction");if(check)check.onclick=()=>submit(session.mode==="hunt"?selection:selection[0]);
     challengeEl.querySelectorAll("[data-runner]").forEach(b=>b.onclick=()=>submit(b.dataset.runner==="true"));
     const hint=$("#hintAction");if(hint)hint.onclick=()=>{if(!session.hintOpen){session.score=Math.max(0,session.score-25);session.hintOpen=true;save();render()}};
-    challengeEl.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const text=decodeURIComponent(b.dataset.copy);if(navigator.clipboard)navigator.clipboard.writeText(text);b.textContent="✓"});
+    challengeEl.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+      const text=decodeURIComponent(b.dataset.copy);
+      const box=b.parentElement;
+      try{
+        await navigator.clipboard.writeText(text);
+        box.querySelector(".manual-copy")?.remove();
+        b.textContent="✓";
+        b.setAttribute("aria-label","Copied");
+      }catch{
+        if(!box.isConnected)return;
+        b.textContent="⧉";
+        b.setAttribute("aria-label","Copy pattern");
+        let field=box.querySelector(".manual-copy input");
+        if(!field){
+          const label=document.createElement("label");
+          label.className="manual-copy";
+          label.textContent="Select and copy the pattern here.";
+          field=document.createElement("input");
+          field.readOnly=true;
+          field.value=text;
+          field.style.cssText="display:block;width:100%;margin-top:5px;font-size:16px";
+          label.append(field);
+          box.append(label);
+        }
+        field.focus();
+        field.select();
+      }
+    });
     const next=$("#nextAction");if(next)next.onclick=nextRound;
   }
   function startRunnerClock(seconds){runnerEnds=Date.now()+seconds*1000;runnerTimer=setInterval(()=>{const left=Math.max(0,(runnerEnds-Date.now())/(seconds*1000)),bar=$("#timerFill");if(bar)bar.style.transform=`scaleX(${left})`;if(left<=0){clearInterval(runnerTimer);submit(!session.challenge.answer,true)}},100)}

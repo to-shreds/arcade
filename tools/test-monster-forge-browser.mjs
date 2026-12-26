@@ -3,13 +3,13 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { chromium, browserLaunchOptions } from './browser-runtime.mjs';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const out=path.join(root,'test-results','monster-forge');await fs.mkdir(out,{recursive:true});
 const types={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 const server=http.createServer(async(req,res)=>{try{let pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);if(pathname.endsWith('/'))pathname+='index.html';const filename=path.resolve(root,'.'+pathname);if(!filename.startsWith(root+path.sep))throw Error('outside root');const data=await fs.readFile(filename);res.writeHead(200,{'Content-Type':types[path.extname(filename)]||'application/octet-stream','Cache-Control':'no-store'});res.end(data)}catch(_){res.writeHead(404);res.end('Not found')}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base=`http://127.0.0.1:${server.address().port}`;
-const browser=await chromium.launch({headless:true});const results=[];
+const browser=await chromium.launch(browserLaunchOptions);const results=[];
 const snap=page=>page.evaluate(()=>MonsterForgeAutosave.capture().monster);
 async function waitReady(page){await page.waitForFunction(()=>window.MonsterForgeAutosave&&window.ArcadeSave?.getAdapter());await page.waitForTimeout(100);}
 async function clear(page){await page.evaluate(()=>{MonsterForgeAutosave.startFresh();});}

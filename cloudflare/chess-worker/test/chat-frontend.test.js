@@ -7,6 +7,12 @@ import { JSDOM, VirtualConsole } from "jsdom";
 const pagePath = fileURLToPath(new URL("../../../chat-room/index.html", import.meta.url));
 const token = "r".repeat(43);
 
+function enterName(window, value) {
+  const input = window.document.querySelector("#startName");
+  input.value = value;
+  input.dispatchEvent(new window.Event("input", { bubbles: true }));
+}
+
 function room(overrides = {}) {
   return {
     code: "ABC234", game: "chat", version: 1, revision: 1, chatVersion: 0, status: "active", ready: true,
@@ -79,11 +85,15 @@ test("Nearby Chat uses the locked Arcade identity, keeps rename disabled, and pr
     assert.equal(document.querySelector("#joinCode").value, "ABC234");
     assert.equal(document.querySelector("#joinOverlay").classList.contains("hidden"), false);
     assert.equal(document.querySelector("#startName").value, "Logan");
-    assert.equal(document.querySelector("#startNameField").hidden, true);
+    for (const id of ["startName", "joinName"]) {
+      assert.equal(document.querySelector("#" + id).value, identity.nickname);
+      assert.equal(document.querySelector("#" + id).readOnly, true, "Nearby names cannot be edited");
+    }
     assert.equal(document.querySelector("#renameBtn").hidden, true);
     assert.match(document.querySelector("#multiplayerTransportStatus").textContent, /Nearby Arcade · 3 connected.*Logan/);
 
-    document.querySelector("#joinOverlay").classList.add("hidden");
+    document.querySelector("#joinBackBtn").click();
+    assert.equal(document.querySelector("#roomChoices").hidden, false);
     document.querySelector("#createBtn").click();
     await new Promise((resolve) => dom.window.setTimeout(resolve, 30));
     assert.equal(JSON.parse(calls[0].options.body).username, "Logan");
@@ -113,6 +123,12 @@ test("saved chat rooms require an explicit resume and never bypass the start scr
     assert.equal(document.querySelector("#roomView").classList.contains("hidden"), true);
     assert.equal(document.querySelector("#resumeBtn").hidden, false);
     assert.match(document.querySelector("#resumeBtn").textContent, /ABC234/);
+    assert.equal(document.querySelector("#roomChoices").hidden, true);
+    enterName(dom.window, "   ");
+    document.querySelector("#resumeBtn").click();
+    assert.equal(document.querySelector("#roomChoices").hidden, true);
+    enterName(dom.window, "River");
+    assert.equal(document.querySelector("#roomChoices").hidden, false);
     assert.equal(calls.length, 0);
     assert.equal(sockets.length, 0);
 
@@ -395,33 +411,43 @@ test("failed new Chat attempts release their implicit authority pin", async () =
   } finally { dom.window.close(); }
 });
 
-test("saved Chat resumes keep their authority on transient failure and clear it on terminal 410", async () => {
-  let resets = 0, attempts = 0;
+test("saved Chat resumes re-pin the saved authority after transient failure and forget the membership on 410", async () => {
+  let resets = 0, active = null;
   const pins = [];
+  const requests = [];
   const saved = { code: "ABC234", token, transport: "nearby" };
   const bridge = {
     getStatus: () => ({ nearby: false, effectiveTransport: "cloudflare", connected: 1 }),
-    pinRoomTransport(value) { pins.push(value); return value; },
-    resetRoomTransport() { resets++; }
+    pinRoomTransport(value) { pins.push(value); active = value; return value; },
+    resetRoomTransport() { resets++; active = null; }
   };
-  const fetchImpl = async () => ++attempts === 1
-    ? response({ ok: false, error: "Nearby temporarily unavailable" }, 503)
-    : response({ ok: false, error: "Room is gone" }, 410);
+  const fetchImpl = async (url, options) => {
+    requests.push({ transport: active, path: new URL(url).pathname, body: JSON.parse(options.body) });
+    return requests.length === 1
+      ? response({ ok: false, error: "Nearby temporarily unavailable" }, 503)
+      : response({ ok: false, error: "Room is gone" }, 410);
+  };
+  const reconnect = { transport: "nearby", path: "/api/arcade/rooms/ABC234/join", body: { reconnectToken: token } };
   const { dom, errors } = await loadChat(fetchImpl, saved, { bridge });
   try {
     const { document } = dom.window;
+    enterName(dom.window, "River");
     document.querySelector("#resumeBtn").click();
     await new Promise((resolve) => dom.window.setTimeout(resolve, 20));
     assert.deepEqual(pins, ["nearby"]);
-    assert.equal(resets, 0, "transient resume failure preserves saved-room authority");
+    assert.deepEqual(requests, [reconnect], "the Nearby token is only sent after pinning Nearby");
+    assert.equal(resets, 1, "an unsuccessful connection releases the active pin for other room choices");
     assert.deepEqual(JSON.parse(dom.window.localStorage.getItem("arcadeChat_session_v1")), saved);
+    assert.deepEqual(JSON.parse(dom.window.localStorage.getItem("arcadeChat_rooms_v2")), [saved]);
     assert.equal(document.querySelector("#resumeBtn").hidden, false);
 
     document.querySelector("#resumeBtn").click();
     await new Promise((resolve) => dom.window.setTimeout(resolve, 20));
     assert.deepEqual(pins, ["nearby", "nearby"]);
-    assert.equal(resets, 1);
+    assert.deepEqual(requests, [reconnect, reconnect]);
+    assert.equal(resets, 2);
     assert.equal(dom.window.localStorage.getItem("arcadeChat_session_v1"), null);
+    assert.deepEqual(JSON.parse(dom.window.localStorage.getItem("arcadeChat_rooms_v2")), []);
     assert.equal(document.querySelector("#resumeBtn").hidden, true);
     assert.equal(errors.length, 0, errors.map((error) => error.message).join("\n"));
   } finally { dom.window.close(); }
@@ -512,9 +538,42 @@ test("typing indicators never become messages",async()=>{
   try{const d=dom.window.document;d.querySelector("#startName").value="River";d.querySelector("#createBtn").click();await new Promise(r=>dom.window.setTimeout(r,30));sockets[0].onmessage({data:JSON.stringify({type:"chat-typing",playerId:"p_guest",active:true})});assert.match(d.querySelector("#typingBanner").textContent,/Sky is typing/);sockets[0].onmessage({data:JSON.stringify({type:"chat-typing",playerId:"p_guest",active:false})});assert.equal(d.querySelector("#typingBanner").textContent,"");assert.equal(d.querySelectorAll(".message").length,0);assert.equal(errors.length,0,errors.map(e=>e.message).join("\n"))}finally{dom.window.close()}
 });
 
-test("notification resume opens only a locally saved Internet membership",async()=>{
-  const saved={code:"ABC234",token,transport:"cloudflare"};
-  const calls=[];
-  const {dom,errors}=await loadChat(async(url,options)=>{calls.push({url,options});return response({ok:true,code:"ABC234",token,room:room({chatFeatures:2,maxPlayers:null})})},saved,{url:"https://to-shreds.github.io/arcade/chat-room/index.html?resumeChat=ABC234"});
-  try{await new Promise(r=>dom.window.setTimeout(r,30));assert.equal(calls.length,1);assert.deepEqual(JSON.parse(calls[0].options.body),{reconnectToken:token});assert.equal(dom.window.document.querySelector("#roomView").classList.contains("hidden"),false);assert.equal(errors.length,0)}finally{dom.window.close()}
+test("notification resume requires a fresh name and explicit selection of a locally saved Internet membership", async () => {
+  const saved = { code: "ABC234", token, transport: "cloudflare" };
+  const calls = [];
+  const url = "https://to-shreds.github.io/arcade/chat-room/index.html?resumeChat=ABC234";
+  const fetchImpl = async (url, options) => {
+    calls.push({ url, options });
+    return response({ ok: true, code: "ABC234", token, room: room({ chatFeatures: 2, maxPlayers: null }) });
+  };
+  const { dom, errors } = await loadChat(fetchImpl, saved, { url, storage: { arcadeChat_name_v1: "Old name" } });
+  try {
+    const { document } = dom.window;
+    assert.equal(document.querySelector("#startName").value, "");
+    assert.equal(document.querySelector("#roomChoices").hidden, true);
+    assert.equal(document.querySelector("#roomView").classList.contains("hidden"), true);
+    enterName(dom.window, "River");
+    assert.equal(calls.length, 0, "a notification must not automatically use saved credentials");
+    assert.equal(document.querySelector("#roomChoices").hidden, false);
+    assert.match(document.querySelector("#resumeBtn").textContent, /ABC234/);
+    document.querySelector("#resumeBtn").click();
+    await new Promise(resolve => dom.window.setTimeout(resolve, 30));
+    assert.equal(calls.length, 1);
+    assert.equal(new URL(calls[0].url).pathname, "/api/arcade/rooms/ABC234/join");
+    assert.deepEqual(JSON.parse(calls[0].options.body), { reconnectToken: token });
+    assert.equal(document.querySelector("#roomView").classList.contains("hidden"), false);
+    assert.equal(errors.length, 0);
+  } finally { dom.window.close(); }
+
+  for (const other of [null, { ...saved, transport: "nearby" }, { ...saved, code: "DEF567" }]) {
+    const rejected = await loadChat(fetchImpl, other, { url });
+    try {
+      const { document } = rejected.dom.window;
+      enterName(rejected.dom.window, "River");
+      assert.match(document.querySelector("#startStatus").textContent, /No saved membership/);
+      assert.equal(calls.length, 1, "an unrelated notification must not send a token");
+      assert.equal(rejected.sockets.length, 0);
+      assert.equal(rejected.errors.length, 0);
+    } finally { rejected.dom.window.close(); }
+  }
 });

@@ -147,8 +147,20 @@
       : {broken:`___${p.slice(1)}`,patch:p[0],position:"blank",alts:["$",".","\\b"]};
     const v=pick(r,variants.length?variants:[fallback]);
     const shown=v.position==="front"?`___${v.broken}`:v.position==="back"?`${v.broken}___`:v.broken;
-    const choices=shuffle(r,[v.patch,...v.alts]);
-    return {broken:shown,choices,answer:choices.indexOf(v.patch),patch:v.patch};
+    const candidates=shuffle(r,[...sample(r,base.yes,2),...sample(r,base.no,2)])
+      .map(text=>({text,matches:safeTest(p,base.flags,text)}));
+    // A player should be able to rule out every wrong answer from the examples.
+    const alternatives=new Set([...v.alts,"\\d","\\s","\\w","\\b","^","$","[A-Z]","[0-9]","{2}","{3}"]);
+    const distractors=[];
+    for(const token of alternatives){
+      const pattern=shown.replace("___",()=>token);
+      if(token===v.patch||!isSafePattern(pattern))continue;
+      if(candidates.some(x=>safeTest(pattern,base.flags,x.text)!==x.matches))distractors.push(token);
+      if(distractors.length===3)break;
+    }
+    if(distractors.length!==3)return null;
+    const choices=shuffle(r,[v.patch,...distractors]);
+    return {broken:shown,choices,answer:choices.indexOf(v.patch),patch:v.patch,candidates};
   }
 
   function makeChallenge(options){
@@ -159,7 +171,9 @@
       if(mode==="forge"){
         const x=makePatternChoices(r,base);Object.assign(c,x,{prompt:"Which pattern labels every example correctly?"});
       }else if(mode==="repair"){
-        const x=makeRepair(r,base);Object.assign(c,x,{candidates:shuffle(r,[...sample(r,base.yes,2),...sample(r,base.no,2)]).map(text=>({text,matches:safeTest(base.pattern,base.flags,text)})),prompt:"Choose the missing piece that repairs the pattern."});
+        const x=makeRepair(r,base);
+        if(!x)continue;
+        Object.assign(c,x,{prompt:"Choose the missing piece that repairs the pattern."});
       }else if(mode==="runner"){
         const match=r()>.45,text=pick(r,match?base.yes:base.no);Object.assign(c,{candidates:[{text,matches:match}],answer:match,prompt:"Does this text match?",limit:Math.max(5,13-level*2)});
       }else{

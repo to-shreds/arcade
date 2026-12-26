@@ -668,10 +668,10 @@ const SquishGame=(()=>{
   function reset(opts={}){preview=!!opts.preview;round=1;squished=0;celebration=0;bugs=[];splats=[];particles=[];confetti=[];time=0;resetPointers();beginRound(true);}
   function resize(newW,newH){
     if(layoutW>0&&layoutH>0&&(layoutW!==newW||layoutH!==newH)){
-      const sx=newW/layoutW,sy=newH/layoutH;
+      const sx=newW/layoutW,sy=newH/layoutH,sr=Math.min(newW,newH)/Math.min(layoutW,layoutH);
       for(const b of bugs){b.x*=sx;b.y*=sy;b.r=bugRadius(b.type);}
-      for(const food of foods){food.x*=sx;food.y*=sy;food.r*=Math.min(sx,sy);}
-      for(const s of splats){s.x*=sx;s.y*=sy;s.r*=Math.min(sx,sy);}
+      for(const food of foods){food.x*=sx;food.y*=sy;food.r*=sr;}
+      for(const s of splats){s.x*=sx;s.y*=sy;s.r*=sr;}
       for(const p of particles){p.x*=sx;p.y*=sy;}
       for(const p of confetti){p.x*=sx;p.y*=sy;}
       for(const p of pointers.values()){p.x*=sx;p.y*=sy;p.lastX*=sx;p.lastY*=sy;}
@@ -810,7 +810,7 @@ const SquishGame=(()=>{
     if(!state||!Array.isArray(state.bugs))throw new Error('Invalid Bug Squish save');
     resetPointers();preview=false;
     const oldW=Math.max(1,Number(state.bounds&&state.bounds.w)||E.W),oldH=Math.max(1,Number(state.bounds&&state.bounds.h)||E.H);
-    const sx=E.W/oldW,sy=E.H/oldH,sr=Math.max(.25,Math.min(4,Math.min(sx,sy)));
+    const sx=E.W/oldW,sy=E.H/oldH,sr=Math.max(.25,Math.min(4,Math.min(E.W,E.H)/Math.min(oldW,oldH)));
     round=Math.max(1,Math.floor(Number(state.round)||1));squished=Math.max(0,Math.floor(Number(state.squished)||0));
     target=Math.max(1,Math.floor(Number(state.target)||Math.min(48,12+round*4)));
     celebration=Math.max(0,Number(state.celebration)||0);spawnClock=Math.max(0,Number(state.spawnClock)||0);

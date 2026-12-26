@@ -164,6 +164,10 @@
     z-index:8500;
   }
   .menu{
+    box-sizing:border-box;
+    max-height:calc(100dvh - 36px);
+    overflow:auto;
+    overscroll-behavior:contain;
     max-width:780px;
     width:100%;
     border-radius:18px;
@@ -498,10 +502,22 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 <style>
   .topbar .brand .title{padding-left:94px;min-height:30px;display:flex;align-items:center}
   .topbar .brand .sub{white-space:normal}
+  @media (max-width:640px), (max-height:480px) {
+    .stage{gap:6px}
+    .topbar .controls,.topbar .hudrow,.topbar .powers{gap:4px}
+    .topbar .pill,.topbar .chip{padding:4px 6px;gap:4px;font-size:12px}
+    .topbar .meter{display:none}
+    .topbar #pauseBtn{padding:8px 12px}
+  }
+  @media (max-height:480px) and (min-width:500px) {
+    .topbar{flex-wrap:nowrap!important}
+    .topbar .brand{flex:0 0 220px}
+    .topbar .controls{flex:1 1 auto}
+  }
 </style>
 </head>
 <body>
-<a class="arcade-home-link" href="../index.html">← ARCADE</a>
+<a class="arcade-home-link" href="../index.html" aria-label="Back to Arcade">🏠 Arcade</a>
 <div class="stage">
   <div class="topbar">
     <div class="brand">
@@ -553,14 +569,11 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
     <div class="panel active" id="panel-how">
       <div class="menuBody">
-        Drag until a preview wall appears, then release to build.
-        If a ball touches a wall while it’s growing, you lose a life - unless you have a <b>Shield</b>.
-        After the wall finishes, any region containing <i>zero</i> balls gets filled permanently.
-        Fill the goal percent to advance.
+        Drag sideways or up and down. Lift your finger to build the wall.
+        If a ball hits the wall before it finishes, you lose a life.
+        Empty sections fill in. Reach the goal to move up a level.
         <br><br>
-        Power-ups can appear after big captures:
-        <b>Shield</b> blocks one collision while a wall is building;
-        <b>Slow</b> reduces ball speed briefly.
+        A <b>Shield</b> protects you from one hit. <b>Slow</b> gives you more time to build.
       </div>
     </div>
 
@@ -803,9 +816,13 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
   
   let paused = false;
+  let pausedAt = 0;
+  const gameNow = () => paused ? pausedAt : performance.now();
   let bestScore = store.get("bb_bestScore", 0);
   function openMenu() {
+    if(!paused) pausedAt = performance.now();
     paused = true;
+    ghost=null;wallPointer=null;downSnap=null;decided=false;decidedOrient=null;
     menuTitle.textContent = lives<=0 ? "Game over" : "Paused";
     overlay.style.display = "grid";
     pauseBtn.textContent = "Menu";
@@ -815,6 +832,12 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   }
   function closeMenu() {
     if(lives<=0)return;
+    if(paused){
+      last = performance.now();
+      const held = last - pausedAt;
+      runStartMs += held;
+      if(slowUntilMs > pausedAt) slowUntilMs += held;
+    }
     overlay.style.display = "none";
     paused = false;
     pauseBtn.textContent = "Pause";
@@ -906,8 +929,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     const oldArena = preserve ? {x:arena.x,y:arena.y,w:arena.w,h:arena.h} : null;
     const oldSize = preserve ? cell.size : 7;
     const rect = canvas.getBoundingClientRect();
-    const cssW = Math.max(260, Math.floor(rect.width));
-    const cssH = Math.max(180, Math.floor(rect.height));
+    const cssW = Math.max(1, Math.floor(rect.width));
+    const cssH = Math.max(1, Math.floor(rect.height));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
 
     canvas.width = Math.round(cssW * dpr);
@@ -959,8 +982,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
     cell.size = 7;
     const margin = Math.max(10, Math.min(16, Math.floor(Math.min(cssW, cssH) * 0.03) + 6));
-    let w = Math.max(220, cssW - margin*2);
-    let h = Math.max(160, cssH - margin*2);
+    let w = Math.max(70, cssW - margin*2);
+    let h = Math.max(56, cssH - margin*2);
 
     cell.cols = Math.max(10, Math.floor(w / cell.size));
     cell.rows = Math.max(8,  Math.floor(h / cell.size));
@@ -978,10 +1001,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   function relayoutGrid(oldArena,oldSize){
     if(!oldArena||!cell.cols||!cell.rows)return;
     const rect=canvas.getBoundingClientRect();
-    const cssW=Math.max(260,Math.floor(rect.width));
-    const cssH=Math.max(180,Math.floor(rect.height));
+    const cssW=Math.max(1,Math.floor(rect.width));
+    const cssH=Math.max(1,Math.floor(rect.height));
     const margin=Math.max(10,Math.min(16,Math.floor(Math.min(cssW,cssH)*.03)+6));
-    const nextSize=Math.max(3,Math.min(7,(cssW-margin*2)/cell.cols,(cssH-margin*2)/cell.rows));
+    const nextSize=Math.max(.5,Math.min(7,(cssW-margin*2)/cell.cols,(cssH-margin*2)/cell.rows));
     const scale=nextSize/Math.max(.001,oldSize||7);
     cell.size=nextSize;
     arena.w=cell.cols*cell.size;arena.h=cell.rows*cell.size;
@@ -1082,7 +1105,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
   function moveBalls(dt, nowMs){
     const slow = currentSlowFactor(nowMs);
-    const maxStep=8;
+    const maxStep=Math.min(8,cell.size*1.15);
     let maxV=0;
     for (const b of balls) maxV=Math.max(maxV, Math.hypot(b.vx,b.vy)*slow);
     const steps=Math.max(1, Math.ceil((maxV*dt)/maxStep));
@@ -1422,7 +1445,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   }
 
   function startRun(){
-    runStartMs = performance.now();
+    runStartMs = gameNow();
+    grow=null;ghost=null;wallPointer=null;downSnap=null;decided=false;decidedOrient=null;flash=0;
     runWalls = 0;
     runBigCaptures = 0;
     score = 0;
@@ -1468,7 +1492,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     return m + ":" + String(r).padStart(2,"0");
   }
   function updateMenuStats(){
-    const now = performance.now();
+    const now = gameNow();
     statTime.textContent = formatTime(now - runStartMs);
     statWalls.textContent = String(runWalls);
     statBig.textContent = String(runBigCaptures);
@@ -1488,7 +1512,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     elScore.textContent=String(score);
     bestScoreEl.textContent = String(bestScore);
     chipShield.classList.toggle("on", shieldCharges>0);
-    chipSlow.classList.toggle("on", performance.now() < slowUntilMs);
+    chipSlow.classList.toggle("on", gameNow() < slowUntilMs);
   }
 
   
@@ -1677,16 +1701,18 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     const dt=Math.min(0.033, (now-last)/1000);
     last=now;
 
-    if (powerSpawnCooldown>0) powerSpawnCooldown = Math.max(0, powerSpawnCooldown - dt*1000);
-
-    for (let i=powerups.length-1;i>=0;i--){
-      const p = powerups[i];
-      p.ttlMs -= dt*1000;
-      p.spin += dt*0.6;
-      if (p.ttlMs <= 0) powerups.splice(i,1);
-    }
-
     if (!paused && overlay.style.display!=="grid"){
+      if (powerSpawnCooldown>0) powerSpawnCooldown = Math.max(0, powerSpawnCooldown - dt*1000);
+      if (slowUntilMs && now >= slowUntilMs){
+        slowUntilMs = 0;
+        chipSlow.classList.toggle("on", false);
+      }
+      for (let i=powerups.length-1;i>=0;i--){
+        const p = powerups[i];
+        p.ttlMs -= dt*1000;
+        p.spin += dt*0.6;
+        if (p.ttlMs <= 0) powerups.splice(i,1);
+      }
       moveBalls(dt, now);
       updateGrow(dt, now);
       maybeCollectPower();
@@ -1803,8 +1829,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       arena:{x:arena.x,y:arena.y,w:arena.w,h:arena.h},
       grid:{size:cell.size,cols:cell.cols,rows:cell.rows,data:Array.from(cell.data||[])},
       mode:settings.mode,level,lives,paused,goalPct,balls:balls.map(b=>Object.assign({},b)),rngSeed,
-      runElapsedMs:runStartMs?Math.max(0,performance.now()-runStartMs):0,runWalls,runBigCaptures,score,
-      shieldCharges,slowRemainingMs:Math.max(0,slowUntilMs-performance.now()),powerSpawnCooldown,
+      runElapsedMs:Math.max(0,gameNow()-runStartMs),runWalls,runBigCaptures,score,
+      shieldCharges,slowRemainingMs:Math.max(0,slowUntilMs-gameNow()),powerSpawnCooldown,
       powerups:powerups.map(p=>Object.assign({},p)),grow:grow?Object.assign({},grow):null
     };
   }
@@ -1817,7 +1843,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     paused=true;wallPointer=null;downSnap=null;decided=false;decidedOrient=null;ghost=null;
     settings.mode=['chill','classic','chaos'].includes(state.mode)?state.mode:'classic';
     store.set('bb_mode',settings.mode);applyMode();
-    cell.cols=cols;cell.rows=rows;cell.size=Math.max(3,Math.min(10,Number(state.grid.size)||7));
+    cell.cols=cols;cell.rows=rows;cell.size=Math.max(.5,Math.min(10,Number(state.grid.size)||7));
     cell.data=Uint8Array.from(state.grid.data,v=>v===FILLED?FILLED:(v===WALL?WALL:EMPTY));
     const savedArena=state.arena&&Number.isFinite(Number(state.arena.w))?{
       x:Number(state.arena.x)||0,y:Number(state.arena.y)||0,w:Number(state.arena.w)||cols*cell.size,h:Number(state.arena.h)||rows*cell.size
@@ -1829,7 +1855,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
     goalPct=Math.max(1,Math.min(100,Number(state.goalPct)||75));
     balls=(Array.isArray(state.balls)?state.balls:[]).map((raw,i)=>({
       x:Number(raw.x)||savedArena.x+savedArena.w/2,y:Number(raw.y)||savedArena.y+savedArena.h/2,
-      vx:Number(raw.vx)||0,vy:Number(raw.vy)||0,r:Math.max(2,Number(raw.r)||9.5),
+      vx:Number(raw.vx)||0,vy:Number(raw.vy)||0,r:Math.max(.5,Number(raw.r)||9.5),
       hue:Number.isFinite(Number(raw.hue))?Number(raw.hue):(i*74+level*23)%360
     }));
     if(!balls.length)throw new Error('Bounce Boxes save has no balls');

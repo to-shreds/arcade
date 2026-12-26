@@ -140,7 +140,7 @@ button:active{transform:scale(.97);background:rgba(255,255,255,.16)}
 </nav>
 <div class="browse">
 <div class="search-box"><input id="search" type="search" aria-label="Search games and activities" placeholder="Find a game" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><button id="clearSearch" type="button" aria-label="Clear search" hidden>×</button></div>
-<select id="sort" aria-label="Activity order"><option value="home">Home</option><option value="favorites">Favorites</option><option value="alpha">A–Z</option><option value="recent">Recently played</option></select>
+<select id="sort" aria-label="Activity order"><option value="home">Home</option><option value="favorites">Favorites</option><option value="saved">Saved games</option><option value="alpha">A–Z</option><option value="recent">Recently played</option></select>
 <button type="button" id="manageFavorites" aria-label="Edit favorites" title="Edit favorites">★</button>
 </div>
 <section class="grid loading" id="grid" aria-label="Games and activities">Loading…</section>
@@ -207,7 +207,7 @@ function renderPins(focusKey){
   let focus;
   for(const item of list){
     const key=item.folder;
-    if(!words.every(word=>searchIndex.get(key).includes(word)))continue;
+    if(!matchesSearch(item,words))continue;
     const row=document.createElement('div');
     const index=pins.indexOf(key);
     const button=document.createElement('button');
@@ -264,6 +264,20 @@ try{const parsed=JSON.parse(localStorage.getItem('arcade.autosave.registry.v1')|
 }
 const label=s=>s.replace(/(^|[-_ ])([a-z])/g,(_,a,b)=>a+b.toUpperCase());
 const searchText=value=>value.toLocaleLowerCase('en').normalize('NFKD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+// Keep short searches predictable. Accept a joined title or a familiar nickname too.
+function matchesSearch(item,words){
+  if(words.every(word=>searchIndex.get(item.folder).includes(word)))return true;
+  const query=words.join('');
+  if(query.length<3)return false;
+  const title=searchText(item.title).replaceAll(' ','');
+  return title===query||searchText(item.folder).replaceAll(' ','')===query||
+    (item.folder==='comic-reader'&&query==='comics')||
+    (item.folder==='two-truths'&&query==='twotruthsandalie');
+}
+function savedItems(){
+  return items.filter(item=>item.enabled&&!item.warning&&saves[item.folder]&&typeof saves[item.folder]==='object')
+    .sort((a,b)=>(Number(saves[b.folder].updatedAt)||0)-(Number(saves[a.folder].updatedAt)||0));
+}
 function playerLabel(item){
 if(item.playersMin===item.playersMax)return item.playersMax===1?'1P':item.playersMax+'P';
 return item.playersMin+'-'+item.playersMax+'P';
@@ -275,7 +289,7 @@ if(mode==='activity'&&item.type!=='activity')return false;
 if(playerMode==='single'&&!(item.playersMin<=1&&item.playersMax>=1))return false;
 if(playerMode==='two'&&Math.max(item.playersMax,item.onlinePlayersMax||0)<2)return false;
 if(cat&&!(item.categories||[]).includes(cat))return false;
-return words.every(word=>searchIndex.get(item.folder).includes(word));
+return matchesSearch(item,words);
 }
 function launch(item){
 if(window.ArcadeShell&&typeof ArcadeShell.openGame==='function'){ArcadeShell.openGame(item.folder);return;}
@@ -285,7 +299,7 @@ recordRecent(item.folder);
 location.href=item.launchPath;
 }
 function render(){
-const ordered=sort.value==='recent'?byFolder(recent):sort.value==='favorites'?byFolder(pins):
+const ordered=sort.value==='saved'?savedItems():sort.value==='recent'?byFolder(recent):sort.value==='favorites'?byFolder(pins):
   sort.value==='home'&&!search.value.trim()?homeOrder():items;
 const query=searchText(search.value);
 const words=query?query.split(' '):[];
@@ -294,6 +308,12 @@ count.textContent=shown.length+' available';
 clearSearch.hidden=!search.value;
 grid.className='grid';
 if(!shown.length){
+if(sort.value==='saved'&&!ordered.length){
+  renderEmpty('No saved games on this device yet','Browse all games and activities',()=>{
+    mode='all';playerMode='any';cat='';category.value='';search.value='';sort.value='home';
+    updateFilterUI();render();grid.scrollTop=0;
+  });return;
+}
 if(sort.value==='favorites'&&!pins.length){
   renderEmpty('No favorites yet','Choose favorites',openPins);return;
 }
@@ -306,6 +326,9 @@ renderEmpty(message,emptyRecent?'Browse all games and activities':'Clear filters
 return;
 }
 announceCatalog(shown.length===1?'1 result':shown.length+' results');
+// Keep the selected game when a save or favorite changes in another tab.
+const focused=grid.contains(document.activeElement)?document.activeElement.dataset.arcadeFolder:null;
+let restoreFocus;
 const cards=document.createDocumentFragment();
 shown.forEach((item,i)=>{
 const b=document.createElement('button');b.type='button';b.className='card';b.classList.toggle('favorite',pins.includes(item.folder));b.dataset.arcadeFolder=item.folder;b.setAttribute('aria-label',saves[item.folder]?item.title+', saved game':item.title);b.style.setProperty('--accent',accents[i%accents.length]);b.addEventListener('click',()=>launch(item));
@@ -315,8 +338,10 @@ if(saves[item.folder]){const s=document.createElement('span');s.className='saved
 const img=document.createElement('img');img.src=item.folder+'/'+item.icon;img.alt='';img.addEventListener('error',()=>{img.style.display='none'});
 const n=document.createElement('span');n.className='name';n.textContent=item.title;
 b.append(p,img,n);cards.append(b);
+if(focused===item.folder)restoreFocus=b;
 });
 grid.replaceChildren(cards);
+restoreFocus?.focus({preventScroll:true});
 }
 function announceCatalog(message){
 if(catalogStatus.textContent!==message)catalogStatus.textContent=message;
@@ -348,7 +373,7 @@ recent=availableRecent();
 pins=byFolder(pins).map(item=>item.folder);
 if(pinEditor.open)renderPins();
 try{localStorage.setItem(recentKey,JSON.stringify(recent));}catch(_){}
-const cats=[...new Set(items.flatMap(x=>x.categories||[]))].sort();
+const cats=[...new Set(items.filter(item=>item.enabled&&!item.warning).flatMap(x=>x.categories||[]))].sort();
 category.replaceChildren(new Option('Categories',''),...cats.map(x=>new Option(label(x),x)));
 if(!cats.includes(cat))cat='';
 category.value=cat;
@@ -367,10 +392,10 @@ category.classList.toggle('active',!!cat);
 filters.filter(b=>b.dataset.filter).forEach(b=>b.addEventListener('click',()=>{
 mode=b.dataset.filter;
 if(mode==='all'){cat='';category.value='';playerMode='any';}
-updateFilterUI();render();
+updateFilterUI();render();grid.scrollTop=0;
 }));
-playerFilter.addEventListener('click',()=>{playerMode=playerMode==='any'?'single':playerMode==='single'?'two':'any';updateFilterUI();render()});
-category.addEventListener('change',()=>{cat=category.value;updateFilterUI();render()});
+playerFilter.addEventListener('click',()=>{playerMode=playerMode==='any'?'single':playerMode==='single'?'two':'any';updateFilterUI();render();grid.scrollTop=0});
+category.addEventListener('change',()=>{cat=category.value;updateFilterUI();render();grid.scrollTop=0});
 search.addEventListener('input',()=>{render();grid.scrollTop=0;});
 search.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&search.value.trim()&&shown.length===1){event.preventDefault();launch(shown[0]);}});
 clearSearch.addEventListener('click',()=>{search.value='';render();grid.scrollTop=0;search.focus();});
@@ -378,6 +403,10 @@ sort.addEventListener('change',()=>{render();grid.scrollTop=0;});
 window.addEventListener('arcade:game-opened',event=>recordRecent(event.detail?.folder));
 window.addEventListener('arcade:game-closed',()=>{saves=readSaves();render();});
 window.addEventListener('storage',event=>{
+if(event.key==='arcade.autosave.registry.v1'||event.key===null){
+  saves=readSaves();
+  if(event.key!==null)render();
+}
 if(event.key===pinKey||event.key===null){
   pins=readPins();
   if(items.length)pins=byFolder(pins).map(item=>item.folder);
