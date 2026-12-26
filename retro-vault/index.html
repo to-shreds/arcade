@@ -114,7 +114,32 @@ function end(win,msg){if(s.over)return;s.over=true;paused=true;$('resultTitle').
 function saveGame(){if(!s||!current)return;const snapshot={version:1,mode:current.id,s,paused};try{localStorage.setItem('arcade.retro.save.'+current.id,JSON.stringify(snapshot));}catch(e){}}
 function loadGame(id){try{let a=JSON.parse(localStorage.getItem('arcade.retro.save.'+id)||'null');return a?.version===1&&a.mode===id&&a.s&&!a.s.over?a.s:null;}catch(e){return null}}
 function goArcade(){saveGame();if(window.ArcadeSave?.goHome){window.ArcadeSave.goHome();return}try{if(parent!==window&&parent.ArcadeShell&&typeof parent.ArcadeShell.goHome==='function'){parent.ArcadeShell.goHome();return}}catch(e){}location.href='https://to-shreds.github.io/arcade/'}
-function renderVault(){const q=$('search').value.toLowerCase().trim();$('cards').replaceChildren();for(const g of games){if(filter!=='All'&&g.genre!==filter)continue;if(q&&!`${g.title} ${g.desc}`.toLowerCase().includes(q))continue;const b=document.createElement('button');b.className='tile';b.dataset.game=g.id;const ico=document.createElement('span');ico.className='emoji';ico.textContent=g.icon;const tit=document.createElement('span');tit.className='tit';tit.textContent=g.title;const detail=document.createElement('small');detail.textContent=g.desc;const best=document.createElement('span');best.className='best';best.textContent=(scores[g.id]?'BEST '+scores[g.id]:'PLAY NOW')+(loadGame(g.id)?' · CONTINUE':'');b.append(ico,tit,detail,best);b.addEventListener('click',()=>openGame(g.id));$('cards').append(b)}if(!$('cards').childElementCount){
+// Keep the original cabinet order for categories and searches.
+let recentCabinets=[];
+try{
+ const ids=JSON.parse(localStorage.getItem('arcade.retro.recent.v1'));
+ if(Array.isArray(ids))recentCabinets=[...new Set(ids)].filter(id=>games.some(g=>g.id===id)).slice(0,3);
+}catch{}
+const padLabels={
+ breakout:['Launch'],pong:['Serve'],invaders:['Fire'],asteroids:['Fire','Warp'],
+ flappy:['Flap'],tron:['Go'],dodge:['Shield'],highway:['Boost'],ski:['Jump'],
+ catch:['Magnet'],missiles:['Fire'],jetpack:['Rise','Brake'],blocks:['Rotate','Drop'],
+ sokoban:['','Undo'],lights:['Flip'],connect:['Drop'],reversi:['Play'],peg:['Pick','Undo'],
+ flood:['Fill','Next'],match:['Pick','Mix'],sudoku:['Place','Clear'],pipes:['↻','↺']
+};
+function showControls(id){
+ const labels=padLabels[id]||[];
+ ['actA','actB'].forEach((key,i)=>{
+   const label=$(key),button=label.parentElement;
+   label.textContent=labels[i]||'';
+   button.disabled=!labels[i];
+   button.style.visibility=labels[i]?'visible':'hidden';
+ });
+}
+function renderVault(){const q=$('search').value.toLowerCase().trim();$('cards').replaceChildren();
+const recent=!q&&filter==='All'?recentCabinets:[];
+const ordered=[...recent.map(id=>games.find(g=>g.id===id)),...games.filter(g=>!recent.includes(g.id))];
+for(const g of ordered){if(filter!=='All'&&g.genre!==filter)continue;if(q&&!`${g.title} ${g.desc}`.toLowerCase().includes(q))continue;const b=document.createElement('button');b.className='tile';b.dataset.game=g.id;const ico=document.createElement('span');ico.className='emoji';ico.textContent=g.icon;const tit=document.createElement('span');tit.className='tit';tit.textContent=g.title;const detail=document.createElement('small');detail.textContent=g.desc;const best=document.createElement('span');best.className='best';best.textContent=loadGame(g.id)?'CONTINUE'+(scores[g.id]?' · '+scores[g.id]:''):(scores[g.id]?'BEST '+scores[g.id]:recent.includes(g.id)?'PLAY AGAIN':'PLAY NOW');b.append(ico,tit,detail,best);b.addEventListener('click',()=>openGame(g.id));$('cards').append(b)}if(!$('cards').childElementCount){
  const empty=document.createElement('div');empty.className='empty-games';
  const message=document.createElement('p');message.textContent='No games match this search.';message.setAttribute('role','status');
  const reset=document.createElement('button');reset.textContent='Show all games';reset.onclick=()=>{$('search').value='';document.querySelector('[data-category=All]').click();$('search').focus();};
@@ -125,7 +150,10 @@ function resetInput(){
   swipeStart=null;lastAxis='';last=0;
 }
 function showVault(){const priorGame=current?.id;saveGame();current=null;s=null;paused=false;$('result').hidden=true;$('menu').hidden=true;$('play').hidden=true;$('vault').hidden=false;resetInput();renderVault();if(priorGame)($('cards').querySelector(`[data-game="${priorGame}"]`)||$('search')).focus({preventScroll:true});if(location.hash){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}}}
-function openGame(id,fresh=false){const g=games.find(v=>v.id===id);if(!g)return;saveGame();current=g;paused=false;$('result').hidden=true;$('menu').hidden=true;$('vault').hidden=true;$('play').hidden=false;$('gameTitle').textContent=g.icon+' '+g.title;$('hint').textContent=g.hint;$('subhint').textContent=g.desc;$('actA').textContent='Action';$('actB').textContent='Alt';$('extra').hidden=true;$('extra').replaceChildren();s=fresh?null:loadGame(id);loadCpuLevel(id,!!s);if(!s){s={score:0,level:1,over:false,t:0,d:{}};setup(id)}else{$('subhint').textContent='Saved game resumed';if(id==='sudoku'||id==='flood')buildExtras(id);}$('score').textContent=s.score;$('best').textContent=scores[id]||0;$('level').textContent='LEVEL '+s.level;resetInput();try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}C.focus({preventScroll:true});draw();saveGame()}
+function openGame(id,fresh=false){const g=games.find(v=>v.id===id);if(!g)return;saveGame();current=g;paused=false;$('result').hidden=true;$('menu').hidden=true;$('vault').hidden=true;$('play').hidden=false;$('gameTitle').textContent=g.icon+' '+g.title;$('hint').textContent=g.hint;$('subhint').textContent=g.desc;showControls(id);
+recentCabinets=[id,...recentCabinets.filter(x=>x!==id)].slice(0,3);
+try{localStorage.setItem('arcade.retro.recent.v1',JSON.stringify(recentCabinets));}catch{}
+$('extra').hidden=true;$('extra').replaceChildren();s=fresh?null:loadGame(id);loadCpuLevel(id,!!s);if(!s){s={score:0,level:1,over:false,t:0,d:{}};setup(id)}else{$('subhint').textContent='Saved game resumed';if(id==='sudoku'||id==='flood')buildExtras(id);}$('score').textContent=s.score;$('best').textContent=scores[id]||0;$('level').textContent='LEVEL '+s.level;resetInput();try{history.replaceState(null,'','#'+id)}catch(e){location.hash=id}C.focus({preventScroll:true});draw();saveGame()}
 function newGame(){if(current)openGame(current.id,true)}
 function menu(open=true){if(!current&&open)return;paused=open;$('menu').hidden=!open;$('menuDesc').textContent=current?current.desc+' '+current.hint+'.':' ';if(!open){last=performance.now();C.focus({preventScroll:true})}saveGame()}
 function pointerBoard(event){if(!current||paused||s.over)return;let r=C.getBoundingClientRect(),x=(event.clientX-r.left)/r.width*W,y=(event.clientY-r.top)/r.height*H;return clickGame(x,y)}

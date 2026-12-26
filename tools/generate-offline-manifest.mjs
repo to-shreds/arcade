@@ -31,7 +31,7 @@ const rootRuntimeFiles = [
   'apple-touch-icon.png',
   'sw.js'
 ];
-const rootRuntimeDirectories = [['multiplayer'], ['reference', 'packs']];
+const rootRuntimeDirectories = [['quick-games'], ['multiplayer'], ['reference', 'packs']];
 const ignoredDirectoryNames = new Set([
   '.git', '.github', 'node_modules', 'coverage', 'test-results',
   'playwright-report', 'test', 'tests', 'spec', 'specs'

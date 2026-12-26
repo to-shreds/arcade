@@ -23,8 +23,10 @@ const cases = {
       assert.equal(sum % 10, 0);
       for (const i of indices) await press('#table .card', i);
       assert.equal(await text('#currentTotal'), String(sum));
-      await press('#collectBtn');
       const earned = indices.length + Number(sum > 40);
+      assert.equal(await text('#collectBtn'), 'Collect +'+earned);
+      assert.match(await text('#sumGuide'), /^Ready to collect$/i);
+      await press('#collectBtn');
       assert.equal(Number(await text('.scorechip .score')), before + earned);
       assert.ok((await text('#message')).includes(earned + ' point'));
       if (!round) {
@@ -36,7 +38,7 @@ const cases = {
     }
   },
   async time({ press, text }) {
-    await press('[onclick="ClockGame.start(1)"]');
+    await press('#startRound');
     await press('.kp-btn');
     assert.equal(await text('#clock-display'), '1:__');
     await press('.kp-del');
@@ -47,6 +49,10 @@ const cases = {
   async hangman({ page, press, text }) {
     await press('[onclick="HangmanGame.startRandom()"]');
     const word = await text('#word-display');
+    await press('#risk-btn');
+    assert(await page.locator('.risk-guide').isVisible());
+    await press('#risk-btn');
+    assert(await page.locator('.risk-guide').isHidden());
     await press('#key-A');
     assert.match(await page.locator('#key-A').getAttribute('class'), /wrong|correct/);
     await press('#hm-undo');
@@ -55,6 +61,7 @@ const cases = {
   },
   async insultinator({ press, text }) {
     await press('#pickNice');
+    assert.doesNotMatch(await text('#insultText'),/Tap Generate|mode ready/);
     await press('#btnGenerate');
     const message = await text('#insultText');
     assert.ok(message.length > 5 && !message.includes('Tap Generate'));
@@ -111,6 +118,11 @@ const cases = {
     await press('#palette button', 0);
     await press('#unlock');
     assert.match(await text('#tries'), /2 \/ 8/);
+    const oldCode=await text('.guess-code');
+    await press('.guess');
+    assert.equal(await text('#current'),oldCode);
+    assert.match(await text('#tries'), /2 \/ 8/);
+    for (let i=0;i<3;i++) await press('#erase');
     await press('#peek');
     assert.equal(await text('#current button.active'), '');
     const hint = await text('#current');
@@ -129,7 +141,7 @@ const cases = {
     assert.equal(await page.locator('.guess').count(), 0);
   },
   async math({ page, press, text }) {
-    await press('[onclick="MathGame.start(1)"]');
+    await press('#startRound');
     const [a, op, b, op2, c] = (await text('#math-prob-text')).split(' ');
     const answer = Number(a) + Number(op + b) + Number(op2 + c);
     for (const digit of String(answer)) await press('.kp-btn', digit === '-' ? 9 : digit === '0' ? 10 : Number(digit) - 1);
@@ -194,6 +206,12 @@ const cases = {
     await page.evaluate(() => SpellingAutosave.restore({
       difficulty: 'hard', entry: ['🦛', 'hippopotamus'], typed: 'hippo', hints: [5]
     }));
+    await page.evaluate(()=>{window.ArcadeSpeech.available=()=>true;window.ArcadeSpeech.speak=word=>window.heardWord=word;});
+    await press('#picture');
+    assert.equal(await page.evaluate(()=>window.heardWord),'hippopotamus');
+    await page.evaluate(()=>window.ArcadeSpeech.available=()=>false);
+    await press('#picture');
+    assert.match(await text('#message'),/Hint/);
     const fits = await page.evaluate(() => {
       const area = document.querySelector('#card').getBoundingClientRect();
       return [...document.querySelectorAll('.slot,#hint,#clear')].every(element => {
@@ -283,7 +301,7 @@ const cases = {
     assert.match(await text('#round'), /^2\//);
   },
   async trivia({ press, text }) {
-    await press('[onclick="Game.start(\'science\')"]');
+    await press('[data-choice=science]');await press('#startRound');
     const question = await text('#q-text');
     await press('#ans-grid button');
     assert.equal(Number(await text('#score-c')) + Number(await text('#score-w')), 1);

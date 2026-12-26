@@ -44,14 +44,14 @@ try {
   assert.deepEqual(errors,[]);
   console.log('PASS: all bowling header buttons and Roll fit320x568; rolling preserves page position');
   await page.goto(`${base}/time/index.html`);
-  await page.locator('[onclick="ClockGame.start(1)"]').click();
+  await page.locator('#startRound').click();
   const keys=await page.locator('#clock-ui-regular .kp-btn').evaluateAll(nodes=>nodes.map(node=>{const r=node.getBoundingClientRect();return {width:r.width,height:r.height,right:r.right,bottom:r.bottom};}));
   assert.equal(keys.length,12);
   for(const key of keys)assert(key.width>=44&&key.height>=44&&key.right<=320&&key.bottom<=568,'Time keypad has reachable44px touch targets');
   assert.deepEqual(errors,[]);
   console.log('PASS: Time portrait keypad has twelve reachable44px touch targets at320x568');
   await page.goto(`${base}/blackjack/index.html`);
-  await page.locator('[onclick="BJGame.init(1)"]').click();
+  await page.locator('#startRound').click();
   await page.locator('[onclick="BJGame.addBet(10)"]').click();
   await page.locator('#btn-deal').click();
   assert.notEqual(await page.evaluate(()=>BlackjackAutosave.capture().phase),'betting','The shared-play launch button does not block Deal');
@@ -59,7 +59,8 @@ try {
   console.log('PASS: Blackjack Deal remains clickable at320x568 with the shared-play control');
   const blackjackDesktop=await browser.newPage({viewport:{width:1280,height:900}});
   await blackjackDesktop.goto(`${base}/blackjack/index.html`);
-  await blackjackDesktop.locator('[onclick="BJGame.init(2)"]').click();
+  await blackjackDesktop.locator('[data-choice="2"]').click();
+  await blackjackDesktop.locator('#startRound').click();
   await blackjackDesktop.locator('[onclick="BJGame.addBet(10)"]').click();
   await blackjackDesktop.locator('#btn-deal').click();
   await blackjackDesktop.waitForFunction(()=>BlackjackAutosave.capture().pIdx===1);
@@ -84,7 +85,7 @@ try {
     await make10.close();
   }
   console.log('PASS: Make10 title clears Home and shared play leaves cards/footer uncovered at all four sizes');
-  const headers=[['maze','[onclick="MazeGame.start(12,12)"]','.mz-top'],['simon','#si-menu [onclick="SimonGame.start()"]','.si-top'],['checkers','[onclick="CheckersGame.start(\'pvp\')"]','.ck-top'],['mini-golf','[onclick="MiniGolf.startOrContinue()"]','.mg-top']];
+  const headers=[['maze','#startRound','.mz-top'],['simon','#si-menu [onclick="SimonGame.start()"]','.si-top'],['checkers','[onclick="CheckersGame.start(\'pvp\')"]','.ck-top'],['mini-golf','[onclick="MiniGolf.startOrContinue()"]','.mg-top']];
   for(const viewport of [{width:1440,height:900},{width:390,height:844},{width:320,height:568},{width:844,height:390}])for(const [game,start,header] of headers){
     const gamePage=await browser.newPage({viewport});
     await gamePage.goto(`${base}/${game}/index.html`);
@@ -102,9 +103,9 @@ try {
     ['checkers','[onclick="CheckersGame.start(\'pvp\')"]','#ck-wrap'],
     ['tic-tac-toe','[onclick="TicTacToe.start(\'pvp\')"]','.ttt-board,.ttt-mini button'],
     ['make-10','#startBtn','#table .card'],
-    ['time','[onclick="ClockGame.start(1)"]','#clock-ui-regular .kp-btn'],
-    ['math','[onclick="MathGame.start(1)"]','#g-math .kp-btn'],
-    ['maze','[onclick="MazeGame.start(12,12)"]','#mz-cwrap,.mz-pad-btn:not(.blank)'],
+    ['time','#startRound','#clock-ui-regular .kp-btn'],
+    ['math','#startRound','#g-math .kp-btn'],
+    ['maze','#startRound','#mz-cwrap,.mz-pad-btn:not(.blank)'],
     ['simon','#si-menu [onclick="SimonGame.start()"]','.si-pad'],
   ];
   for(const [game,start,target] of landscape){

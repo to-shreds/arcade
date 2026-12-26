@@ -1,0 +1,210 @@
+html body #quickDialog[open] {
+  position: fixed !important;
+  inset: 0 !important;
+  display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  background: #0b1220 !important;
+  overflow: hidden !important;
+}
+#quickDialog::backdrop {
+  background: #0b1220;
+}
+#quickDialog iframe {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+body:has(#shared-room-area:not([hidden])) [data-quick-game] {
+  display: none !important;
+}
+html body button[data-quick-game] {
+  color: #c9eeff !important;
+  background: #173055 !important;
+  font:
+    650 14px/1.2 system-ui,
+    sans-serif !important;
+  border: 1px solid #426594 !important;
+  border-radius: 12px !important;
+  min-height: 40px !important;
+  padding: 6px 10px !important;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-shadow: none !important;
+  letter-spacing: normal !important;
+}
+html body button[data-quick-game]:is(:focus-visible, :hover) {
+  border-color: #76dcff !important;
+  background: #234679 !important;
+}
+html body button[data-quick-game=''] {
+  padding-inline: 8px !important;
+  font-size: 13px !important;
+}
+html body button[data-quick-game='typing'] {
+  grid-column: 1/-1;
+  min-height: 34px !important;
+}
+.typing-tools:has(.typing-tool-status:not(:empty)) [data-quick-game] {
+  display: none !important;
+}
+.typing-tools .typing-tool-status:empty {
+  display: none;
+}
+html
+  body
+  button:is(
+    [data-quick-game='memory'],
+    [data-quick-game='tanks'],
+    [data-quick-game='make-10'],
+    [data-quick-game='dots']
+  ) {
+  width: 100%;
+  margin: 5px 0;
+}
+html body button[data-quick-game='build-my-joke'] {
+  font-size: 13px !important;
+  padding-inline: 7px !important;
+}
+@media (max-width: 600px), (max-height: 520px) {
+  .app:has(button[data-quick-game]) .count {
+    display: none !important;
+  }
+}
+@media (max-width: 390px), (max-height: 520px) {
+  html body button[data-quick-game=''] {
+    padding-inline: 5px !important;
+    font-size: 12px !important;
+  }
+  .quick-bolt {
+    display: none;
+  }
+}
+html body .round-settings {
+  gap: 9px !important;
+}
+html body .round-choices {
+  width: min(440px, 92vw);
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+}
+html body .round-choices.pairs {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+html body .round-choices button[data-choice] {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 48px !important;
+  padding: 7px 4px !important;
+  font:
+    650 15px/1.21 system-ui,
+    sans-serif !important;
+  margin: 0 !important;
+  border-radius: 12px !important;
+}
+html body button[data-choice] small,
+html body .round-choices button[data-choice] .mini {
+  display: block;
+  font:
+    400 12px/1.24 system-ui,
+    sans-serif !important;
+  color: inherit !important;
+  margin: 3px 0 0;
+  letter-spacing: 0;
+}
+html
+  body
+  :is(#cat-menu, #setup-screen, #startOverlay, #mz-menu, #math-menu, #clock-menu)
+  button[data-choice][aria-pressed='true'] {
+  background: #16385b !important;
+  border: 2px solid #6fd3ff !important;
+  color: white !important;
+  text-shadow: none !important;
+}
+html body #cat-menu button[data-choice][aria-pressed='false'] {
+  border-color: #555 !important;
+}
+html body #cat-menu .cat-grid {
+  width: min(500px, 96%) !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  overflow: visible !important;
+  max-height: none !important;
+}
+html body #cat-menu .cat-grid .cat-btn {
+  padding: 7px 4px !important;
+  font-size: 15px !important;
+  min-height: 44px !important;
+  grid-column: auto !important;
+}
+html body #cat-menu .cat-grid .cat-btn small {
+  font-size: 11px !important;
+  margin-top: 3px;
+}
+html body #startRound.arcade-primary-action {
+  width: min(440px, 92%) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  min-height: 44px !important;
+  margin: 0 auto !important;
+  padding: 8px 4px !important;
+  font:
+    750 17px/1.2 system-ui,
+    sans-serif !important;
+  border-radius: 13px !important;
+  color: #13203a !important;
+  background: #ffd23f !important;
+  border-color: #ffd23f !important;
+  text-shadow: none !important;
+}
+html body #setup-screen .bj-player-count #startRound {
+  grid-column: 1/-1;
+  width: 100% !important;
+}
+html body #startOverlay .choices.round-choices {
+  width: 100% !important;
+}
+html body #startOverlay .choices.round-choices #startRound {
+  grid-column: 1/-1;
+  width: 100% !important;
+}
+@media (max-width: 360px) {
+  html body .round-choices button[data-choice] {
+    font-size: 13px !important;
+  }
+  html body #cat-menu .cat-grid .cat-btn small {
+    display: none !important;
+  }
+}
+@media (max-height: 520px) {
+  html body #cat-menu .cat-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+  html body #cat-menu .cat-grid .cat-btn small {
+    display: none !important;
+  }
+  html body #cat-menu .cat-grid .cat-btn {
+    font-size: 13px !important;
+  }
+}
+html body #cat-menu .cat-grid button[data-choice='all'] {
+  grid-column: 1/-1 !important;
+}
+html body #setup-screen button[data-choice][aria-pressed='false'] {
+  background: #333 !important;
+  color: #fff !important;
+  border: 2px solid #555 !important;
+}
+@media (max-height: 520px) {
+  html body #cat-menu .cat-grid button[data-choice='all'] {
+    grid-column: span 2 !important;
+  }
+}

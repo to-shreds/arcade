@@ -27,7 +27,7 @@ try{
     chess:'#modePvp',
     monopoly:'#startBtn',sorry:'#startBtn',bowling:'#countPicker button:nth-child(2)|#start',
     'make-10':'#playerButtons button:nth-child(2)|#startBtn',
-    blackjack:'[onclick="BJGame.init(2)"]',shuffleboard:'#btnApply',
+    blackjack:'[data-choice="2"]|#startRound',shuffleboard:'#btnApply',
     upwords:'#localStart',tanks:'#localStart',dots:null
   };
   for(const [game,buttons] of Object.entries(starts)){

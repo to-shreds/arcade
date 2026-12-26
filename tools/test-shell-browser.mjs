@@ -79,6 +79,14 @@ try {
   await offlineContext.setOffline(true);
   await offlinePage.reload();
   await offlinePage.waitForFunction(count => document.querySelectorAll('.card').length === count && window.ArcadeShell, available.length);
+  await offlinePage.locator('[data-quick-game]').click();
+  const quick=offlinePage.frameLocator('#quickDialog iframe');
+  await quick.locator('[data-k=tanks]').click();
+  await quick.locator('#fire').click();
+  await quick.locator('#status').filter({hasText:/ridge/}).waitFor({timeout:6000});
+  await quick.locator('#leave').click();
+  await quick.locator('#leave').click();
+  await offlinePage.locator('#quickDialog').waitFor({state:'detached'});
   await offlinePage.evaluate(() => ArcadeShell.openGame('paint-lab'));
   const offlineFrame = offlinePage.frameLocator('#shellGameFrame');
   await offlineFrame.locator('[data-shared-menu-toggle]').waitFor({ state: 'visible' });

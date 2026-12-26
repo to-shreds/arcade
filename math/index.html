@@ -1395,6 +1395,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 }
 #math-menu > div{gap:8px!important}
 </style>
+<link rel="stylesheet" href="../quick-games/entry.css">
+<script defer src="../quick-games/choices.js"></script>
 </head>
 <body>
 
@@ -1476,12 +1478,15 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
         </div>
         <div id="math-menu" class="overlay">
             <h1 class="splash-title">MATH WHIZ</h1>
-            <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
+            <div class="round-settings" style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
+                <div class="round-choices pairs">
+                <button type="button" class="btn-large-opt" data-choice="1" data-label="Add & subtract">Add & subtract<small>9 − 4 = ?</small></button>
+                <button type="button" class="btn-large-opt" data-choice="2" data-label="Multiply">Multiply<small>3 × 4 = ?</small></button>
+                <button type="button" class="btn-large-opt" data-choice="3" data-label="Word problems">Word problems</button>
+                <button type="button" class="btn-large-opt" data-choice="4" data-label="Mixed">Mixed</button>
+                </div>
+                <button class="arcade-primary-action btn-large-opt" id="startRound" type="button" value="1" onclick="MathGame.start(+this.value)">Start Game</button>
                 <button class="btn-large-opt" style="background:#164f64;border-color:#21dcff;color:white" onclick="if(window.ArcadeSharedActivity?.getState().active){alert('Leave your online room before starting Grade 2 practice.');return;} location.href='grade2.html'">Grade 2 Practice · 14 Levels</button>
-                <button class="arcade-primary-action btn-large-opt" onclick="MathGame.start(1)">Start Game · Level 1 (+ / −)</button>
-                <button class="btn-large-opt" onclick="MathGame.start(2)">Level 2: ×</button>
-                <button class="btn-large-opt" onclick="MathGame.start(3)">Level 3: Word Problems</button>
-                <button class="btn-large-opt" onclick="MathGame.start(4)">Level 4: Grab Bag</button>
                 <button class="btn-large-opt" style="background:#444" onclick="MathGame.loadGame()">Load Saved Activity</button>
             </div>
         </div>

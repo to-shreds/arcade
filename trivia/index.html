@@ -476,6 +476,8 @@ html body #cat-menu>*{flex-shrink:0!important}
 #cat-menu .cat-btn.arcade-primary-action{background:#ffd23f!important;border-color:#ffd23f!important;color:#13203a!important;text-shadow:none!important}
 #cat-menu .cat-btn:not(.arcade-primary-action) small{color:#ddd;opacity:1}
 </style>
+<link rel="stylesheet" href="../quick-games/entry.css">
+<script defer src="../quick-games/choices.js"></script>
 </head>
 <body>
 
@@ -522,14 +524,15 @@ html body #cat-menu>*{flex-shrink:0!important}
     <div id="cat-menu">
         <div class="menu-title">TRIVIA TIME</div>
         <div class="cat-grid">
-            <button class="cat-btn kid-mode-btn" onclick="Game.start('kids')">🧸 Young Kid Mode<small>Listen, then tap a picture. No reading needed.</small></button>
-            <button class="cat-btn" onclick="Game.start('science')">🧪 Science<small>Space, Animals, Body</small></button>
-            <button class="cat-btn" onclick="Game.start('math')">🧮 Math<small>Numbers, Shapes, Logic</small></button>
-            <button class="cat-btn" onclick="Game.start('spelling')">📝 Spelling<small>Sentences & Riddles</small></button>
-            <button class="cat-btn" onclick="Game.start('vocab')">📖 Words<small>Definitions & Opposites</small></button>
-            <button class="cat-btn" onclick="Game.start('general')">🌍 General<small>World, Movies, Fun</small></button>
-            <button class="cat-btn arcade-primary-action" onclick="Game.start('all')">Start Game<small style="color:inherit;opacity:1">Mixed questions</small></button>
+            <button class="cat-btn kid-mode-btn" data-choice="kids" data-label="Pictures">🧸 Pictures<small>Listen and tap</small></button>
+            <button class="cat-btn" data-choice="science" data-label="Science">🧪 Science<small>Space, Animals, Body</small></button>
+            <button class="cat-btn" data-choice="math" data-label="Math">🧮 Math<small>Numbers, Shapes, Logic</small></button>
+            <button class="cat-btn" data-choice="spelling" data-label="Spelling">📝 Spelling<small>Sentences & Riddles</small></button>
+            <button class="cat-btn" data-choice="vocab" data-label="Words">📖 Words<small>Definitions & Opposites</small></button>
+            <button class="cat-btn" data-choice="general" data-label="General">🌍 General<small>World, Movies, Fun</small></button>
+            <button class="cat-btn" data-choice="all" data-label="Mixed">🎲 Mixed<small>All topics</small></button>
         </div>
+        <button class="arcade-primary-action cat-btn" id="startRound" type="button" value="all" onclick="Game.start(this.value)">Start Game</button>
         <button class="cat-btn load-game-btn" style="width:100%;" onclick="Game.load()">LOAD SAVED GAME<small>Continue in this browser</small></button>
     </div>
 

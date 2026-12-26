@@ -36,12 +36,12 @@ try{
   await mkdir('test-results/trivia-kids',{recursive:true});
   for(const viewport of viewports){
     const page=await open('browser',viewport);
-    await contained(page,"[onclick=\"Game.start('kids')\"]");
+    await contained(page,"[data-choice=kids]");
     const home=page.locator('#cat-menu [data-shared-home]');
     assert.equal(await home.count(),1,'The opening menu retains Back to Arcade');
     // The start menu may scroll inside its panel; every action must be reachable.
     await home.scrollIntoViewIfNeeded();await contained(page,'#cat-menu [data-shared-home]');
-    await page.locator("[onclick=\"Game.start('kids')\"]").click();
+    await page.locator("[data-choice=kids]").click();await page.locator('#startRound').click();
     assert.equal(await page.locator('#ans-grid .kid-picture').count(),4);
     for(const selector of ['.question-box','#ans-grid','#kid-listen','#kid-next'])await contained(page,selector);
     const before=await page.evaluate(()=>TriviaAutosave.capture());
@@ -108,7 +108,7 @@ try{
   assert.equal((await page.evaluate(()=>TriviaAutosave.capture())).isTransitioning,false,'Regular Trivia still advances automatically');
   await page.close();
   const native=await open('native');
-  await native.locator("[onclick=\"Game.start('kids')\"]").click();
+  await native.locator("[data-choice=kids]").click();await native.locator('#startRound').click();
   assert.equal((await native.evaluate(()=>__kidSpeech.calls)).length,1,'Existing Android bridge speaks the whole short question once');
   const stops=await native.evaluate(()=>__kidSpeech.stops);
   await native.locator('.back-btn').click();
@@ -129,7 +129,7 @@ try{
   assert.match(await native.locator('#kid-audio-status').textContent(),/Turn Sound on/);
   await native.close();
   const silent=await open('unavailable');
-  await silent.locator("[onclick=\"Game.start('kids')\"]").click();
+  await silent.locator("[data-choice=kids]").click();await silent.locator('#startRound').click();
   const recording=silent.locator('#kid-recorded-audio');
   await silent.waitForFunction(()=>document.getElementById('kid-recorded-audio').currentTime>0.1);
   const prerecorded=await silent.evaluate(()=>({

@@ -16,7 +16,7 @@ for(const item of catalog.items.filter(item=>item.enabled&&!item.warning)){
 assert.deepEqual(shared.map(item=>item.folder).sort(),[...SHARED_ACTIVITY_IDS].sort(),'Menu coverage matches every cataloged shared activity');
 const start={
   'robot-workshop':'#startCampaign','train-trouble':'#campaignBtn',
-  'make-10':'#startBtn',balloons:'[onclick="BalloonGame.start()"]',blackjack:'[onclick="BJGame.init(2)"]',time:'[onclick="ClockGame.start(1)"]',insultinator:'#pickNice',hangman:'[onclick="HangmanGame.startRandom()"]',solitaire:'#startBtn',jigsaw:'#startBtn',codebreaking:'#play',math:'[onclick="MathGame.start(1)"]',spelling:'#play',maze:'[onclick="MazeGame.start(12,12)"]',minesweeper:'[data-preset="easy"], [data-level="easy"], [data-diff="easy"]','mini-golf':'[onclick="MiniGolf.startOrContinue()"]','orb-slicer':'#orb-ov-btn','two-truths':'#play',patterns:'#play',shuffleboard:'#btnApply',simon:'#si-menu [onclick="SimonGame.start()"]','regex-lab':'#startBtn',trivia:'[onclick="Game.start(\'science\')"]','contraption-maker':'#starter','bug-squish':'#startBtn','firefighter-frenzy':'#startBtn','monster-dentist':'#startBtn',bowling:'#start','mad-libs':'#randomStoryButton','bounce-boxes':'#resumeBtn'
+  'make-10':'#startBtn',balloons:'[onclick="BalloonGame.start()"]',blackjack:'#startRound',time:'#startRound',insultinator:'#pickNice',hangman:'[onclick="HangmanGame.startRandom()"]',solitaire:'#startBtn',jigsaw:'#startBtn',codebreaking:'#play',math:'#startRound',spelling:'#play',maze:'#startRound',minesweeper:'#startRound','mini-golf':'[onclick="MiniGolf.startOrContinue()"]','orb-slicer':'#orb-ov-btn','two-truths':'#play',patterns:'#play',shuffleboard:'#btnApply',simon:'#si-menu [onclick="SimonGame.start()"]','regex-lab':'#startBtn',trivia:'#startRound','contraption-maker':'#starter','bug-squish':'#startBtn','firefighter-frenzy':'#startBtn','monster-dentist':'#startBtn',bowling:'#start','mad-libs':'#randomStoryButton','bounce-boxes':'#resumeBtn'
 };
 const results=[],errors=[];
 async function check(name,fn){try{await fn();results.push({name,pass:true});console.log('PASS '+name);}catch(error){results.push({name,pass:false,error:error.stack});console.error('FAIL '+name+': '+error.message);}}
@@ -41,6 +41,7 @@ try{
       await openMultiplayerMenu(page,gesture);
       await page.locator('#shared-close')[gesture]();
       if(start[item.folder]){
+        if(item.folder==='blackjack')await page.locator('[data-choice="2"]')[gesture]();
         const controls=page.locator(start[item.folder]);
         for(const control of await controls.all())if(await control.isVisible()&&await control.isEnabled()){await control[gesture]();break;}
       }

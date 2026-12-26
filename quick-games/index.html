@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Arcade · Quick games</title>
+    <link rel="stylesheet" href="games.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <button id="leave" hidden></button>
+        <h1 tabindex="-1" id="name">Quick games</h1>
+        <button id="reset" hidden>Restart</button>
+      </header>
+      <section id="menu">
+        <p>Pick a short game. Play solo or pass the phone.</p>
+        <div class="chooser" aria-label="Quick games" id="pick"></div>
+      </section>
+      <section id="game" hidden aria-labelledby="name"></section>
+      <noscript>Open with JavaScript enabled to play.</noscript>
+    </main>
+    <script type="module" src="games.js"></script>
+  </body>
+</html>

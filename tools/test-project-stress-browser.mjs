@@ -11,13 +11,13 @@ const fixture=await startStaticFixture(),output=new URL(process.env.ARCADE_STRES
 await mkdir(output,{recursive:true});
 const browser=await chromium.launch(browserLaunchOptions),results=[];
 const starts={
- 'make-10':'#startBtn',balloons:'[onclick="BalloonGame.start()"]',blackjack:'[onclick="BJGame.init(1)"]',
- checkers:'[onclick="CheckersGame.start(\'pvp\')"]',chess:'#modePvp',time:'[onclick="ClockGame.start(1)"]',
+ 'make-10':'#startBtn',balloons:'[onclick="BalloonGame.start()"]',blackjack:'#startRound',
+ checkers:'[onclick="CheckersGame.start(\'pvp\')"]',chess:'#modePvp',time:'#startRound',
  dots:'#dotsStart',hangman:'[onclick="HangmanGame.startRandom()"]',solitaire:'#startBtn',
- jigsaw:'#startBtn',codebreaking:'#play',math:'[onclick="MathGame.start(1)"]',spelling:'#play',maze:'[onclick="MazeGame.start(12,12)"]',
- memory:'#startBtn',minesweeper:'[data-diff="easy"]','mini-golf':'[onclick="MiniGolf.startOrContinue()"]','orb-slicer':'#orb-ov-btn',
+ jigsaw:'#startBtn',codebreaking:'#play',math:'#startRound',spelling:'#play',maze:'#startRound',
+ memory:'#startBtn',minesweeper:'#startRound','mini-golf':'[onclick="MiniGolf.startOrContinue()"]','orb-slicer':'#orb-ov-btn',
  'two-truths':'#play',patterns:'#play',shuffleboard:'#btnApply',simon:'#si-menu [onclick="SimonGame.start()"]',
- 'regex-lab':'#startBtn','tic-tac-toe':'[onclick="TicTacToe.start(\'pvp\')"]',trivia:'[onclick="Game.start(\'science\')"]',
+ 'regex-lab':'#startBtn','tic-tac-toe':'[onclick="TicTacToe.start(\'pvp\')"]',trivia:'#startRound',
  'contraption-maker':'#starter',sorry:'#startBtn','bug-squish':'#startBtn','firefighter-frenzy':'#startBtn',
  'monster-dentist':'#startBtn',bowling:'#start',monopoly:'#startBtn',insultinator:'#pickNice',
  tanks:'#localStart',upwords:'#localStart','robot-workshop':'#startCampaign','train-trouble':'#campaignBtn'

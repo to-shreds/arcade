@@ -1406,6 +1406,9 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 /* Kid UX: CHECK always fits on its key instead of showing CHE... */
 html body #g-clock .kp-btn.kp-act{font-size:clamp(13px,4vw,18px)!important;letter-spacing:0!important;text-overflow:clip!important;white-space:nowrap!important;padding-left:2px!important;padding-right:2px!important}
 </style>
+<link rel="stylesheet" href="../quick-games/entry.css">
+<script defer src="../quick-games/launch.js"></script>
+<script defer src="../quick-games/choices.js"></script>
 </head>
 <body>
 
@@ -1499,10 +1502,14 @@ html body #g-clock .kp-btn.kp-act{font-size:clamp(13px,4vw,18px)!important;lette
         </div>
         <div id="clock-menu" class="overlay">
             <h1 class="splash-title">TIME MASTER</h1>
-            <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
-                <button class="arcade-primary-action btn-large-opt" onclick="ClockGame.start(1)">Start Game · Read the clock</button>
-                <button class="btn-large-opt" onclick="ClockGame.start(2)">Hard Mode (No #s)</button>
-                <button class="btn-large-opt" onclick="ClockGame.start(3)">Set the Clock</button>
+            <div class="round-settings" style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
+                <div class="round-choices">
+                <button type="button" class="btn-large-opt" data-choice="1" data-label="Read the clock">Read<small>With numbers</small></button>
+                <button type="button" class="btn-large-opt" data-choice="2" data-label="No numbers">Read<small>No numbers</small></button>
+                <button type="button" class="btn-large-opt" data-choice="3" data-label="Set the clock">Set<small>Move hands</small></button>
+                </div>
+                <button class="arcade-primary-action btn-large-opt" id="startRound" type="button" value="1" onclick="ClockGame.start(+this.value)">Start Game</button>
+                <button type="button" data-quick-game="time" data-shared-ui="true"><span class="quick-bolt" aria-hidden="true">⚡ </span>Five more minutes</button>
 
                 <div style="height:10px;"></div>
                 <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
@@ -2116,7 +2123,7 @@ const FeedbackSys = (function(){
                 scheduleNewRound();
             }else{
                 FeedbackSys.show(false);
-                showAnswerStatus(regularStatus, "Try again.");
+                showAnswerStatus(regularStatus, t.h === targetH ? "Hour is right. Check the long hand." : t.m === targetM ? "Minutes are right. Check the short hand." : "Check the short hand first, then the long hand.");
             }
         }
 

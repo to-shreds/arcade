@@ -31,7 +31,7 @@ async function verifyMinesweeperStartup(hasTouch){
     const before=await page.evaluate(()=>MinesweeperAutosave.capture());
     assert.equal(before.rows,9);assert.equal(before.cols,9);assert.equal(before.mines,10);
     // Native input changes one cell. Resizing must retain that exact board.
-    await page.locator('[data-diff="easy"]').click();
+    await page.locator('#startRound').click();
     const cell=await page.locator('#grid .cell').first().boundingBox();
     await page.mouse.move(cell.x+cell.width/2,cell.y+cell.height/2);await page.mouse.down();
     await page.waitForFunction(()=>MinesweeperAutosave.capture().grid[0][0].flagged);await page.mouse.up();
@@ -99,6 +99,13 @@ try{
           await reveal(page,panel,custom,gesture);
           await custom[gesture==='touch'?'tap':'click']();
           await panel.locator('#memoryCustom[open]').waitFor({state:'visible'});
+        }
+        if(game==='minesweeper'){
+          // Expand the instructions so even the compact board picker requires a scroll.
+          const help=panel.locator('#howBtn');
+          await reveal(page,panel,help,gesture);
+          await help[gesture==='touch'?'tap':'click']();
+          await panel.locator('#howText').waitFor({state:'visible'});
         }
         const initial=await panel.evaluate(el=>({top:el.scrollTop,client:el.clientHeight,scroll:el.scrollHeight,overflow:getComputedStyle(el).overflowY}));
         assert.equal(initial.overflow,'auto','The initial menu allows native vertical scrolling');

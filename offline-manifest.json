@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.18.2-catalog.1",
-  "generatedAt": "2026-12-26T00:22:14.901Z",
-  "fileCount": 699,
-  "totalBytes": 40749286,
+  "version": "2.19.0-quick.1",
+  "generatedAt": "2026-12-26T01:10:12.930Z",
+  "fileCount": 705,
+  "totalBytes": 40815959,
   "files": [
     {
       "path": "adventure/game.json",
@@ -432,8 +432,8 @@
     },
     {
       "path": "blackjack/index.html",
-      "bytes": 125361,
-      "sha256": "9ac271ef94a98c8f60a1f2c7d720c6bcf5c49b1d31e8d98740aafb44156106a3"
+      "bytes": 125755,
+      "sha256": "af14345e4a8742b5aa9d003988a2bce1ecf95bb6a7208ee5a1e80fbbd614a554"
     },
     {
       "path": "bounce-boxes/game.json",
@@ -502,8 +502,8 @@
     },
     {
       "path": "build-my-joke/index.html",
-      "bytes": 11763,
-      "sha256": "149af04ca8c0a37015ffc72d5c3c3cefd3fe997a2df3700520c55b6131d17dc9"
+      "bytes": 12025,
+      "sha256": "6e71a0cb2ffb79047890590d5f78eef3b49a3a8bd4a319514668ace8535fec24"
     },
     {
       "path": "catalog.json",
@@ -577,8 +577,8 @@
     },
     {
       "path": "codebreaking/index.html",
-      "bytes": 14562,
-      "sha256": "66077ae4f2512bb731c8063a0e67a3968cce8620e86610b2f5dab308e28a97f5"
+      "bytes": 15146,
+      "sha256": "5c3d90e708dddff6db7f38ec678b9f1235417c565125d6a59996aca8f88b7f38"
     },
     {
       "path": "comic-reader/core.mjs",
@@ -702,8 +702,8 @@
     },
     {
       "path": "dots/index.html",
-      "bytes": 246401,
-      "sha256": "2986dfbfbdae2f935d3589c217a6e233849e6002d729e6b517590576157234c8"
+      "bytes": 246661,
+      "sha256": "3e050605a24e09ebe1cd3022c8ab99ae38423833c55cc320587202382197d35b"
     },
     {
       "path": "encyclopedia/encyclopedia.mjs",
@@ -812,13 +812,13 @@
     },
     {
       "path": "hangman/index.html",
-      "bytes": 141915,
-      "sha256": "6cf876d1bac847e1a0958ab2a51bcce2861caaa03089cfad14a111ede7d431bc"
+      "bytes": 142321,
+      "sha256": "adb8c3287e1897edaafa32633a390c38b0c97806e185d9ffeeb31f54489d2174"
     },
     {
       "path": "index.html",
-      "bytes": 29953,
-      "sha256": "e5b4ca45464cb9bb084ee2572ceaf14789fb7cc253a56b8b104bf171686bae7f"
+      "bytes": 30197,
+      "sha256": "7312f28ee18dc433d50f93ab3e32707e6c566f68b53abbc1b2bc6302e295d2cb"
     },
     {
       "path": "insultinator/game.json",
@@ -832,8 +832,8 @@
     },
     {
       "path": "insultinator/index.html",
-      "bytes": 63002,
-      "sha256": "33e77247daf049ec6ae1b786d089f5e752200b49c50264c24b5eca4e921d0300"
+      "bytes": 62949,
+      "sha256": "6215185f11d5965c134939dd12674383c79ad2e6da73426060c190a78ee2b2fb"
     },
     {
       "path": "jigsaw/game.json",
@@ -892,8 +892,8 @@
     },
     {
       "path": "make-10/index.html",
-      "bytes": 67902,
-      "sha256": "65a81e773aa8a1a35d38a21ea6fb56b6d7ac12a5a5ef4c016824e9a223ce804d"
+      "bytes": 68482,
+      "sha256": "9baca42b881db9e487776cc2dfed18ce01e7e628e712100e686710fe23a4dcd0"
     },
     {
       "path": "manifest.webmanifest",
@@ -917,8 +917,8 @@
     },
     {
       "path": "math/index.html",
-      "bytes": 115317,
-      "sha256": "56522a57d3ecf5fba194a59ddd938462ef794d7803cb905a26672bd0ea188dab"
+      "bytes": 115783,
+      "sha256": "a58b34cbbc50b97e6c2a950f6a77a38de0190da6ebb2c2e7201d8f33c92c075a"
     },
     {
       "path": "maze/game.json",
@@ -932,8 +932,8 @@
     },
     {
       "path": "maze/index.html",
-      "bytes": 123486,
-      "sha256": "b6b553ef92cdc766def28a17392342cb9b47c59b114a2a82461b1e1960063ccb"
+      "bytes": 124144,
+      "sha256": "a775d26e7cb4c8b9e454b883a0e3f78672f3f885e3f05eb814e3a12a16b96b51"
     },
     {
       "path": "memory/game.json",
@@ -947,8 +947,8 @@
     },
     {
       "path": "memory/index.html",
-      "bytes": 154832,
-      "sha256": "9ce9dc9a42c1401586a477f9622910811762ee35d489a17d2d4a753dd5450976"
+      "bytes": 155098,
+      "sha256": "a07182ed83c4e394a52553cc4dedf8cf6bc37574e558ca720f1613f4353b077d"
     },
     {
       "path": "memory/online-model.js",
@@ -972,8 +972,8 @@
     },
     {
       "path": "minesweeper/index.html",
-      "bytes": 60371,
-      "sha256": "2abc8f22a3ebe3ba6fbe3d996fa6b5c8a22ca7cb08d4bf81154036b58c1aec33"
+      "bytes": 60683,
+      "sha256": "6ad860b89c8324c872a40151c1d5388d502b22667a7314157cc24db26c3255bc"
     },
     {
       "path": "mini-golf/game.json",
@@ -2112,8 +2112,8 @@
     },
     {
       "path": "patterns/index.html",
-      "bytes": 15971,
-      "sha256": "08670d95fff3d2805d1ae4fca5b97d9e149b8c7560b48d17ce130b21b40ec5a4"
+      "bytes": 15976,
+      "sha256": "cd7817046f40deb74b4149e913b4dbebbee25a337e768cd842d00cb2acf75727"
     },
     {
       "path": "pwa-icon-192.png",
@@ -2129,6 +2129,36 @@
       "path": "pwa-icon-maskable-512.png",
       "bytes": 31883,
       "sha256": "18da3059162d331b8130a791d3383483b87d0feb99d7a81b5c9e0dcc124b93c1"
+    },
+    {
+      "path": "quick-games/choices.js",
+      "bytes": 621,
+      "sha256": "e61fa59f75d82a59381cdfd990b0f66e63e2a1d34ba2716d2eab0e506cd1a98b"
+    },
+    {
+      "path": "quick-games/entry.css",
+      "bytes": 5528,
+      "sha256": "064895ef25d54c8ef3d35da05e38e53c3589f78a1fae5c682db1babd44f32af2"
+    },
+    {
+      "path": "quick-games/games.css",
+      "bytes": 12824,
+      "sha256": "f99b2cdd558240da176df92ed28e4a92743d069535e47c177922870cf32c2ca2"
+    },
+    {
+      "path": "quick-games/games.js",
+      "bytes": 37118,
+      "sha256": "e4bdb33bc2857b6c69908091b104b63b52a6e5fd396444538e9f9af945cc651a"
+    },
+    {
+      "path": "quick-games/index.html",
+      "bytes": 831,
+      "sha256": "cc5072889544163b80f9b4f6b24655c90fff990d639f9bea9a7fb5f1117db23e"
+    },
+    {
+      "path": "quick-games/launch.js",
+      "bytes": 1278,
+      "sha256": "dc4ab336650abb52dfbde95926b58350765af2a98216db1431acde9d133be0f7"
     },
     {
       "path": "reference/card.mjs",
@@ -2657,8 +2687,8 @@
     },
     {
       "path": "retro-vault/index.html",
-      "bytes": 83366,
-      "sha256": "15a74620a9146ac9837258b815d116ea8eed33b400c865a017909b6649c706cd"
+      "bytes": 84708,
+      "sha256": "d2f97deca837970827c3ab85bba45e6761290242b1a924e376bbd27b684c2d1e"
     },
     {
       "path": "retro/app.mjs",
@@ -2982,8 +3012,8 @@
     },
     {
       "path": "simon/index.html",
-      "bytes": 117566,
-      "sha256": "845ebb2d57641228f25b3c11f78b2b748b9ecb2cc5d4b92b5c4e608144f47b90"
+      "bytes": 117961,
+      "sha256": "a11a54066459572b2aa449fe80ff803082ef5d64657730066de37b452f8bc8d1"
     },
     {
       "path": "solitaire/engine.js",
@@ -3007,8 +3037,8 @@
     },
     {
       "path": "solitaire/index.html",
-      "bytes": 32753,
-      "sha256": "2285947e11c3574a64a0dcfb504b176700e14fb2e720e20a44696ffe38d57f15"
+      "bytes": 32812,
+      "sha256": "ad92bf707f5a29f4555631e5c6822868b7ca55404058299312bf7fad72f2e5cd"
     },
     {
       "path": "sorry/game.json",
@@ -3042,8 +3072,8 @@
     },
     {
       "path": "spelling/index.html",
-      "bytes": 12375,
-      "sha256": "be86e744d2e48438133a60db6fff425eefbe03f5f5d3bcf07943beb58c9ec46f"
+      "bytes": 13107,
+      "sha256": "3b509e82548f68732e226d5c2b059869648fcdf8df91cd70908f89169f16f93e"
     },
     {
       "path": "sw.js",
@@ -3097,8 +3127,8 @@
     },
     {
       "path": "tanks/index.html",
-      "bytes": 27214,
-      "sha256": "c265b6dc024ace8bc587ca6397a293f2fb2a1deb2aa8d0dfc4cbb1c95d1e347d"
+      "bytes": 27490,
+      "sha256": "6678054bdbdf7bfbe906dab92493fa831d74a6b787705282e247210eb86134cf"
     },
     {
       "path": "tanks/play-guide.css",
@@ -3202,8 +3232,8 @@
     },
     {
       "path": "time/index.html",
-      "bytes": 121961,
-      "sha256": "cceea89fe8ce3ebd3ef668ce6666119dd7f148956dfae48927c8d8d7af539ecb"
+      "bytes": 122798,
+      "sha256": "de437db2f6af158d82d1cd7d72bbdb79aff842768e431abb927d6343dae7c58f"
     },
     {
       "path": "trail/game.json",
@@ -3327,8 +3357,8 @@
     },
     {
       "path": "trivia/index.html",
-      "bytes": 82605,
-      "sha256": "630451a8110addf4ff3eb684f17b818abe7b8d585d9aac96983a4b570f3e8e42"
+      "bytes": 82841,
+      "sha256": "15034f8e6050faac0bb97c4ed553a25ef0caf10aced7df6baf31f8f3d15d9980"
     },
     {
       "path": "trivia/kid-narration.js",
@@ -3397,8 +3427,8 @@
     },
     {
       "path": "two-truths/index.html",
-      "bytes": 32803,
-      "sha256": "0ba1ade5c947c8b21521564955ecbf540ff2a72872074c87e9244847e6b85895"
+      "bytes": 32755,
+      "sha256": "50a233ae15167d9f4e3a7432571824a6f43ed753cb7e3d06d4f140ceb81bac8f"
     },
     {
       "path": "typing/game.json",
@@ -3412,8 +3442,8 @@
     },
     {
       "path": "typing/index.html",
-      "bytes": 22460,
-      "sha256": "708677a389ecfd741f707f9572fbf3f87836def320aa58556349a605cbec61ab"
+      "bytes": 22720,
+      "sha256": "b43502868cd6930811371e0aa61195ff38255a740e0823ed704f3cdb37221378"
     },
     {
       "path": "upwords/cpu-worker.js",

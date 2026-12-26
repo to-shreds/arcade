@@ -127,10 +127,13 @@ button:active{transform:scale(.97);background:rgba(255,255,255,.16)}
 #pinList button[aria-pressed=true]{color:var(--gold);background:#332c22}
 #pinList button:disabled{opacity:.35}
 </style>
+<link rel="stylesheet" href="quick-games/entry.css">
+<script defer src="quick-games/launch.js"></script>
 </head>
 <body>
 <main class="app">
-<header><h1>Arcade</h1><button id="onlineHome" aria-controls="nearbyCallout" aria-expanded="false" type="button" hidden>Online</button><span class="count" id="count" aria-hidden="true"></span><div class="head-actions"><button class="icon-btn" id="reload" type="button" aria-label="Reload arcade" title="Reload arcade">↻</button><button class="icon-btn" id="manage" type="button" aria-label="Arcade settings" title="Arcade settings">⚙</button></div></header>
+<header><h1>Arcade</h1><button type="button" data-quick-game="" data-shared-ui="true"><span class="quick-bolt" aria-hidden="true">⚡ </span>Quick games</button>
+<button id="onlineHome" aria-controls="nearbyCallout" aria-expanded="false" type="button" hidden>Online</button><span class="count" id="count" aria-hidden="true"></span><div class="head-actions"><button class="icon-btn" id="reload" type="button" aria-label="Reload arcade" title="Reload arcade">↻</button><button class="icon-btn" id="manage" type="button" aria-label="Arcade settings" title="Arcade settings">⚙</button></div></header>
 <nav class="filters" aria-label="Filters">
 <button class="filter active" data-filter="all">All</button>
 <button class="filter" data-filter="game">Games</button>

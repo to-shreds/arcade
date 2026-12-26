@@ -290,6 +290,7 @@
   function start(variant,seed,opts){state=E.createGame(variant,seed||freshSeed(),opts||{});selected=null;menu.hidden=true;render();save();toast(`${names[variant]} dealt. Good luck!`)}
   function openMenu(){menuVariant=state?state.variant:menuVariant;$("#dealSeed").value=freshSeed();updateMenu();menu.hidden=false}
   function updateMenu(){
+    $("#startBtn").textContent="Play "+names[menuVariant];
     document.querySelectorAll(".variant-card").forEach(b=>b.classList.toggle("selected",b.dataset.variant===menuVariant));
     $("#klondikeOption").hidden=menuVariant!=="klondike";$("#spiderOption").hidden=menuVariant!=="spider";$("#rulesText").innerHTML=ruleCopy[menuVariant];
     const rec=stats[menuVariant]||{};$("#record").textContent=rec.wins?`${rec.wins} win${rec.wins===1?"":"s"} · best ${timeText(rec.best)}`:"No wins yet";

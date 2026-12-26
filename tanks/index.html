@@ -42,7 +42,9 @@
   #moveControl>.move-help{display:none}
   .precision-step{min-height:30px}
 }
-</style><link rel="stylesheet" href="battle-view.css"><link rel="stylesheet" href="play-guide.css"><script src="../arcade-speech.js"></script></head>
+</style><link rel="stylesheet" href="battle-view.css"><link rel="stylesheet" href="play-guide.css"><script src="../arcade-speech.js"></script><link rel="stylesheet" href="../quick-games/entry.css">
+<script defer src="../quick-games/launch.js"></script>
+</head>
 <body class="arcade-shell">
 <main class="arcade-app">
 <header class="arcade-top"><button id="home" class="arcade-btn arcade-home" aria-label="Arcade home">🏠<span class="label">Arcade</span></button><h1 class="arcade-title">Tank Tactics</h1><div class="arcade-actions"><button id="landscape" class="arcade-btn" aria-label="Toggle landscape view" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M6 9h3M6 9v3m12 3h-3m3 0v-3"/></svg><span>Landscape</span></button><button id="newGame" class="arcade-btn" aria-label="New game">↻</button><button id="settings" class="arcade-btn" aria-label="Settings and rules">⚙</button></div></header>
@@ -57,6 +59,7 @@
 </main>
 <section id="setup" aria-label="Game setup"><div class="arcade-panel setup-card"><div id="setupArt" class="setup-art" aria-hidden="true"></div><h1>Tank Tactics</h1><p id="quickRule">Classic · You against the computer</p>
 <button type="button" id="quickPlay" class="arcade-btn gold wide">Quick Play</button>
+<button type="button" data-quick-game="tanks" data-shared-ui="true"><span class="quick-bolt" aria-hidden="true">⚡ </span>Dial it in · 3 targets</button>
 <div class="match-divider">Choose your battle</div>
 <div class="setup-fields">
 <label class="field" for="battleMode">Game<select id="battleMode"><option value="classic">Classic</option><option value="deathmatch">Deathmatch</option><option value="survival">Survival</option></select></label><label class="field" for="mode">Play mode<select id="mode"><option value="cpu">Vs. computer</option><option value="hotseat">Two players here</option><option value="network" hidden>Online multiplayer</option></select></label>
@@ -64,7 +67,7 @@
 <option value="1v1">1 vs 1</option><option value="1v2">1 vs 2</option>
 <option value="2v1">2 vs 1</option><option value="2v2">2 vs 2</option></select></label>
 </div><p id="matchRule" aria-live="polite"></p>
-<button id="localStart" class="arcade-btn wide primary">Start Game</button>
+<button id="localStart" class="arcade-btn wide primary">Start custom battle</button>
 <details id="customize"><summary>Battle settings</summary><div class="setup-fields">
 <label class="field" for="terrain">Terrain<select id="terrain"><option value="flat">Flat</option><option value="hilly" selected>Hilly</option><option value="random">Random</option></select></label><label id="windField"><input type="checkbox" id="wind"> Wind</label>
 <label id="difficultyField" class="field" for="difficulty"><span id="skillLabel">Computer skill</span><select id="difficulty"><option value="easy">1 · Easy</option><option value="casual">2 · Casual</option><option value="normal" selected>3 · Normal</option><option value="skilled">4 · Skilled</option><option value="hard">5 · Hard</option></select></label>

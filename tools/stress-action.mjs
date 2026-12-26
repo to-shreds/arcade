@@ -68,7 +68,7 @@ const games = {
     assert.equal(await p.locator('#inning').textContent(), '1/10');
   },
   async maze(p) {
-    await p.tap('[onclick="MazeGame.start(12,12)"]');
+    await p.tap('#startRound');
     const state = () => p.evaluate(() => MazeGame.autosave.capture());
     for (let i = 0; i < 4; i++) {
       const s = await state();

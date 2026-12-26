@@ -1452,10 +1452,10 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
             <div class="si-pill">LEVEL <span id="si-level">0</span></div>
             <div class="si-pill">BEST <span id="si-best">0</span></div>
             <div style="display:flex; gap:10px; align-items:center;">
-                <div class="si-toggle" onclick="SimonGame.toggleStrict()">
-                    <div class="si-dot" id="si-strict-dot"></div>
-                    STRICT
-                </div>
+                <button type="button" class="si-toggle" style="color:white" onclick="SimonGame.toggleStrict()" aria-label="Start over on a miss" aria-pressed="false">
+                    <span class="si-dot" id="si-strict-dot"></span>
+                    <span id="si-miss">Replay</span>
+                </button>
                 <button class="si-btn" onclick="SimonGame.start()">Start</button>
                 <button class="si-btn" onclick="SimonGame.openMenu()">Menu</button>
             </div>
@@ -1463,19 +1463,19 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 
         <div class="si-wrap">
             <div class="si-board" id="si-board">
-                <button class="si-pad si-green" id="si-0" type="button" onpointerdown="SimonGame.press(0)" onclick="if(event.detail===0)SimonGame.press(0)">GREEN</button>
-                <button class="si-pad si-red" id="si-1" type="button" onpointerdown="SimonGame.press(1)" onclick="if(event.detail===0)SimonGame.press(1)">RED</button>
-                <button class="si-pad si-blue" id="si-2" type="button" onpointerdown="SimonGame.press(2)" onclick="if(event.detail===0)SimonGame.press(2)">BLUE</button>
-                <button class="si-pad si-yellow" id="si-3" type="button" onpointerdown="SimonGame.press(3)" onclick="if(event.detail===0)SimonGame.press(3)">YELLOW</button>
+                <button class="si-pad si-green" id="si-0" type="button" onpointerdown="SimonGame.press(0)" onclick="if(event.detail===0)SimonGame.press(0)"><span aria-hidden="true" style="margin-right:.4em">●</span>GREEN</button>
+                <button class="si-pad si-red" id="si-1" type="button" onpointerdown="SimonGame.press(1)" onclick="if(event.detail===0)SimonGame.press(1)"><span aria-hidden="true" style="margin-right:.4em">▲</span>RED</button>
+                <button class="si-pad si-blue" id="si-2" type="button" onpointerdown="SimonGame.press(2)" onclick="if(event.detail===0)SimonGame.press(2)"><span aria-hidden="true" style="margin-right:.4em">◆</span>BLUE</button>
+                <button class="si-pad si-yellow" id="si-3" type="button" onpointerdown="SimonGame.press(3)" onclick="if(event.detail===0)SimonGame.press(3)"><span aria-hidden="true" style="margin-right:.4em">★</span>YELLOW</button>
             </div>
-            <div class="si-hint" id="si-hint" aria-live="polite">Watch the pattern… then tap it back! Miss and you’ll get a buzzer (strict mode resets).</div>
+            <div class="si-hint" id="si-hint" aria-live="polite">Watch the shapes light up. Tap them in the same order.</div>
         </div>
 
         <div id="si-menu" class="overlay">
             <h1 class="splash-title">SIMON SAYS</h1>
             <div style="display:flex; flex-direction:column; gap:20px; width:100%; align-items:center;">
                 <button class="btn-large-opt arcade-primary-action" onclick="SimonGame.start()">Start Game</button>
-                <button class="btn-large-opt" id="si-strict-menu" aria-pressed="false" onclick="SimonGame.toggleStrict(true)">Strict mode: Off</button>
+                <button class="btn-large-opt" id="si-strict-menu" aria-pressed="false" onclick="SimonGame.toggleStrict(true)">On a miss · Show me again</button>
                 <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>
             </div>
         </div>
@@ -1909,7 +1909,7 @@ const FeedbackSys = (function(){
 
         function openMenu(){
             menu.style.display = 'flex';
-            hintEl.textContent = "Watch the pattern… then tap it back! Miss and you’ll get a buzzer (strict mode resets).";
+            hintEl.textContent = "Watch the shapes light up. Tap them in the same order.";
             if(started && seq.length){
                 pausedPhase = phase === 'paused' ? pausedPhase : phase;
                 cancelAsync();
@@ -1939,9 +1939,11 @@ const FeedbackSys = (function(){
                 try{ if(window.ArcadeStore) ArcadeStore.setNum('simon_best', best); }catch(e){}
             }
             strictDot.classList.toggle('on', strict);
+            strictDot.parentElement.setAttribute('aria-pressed',String(strict));
+            document.getElementById('si-miss').textContent = strict ? 'Reset' : 'Replay';
             // Kid UX: the start screen says whether one mistake ends the game.
             const strictMenu = document.getElementById('si-strict-menu');
-            if(strictMenu){ strictMenu.textContent = strict ? 'Strict mode: On (one mistake ends it)' : 'Strict mode: Off'; strictMenu.setAttribute('aria-pressed', strict ? 'true' : 'false'); }
+            if(strictMenu){ strictMenu.textContent = strict ? 'On a miss · Start over' : 'On a miss · Show me again'; strictMenu.setAttribute('aria-pressed', strict ? 'true' : 'false'); }
         }
 
         function toggleStrict(fromMenuButton=false){
@@ -2025,7 +2027,7 @@ const FeedbackSys = (function(){
             if(i !== seq[idx]){
                 if(navigator.vibrate) navigator.vibrate(180);
                 FeedbackSys.show(false);
-                hintEl.textContent = strict ? "Wrong! Strict mode: restarting." : "Wrong! Watch again.";
+                hintEl.textContent = strict ? "Let’s start over." : "Watch again, then try it.";
                 if(strict){
                     phase = 'wrong-strict';
                     schedule(() => { start(); }, 700);
@@ -2082,8 +2084,8 @@ const FeedbackSys = (function(){
         function resumePhase(savedPhase){
             const target=['watch','input','wrong-strict','wrong-replay','round-delay'].includes(savedPhase)?savedPhase:'input';
             if(target==='watch'||target==='input'){idx=0;playback();return}
-            if(target==='wrong-strict'){phase=target;hintEl.textContent='Wrong! Strict mode: restarting.';schedule(()=>start(),400);return}
-            if(target==='wrong-replay'){idx=0;phase=target;hintEl.textContent='Wrong! Watch again.';schedule(()=>playback(),400);return}
+            if(target==='wrong-strict'){phase=target;hintEl.textContent='Let’s start over.';schedule(()=>start(),400);return}
+            if(target==='wrong-replay'){idx=0;phase=target;hintEl.textContent='Watch again, then try it.';schedule(()=>playback(),400);return}
             if(target==='round-delay'){phase=target;hintEl.textContent='Nice! Next round...';schedule(()=>nextRound(),400);return}
             phase='input';playing=false;hintEl.textContent='Your turn!';
         }
@@ -2100,7 +2102,7 @@ const FeedbackSys = (function(){
         }
 
         function startFreshSimon(){
-            stop();menu.style.display='flex';hintEl.textContent="Watch the pattern… then tap it back! Miss and you’ll get a buzzer (strict mode resets).";
+            stop();menu.style.display='flex';hintEl.textContent="Watch the shapes light up. Tap them in the same order.";
         }
 
         function captureSharedSimon(){
@@ -2138,7 +2140,7 @@ const FeedbackSys = (function(){
             started=!!saved.started;strict=!!saved.strict;playing=!!saved.playing;
             phase=['idle','watch','input','paused','wrong-strict','wrong-replay','round-delay'].includes(saved.phase)?saved.phase:'idle';
             pausedPhase=saved.pausedPhase||'input';best=Math.max(0,Number(saved.best)||0);
-            levelEl.textContent=String(seq.length);bestEl.textContent=String(best);strictDot.classList.toggle('on',strict);
+            levelEl.textContent=String(seq.length);bestEl.textContent=String(best);updateLevel();
             menu.style.display=saved.menuOpen?'flex':'none';hintEl.textContent=String(saved.hint||'');
             const lit=new Set(Array.isArray(saved.lit)?saved.lit:[]);
             pads.forEach((pad,i)=>{light(i,lit.has(i));if(lit.has(i)&&!wasLit[i]){initAudio();beep(i,200);}});

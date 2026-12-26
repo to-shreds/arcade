@@ -1083,6 +1083,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       }
       const text = buildSentence(state.settings.mode);
       $("#insultText").textContent = text;
+      $("#btnGenerate").textContent = "✨ Another";
       addHistory(text, state.settings.mode);
       return text;
     }
@@ -1092,7 +1093,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       saveState(state);
       updateModeLabel();
       hideFront();
-      $("#insultText").textContent = "Nice mode ready. Tap Generate.";
+      generate();
     });
 
     $("#pickMean").addEventListener("click", () => {
@@ -1100,7 +1101,7 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
       saveState(state);
       updateModeLabel();
       hideFront();
-      $("#insultText").textContent = "Mean mode ready. Tap Generate.";
+      generate();
     });
 
     $("#btnMode").addEventListener("click", showFront);

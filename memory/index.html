@@ -821,6 +821,8 @@ html body.memory-game #turnRuleOptions[hidden]{display:none!important}
 #memoryCustom summary{cursor:pointer;font-weight:800;color:#b8dcff;min-height:40px;line-height:40px;text-align:center;list-style-position:inside}
 #memoryCustom[open] summary{margin-bottom:8px}
 </style>
+<link rel="stylesheet" href="../quick-games/entry.css">
+<script defer src="../quick-games/launch.js"></script>
 </head>
 <body class="memory-game">
   <div id="game" aria-label="Memory Match game">
@@ -949,7 +951,8 @@ html body.memory-game #turnRuleOptions[hidden]{display:none!important}
       </details>
       <div class="panel-footer"><div class="hr"></div>
       <button class="btn-large memory-play-main" id="startBtn">Start Game</button>
-      <button class="btn-large" id="loadStartBtn" style="margin-top:8px;">LOAD SAVED GAME</button>
+      <button type="button" data-quick-game="memory" data-shared-ui="true"><span class="quick-bolt" aria-hidden="true">⚡ </span>One team · 2 players</button>
+<button class="btn-large" id="loadStartBtn" style="margin-top:8px;">LOAD SAVED GAME</button>
 
       <button type="button" class="arcade-online-button" id="memoryOnlineToggle" data-online-toggle aria-controls="memoryOnlineSetup" aria-expanded="false">Online multiplayer</button>
       <section class="memory-online arcade-online-panel" id="memoryOnlineSetup" aria-label="Online multiplayer" hidden>

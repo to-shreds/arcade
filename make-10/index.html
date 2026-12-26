@@ -881,6 +881,8 @@ html body #startOverlay .make10-start-main{flex:1 1 100%!important;min-height:52
 html body #startOverlay .make10-more-toggle{display:block;margin:12px auto 0;background:transparent;border:1px dashed currentColor;color:inherit;font:600 14px/1.2 var(--ts-font,system-ui,sans-serif);padding:9px 14px;min-height:40px;cursor:pointer;opacity:.85}
 html body #startOverlay #make10More[hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="../quick-games/entry.css">
+<script defer src="../quick-games/launch.js"></script>
 </head>
 <body class="make10-game">
 <a class="arcade-home-link" href="../index.html">← ARCADE</a>
@@ -914,7 +916,7 @@ html body #startOverlay #make10More[hidden]{display:none!important}
     </div>
     <div class="sumbar">
       <div class="sumfocus">
-        <div class="sumlabel">Current sum</div>
+        <div class="sumlabel" id="sumGuide" role="status">Current sum</div>
         <div class="sumcore">
           <div class="totalbox" id="totalBox">
             <div class="total" id="currentTotal">0</div>
@@ -946,7 +948,8 @@ html body #startOverlay #make10More[hidden]{display:none!important}
       <button class="good arcade-primary-action make10-start-main" id="startBtn">Start Game</button>
       <button class="secondary" id="loadStartBtn">Load Saved Game</button>
     </div>
-    <button type="button" class="make10-more-toggle" id="make10MoreToggle" data-more-toggle aria-controls="make10More" aria-expanded="false">Rules and game length</button>
+    <button type="button" data-quick-game="make-10" data-shared-ui="true"><span class="quick-bolt" aria-hidden="true">⚡ </span>Clear the table</button>
+<button type="button" class="make10-more-toggle" id="make10MoreToggle" data-more-toggle aria-controls="make10More" aria-expanded="false">Rules and game length</button>
     <div id="make10More" hidden>
     <p>Collect a multiple of 10 to earn 1 point per card. A sum above 40 earns 1 extra point. New Row costs 1 point.</p>
     <div class="rules">
@@ -1337,7 +1340,12 @@ html body #startOverlay #make10More[hidden]{display:none!important}
     const scoring = isScoringSum(sum);
     const combo = findScoringCombo(state.table);
     const collected = totalCollected();
-    const totalState = scoring ? ' good' : sum > 0 && sum % 10 !== 0 && sum > 10 ? ' bad' : '';
+    const totalState = scoring ? ' good' : '';
+    const next = Math.ceil(sum / 10) * 10;
+    document.getElementById('sumGuide').textContent = !sum ? 'Make 10, 20, 30…' :
+      scoring ? 'Ready to collect' : `${next - sum} more makes ${next}`;
+    const points = state.selected.length + (sum > 40 ? 1 : 0);
+    els.collectBtn.textContent = scoring ? `Collect +${points}` : 'Collect';
     els.turnPill.textContent = state.playerCount === 1 ? 'Solo Mode' : `Now playing: ${currentName}`;
     els.turnPanelName.textContent = currentName;
     els.currentTotal.textContent = String(sum);

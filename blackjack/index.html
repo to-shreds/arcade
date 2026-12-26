@@ -887,6 +887,8 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
 #setup-screen .bj-player-count .btn-large{width:100%;min-width:0!important;min-height:42px!important}
 #setup-screen .bj-player-count .arcade-primary-action{grid-column:1/-1}
 </style>
+<link rel="stylesheet" href="../quick-games/entry.css">
+<script defer src="../quick-games/choices.js"></script>
 </head>
 <body>
 
@@ -956,10 +958,11 @@ body.reduce-motion #g-blackjack .debt-pill{animation:none}
       <h1 style="color:#ffd700; font-size: 3rem; margin:0;">BLACKJACK</h1>
       <p style="color:#eee; margin:0; max-width:26ch; text-align:center">Get closer to 21 than the dealer without going over.</p>
       <p style="color:#aaa; margin:0;">Select players</p>
-      <div class="bj-player-count">
-        <button class="arcade-primary-action btn-large" onclick="BJGame.init(1)">Start Game · 1 player</button>
-        <button class="btn-large" onclick="BJGame.init(2)">2 Players</button>
-        <button class="btn-large" onclick="BJGame.init(3)">3 Players</button>
+      <div class="bj-player-count round-choices">
+        <button type="button" class="btn-large-opt" data-choice="1" data-label="1 player">1 player</button>
+                <button type="button" class="btn-large-opt" data-choice="2" data-label="2 players">2 players</button>
+                <button type="button" class="btn-large-opt" data-choice="3" data-label="3 players">3 players</button>
+        <button class="arcade-primary-action btn-large-opt" id="startRound" type="button" value="1" onclick="BJGame.init(+this.value)">Start Game</button>
       </div>
     </div>
 
@@ -1956,7 +1959,7 @@ const BJGame = (function(){
     }
 
     const btn = document.getElementById('btn-deal');
-    btn.textContent = isLast ? "DEAL" : "NEXT";
+    btn.textContent = (isLast ? "Deal" : "Next") + (p.curBet ? " $" + p.curBet : "");
     btn.disabled = (p.curBet < MIN_BET);
     document.querySelector('#ctrl-betting .c10').disabled = p.bank < 10;
     document.querySelector('#ctrl-betting .c50').disabled = p.bank < 50;

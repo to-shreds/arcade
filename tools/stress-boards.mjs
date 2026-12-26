@@ -21,7 +21,7 @@ async function pressCanvas(page,selector,x,y) {
 }
 const cases={
   async blackjack(p) {
-    await tap(p,'[onclick="BJGame.init(1)"]','[onclick="BJGame.addBet(10)"]','#btn-deal');
+    await tap(p,'#startRound','[onclick="BJGame.addBet(10)"]','#btn-deal');
     assert.notEqual((await snap(p)).phase,'betting');
   },
   async checkers(p) {
@@ -77,7 +77,7 @@ const cases={
     assert.equal(await p.locator('.card.revealed').count(),1);
   },
   async minesweeper(p) {
-    await tap(p,'[data-diff="easy"]','#flagMode','#grid .cell');
+    await tap(p,'#startRound','#flagMode','#grid .cell');
     assert.equal(await p.locator('.cell.flagged').count(),1);
     await tap(p,'#grid .cell','#revealMode','#grid .cell');
     await check(p,'.cell.revealed');
@@ -118,7 +118,18 @@ const cases={
       await tap(p,'[data-game="'+id+'"]');
       assert.equal(new URL(p.url()).hash,'#'+id);
       await check(p,'#board');
-      await tap(p,'#right','[data-control=a]','#gameMenu','#resume','#toVault');
+      await tap(p,'#right');
+      const unused={a:['snake','frog','merge','slider','sokoban'],b:games.filter(g=>!['asteroids','jetpack','blocks','sokoban','peg','flood','match','sudoku','pipes'].includes(g))};
+      for (const key of ['a','b']) {
+        const button=p.locator('[data-control='+key+']');
+        assert.equal(await button.isVisible(),!unused[key].includes(id),id+' '+key);
+        if(await button.isVisible()){
+          assert(!['Action','Alt',''].includes(await button.locator('small').textContent()));
+          await button.tap();
+        }
+      }
+      await tap(p,'#gameMenu','#resume','#toVault');
+      assert.equal(await p.locator('#cards [data-game]').first().getAttribute('data-game'),id);
       await check(p,'#vault');
     }
     console.log('Played '+games.length+' cabinets');
