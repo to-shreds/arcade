@@ -1,3 +1,4 @@
+import { ridePose, drawRide } from './rides.js';
 import { drawFlight, customShell, drawImpact, drawScene, react } from './spectacle.js';
 import { effectDuration } from './playback.js';
 import { WIDTH, HEIGHT, createGame, launchSpeed, muzzle, BARREL_LENGTH, PIVOT_HEIGHT, DT, GRAVITY } from './engine.js';
@@ -240,6 +241,7 @@ function drawProjectile(ctx,path,tick,index,viewportTop,displayScale,weapon){
 }
 
 function drawEffect(ctx,e,tick,index,weapon,seed=0){
+  if(e.ride)return;
   const age=tick-e.tick,duration=effectDuration(e);if(age<0||age>duration)return;
   if(drawImpact(ctx,e,tick,index,weapon,seed))return;
   const f=age/duration,r=Math.max(3,e.radius||16),c=e.color||'#ffce3a';ctx.save();ctx.globalAlpha=1-f;ctx.fillStyle=c;ctx.strokeStyle=c;ctx.shadowColor=c;ctx.shadowBlur=18;
@@ -304,6 +306,8 @@ function drawEffect(ctx,e,tick,index,weapon,seed=0){
  * Interpolation finishes before the next blow, preventing cross-impact jumps.
  */
 export function tankImpactAtTick(initialX, seat, effects, tick) {
+  const ride=effects?.find(e=>e.ride?.seat===seat&&e.tick<=tick);
+  if(ride)return ridePose(ride,tick);
   const events = [];
   for (const effect of effects || []) for (const push of effect.pushes || []) {
     if (push[0] === seat) events.push({tick:effect.tick, push});
@@ -325,7 +329,13 @@ export function tankImpactAtTick(initialX, seat, effects, tick) {
 }
 function tankOnGround(tank, terrain, position) {
   const {x,hop,tilt} = position;
-  return {...tank,x,y:Math.min(ground(terrain,x-12),ground(terrain,x),ground(terrain,x+12))-hop,hop,tilt};
+  const base=xx=>Math.min(ground(terrain,xx-12),ground(terrain,xx),ground(terrain,xx+12));
+  let y=base(x)-hop;
+  if(hop>0&&position.style&&position.to!==position.from){
+    const u=Math.max(0,Math.min(1,(x-position.from)/(position.to-position.from)));
+    y=Math.min(y,base(position.from)*(1-u)+base(position.to)*u-hop);
+  }
+  return {...tank,...position,y};
 }
 
 export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewportTop=0,viewportLeft=0,viewportWidth=WIDTH,displayScale=1,floatingDamage=[],guide=null,movePreview=null}={}) {
@@ -418,6 +428,10 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     const tank=tanks[i],a=shot?.actor===i?shot.angle:(aims[i]?.angle??(i?135:45));
     const recoil=shot?.actor===i&&tick>=(shot.launchTick||0)&&tick<(shot.launchTick||0)+9?Math.sin((tick-(shot.launchTick||0))/9*Math.PI)*3:0;
     ctx.save();
+    ctx.globalAlpha=tank.alpha??1;
+    if(tank.scale!==undefined){
+      ctx.translate(tank.x,tank.y-9);ctx.scale(Math.max(.001,tank.scale),Math.max(.001,tank.scale));ctx.translate(-tank.x,9-tank.y);
+    }
     react(ctx,shot,i,tank,tick,false);
     drawTank(ctx,{...tank,x:tank.x-Math.cos(a*Math.PI/180)*recoil},a,!shooting&&!game.finished&&game.turn===i,time);
     ctx.restore();
@@ -430,6 +444,7 @@ export function drawBattle(canvas, game, {aims=[],animation=null,time=0,viewport
     for(let i=0;i<shot.paths.length;i++)drawProjectile(ctx,shot.paths[i],tick,i,viewportTop,displayScale,w);
     for(let i=0;i<shot.effects.length;i++)drawEffect(ctx,shot.effects[i],tick,i,weaponById(shot.effects[i].weaponId)||w,seed);
     drawScene(ctx,shot,tick,tanks,viewportLeft,viewportWidth);
+    for(const tank of tanks)if(tank.style)drawRide(ctx,tank,x=>ground(terrain,x),viewportTop);
     tanks.forEach((tank,i)=>react(ctx,shot,i,tank,tick,true));
   }
   if(animation?.move){const move=animation.move;for(let i=0;i<(move.effects||[]).length;i++)drawEffect(ctx,move.effects[i],tick,i,weaponById(move.effects[i].weaponId));}

@@ -128,13 +128,13 @@ const cache = new Map();
 const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function weaponSvg(weapon) {
   if (!weapon) return '';
-  const shape = art[weapon.id];
+  const shape = weapon.emblem ? '<text x="32" y="47" text-anchor="middle" font-size="40" stroke="none">'+esc(weapon.emblem)+'</text>' : art[weapon.id];
   if (!shape) throw new Error(`Missing weapon artwork: ${weapon.id}`);
   const c = /^#[0-9a-f]{6}$/i.test(weapon.color || '') ? weapon.color : '#39b9ff';
   const key = `${weapon.id}:${c}:${weapon.name}`;
   if (!cache.has(key)) {
     if (cache.size > 168) cache.clear();
-    cache.set(key, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" data-weapon-art="${esc(weapon.id)}"><title>${esc(weapon.name)}</title><rect x="1" y="1" width="62" height="62" rx="12" fill="#101b33" stroke="${c}" stroke-opacity=".65"/><g color="${c}" stroke="#e1efff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${shape}${weapon.playful && !weapon.funNew ? `<text x="50" y="17" font-size="15" text-anchor="middle" stroke="none" font-family="Segoe UI Emoji,Noto Color Emoji,sans-serif">${esc(weapon.symbol)}</text>` : ''}</g></svg>`);
+    cache.set(key, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true" data-weapon-art="${esc(weapon.id)}"><title>${esc(weapon.name)}</title><rect x="1" y="1" width="62" height="62" rx="12" fill="#101b33" stroke="${c}" stroke-opacity=".65"/><g color="${c}" stroke="#e1efff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${shape}${weapon.playful && !weapon.emblem && !weapon.funNew ? `<text x="50" y="17" font-size="15" text-anchor="middle" stroke="none" font-family="Segoe UI Emoji,Noto Color Emoji,sans-serif">${esc(weapon.symbol)}</text>` : ''}</g></svg>`);
   }
   return cache.get(key);
 }

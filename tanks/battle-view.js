@@ -54,7 +54,7 @@ export function initBattleView(resize) {
   window.addEventListener('arcadepause', suspend);
   window.addEventListener('arcaderesume', () => { active = true; });
   window.addEventListener('pagehide', suspend);
-  document.getElementById('home').addEventListener('click', suspend);
+  window.addEventListener('tanksleave', suspend);
   document.getElementById('setupHome').addEventListener('click', suspend);
   window.visualViewport?.addEventListener('resize', resize);
   draw();

@@ -68,7 +68,7 @@ try{
  await page.waitForFunction(()=>TanksGame.getState()?.shotsTotal===1&&TanksGame.getDebug().animating,null,{timeout:10000});
  // Read the shot's live presentation in one step: on a slow runner the animation can finish
  // between separate reads, which moves the turn on before the score highlight is checked.
- const live=await page.evaluate(()=>({state:TanksGame.getState(),headline:document.querySelector('#headline').innerText,
+ const live=await page.evaluate(()=>({state:TanksGame.getState(),headline:document.querySelector('#headline').innerText,equipped:document.querySelector('#equipped').innerText,
    current:document.querySelector('#score0').classList.contains('current'),weapon:document.querySelector('#weaponName').textContent,
    locked:document.querySelector('#anglePlus').disabled,animating:TanksGame.getDebug().animating}));
  const after=live.state;
@@ -78,7 +78,7 @@ try{
   assert.equal(live.current,true,'The firing player stays highlighted while the shot animates');
   assert.equal(live.locked,true,'Steppers locked during a shot');
  }
- assert.equal(live.weapon,'Cannon-BONK');assert.match(live.headline,/Cannon-BONK/);
+ assert.equal(live.weapon,'Cannon-BONK');assert.match(live.equipped,/Cannon-BONK/);
  assert.ok(after.tanks[1].x>before.tanks[1].x);
  assert.equal(after.tanks[1].movesLeft,4);
  const replay=await page.evaluate(async(b)=>{

@@ -220,7 +220,8 @@ function blast(state, trace, actor, weapon, x, y, damage, radius, tick, kind = '
     const dy = center.y - (friendly ? y : clamp(center.y, options.surface ?? y, y));
     const distance = Math.max(0, Math.hypot(center.x - x, dy) - TANK_WIDTH * .42);
     const ratio = clamp(1 - distance / (friendly ? radius : damageRadius), 0, 1);
-    const gain = Math.round(Math.max(0, damage) * Math.pow(ratio, (friendly ? weapon.falloff : weapon.splashFalloff) ?? 1));
+    if(weapon.direct && target!==options.contact)continue;
+    const gain = options.contact===target?Math.round(damage):Math.round(Math.max(0, damage) * Math.pow(ratio, (friendly ? weapon.falloff : weapon.splashFalloff) ?? 1));
     const scorer = friendly ? opposingSeat(state,actor) : actor;
     state.tanks[scorer].score += gain;
     trace.scoreGain[scorer] += gain;
@@ -233,7 +234,7 @@ function blast(state, trace, actor, weapon, x, y, damage, radius, tick, kind = '
   settle(state);
   const pushes = [];
   // Do not move tanks if the bounded trace cannot record the matching animation.
-  if (trace.effects.length < MAX_EFFECTS) for (const [target, gain] of scored) {
+  if (weapon.motion==="Kick" && trace.effects.length < MAX_EFFECTS) for (const [target, gain] of scored) {
     const push = knockTank(state, actor, target, weapon, x, gain);
     if (push) pushes.push(push);
   }
@@ -347,7 +348,7 @@ function resolveArcBeam(state, trace, actor, weapon, angle, power) {
   const profile = weaponTerrainProfile(weapon);
   const radius = Math.max(weapon.radius ?? 8, (weapon.width ?? 8) * .48);
   blast(state, trace, actor, weapon, impact.x, impact.y, weapon.damage, radius,
-    impact.tick, 'spark', {profile: {...profile, connected: true}});
+    impact.tick, 'spark', {contact:impact.target,profile: {...profile, connected: true}});
   // The cutting payload carves a trench AFTER the lobbed shell lands,
   // not along a straight line of fire from the muzzle.
   if (weapon.id === 'cutting-ray') {
@@ -369,7 +370,106 @@ function burstPower(weapon,angle,power,index){
   const step = (index / (weapon.count-1) - .5) * (angle > 90 ? -1 : 1);
   return clamp(power + step * Math.min(6, weapon.spread / 3), 1, 100);
 }
+// Finish a shot once, after its last pellet. This keeps multi-hit weapons from
+// kicking the target out of the remaining volley and caps the replay size.
+function finishImpact(state,trace,w,initial) {
+  const events=trace.effects;
+  if(!events.length)return;
+  const end=Math.max(...events.map(e=>e.tick));
+  const direction=trace.angle<=90?1:-1;
+  const actor=state.tanks[trace.actor], shooterX=actor.x;
+  const crossed=state.crossing!==false;
+  const at=Math.min(336,end+4);
+  function ride(i,destination,style,free=false,partner=null){
+    if(events.length>=MAX_EFFECTS)return;
+    const tank=state.tanks[i],from=tank.x;
+    const bounds=free?[MIN_X,MAX_X]:movementLimits(state,i);
+    let to=round(clamp(destination,...bounds));
+    if(free){
+      const others=state.tanks.filter(t=>t!==tank&&t!==partner&&t.hp!==0);
+      const options=[to,MIN_X,MAX_X,...others.flatMap(t=>[round(t.x-36),round(t.x+36)])]
+        .filter(x=>x>=MIN_X&&x<=MAX_X&&others.every(t=>Math.abs(x-t.x)>=35.999));
+      to=options.sort((a,b)=>Math.abs(a-to)-Math.abs(b-to))[0]??from;
+    }
+    const duration=['Dino','Fetch','Claw','UFO','Swing','Rocket'].includes(style)?38:
+      ['Slide','Sink','Shove','Pin'].includes(style)?16:26;
+    addEffect(trace,'ride',w.color,from,tank.y,8,at,{weaponId:w.id,duration,
+      ride:{seat:i,from,to,style}});
+    trace.duration=Math.min(MAX_TICKS,Math.max(trace.duration,at+duration));
+    tank.x=to;tank.y=supportAt(state,to);
+  }
+  const struck=state.tanks.map((_,i)=>events.filter(e=>e.damageHits?.some(h=>h[0]===i)));
+  const exchange=struck.findIndex((hits,i)=>hits.length&&i!==trace.actor);
+  if(w.motion==='Swap' && crossed && exchange>=0 && events.length<=MAX_EFFECTS-2){
+    const other=state.tanks[exchange],target=other.x;
+    // Reserve both destinations before either tank moves.
+    ride(trace.actor,target,'Swap',true,other);
+    ride(exchange,shooterX,'Swap',true);
+    return;
+  }
+  for(let i=0;i<state.tanks.length;i++){
+    const tank=state.tanks[i],hits=struck[i];
+    if(tank.hp===0||events.length>=MAX_EFFECTS)continue;
+    const x=tank.x, bounds=movementLimits(state,i);
+    const hit=hits.sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x))[0];
+    const travel=hit?Math.sign(x-hit.x)||direction:direction;
+    let style=w.motion;
+    const sign=Math.sign(x-shooterX)||direction;
+    // A newly undercut track cannot balance on a single point of dirt.
+    // Search only freshly damaged soil so a distant miss never moves a tank.
+    if(style==='Sink'||style==='Pull'||w.id==='earthquake'){
+      let floor=tank.y,deep=x;
+      const reach=style==='Pull'?w.distance:style==='Sink'?44:24;
+      for(let j=Math.max(0,Math.ceil((x-reach)/STEP));j<=Math.min(state.terrain.length-1,(x+reach)/STEP);j++){
+        const value=state.terrain[j];
+        if(value>initial[j]+3&&value>floor){floor=value;deep=j*STEP;}
+      }
+      if(floor>tank.y+5&&(hit||Math.abs(x-deep)<=18)){
+        const to=clamp(deep,...bounds),before=state.terrain.slice();
+        for(let j=Math.floor((to-14)/STEP);j<=Math.ceil((to+14)/STEP);j++){
+          state.terrain[j]=Math.max(state.terrain[j],floor);
+        }
+        const patch=terrainPatch(before,state.terrain);
+        if(patch)addEffect(trace,'earth',w.color,to,floor,18,at,{weaponId:w.id,terrain:patch,terrainDuration:12,duration:16});
+        ride(i,to,style==='Pull'?'Pull':'Sink');continue;
+      }
+    }
+    if(!hit||style==='Kick'||style==='Pin'||style==='Sink')continue;
+    const gain=hits.reduce((sum,e)=>sum+e.damageHits.find(h=>h[0]===i)[1],0);
+    const distance=w.distance*(.55+.45*Math.min(1,gain/Math.max(1,w.damage*.65)));
+    let to=x+travel*distance;
+    if(style==='Swap'){style='Pull';to=x-sign*105;}
+    else if(style==='Portal')to=crossed?shooterX-sign*95:x-sign*210;
+    else if(style==='UFO')to=x<500?Math.max(655,x+distance):Math.min(345,x-distance);
+    else if(style==='Claw')to=500+(x<500?40:-40);
+    else if(style==='Fetch'||style==='Return')to=x-sign*distance;
+    else if(style==='Pull')to=w.id==='magnet-mayhem'?x-sign*distance:hit.x;
+    else if(style==='Slide'){
+      const slope=groundAt(state,x+20)-groundAt(state,x-20);
+      to=x+(Math.abs(slope)>2?Math.sign(slope):direction)*distance;
+    }else if(['Shove','Roll','Launch','Bounce','Rocket','Dino','Vortex','Swing','Ripple'].includes(style))to=x+direction*distance;
+    // Redirect throws at an edge instead of stranding the tank at the wall.
+    if(Math.abs(clamp(to,...bounds)-x)<Math.min(25,distance*.35)&&!['Portal','Pull','UFO','Claw'].includes(style))to=x-(to-x);
+    if(['Slide','Roll','Shove'].includes(style)){
+      // Continue down a steep slope until the tracks have stable footing.
+      to=clamp(to,...bounds);
+      for(let n=0;n<16;n++){
+        const next=clamp(to+Math.sign(to-x)*5,...bounds);
+        if(supportAt(state,next)<supportAt(state,to)+3)break;
+        to=next;
+      }
+    }
+    ride(i,to,style,crossed&&['Portal','UFO','Fetch','Rocket','Claw','Dino','Launch','Swing','Float'].includes(style));
+  }
+  settle(state);
+}
+
 function resolveWeapon(state, trace, actor, weapon, angle, power) {
+  const initial=state.terrain.slice();
+  payloadImpact(state, trace, actor, weapon, angle, power);
+  finishImpact(state,trace,weapon,initial);
+}
+function payloadImpact(state, trace, actor, weapon, angle, power) {
   const count = clamp(Math.round(weapon.count ?? 1), 1, 16), damage = weapon.damage ?? 60, radius = weapon.radius ?? 35;
   const spread = weapon.spread ?? 20, reach = weapon.reach ?? 180, depth = weapon.depth ?? 45;
   if (weapon.kind === 'beam') { resolveArcBeam(state, trace, actor, weapon, angle, power); return; }
@@ -402,6 +502,18 @@ function resolveWeapon(state, trace, actor, weapon, angle, power) {
       x = next; y = ground - 4;
       points.push([x, y, impact.tick + index]);
       if (state.tanks.some(tank => tank.hp!==0 && Math.abs(tank.x - x) < 19)) break;
+    }
+    if(weapon.motion==='Return'){
+      const reverse=points.slice(0,-1).reverse();
+      const far=points.at(-1);
+      blast(state,trace,actor,weapon,far[0],far[1],damage/2,radius,far[2]);
+      for(const [rx,ry] of reverse){
+        points.push([rx,ry,points.at(-1)[2]+1]);
+        if(state.tanks.some((t,i)=>i!==actor&&t.hp!==0&&Math.abs(t.x-rx)<18))break;
+      }
+      const back=points.at(-1);
+      blast(state,trace,actor,weapon,back[0],back[1],damage/2,radius,back[2]);
+      addPath(trace,'roller',weapon.color,points);return;
     }
     addPath(trace, 'roller', weapon.color, points);
     for (let index = 0; index < count; index++) {
@@ -481,7 +593,7 @@ function resolveWeapon(state, trace, actor, weapon, angle, power) {
       // Keep the declared depth even on a very long pass. Overlapping samples
       // set a target floor; they never multiply or divide the excavation depth.
       const before=state.terrain.slice();
-      cutChannel(state.terrain,reference,prior,x,profile.width,profile.depth,profile.shape);
+      cutChannel(state.terrain,reference,prior,x,weapon.id==='razor-groove'?profile.width+index*1.15:profile.width,profile.depth,profile.shape);
       const e=trace.effects[trace.effects.length-1],patch=terrainPatch(before,state.terrain);
       if(patch){e.terrain=patch;e.terrainDuration=6;}
       points.push([x,Math.min(MAX_GROUND,y+profile.depth),tick]);prior=x;settle(state);
@@ -519,9 +631,22 @@ function resolveWeapon(state, trace, actor, weapon, angle, power) {
       points.push([x, y, impact.tick + index * 7]);
       blast(state, trace, actor, weapon, x, y, damage / count, radius, impact.tick + index * 7, 'wave', {terrainY:y+3});
     }
+    if(weapon.id==='earthquake'||weapon.id==='short-ripple'){
+      terrainEffect(state,trace,weapon,impact.x,impact.y,points.at(-1)[2]+1,reach,'earth',()=>{
+        if(weapon.id==='short-ripple'){
+          cutChannel(state.terrain,reference,impact.x,impact.x,55,66,'bowl');
+          buildTerrain(state.terrain,reference,impact.x+direction*reach,60,88,'v');
+        }else for(let j=0;j<state.terrain.length;j++){
+          const dx=j*STEP-impact.x;
+          if(Math.abs(dx)>reach)continue;
+          const ripple=52*Math.cos(dx/23)*(1-Math.abs(dx)/reach);
+          state.terrain[j]=round(clamp(state.terrain[j]+ripple,190,540));
+        }
+      },{terrainDuration:14});
+    }
     addPath(trace, 'wave', weapon.color, points); return;
   }
-  blast(state, trace, actor, weapon, impact.x, impact.y, damage, radius, impact.tick);
+  blast(state, trace, actor, weapon, impact.x, impact.y, damage, radius, impact.tick,'explosion',{contact:impact.target});
 }
 
 export function moveDestination(state, actor, distance) {
@@ -589,6 +714,7 @@ function nextWave(state) {
   assert(state.waveCleared,'This wave is still in progress.');
   const next=createGame({seed:state.rng,terrainType:state.terrainType,rules:state.rules,
     names:state.tanks.map(t=>t.name),colors:state.tanks.map(t=>t.color)});
+  if(state.crossing!==undefined)next.crossing=state.crossing;
   next.rules.wave=state.rules.wave+1;
   next.tanks.forEach((t,i)=>{
     if(t.team===1)t.hp=Math.min(500,180+40*state.rules.wave);
@@ -653,6 +779,13 @@ function validEffect(effect,seats) {
       targets.add(hit[0]);
     }
   }
+  if(effect.ride!==undefined){
+    const r=effect.ride, w=weaponById(effect.weaponId);
+    assert(effect.kind==='ride'&&w&&r&&integer(r.seat)&&r.seat>=0&&r.seat<seats&&
+      [r.from,r.to].every(x=>finite(x)&&x>=MIN_X&&x<=MAX_X)&&
+      (r.style===w.motion||r.style==='Sink'||r.style==='Pull')&&
+      integer(effect.duration)&&effect.duration>0&&effect.duration<=40,'Invalid tank ride.');
+  }
   if (effect.pushes !== undefined) {
     assert(Array.isArray(effect.pushes) && effect.pushes.length >= 1 && effect.pushes.length <= seats, 'Invalid tank impact count.');
     const pushed = new Set();
@@ -699,7 +832,9 @@ export function validateGame(snapshot) {
     assert(integer(tank.score) && tank.score >= 0 && tank.score <= 1000000 && integer(tank.movesLeft) && tank.movesLeft >= 0 && tank.movesLeft <= 4 && integer(tank.shots) && tank.shots >= 0 && tank.shots <= (hp?100000:10), 'Invalid tank totals.');
     assert(Array.isArray(tank.inventory) && tank.inventory.length === 10 - (hp?tank.shots%10:tank.shots) && new Set(tank.inventory).size === tank.inventory.length && tank.inventory.every(id => typeof id === 'string' && weaponById(id)), 'Invalid tank ammunition.');
   }
+  assert(snapshot.crossing===undefined||typeof snapshot.crossing==='boolean','Invalid movement mode.');
   const live=snapshot.tanks.filter(t=>t.hp!==0).map(t=>t.x);
+  if(snapshot.crossing!==false)live.sort((a,b)=>a-b);
   assert(live.every((x,i)=>!i||x-live[i-1]>=TANK_WIDTH*1.2-.001),'Overlapping tanks.');
   assert(integer(snapshot.shotsTotal) && snapshot.shotsTotal===snapshot.tanks.reduce((n,t)=>n+t.shots,0),'Invalid shot count.');
   if(!hp){
@@ -748,7 +883,7 @@ export function validateGame(snapshot) {
     for (const effect of move.effects) validEffect(effect,seats);
   }
   assert(JSON.stringify(snapshot).length <= 65536, 'Saved game is too large.');
-  const state = clone({ schema: snapshot.schema, seed: snapshot.seed, rng: snapshot.rng, starter: snapshot.starter,
+  const state = clone({ crossing:snapshot.crossing, schema: snapshot.schema, seed: snapshot.seed, rng: snapshot.rng, starter: snapshot.starter,
     terrainType: snapshot.terrainType, terrain: snapshot.terrain, tanks: snapshot.tanks, turn: snapshot.turn,
     shotsTotal: snapshot.shotsTotal, finished: snapshot.finished, winner: snapshot.winner, mines: [],
     lastShot: snapshot.lastShot, lastMove: snapshot.lastMove,
@@ -798,7 +933,7 @@ function shotIntent(weapon, angle, power) {
 const cpuLevels = [
   { id:'easy',    step:9, choices:2, fraction:.26, moveBelow:62, moveGain:27 },
   { id:'casual',  step:8, choices:3, fraction:.36, moveBelow:62, moveGain:23 },
-  { id:'normal',  step:6, choices:4, fraction:.58, moveBelow:62, moveGain:18 },
+  { id:'normal',  step:6, choices:4, fraction:.51, moveBelow:62, moveGain:18 },
   { id:'skilled', step:5, choices:6, fraction:.70, moveBelow:70, moveGain:15 },
   { id:'hard',    step:3, choices:8, fraction:1,   moveBelow:78, moveGain:12 }
 ].map(Object.freeze);
@@ -833,7 +968,7 @@ function humanizeAim(state, best, level) {
 function roomShot(state, inventory, level, target) {
   const actor=state.turn;
   const right=target.x>state.tanks[actor].x;
-  const weight=w=>(w.damage+w.radius*.6)*(
+  const weight=w=>(w.damage+w.splash*.48+w.distance*.09)*(
     ['ballistic','beam','drill','lightning'].includes(w.kind)?1.5:1);
   const weapon=inventory.reduce((a,b)=>weight(b)>weight(a)?b:a);
   const advance=['roller','wave','tunnel','carver'].includes(weapon.kind)?weapon.reach*.5:0;
@@ -887,7 +1022,10 @@ export function chooseCpuAction(snapshot, difficulty = 'normal', options = {}) {
     resolveWeapon(simulation, trace, actor, candidate.weapon, candidate.angle, candidate.power);
     // Rank using the actual family simulator; trajectory closeness breaks zero-damage ties.
     const gain = trace.scoreGain[actor] - trace.scoreGain[opposingSeat(state,actor)] * 1.35;
-    const rating = placement ? -candidate.cost - trace.scoreGain[opposingSeat(state,actor)] * 2 : gain * 1000 - candidate.cost;
+    const victim=opposingSeat(state,actor);
+    const moved=simulation.tanks[victim],old=state.tanks[victim];
+    const position=Math.min(8,Math.abs(moved.x-old.x)*.032)+clamp((moved.y-old.y)*.1,-5,9);
+    const rating = placement ? -candidate.cost - trace.scoreGain[opposingSeat(state,actor)] * 2 : (gain+position) * 1000 - candidate.cost;
     if (!best || rating > best.rating) best = { ...candidate, rating };
   }
   if (level.fraction < 1 && !placement && !options.accurate) return humanizeAim(state, best, level);

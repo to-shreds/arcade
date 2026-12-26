@@ -7,8 +7,8 @@ export const TANKS_AUTHORITY = Object.freeze({
 const TERRAIN_TYPES = new Set(['flat', 'hilly', 'random']);
 const COLOR_PATTERN = /^#[0-9a-f]{6}$/i;
 const ACTION_FIELDS = Object.freeze({
-  configure: ['color', 'terrainType', 'rules'], start: [], rematch: [], cpu: [], nextWave: [],
-  fire: ['weaponId', 'angle', 'power'], move: ['distance']
+  configure: ['color', 'terrainType', 'rules', 'crossing'], start: [], rematch: [], cpu: [], nextWave: [],
+  select:['weaponId'], fire: ['weaponId', 'angle', 'power'], move: ['distance']
 });
 export function createTanksState() {
   return { schema: 1, phase: 'lobby', round: 0, terrainType: 'hilly',
@@ -48,6 +48,7 @@ export function validateTanksAction(room, member, action) {
   const players = playersIn(room);
   requireValue(players.some(p => p.playerId === member?.playerId && p.seat === member.seat), 401, 'Invalid room player');
   if (action.type === 'configure') {
+    if(Object.hasOwn(action,'crossing'))requireValue(action.crossing===true,400,'Invalid movement option');
     requireValue(room.status === 'lobby', 409, 'Tank settings are locked after the game starts');
     requireValue(Object.hasOwn(action, 'rules') || Object.hasOwn(action, 'color') || Object.hasOwn(action, 'terrainType'), 400, 'Choose a tank color or terrain');
     if (Object.hasOwn(action, 'color')) requireValue(typeof action.color === 'string' && COLOR_PATTERN.test(action.color), 400, 'Choose a valid tank color');
@@ -85,6 +86,10 @@ export function validateTanksAction(room, member, action) {
   }
   requireValue(!game.tanks[game.turn].cpu,403,'Wait for the computer');
   requireValue(room.turn?.playerId === member.playerId && room.state.game.turn === member.seat, 403, 'It is not your turn');
+  if(action.type==='select'){
+    requireValue(game.tanks[game.turn].inventory.includes(action.weaponId),400,'Choose an available weapon');
+    return TANKS_AUTHORITY;
+  }
   if (action.type === 'fire') {
     requireValue(typeof action.weaponId === 'string' && action.weaponId.length >= 1 && action.weaponId.length <= 80, 400, 'Choose an available weapon');
     requireValue(typeof action.angle === 'number' && Number.isFinite(action.angle) && action.angle >= 0 && action.angle <= 180, 400, 'Angle must be between 0 and 180');
@@ -101,8 +106,11 @@ function beginRound(room, players, rematch) {
   const starterSeat = rematch ? 1 - previous.starterSeat : random[1] & 1;
   const game = createGame({ rules:previous.rules,seed: random[0], terrainType: previous.terrainType,
     names: players.map(p => p.username), colors: players.map(p => previous.colors[p.seat]), starter: starterSeat });
+  // Older clients require left-to-right seat order. Only allow crossings
+  // when both seats advertised support before starting this round.
+  game.crossing=players.every(p=>previous.crossingSeats?.[p.seat]===p.playerId);
   validateGame(game);
-  room.state = { ...previous, phase: 'playing', round: previous.round + 1, starterSeat,
+  room.state = { ...previous, selectedWeapon:null, phase: 'playing', round: previous.round + 1, starterSeat,
     colors: { ...previous.colors }, game, rematchVotes: [] };
   room.status = 'active';
   room.result = null;
@@ -115,6 +123,7 @@ export function applyTanksAction(room, member, action) {
   validateTanksAction(room, member, action);
   const players = playersIn(room), state = room.state;
   if (action.type === 'configure') {
+    if(action.crossing)(state.crossingSeats??={})[member.seat]=member.playerId;
     if (Object.hasOwn(action, 'rules')) state.rules=roomOptions(action.rules);
     if (Object.hasOwn(action, 'color')) state.colors[member.seat] = action.color.toLowerCase();
     if (Object.hasOwn(action, 'terrainType')) state.terrainType = action.terrainType;
@@ -126,9 +135,10 @@ export function applyTanksAction(room, member, action) {
     if (state.rematchVotes.length === 2) beginRound(room, players, true);
     return;
   }
+  if(action.type==='select'){state.selectedWeapon=action.weaponId;return;}
   let game;
   try {
-    const current=state.game;
+    const current=state.game.crossing===undefined?{...state.game,crossing:false}:state.game;
     const intent = action.type==='cpu'
       ? chooseCpuAction(current,current.tanks[current.turn].cpu,{quick:true,authority:true})
       : action.type==='nextWave'?{type:'nextWave'}:action.type === 'fire'
@@ -138,6 +148,7 @@ export function applyTanksAction(room, member, action) {
     validateGame(game);
   } catch (error) { fail(400, error.message || 'Illegal Tanks action'); }
   state.game = game;
+  if(action.type!=='move')state.selectedWeapon=null;
   if (game.finished) {
     const scores = game.tanks.map(tank => tank.score);
     const {reason,winnerSeat}=battleResult(game);
@@ -154,7 +165,7 @@ export function applyTanksAction(room, member, action) {
 
 export function publicTanksState(room) {
   const state = room.state;
-  return { schema: 1, phase: room.status === 'finished' ? 'finished' : state.phase,
+  return { schema: 1, supportsCrossing:true, selectedWeapon:state.selectedWeapon??null, phase: room.status === 'finished' ? 'finished' : state.phase,
     round: state.round, terrainType: state.terrainType, colors: { ...state.colors },
     starterSeat: state.starterSeat, ...(state.rules?{rules:structuredClone(state.rules)}:{}), game: state.game ? structuredClone(state.game) : null,
     rematchVotes: [...state.rematchVotes] };
@@ -169,6 +180,8 @@ export function validateTanksRoomCheckpoint(room) {
   requireValue(TERRAIN_TYPES.has(state.terrainType) && state.colors && [0, 1].every(seat => typeof state.colors[seat] === 'string' && COLOR_PATTERN.test(state.colors[seat])), 400, 'Invalid Tanks settings');
   requireValue(Array.isArray(state.rematchVotes) && state.rematchVotes.length <= 2 && new Set(state.rematchVotes).size === state.rematchVotes.length && state.rematchVotes.every(id => room.members.some(p => p.playerId === id)), 400, 'Invalid Tanks rematch votes');
   if(state.rules)roomOptions(state.rules);
+  if(state.selectedWeapon!=null)requireValue(state.game?.tanks?.[state.game.turn]?.inventory?.includes(state.selectedWeapon),400,'Invalid equipped weapon');
+  if(state.crossingSeats)requireValue(Object.entries(state.crossingSeats).every(([seat,id])=>['0','1'].includes(seat)&&typeof id==='string'&&id.length<=100),400,'Invalid movement seats');
   if (room.status === 'lobby') {
     requireValue(state.phase === 'lobby' && state.round === 0 && state.game === null && room.turn === null && room.result === null && state.rematchVotes.length === 0, 400, 'Invalid Tanks lobby');
     return;

@@ -1,7 +1,7 @@
 import { initPlayGuide } from './play-guide.js';
 import { nextSeat, createGame, applyAction, validateGame, cpuLevel, moveDestination, groundAt, WIDTH, HEIGHT, TANK_WIDTH } from './engine.js';
 import { terrainAtTick } from './terrain-rules.js';
-import { WEAPONS, weaponById } from './weapons.js';
+import { WEAPONS, weaponById, damageCard } from './weapons.js';
 import { drawBattle, tankSvg, weaponSvg, terrainSummary, terrainPreviewSvg, tankImpactAtTick } from './graphics.js';
 import { playbackClock } from './playback.js';
 import { groundFrame, flightTrack, playbackFrame } from './camera.js';
@@ -212,6 +212,14 @@ function animate(before,after,kind='fire') {
     const {actor,angle,power}=after.lastShot;
     Object.assign(aims[actor],{angle,power});
   }
+  if(kind==='fire'){
+    for(const [i,t] of after.tanks.entries()){
+      const enemy=g=>g.tanks.filter((other,j)=>other.hp!==0&&(other.team??j)!==(t.team??i))
+        .sort((a,b)=>Math.abs(a.x-g.tanks[i].x)-Math.abs(b.x-g.tanks[i].x))[0];
+      const old=enemy(before),next=enemy(after);
+      if(old&&next&&(old.x-before.tanks[i].x)*(next.x-t.x)<0)aims[i].angle=180-aims[i].angle;
+    }
+  }
   guide.record(before,after,kind);
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(reduced||document.hidden||suspended){
@@ -236,8 +244,8 @@ async function localAction(intent, cpu=false) {
   busy=true;movePreviewDirection=0;message('');updateButtons();
   try { const before=localGame;localGame=applyAction(localGame,intent,localGame.turn);ensureAim(localGame);renderedTurn='';
     if(intent.type==='fire')openingHint='';
-    // Save the complete resolved turn before showing its animation. A reload cannot fire it again.
-    await saveBattle();animate(before,localGame,intent.type);
+    // Persist the resolved turn and any mirrored aim together.
+    animate(before,localGame,intent.type);await saveBattle();
   }catch(error){message(error.message);}finally{busy=false;render();scheduleCpu();}
 }
 function cpuCanAct() {
@@ -315,7 +323,7 @@ async function enter(kind) {
     save?.setExternalSession(true);$('setup').hidden=true;$('roomBar').hidden=false;
     $('lobbyFeedback').hidden=true;$('lobbyFeedback').textContent='';
     accept(result.room);persistRoom();connectSocket();startPolling();
-    if(!saved&&room.status==='lobby') { const ownSeat=room.members.find(m=>m.playerId===session.playerId)?.seat??0;const fields={color:chosenOwnColor?$('color0').value:room.state.colors[ownSeat],...(room.hostPlayerId===session.playerId?{terrainType:$('terrain').value}:{})};$('lobbyColor').value=fields.color;if(fields.terrainType){$('lobbyTerrain').value=fields.terrainType;if(setupRules())fields.rules=setupRules();}await action('configure',fields); }
+    if(!saved&&room.status==='lobby') { const ownSeat=room.members.find(m=>m.playerId===session.playerId)?.seat??0;const fields={...(room.state.supportsCrossing?{crossing:true}:{}),color:chosenOwnColor?$('color0').value:room.state.colors[ownSeat],...(room.hostPlayerId===session.playerId?{terrainType:$('terrain').value}:{})};$('lobbyColor').value=fields.color;if(fields.terrainType){$('lobbyTerrain').value=fields.terrainType;if(setupRules())fields.rules=setupRules();}await action('configure',fields); }
   }catch(error){message(error.message,!session);if(!session){mp?.resetRoomTransport();save?.setExternalSession(false);}}
   finally{joining=false;updateTransport();updateButtons();}
 }
@@ -329,10 +337,14 @@ function accept(snapshot) {
   if(after){
     if(!before||before.seed!==after.seed||previousRound!==room.state.round){stopAnimation();aims=initialAims(after);closeModal();}
     ensureAim(after);
+    if(room.state.selectedWeapon&&after.tanks[after.turn].inventory.includes(room.state.selectedWeapon))
+      aims[after.turn].weaponId=room.state.selectedWeapon;
     const next=before&&before.seed===after.seed&&previousRound===room.state.round&&snapshot.version===previousVersion+1;
     if(next&&after.shotsTotal===before.shotsTotal+1)animate(before,after,'fire');
     else if(next&&after.lastMove&&(after.lastMove.from!==before.lastMove?.from||after.lastMove.to!==before.lastMove?.to||after.tanks[after.turn].movesLeft!==before.tanks[before.turn].movesLeft))animate(before,after,'move');
-    else if(!before||snapshot.version>previousVersion){stopAnimation();scoreFrom=after.tanks.map(t=>t.score);scoreStarted=0;}
+    else if(next&&animation&&after.shotsTotal===before.shotsTotal&&room.state.selectedWeapon){
+      // Equipment updates from the next seat must not interrupt a slower replay.
+    }else if(!before||snapshot.version>previousVersion){stopAnimation();scoreFrom=after.tanks.map(t=>t.score);scoreStarted=0;}
   }
   mp?.observeRoom(room,'tanks');persistRoom();render();scheduleCpu();return true;
 }
@@ -451,6 +463,7 @@ function describeShot(game) {
 function render() {
   canvasDirty=true;
   const game=visibleGame();
+  $('equipped').hidden=true;
   $('roomBar').hidden=!session;
   $('statusBar').classList.toggle('in-flight',!!animation?.shot);
   $('statusBar').classList.toggle('acting',ownTurn()&&!animation);
@@ -493,12 +506,20 @@ function render() {
       renderMoveDistance();
     }
     const weapon=weaponById(animation?.shot?.weaponId||aim.weaponId);
+    const equipped=$('equipped');
+    equipped.hidden=!weapon||(!playback&&(game.finished||game.waveCleared));
+    if(!equipped.hidden){
+      const info=animation?.shot;
+      equipped.innerHTML=weaponSvg(weapon);
+      const detail=info?' · '+info.angle+'° / '+info.power+'%':'';
+      equipped.append(node('span',weapon.name+detail));
+    }
     $('weaponName').textContent=weapon?.name||'Ammunition spent';
     $('weaponIcon').innerHTML=weapon?weaponSvg(weapon):'';
     $('weapon').style.setProperty('--weapon-color',weapon?.color||'#21dcff');
     $('weaponCount').textContent=`${tank.inventory.length} weapon${tank.inventory.length===1?'':'s'} remaining`;
     $('movesLeft').textContent=`${tank.movesLeft} move${tank.movesLeft===1?'':'s'} left`;
-    if(playback) $('headline').textContent=animation.shot?`${tank.name} fires ${weapon?.name||'a shot'}`:`${tank.name} is moving`;
+    if(playback) $('headline').textContent=animation.shot?`${tank.name} fires`:`${tank.name} is moving`;
     else if(game.finished) $('headline').textContent=game.winner===null?'It is a tie!':`${game.tanks[game.winner].name} wins!`;
     else if(session&&room.status==='finished') $('headline').textContent='This room has ended';
     else if(session||(hud.compact&&playMode==='cpu')) $('headline').textContent=ownTurn()?'Your turn':`${tank.name}’s turn`;
@@ -750,6 +771,7 @@ function weaponPicker(catalog=false) {
       const label=`${w.name} ${w.description} ${w.kind} ${w.theme||''}`.toLowerCase();
       return words.every(word=>label.includes(word));
     });
+    feedback.hidden=!catalog&&!search.value;
     count.textContent=weapons.length?`${weapons.length} weapon${weapons.length===1?'':'s'}`:'No weapons found';
     clear.hidden=!search.value;
     grid.replaceChildren(...weapons.map(weapon=>{
@@ -760,7 +782,15 @@ function weaponPicker(catalog=false) {
       const art=node('div','');
       art.innerHTML=weaponSvg(weapon);
       const label=node('div','','details');
-      label.append(node('strong',weapon.name),node('small',weapon.description));
+      const hp=game?.rules&&game.rules.mode!=='classic';
+      const damage=damageCard(weapon,hp);
+      const stamp=node('div','','hit-stamp');
+      const hit=node('span',damage.branch?'≤'+damage.total:damage.formula,'hit-power');
+      hit.setAttribute('aria-label','Centered damage '+damage.formula);
+      const zone=node('span',({Direct:'⊙',Splash:'◉',Wide:'◎'})[weapon.zone]+' '+weapon.zone,'zone '+weapon.zone);
+      stamp.append(hit,zone);
+      label.append(node('strong',weapon.name),stamp);
+      if(catalog)label.append(node('small',weapon.description));
       pick.append(art,label);
       if(!catalog){
         pick.type='button';
@@ -771,25 +801,30 @@ function weaponPicker(catalog=false) {
           if(!canAct())return;
           aims[game.turn].weaponId=weapon.id;
           openingHint='';
+          if(session&&room.state.supportsCrossing)action('select',{weaponId:weapon.id});
           save?.touch(0);
           closeModal();render();
           $('weapon').focus();
         };
       }
       const details=document.createElement('details');
-      const summary=node('summary','Terrain and damage');
+      const summary=node('summary',catalog?'Terrain and damage':weapon.motion);
       summary.setAttribute('aria-label',`Terrain and damage for ${weapon.name}`);
       details.append(summary);
       details.ontoggle=()=>{
         if(!details.open||details.children.length>1)return;
         const stats=node('div','','weapon-stats');
-        stats.append(node('span',`Damage ${weapon.damage}`));
-        stats.append(node('span',weapon.splash>=75?'Wide splash':weapon.splash<=25?'Precision':'Splash'));
-        if(weapon.count>1)stats.append(node('span',`${weapon.count} impacts`));
+        stats.append(node('span','Full hits '+damage.formula+' · up to '+damage.total));
+        stats.append(node('span',weapon.direct?'Direct hit required':weapon.zone+' · nearby hits score less'));
+        if(damage.n>1)stats.append(node('span',damage.n+' impacts, each scored separately'));
         if(weapon.bounces)stats.append(node('span',`${weapon.bounces} bounces`));
         const preview=node('div','','terrain-swatch');
         preview.innerHTML=terrainPreviewSvg(weapon);
-        details.append(stats,node('small',terrainSummary(weapon),'terrain-note'),preview);
+        details.append(node('p',weapon.description),stats,node('small',terrainSummary(weapon),'terrain-note'),preview);
+        if(!catalog){
+          for(const d of grid.querySelectorAll('details[open]'))if(d!==details)d.open=false;
+          requestAnimationFrame(()=>details.scrollIntoView({block:'nearest'}));
+        }
       };
       row.append(pick,details);guide.preview(row,weapon);
       return row;
@@ -915,6 +950,7 @@ async function move(sign) {
   if(session)await action('move',{distance});else await localAction({type:'move',distance});
 }
 function leaveForArcade() {
+  window.dispatchEvent(new Event('tanksleave'));
   persistRoom();cancelCpu();suspended=true;stopNetwork();closeModal();
   if(window.ArcadeSave&&typeof window.ArcadeSave.goHome==='function')return window.ArcadeSave.goHome();
   if(window.ArcadeMultiplayer&&typeof window.ArcadeMultiplayer.goHome==='function')return window.ArcadeMultiplayer.goHome();
@@ -925,7 +961,16 @@ async function leaveWithSave(run) {
   modal('Battle could not save',[node('p','Browser storage is unavailable. Leaving this page can lose your current battle.')],
     [{label:'Keep playing',run:closeModal},{label:'Leave anyway',style:'danger',run}],'unsaved');
 }
-function home() {return leaveWithSave(leaveForArcade);}
+function home() {
+  const game=currentGame();
+  if(!$('setup').hidden||!game||game.finished&&!animation||!$('result').hidden)return leaveWithSave(leaveForArcade);
+  const text=session?'Your seat stays available while the room is open.':'Your battle will be saved so you can come back later.';
+  modal('Leave the battle?',[node('p',text)],[
+    {label:'Keep playing',style:'gold',run:closeModal},
+    {label:'Arcade Home',run:()=>{closeModal();leaveWithSave(leaveForArcade);}}
+  ],'confirm-home');
+  $('modalActions').firstElementChild.focus();
+}
 function openPractice(challenge) {
   return leaveWithSave(()=>{
     const url=new URL('range.html',location.href);

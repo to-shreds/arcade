@@ -133,6 +133,10 @@ try {
   await noSave.locator('#saveWarning').waitFor({state:'visible'});
   assert.equal(await noSave.evaluate(()=>ArcadeSave.hasSave()),false);
   await noSave.locator('#home').click();
+  await noSave.getByRole('button',{name:'Keep playing'}).click();
+  assert.ok(await noSave.isEnabled('#fire'));
+  await noSave.click('#home');
+  await noSave.locator('#modalActions button').last().click();
   await noSave.getByRole('heading',{name:'Battle could not save'}).waitFor({state:'visible'});
   await noSave.getByRole('button',{name:'Keep playing'}).click();
   assert.equal(await noSave.locator('#fire').isEnabled(),true);

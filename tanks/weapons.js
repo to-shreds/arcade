@@ -314,12 +314,78 @@ const broad = new Set([
   'earth-blanket','mountain-maker','ice-cream-mountain','slime-slap','hill-drop',
   'basin-maker','vacuum-trench','canyon-cut','deep-drill','ground-current','snot-rocket'
 ]);
+// Stable IDs keep inventories, legacy replays and rematches readable.
+const specials={
+ 'pressure-core':['Black Hole','🕳️','Vortex','Pulls the target into the core, then blasts it out the other side.'],
+ 'light-bar':['Portal Punch','🌀','Portal','Drops the target through a portal on the other side of the shooter.'],
+ 'single-skip':['Fetch!','🐕','Fetch','A dog scoops up the tank, shakes it and carries it back toward you.'],
+ 'twin-moons':['Alien Abduction','🛸','UFO','Twin pods call a saucer to beam the target across the battlefield.'],
+ 'five-alive':['T-Rex Express','🦖','Dino','A hungry dinosaur swallows a tank and poops it out behind its tail.'],
+ 'long-roll':['Rocket Pants','🚀','Rocket','A rolling booster attaches to the target and sends it skyward.'],
+ 'single-bolt':['The Claw','🕹️','Claw','A crane plucks the tank from its perch and drops it near the middle.'],
+ 'short-ripple':['Seesaw','⚖️','Launch','One end sinks while the far end springs up under the target.'],
+ 'razor-groove':['Zipper','🤐','Sink','A narrow seam widens as it travels, swallowing tanks on both edges.'],
+ 'double-skip':['Wrecking Ball','⚓','Swing','Swings the target through a half-circle and hurls it away.'],
+ 'twin-wheels':['Boomerang','🪃','Return','Rolls out and back. Both passes can score.'],
+ 'subway':['Trading Places','🔄','Swap','A tunnel links both tanks and swaps their positions on a hit.']
+};
+// Distances are in battlefield units. Lift and direction are independent of score.
+const styles={
+ Launch:'big-bang:135 home-run-howitzer:238 jack-in-the-box:112 wall-drop:75 soda-geyser:50 toaster-trouble:85 brick-avalanche:66 hill-drop:80 dirt-dumpling:52 sun-column:35',
+ Bounce:'pinball:225 rubber-duck-bounce:150 rubber-comet:174 tennis-ball-barrage:112 soccer-ball-skip:165 dodgeball-deluge:100 pancake-plop:62 triple-skip:126 popcorn-mines:118 bubble-bath-bombs:74',
+ Pull:'vacuum-trench:176 magnet-mayhem:190 rake-ripper:74 yo-yo-laser:132 worm-trail:90 spaghetti-storm:55 buried-clock:38',
+ Roll:'bowling-ball-blitz:215 steamroller:200 wind-up-racer:158 runaway-marble:136 runaway-suitcase:127 short-roll:78 meatball-meteor:118 pickle-ricochet:95 breadcrumb-bombs:68',
+ Slide:'ice-cream-mountain:106 mountain-maker:90 sandbar:76 earth-blanket:58 slime-slap:98 snot-rocket:85 mud-pie-mortar:48 hockey-puck-slider:164 toothpaste-tsunami:140 garden-hose-jet:88',
+ Sink:'posthole canyon-cut ditch-digger basin-maker deep-drill double-auger shallow-drill spiral-drill core-sampler foundation-breaker pencil-drill crater-maker mole-run deep-subway underground-twins fault-line cutting-ray',
+ Spin:'tornado-in-a-jar:180 confetti-cannon:70 forked-bolt:80 paper-plane-squadron:106',
+ Float:'bubble-ray:106 pillow-puff:75 marshmallow-meltdown:57 sock-avalanche:86 soft-swell:45',
+ Shove:'surface-slap:142 robot-finger:118 leaf-blower-blast:176 dragon-breath:125 blowtorch:47 fire-fan:80 sprinkler-spray:88 stink-bomb:90 rotten-egg-rain:82 lawn-gnome-drop:55 eraser-sweep:120 road-grader:110',
+ Ripple:'burpquake:125 earthquake:95 rolling-thunder:112 long-wave:152 rapid-ripple:78 ground-current:65 thunder-grid:42 storm-front:64 domino-disaster:68 ripple-fire:48',
+ Scatter:'triple-split:54 six-pack:62 tight-bouquet:44 wide-bouquet:76 double-tap:32 stitcher:44 carpet-burst:96 triple-thunder:67 cereal-shower:51 minefield:72 slow-bloom:48 time-bomb:86 twin-timers:70 ember-shower:69',
+ Pin:'pinpoint laser-pencil plasma-lance ruler-zap needle-line stapler-double-tap backpack-bonk pilot-light campfire flashlight chain-reaction'
+};
+const motions=new Map();
+for(const [kind,ids] of Object.entries(styles))for(const token of ids.split(' ')){
+ const [id,distance]=token.split(':');motions.set(id,[kind,Number(distance)||0]);
+}
+const travel={Dino:188,Fetch:217,UFO:300,Claw:175,Portal:210,Launch:105,Rocket:265,Vortex:148,Swing:160,Return:100,Swap:0,Sink:0};
+const contacts=new Set(['pinpoint','laser-pencil','plasma-lance','ruler-zap','backpack-bonk']);
+const verbs={
+ Pull:'Pulls the tank back toward the blast.',Roll:'Sends the tank tumbling along the ground.',
+ Sink:'Collapses the lip beneath a nearby tank.',Spin:'Whirls the tank into the air.',Slide:'Slides the tank downhill.',
+ Launch:'Launches the tank in a high arc.',Bounce:'Bounces the tank across the ground.',Shove:'Shoves the tank sideways.',
+ Float:'Floats the tank gently away.',Ripple:'Moves the tank in a series of jolts.',Scatter:'Scatters tanks away from the blast.',
+ Pin:'Concentrates damage without a big throw.'
+};
+function payload(w){
+ const special=specials[w.id];
+ const [motion,distance]=special?[special[2],travel[special[2]]]:motions.get(w.id)||['Kick',0];
+ const direct=contacts.has(w.id);
+ const splash=direct?0:Math.max(w.splash, motion==='Sink'?58:motion==='Pull'?96:motion==='Scatter'?64:45);
+ const description=special?.[3]||[w.description,verbs[motion]].filter(Boolean).join(' ');
+ return {...w,motion,distance,direct,splash,splashFalloff:Math.min(w.splashFalloff,.85),
+   name:special?.[0]||w.name,symbol:special?.[1]||w.symbol,emblem:special?.[1],description,
+   zone:direct?'Direct':splash>=80?'Wide':'Splash'};
+}
+
+// A volley rarely lands every pellet. Display the centered damage per impact,
+// plus the number of possible hits, using the same rounding as the engine.
+export function damageCard(w,hp=false){
+ const n=w.kind==='carver'?Math.ceil((w.id==='posthole'?0:Math.min(w.reach,400))/12)+1:
+   w.motion==='Return'?2:w.count||1;
+ const crit=hp&&['ballistic','cluster','burst','bounce','salvo','roller'].includes(w.kind);
+ const hit=x=>crit?Math.ceil(Math.round(x)*1.2):Math.round(x);
+ const each=hit(w.damage/n/(w.chain?2:1)),branch=w.chain?hit(w.damage/n/2/w.chain):0;
+ const total=n*(each+(w.chain||0)*branch);
+ return {each,n,total,branch,formula:w.chain?n+' × ('+each+' + '+w.chain+' × '+branch+')':n>1?n+' × '+each:String(each)};
+}
+
 function tune(w) {
   const focus = precision.has(w.id), wide = broad.has(w.id);
   const fan = ['burst','cluster','salvo'].includes(w.kind) && w.count > 1;
   const splash = Math.max(w.radius, focus ? 22 : wide ? 84 : fan ? (w.count >= 7 ? 41 : 52) : w.count > 1 ? 46 : 59);
   const splashFalloff = focus ? w.falloff : Math.min(w.falloff, wide ? .72 : .9);
-  return Object.freeze({...w, splash, splashFalloff});
+  return Object.freeze(payload({...w, splash, splashFalloff}));
 }
 export const ORIGINAL_WEAPON_COUNT = legacy.length;
 export const WEAPONS = Object.freeze([

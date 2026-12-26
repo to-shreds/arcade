@@ -342,6 +342,13 @@ try {
       await other.waitForSelector('#fire',{state:'hidden',timeout:1000});
       const prior=(await debug(active)).camera,field=await active.locator('#battlefield').boundingBox();
       const tank=await active.evaluate(()=>{const g=TanksGame.getState();return g.tanks[g.turn];});
+      assert.equal((await state(a)).crossing,true);
+      await chooseWeapon(active,tank.inventory[1]);
+      const label=await active.innerText('#weaponName');
+      await other.waitForFunction(name=>document.querySelector('#equipped').innerText.includes(name),label);
+      assert.deepEqual(await state(a),await state(b));
+      await active.click('#home');await active.locator('#modalActions button').first().click();
+      assert.equal((await state(a)).shotsTotal,0);
       const x=field.x+(tank.x-prior.left)*field.width/prior.width;
       const y=field.y+(tank.y-15-prior.top)*field.height/prior.height;
       await active.mouse.move(x,y);await active.mouse.down();await active.mouse.move(x,y-83);await active.mouse.up();
@@ -351,6 +358,7 @@ try {
       await active.click('#moveToggle');await active.click('#fire');
       await Promise.all(pages.map(page=>page.waitForFunction(()=>TanksGame.getDebug().animating&&document.querySelector('#controls').inert)));
       await Promise.all(pages.map(page=>page.waitForFunction(()=>TanksGame.getDebug().camera.top<100)));
+      for(const page of pages)assert.ok((await page.innerText('#equipped')).includes(label));
       await snapshot(active,'landscape-flight');
       await Promise.all(pages.map(settled));await sameState(a,b);
       await other.waitForSelector('#fire',{state:'visible'});await active.waitForSelector('#fire',{state:'hidden'});
