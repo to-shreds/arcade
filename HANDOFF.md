@@ -4,7 +4,17 @@ This branch covers the hosted web app. Keep both branches aligned on room protoc
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.
 
-## Arcade 2.19.0 | LIVE | December 25, 2026 ET
+## Tank Tactics 2.20.0 | LIVE | December 26, 2026 ET
+
+[Play](https://arcade.toshreds.com/arcade/tanks/) · [Web source](https://github.com/to-shreds/arcade/commit/c64c1d8b0e898837c6b0647615d0dbcea013a6ab) · [Publish](https://github.com/to-shreds/arcade/actions/runs/51980246437) · [Live checks](https://github.com/to-shreds/arcade/actions/runs/51980350065) · [Room source](https://github.com/to-shreds/arcade/commit/b423f84b358d250fe01600700a508b4b7c905ede) · [Room deploy](https://github.com/to-shreds/arcade/actions/runs/51980022057)
+
+Next web guards are b5420c7a-09ae-480d-ab99-5e15761f1ab6 and 2.20.0-tanks.1-cf-db4eef6790d54d31. Next room guard is d8bbad21-afb5-4c74-b96c-49ff70c88865. Previous web and room versions were f26b4dbe-ed5b-4cb0-b2d3-96699780cb6c and 2101c07c-5569-4ed2-8cd5-1c013e28b827.
+
+Preserve all 132 weapon IDs and discrete turns. Keep tanks/engine.js, tanks/weapons.js and multiplayer/models/tanks-authority.js aligned across branches. Both seats must opt into crossings. Selection updates are versioned and never spend ammo. Render moves from the recorded effects in tanks/rides.js. Keep previews isolated, names visible during shots, the field fixed, and Home confirmation limited to active Tank Tactics battles.
+
+Passed 85 game and authority tests including 13,200 varied shots, 48 full classic matches, 132 preview hits, and 99 previews with horizontal displacement of at least 30 units. Verified two browser seats, selection sync, reconnect, save recovery, standalone play, and four live sizes. The production manifest and 26 game and authority assets matched the build. Physical Android rotation and Nearby pairing still need a device check.
+
+## Arcade 2.19.0 | Previous release | December 25, 2026 ET
 
 [Play Arcade](https://arcade.toshreds.com/arcade/) · [Source](https://github.com/to-shreds/arcade/commit/3ba53eac15ce53f334923c6bc126ac7d8cb4e51e) · [Publish](https://github.com/to-shreds/arcade/actions/runs/51875906402) · [Live checks](https://github.com/to-shreds/arcade/actions/runs/51876418558)
 
