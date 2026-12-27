@@ -1,0 +1,42 @@
+name: Arcade release endurance
+on:
+  push:
+    branches: [qa/endurance-8bdaaf7]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 270
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        suite: [soak0, soak1, soak2, soak3]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git rev-parse HEAD^)" = "8bdaaf7583e1cf4abcd3858b1763873023ad22d5"
+          npm ci
+          export ARCADE_CHROMIUM="$(which google-chrome)"
+          case "${{ matrix.suite }}" in
+            soak*)
+              suite="${{ matrix.suite }}"
+              SHARD="${suite#soak}" STRIDE=4 node tools/arcade-soak.mjs
+              ;;
+          esac
+      - if: always() && matrix.suite != 'online'
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.suite }}
+          retention-days: 1
+          if-no-files-found: ignore
+          path: |
+            soak.jsonl
+            test-results/screen-edges/r.json
