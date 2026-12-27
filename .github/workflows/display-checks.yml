@@ -1,0 +1,34 @@
+name: Independent 411x890 layout sweep
+on:
+  push:
+    branches: [qa/measure-411-8bdaaf7]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        size: [411x890]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git rev-parse HEAD^)" = "8bdaaf7583e1cf4abcd3858b1763873023ad22d5"
+          npm ci
+          export ARCADE_CHROMIUM="$(which google-chrome)"
+          node tools/display-matrix.mjs all "${{ matrix.size }}" test-results/isolated
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: display-${{ matrix.size }}
+          retention-days: 1
+          path: test-results/isolated
