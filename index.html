@@ -300,17 +300,27 @@ recordRecent(item.folder);
 location.href=item.launchPath;
 }
 // A storage event from another tab must not replace the tile under a finger.
-let pressedTile=null,refreshPending=false;
+let pressedTile=null,refreshPending=false,releaseTimer;
 grid.addEventListener('pointerdown',event=>{
-  if(event.isPrimary&&event.target.closest('.card'))pressedTile=event.pointerId;
+  if(event.isPrimary&&event.target.closest('.card')){
+    clearTimeout(releaseTimer);
+    pressedTile=event.pointerId;
+  }
 });
-function finishTilePress(event){
-  if(pressedTile===null||(event.type!=='blur'&&event.pointerId!==pressedTile))return;
+function finishTilePress(){
+  clearTimeout(releaseTimer);
   pressedTile=null;
-  if(refreshPending)setTimeout(()=>{if(refreshPending)render();},100);
+  if(refreshPending)render();
 }
-window.addEventListener('pointerup',finishTilePress,true);
-window.addEventListener('pointercancel',finishTilePress,true);
+// Touch browsers can dispatch a delayed click after pointerup. Allow that
+// click to launch the original tile, with a fallback for a cancelled tap.
+window.addEventListener('pointerup',event=>{
+  if(event.pointerId===pressedTile)releaseTimer=setTimeout(finishTilePress,600);
+},true);
+window.addEventListener('click',()=>{if(pressedTile!==null)finishTilePress();});
+window.addEventListener('pointercancel',event=>{
+  if(event.pointerId===pressedTile)finishTilePress();
+},true);
 window.addEventListener('blur',finishTilePress);
 function render(){
 if(pressedTile!==null){refreshPending=true;return;}

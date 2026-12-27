@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.22.0-edges.6",
-  "generatedAt": "2026-12-27T07:31:42.001Z",
+  "version": "2.22.0-edges.7",
+  "generatedAt": "2026-12-27T08:04:26.321Z",
   "fileCount": 704,
-  "totalBytes": 40851456,
+  "totalBytes": 40851765,
   "files": [
     {
       "path": "adventure/game.json",
@@ -817,8 +817,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 30611,
-      "sha256": "9e5437edabc070b65946a98b9da1916fc16f161c03309940c141a47c381eb353"
+      "bytes": 30920,
+      "sha256": "50c0627ec9d06a3fa8bb8912df96d1aa59eb9cb26db3d21b8108baab656b9ce5"
     },
     {
       "path": "insultinator/game.json",

@@ -77,7 +77,16 @@ try{
  await home.mouse.down();
  await other.evaluate(()=>localStorage.setItem('arcade.recent.v1','["dots"]'));
  await home.waitForFunction(()=>window.receivedRecent);
+ // Force a second refresh in the gap before the compatibility click.
+ await home.evaluate(()=>{
+   window.addEventListener('pointerup',()=>{
+     const tile=document.querySelector('.card[data-arcade-folder="maze"]');
+     window.dispatchEvent(new StorageEvent('storage',{key:'arcade.recent.v1'}));
+     window.samePressedTile=tile.isConnected;
+   },{once:true});
+ });
  await home.mouse.up();
+ assert.equal(await home.evaluate(()=>window.samePressedTile),true);
  await home.waitForFunction(()=>document.querySelector('#shellGameFrame')?.contentDocument?.location.pathname.includes('/maze/'));
  await other.close();
  await homeContext.close();
