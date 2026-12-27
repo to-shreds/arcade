@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.22.0-edges.3",
-  "generatedAt": "2026-12-27T06:13:48.165Z",
+  "version": "2.22.0-edges.4",
+  "generatedAt": "2026-12-27T06:18:21.724Z",
   "fileCount": 704,
-  "totalBytes": 40850276,
+  "totalBytes": 40850303,
   "files": [
     {
       "path": "adventure/game.json",
@@ -942,8 +942,8 @@
     },
     {
       "path": "maze/index.html",
-      "bytes": 123992,
-      "sha256": "ecb5b06c7c6c8b89141995a0946095acc7f05e93b297b174afe7617b774d0349"
+      "bytes": 124019,
+      "sha256": "9f3314781c7e60b512af74322e9b7ef90d555f8a11ba24ff201f3d763d8ee397"
     },
     {
       "path": "memory/game.json",
