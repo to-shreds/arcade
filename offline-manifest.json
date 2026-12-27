@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.22.0-edges.2",
-  "generatedAt": "2026-12-27T06:05:11.856Z",
+  "version": "2.22.0-edges.3",
+  "generatedAt": "2026-12-27T06:13:48.165Z",
   "fileCount": 704,
-  "totalBytes": 40850083,
+  "totalBytes": 40850276,
   "files": [
     {
       "path": "adventure/game.json",
@@ -17,8 +17,8 @@
     },
     {
       "path": "adventure/index.html",
-      "bytes": 460913,
-      "sha256": "3acd27c71b35cde6e5c2195611ae7c87027d4d87a984f66b9e515af6b96947f9"
+      "bytes": 461106,
+      "sha256": "6cbe663e3f7bac4f7bc9ef148828f4b18277edb21a5a02574c169d0332578904"
     },
     {
       "path": "adventure/README.md",

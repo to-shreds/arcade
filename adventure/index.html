@@ -4152,7 +4152,10 @@ const GROUNDED_B = {
     function fitScene(lines) {
       const box = (reading, nav) => {
         setLayout(reading, nav);
-        return { width: dom.text.clientWidth, height: dom.text.clientHeight };
+        // Rounding a fractional column up by even one pixel can move a word
+        // onto an extra line in the visible copy.
+        const bounds = dom.text.getBoundingClientRect();
+        return { width: Math.floor(bounds.width), height: Math.floor(bounds.height) };
       };
       const only = box(false, false);
       const last = box(false, true);
