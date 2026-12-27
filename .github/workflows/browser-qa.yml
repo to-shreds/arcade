@@ -1,0 +1,36 @@
+name: Arcade browser regression with Worker dependencies
+on:
+  push:
+    branches: [qa/edges-browser-bd4cdb7]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 215
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        suite: [regression]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git rev-parse HEAD^)" = "bd4cdb7bb5d14c63579b0e74218d223415861506"
+          npm ci
+          npm ci --prefix cloudflare/chess-worker
+          export ARCADE_CHROMIUM="$(which google-chrome)"
+              node tools/test-next-step.mjs
+              npm run test:project-stress
+              node tools/test-catalog-browser.mjs
+              node tools/test-shell-browser.mjs
+              node tools/stress-action.mjs
+              node tools/stress-studios.mjs
+              node tools/stress-boards.mjs
+              node tools/stress-puzzles.mjs
