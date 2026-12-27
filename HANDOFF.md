@@ -1,5 +1,17 @@
 # Arcade | migration/arcade-cloudflare
 
+## Arcade 2.22.0 edges.9 | LIVE | December 27, 2026 ET
+
+[Play](https://arcade.toshreds.com/arcade/) · [Tested source](https://github.com/to-shreds/arcade/commit/8bdaaf7583e1cf4abcd3858b1763873023ad22d5) · [Publish](https://github.com/to-shreds/arcade/actions/runs/52097113608) · [Live assets](https://github.com/to-shreds/arcade/actions/runs/52097537988) · [Live browser](https://github.com/to-shreds/arcade/actions/runs/52097262778)
+
+The web release branch fast-forwarded from 1a44ad5. The next publish must guard Worker `082755f1-4225-4638-a7bd-6184a90dd164` at 100% and manifest `2.22.0-edges.9-cf-1f3211a4dc18a2bb` (704 files). Previous Worker `22df1015-86aa-4f2d-b822-338a5d5aa939` remains the rollback target. Preserve `backup/original-look-2026-12-26` at 8a27bea and the choice of both themes. No room protocol or game rule changes.
+
+Quick Games was removed. Keep ordinary game launch buttons including Tank Tactics Quick Play. Updates cover screen margins, saved Home labels, stable tile taps during cross-tab refreshes, story pagination and explicit resume, Maze rotation, Robot Workshop symbols, Automation Lab colors, Tank Tactics controls and Hangman rotation. The live probe on main now rejects retired Quick Games controls and uses screenshot baseline v4.
+
+[Repository checks](https://github.com/to-shreds/arcade/actions/runs/52083310911) passed all 12 suites including screen edges, next steps and 96 complete stories. [Display checks](https://github.com/to-shreds/arcade/actions/runs/52088810530) passed 3,760 measurements. [Endurance](https://github.com/to-shreds/arcade/actions/runs/52083300995) completed 8,820 launches across four two-hour Chrome runs. The physical phone ran 25,000 seeded catalog cases per enabled entry. Browser checks ran separately. Chrome verified the live hashes for Home, the catalog, all 57 entry pages and the Robot Workshop stylesheet. Future layout work should retain the cross-tab press regression test and distinguish scrollable panels and the pannable Monopoly board from clipped controls.
+
+The separate main branch also received a regenerated offline inventory for an earlier Dots edit and a browser test wait for Tank Tactics initialization. [Main checks](https://github.com/to-shreds/arcade/actions/runs/52102002893) passed. Keep its offline manifest separate from the hosted version.
+
 This branch covers the hosted web app. Keep both branches aligned on room protocols and game rules. The other active branch is `main`. Do not retire legacy clients until the owner confirms both mobile and TV replacements work or accepts retirement.
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.
