@@ -4,6 +4,14 @@ This branch covers the hosted web app. Keep both branches aligned on room protoc
 
 The active release is below. See the [earlier handoff](docs/HANDOFF-HISTORY.md) for component history and the private project registry for release readiness. Keep public documentation free of personal details.
 
+## Arcade 2.21.0 yellow look | December 26, 2026 ET
+
+Home, Quick games and every game except Emulator City load looks/looks.js, which applies looks/looks.css: black background, yellow text, one regular font. Game rules, saves and room protocols are unchanged. Each device can choose Yellow or Original in Arcade Settings, under Look.
+
+To restore the original look for everyone, set DEFAULT to 'original' in looks/looks.js, regenerate the offline manifest and publish. The complete pre-change source is branch backup/original-look-2026-12-26 at 8a27bea. Do not delete it.
+
+Pieces whose colors carry meaning (cards, boards, swatches, Simon pads, music keys) are excluded inside looks.css with [data-game=name] selectors. Add new ones there.
+
 ## Tank Tactics 2.20.0 | LIVE | December 26, 2026 ET
 
 [Play](https://arcade.toshreds.com/arcade/tanks/) · [Web source](https://github.com/to-shreds/arcade/commit/c64c1d8b0e898837c6b0647615d0dbcea013a6ab) · [Publish](https://github.com/to-shreds/arcade/actions/runs/51980246437) · [Live checks](https://github.com/to-shreds/arcade/actions/runs/51980350065) · [Room source](https://github.com/to-shreds/arcade/commit/b423f84b358d250fe01600700a508b4b7c905ede) · [Room deploy](https://github.com/to-shreds/arcade/actions/runs/51980022057)
