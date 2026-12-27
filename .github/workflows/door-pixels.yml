@@ -1,0 +1,23 @@
+name: Robot destination repeated pixel check
+on:
+  push:
+    branches: [qa/rail-check-8bdaaf7]
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git rev-parse HEAD^)" = "8bdaaf7583e1cf4abcd3858b1763873023ad22d5"
+          npm ci
+          export ARCADE_CHROMIUM="$(which google-chrome)"
+          node tools/door-proof.mjs
