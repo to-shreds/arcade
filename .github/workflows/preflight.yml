@@ -1,0 +1,22 @@
+name: Verify current Arcade deployment without publishing
+on:
+  push:
+    branches: [qa/live-before-8bdaaf7]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'to-shreds/arcade' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Confirm deployment before updating the existing Arcade site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/toshreds-arcade/deployments"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"22df1015-86aa-4f2d-b822-338a5d5aa939","percentage":100}]' >/dev/null
+          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.21.0-yellow.1-cf-36ae1736c3c52ba8"' >/dev/null
