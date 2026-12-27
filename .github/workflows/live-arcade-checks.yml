@@ -23,12 +23,12 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: tools/live-checks
-      # v3 starts from the yellow look, reviewed after run 52039548770 flagged only the setup image.
+      # v4 starts after retiring Quick Games.
       - uses: actions/cache/restore@v4
         with:
           path: baseline
-          key: arcade-shots-v3-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: arcade-shots-v3-
+          key: arcade-shots-v4-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: arcade-shots-v4-
       - name: Exercise public pages with a clean browser
         run: |
           python3 -m pip install --disable-pip-version-check 'playwright==1.56.0' 'Pillow==11.3.0'
@@ -43,4 +43,4 @@ jobs:
         if: success()
         with:
           path: baseline
-          key: arcade-shots-v3-${{ github.run_id }}-${{ github.run_attempt }}
+          key: arcade-shots-v4-${{ github.run_id }}-${{ github.run_attempt }}

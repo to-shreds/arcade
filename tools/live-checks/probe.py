@@ -39,16 +39,11 @@ def check(browser,w,h):
         page.locator('#quickPlay').wait_for()
         page.evaluate('document.fonts.ready')
         screenshot(page,rec,'setup')
-        rec['stage']='quick games'
+        rec['stage']='setup controls'
         # Check native hit targets even when the small setup panel scrolls.
         for selector in ['#localStart','#setupRange','#setupHome','#onlineModeButton']:
             page.locator(selector).click(trial=True)
-        page.locator('[data-quick-game="tanks"]').click()
-        practice=page.frame_locator('#quickDialog iframe')
-        practice.locator('#fire').click()
-        practice.locator('#status').filter(has_text='ridge').wait_for()
-        practice.locator('#leave').click()
-        page.locator('#quickDialog').wait_for(state='detached')
+        assert page.locator('[data-quick-game],#quickDialog').count()==0, 'Retired Quick Games still present'
         rec['stage']='quick play'
         page.locator('#quickPlay').click()
         page.wait_for_function("TanksGame.getDebug().mode==='cpu' && TanksGame.getState()?.turn===0")
