@@ -51,7 +51,7 @@ async function check(p,folder){
  console.log(JSON.stringify({folder,launched,menu,line,metrics}));
 }
 try{
- const home=await browser.newPage();
+ const homeContext=await browser.newContext();const home=await homeContext.newPage();
  await home.addInitScript(folders=>localStorage.setItem('arcade.autosave.registry.v1',JSON.stringify(Object.fromEntries(folders.map(f=>[f,true])))),catalog.items.map(x=>x.folder));
  await home.goto(base+'/');await home.waitForSelector('.app[data-initialized] .card img');
  for(const [width,height] of [[320,568],[360,740],...sizes]){
@@ -64,7 +64,23 @@ try{
    await capture(home,'home'+width);
    if(overlap.length)failures.push({width,overlap});
  }
- await home.close();
+ // A simultaneous save or recent-game update must not swallow a tile press.
+ const other=await home.context().newPage();
+ await other.goto(base+'/');await other.waitForSelector('.app[data-initialized]');
+ const maze=home.locator('.card[data-arcade-folder="maze"]');
+ await maze.scrollIntoViewIfNeeded();
+ const box=await maze.boundingBox();
+ await home.evaluate(()=>window.addEventListener('storage',e=>{
+   if(e.key==='arcade.recent.v1')window.receivedRecent=true;
+ }));
+ await home.mouse.move(box.x+box.width/2,box.y+box.height/2);
+ await home.mouse.down();
+ await other.evaluate(()=>localStorage.setItem('arcade.recent.v1','["dots"]'));
+ await home.waitForFunction(()=>window.receivedRecent);
+ await home.mouse.up();
+ await home.waitForFunction(()=>document.querySelector('#shellGameFrame')?.contentDocument?.location.pathname.includes('/maze/'));
+ await other.close();
+ await homeContext.close();
  await Promise.all(Array.from({length:3},async()=>{
    while(all.length){
      const folder=all.shift(),p=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});

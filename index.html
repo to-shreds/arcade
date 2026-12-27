@@ -299,7 +299,23 @@ if(window.ArcadeNative&&ArcadeNative.openGame){ArcadeNative.openGame(item.launch
 recordRecent(item.folder);
 location.href=item.launchPath;
 }
+// A storage event from another tab must not replace the tile under a finger.
+let pressedTile=null,refreshPending=false;
+grid.addEventListener('pointerdown',event=>{
+  if(event.isPrimary&&event.target.closest('.card'))pressedTile=event.pointerId;
+});
+function finishTilePress(event){
+  if(pressedTile===null||(event.type!=='blur'&&event.pointerId!==pressedTile))return;
+  pressedTile=null;
+  if(refreshPending)setTimeout(()=>{if(refreshPending)render();},100);
+}
+window.addEventListener('pointerup',finishTilePress,true);
+window.addEventListener('pointercancel',finishTilePress,true);
+window.addEventListener('blur',finishTilePress);
 function render(){
+if(pressedTile!==null){refreshPending=true;return;}
+refreshPending=false;
+
 const ordered=sort.value==='saved'?savedItems():sort.value==='recent'?byFolder(recent):sort.value==='favorites'?byFolder(pins):
   sort.value==='home'&&!search.value.trim()?homeOrder():items;
 const query=searchText(search.value);
