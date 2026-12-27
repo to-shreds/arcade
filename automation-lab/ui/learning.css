@@ -87,3 +87,6 @@
 .ed-block.ed-block-error{outline:2px solid #f38c80;outline-offset:0;border-inline-start-color:#f38c80}
 .ed-inline-error{padding:5px 7px;background:#563332;color:#ffe2dc;font-size:.92em;line-height:1.35;border-top:1px solid #f38c80;border-radius:0 0 4px 4px}
 .studio-object.studio-object-error{outline:2px solid #f38c80;outline-offset:2px}
+
+/* Distinguish category controls from the blocks beneath them in Yellow. */
+html[data-look=yellow]:not(#_):not(#_):not(#_):not(#_):not(#_) .lab-dialog .lab-palette-category:not([aria-pressed=true]) { background:#332d09!important; }

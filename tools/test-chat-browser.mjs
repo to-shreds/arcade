@@ -220,6 +220,7 @@ try {
   await a.locator('#botCustomAnswer').fill('banana robot');
   await a.locator('#extraContent button').filter({hasText:/^Use$/}).click();
   await b.waitForFunction(()=>window.__room?.gameBot?.number===2&&window.__room?.gameBot?.canAnswer);
+  await a.waitForFunction(()=>window.__room?.gameBot?.number===2);
   for(let n=0;n<10;n++){
     if(await a.evaluate(()=>window.__room.gameBot.phase==='finished'))break;
     const active=await a.evaluate(()=>window.__room.gameBot.canAnswer)?a:b;

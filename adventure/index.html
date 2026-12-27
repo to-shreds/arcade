@@ -4493,13 +4493,16 @@ const GROUNDED_B = {
     }
 
     function initializeProgress() {
+      // ArcadeSave consumes the query when it loads the IndexedDB record.
+      // Keep the launch intent while the two save sources are reconciled.
+      const params = new URLSearchParams(location.search);
+      const resumeRequested = params.get("resume") === "1" || params.get("load") === "1";
       pendingProgress = readLocalProgress();
       const finish = () => {
         if (!bootingProgress) return;
         bootingProgress = false;
         if (pendingProgress) {
-          const params = new URLSearchParams(location.search);
-          if (params.get("resume") === "1" || params.get("load") === "1") restoreProgress(pendingProgress);
+          if (resumeRequested) restoreProgress(pendingProgress);
           else offerContinue();
         } else beginNewAdventure();
       };

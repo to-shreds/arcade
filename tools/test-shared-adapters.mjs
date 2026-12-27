@@ -72,7 +72,8 @@ try{
   await hangman.locator('#key-A').dispatchEvent('pointerdown');
   assert.equal((await hangman.evaluate(()=>HangmanSharedAdapter.capture())).streak,1,'Finished rounds cannot increase a win streak twice');
   for(let i=0;i<3;i++)await hangmanWatch.evaluate(saved=>HangmanSharedAdapter.restore(saved,{spectator:true}),finished);
-  assert.equal(await hangmanWatch.locator('#msg-title').innerText(),'YOU WIN!');
+  const yellow=await hangmanWatch.evaluate(()=>document.documentElement.dataset.look==='yellow');
+  assert.equal(await hangmanWatch.locator('#msg-title').innerText(),yellow?'You win!':'YOU WIN!');
   assert.equal((await hangmanWatch.evaluate(()=>HangmanSharedAdapter.capture())).streak,1,'Repeated snapshots must not replay game completion');
   await hangmanWatch.evaluate(saved=>HangmanSharedAdapter.restore(saved,{spectator:false}),accepted);
   assert.equal((await hangmanWatch.evaluate(()=>HangmanSharedAdapter.capture())).undo.length,1,'Control transfer preserves undo history');
@@ -144,7 +145,7 @@ try{
   await until(liveHangmanGuest,()=>ArcadeSharedActivity.isController());
   await liveHangmanGuest.locator('#key-X').dispatchEvent('pointerdown');
   await until(liveHangman,()=>HangmanSharedAdapter.capture().resultOpen);
-  assert.equal(await liveHangman.locator('#msg-title').innerText(),'YOU WIN!');
+  assert.equal(await liveHangman.locator('#msg-title').innerText(),yellow?'You win!':'YOU WIN!');
   await Promise.all([liveHangman,liveHangmanGuest].map(item=>item.context().close()));
 
   const liveMusic=await page('music-maker'),liveMusicGuest=await page('music-maker');

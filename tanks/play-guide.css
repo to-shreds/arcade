@@ -212,13 +212,13 @@
 .battle-wide #controls {
   grid-template-columns:minmax(0,.7fr) repeat(2,minmax(0,1.25fr)) minmax(52px,.37fr) minmax(66px,.47fr);
   grid-template-areas:"weapon angle power move fire";
-  bottom:0;left:0;width:100%;border:0;border-top:1px solid #8fc5e43d;border-radius:0;
+  bottom:0;left:50%;width:100%;border:0;border-top:1px solid #8fc5e43d;border-radius:0;
   padding:2px var(--end) max(2px,env(safe-area-inset-bottom)) var(--edge);
   gap:clamp(5px,.95vw,16px);background:#09192ef5;box-shadow:none;backdrop-filter:none;
-  transform:none;transition:transform .16s ease-out,visibility 0s
+  transform:translateX(-50%);transition:transform .16s ease-out,visibility 0s
 }
 #controls.watching {pointer-events:none;visibility:hidden;transform:translate(-50%,115%)}
-.battle-wide #controls.watching {transform:translateY(110%);transition:transform .16s ease-in,visibility 0s .16s}
+.battle-wide #controls.watching {transform:translate(-50%,110%);transition:transform .16s ease-in,visibility 0s .16s}
 .battle-wide #controls #weapon,.battle-wide #controls #moveToggle,.battle-wide #controls #fire {
   align-self:stretch;height:auto;min-height:0;margin:2px 0;border-radius:9px;
   padding:2px 5px;gap:4px;font-size:clamp(12px,3dvh,18px)

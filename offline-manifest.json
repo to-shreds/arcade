@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.22.0-edges.4",
-  "generatedAt": "2026-12-27T06:18:21.724Z",
+  "version": "2.22.0-edges.5",
+  "generatedAt": "2026-12-27T06:37:31.759Z",
   "fileCount": 704,
-  "totalBytes": 40850303,
+  "totalBytes": 40850747,
   "files": [
     {
       "path": "adventure/game.json",
@@ -17,8 +17,8 @@
     },
     {
       "path": "adventure/index.html",
-      "bytes": 461106,
-      "sha256": "6cbe663e3f7bac4f7bc9ef148828f4b18277edb21a5a02574c169d0332578904"
+      "bytes": 461299,
+      "sha256": "f6e528fae87c83279bfe93590730b8d06555b87d6de43cb4321ead827224de4c"
     },
     {
       "path": "adventure/README.md",
@@ -357,8 +357,8 @@
     },
     {
       "path": "automation-lab/ui/learning.css",
-      "bytes": 8929,
-      "sha256": "536e593676f64e613cea1e9c0745d58a92cc9ddbd0703a2899cdfb70438391a8"
+      "bytes": 9162,
+      "sha256": "97588c5e83bd1efb23da86ea2c7d40e7ef0480f8c36cd93e98abc331e8317fcf"
     },
     {
       "path": "automation-lab/ui/palette.mjs",
@@ -3122,8 +3122,8 @@
     },
     {
       "path": "tanks/play-guide.css",
-      "bytes": 21412,
-      "sha256": "d94777f4a01afcfe4ab541c822097612501d3249b6175586e55145d07eb6f142"
+      "bytes": 21430,
+      "sha256": "75d4b7c4f480673fa5681576dbb7e24d2d812dafc9d2fa2069507f53c471d61a"
     },
     {
       "path": "tanks/play-guide.js",
