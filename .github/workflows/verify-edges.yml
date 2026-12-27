@@ -1,0 +1,66 @@
+name: Arcade final verification
+on:
+  push:
+    branches: [qa/verify-5c7e31c]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        suite: [story, multiplayer, activities, play, retro, cpu, release, edge, stress, menus, puzzles, models]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Verify exact source and run checks
+        run: |
+          test "$(git rev-parse HEAD^)" = "5c7e31c5cd7605af715819d5134529418800d119"
+          npm ci
+          npm ci --prefix cloudflare/chess-worker
+          export ARCADE_CHROMIUM="$(which google-chrome)"
+          export CI=true
+          failed=0
+          check(){ echo "::group::$*"; "$@" || { echo "::error::$* failed"; failed=1; }; echo "::endgroup::"; }
+          case "${{ matrix.suite }}" in
+            release)
+              node --test cloudflare/web/room-links.test.mjs cloudflare/web/library-download.test.mjs upwords/*.test.mjs reference/card.test.mjs cloudflare/web/coach.test.mjs multiplayer/models/upwords-authority.test.js tools/team-input.test.mjs
+              node tools/test-offline-runtime.mjs
+              python3 cloudflare/web/build.py
+              python3 -m http.server 8787 --bind 127.0.0.1 --directory cloudflare/web/dist/arcade >/dev/null 2>&1 &
+              server=$!
+              trap 'kill "$server"' EXIT
+              node tools/test-team-live.mjs
+              ;;
+            edge) for size in 411x890 360x740 890x411 740x360 1280x720; do check node tools/test-screen-edges.mjs all "$size" "test-results/screen-edges/$size"; done; check node tools/test-next-step.mjs ;;
+            story) check npm run test:family; check npm run test:narration; check node tools/story-fit-qa.mjs ;;
+            models) check npm run test:cpu; check npm run test:new-games:models; check npm run test:automation-lab; check npm run test:retro; check node --test multiplayer/models/*.test.js ;;
+            multiplayer)
+              for test in chat-browser shared-adapters shared-recovery shared-lobby online-browser shared-simulation nearby-browser; do check node tools/test-$test.mjs; done ;;
+            stress)
+              check npm run test:project-stress
+              check node tools/test-catalog-recovery.mjs
+              check node tools/test-save-order.mjs
+              for test in catalog-recovery save-order catalog-browser shell-browser local-ui-browser; do check node tools/test-$test.mjs; done ;;
+            menus) check npm run test:menus; check npm run test:arcade-fixes; check npm run test:short-menus ;;
+            puzzles) check node tools/stress-puzzles.mjs; check npm run test:mad-libs; check npm run test:activity-tools ;;
+            activities) check node tools/stress-action.mjs; check node tools/stress-studios.mjs; check npm run test:new-games:browser; check npm run test:bug-heist; check npm run test:automation-lab:browser ;;
+            play) check node tools/stress-boards.mjs; check npm run test:tanks:browser; check npm run test:chess-history; check npm run test:upwords:browser ;;
+            retro) check npm run test:retro:browser; check npm run test:tv ;;
+            cpu) check npm run test:cpu:browser ;;
+          esac
+          exit "$failed"
+      - if: always() && matrix.suite == 'edge'
+        uses: actions/upload-artifact@v4
+        with:
+          name: screen-edge-results
+          retention-days: 1
+          path: test-results/screen-edges/*/r.json
