@@ -1,0 +1,63 @@
+name: Arcade isolated candidate QA
+on:
+  push:
+    branches: [qa/edges-bd4cdb7]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 215
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        suite: [online, edges, regression, soak0, soak1, soak2, soak3]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git rev-parse HEAD^)" = "bd4cdb7bb5d14c63579b0e74218d223415861506"
+          npm ci
+          export ARCADE_CHROMIUM="$(which google-chrome)"
+          case "${{ matrix.suite }}" in
+            online)
+              node tools/test-offline-runtime.mjs
+              python3 cloudflare/web/build.py
+              python3 -m http.server 8787 --bind 127.0.0.1 --directory cloudflare/web/dist/arcade >/dev/null 2>&1 &
+              server=$!
+              trap 'kill "$server"' EXIT
+              node tools/test-team-live.mjs
+              ;;
+            edges)
+              node tools/test-screen-edges.mjs
+              ;;
+            regression)
+              node tools/test-next-step.mjs
+              npm run test:project-stress
+              node tools/test-catalog-browser.mjs
+              node tools/test-shell-browser.mjs
+              node tools/stress-action.mjs
+              node tools/stress-studios.mjs
+              node tools/stress-boards.mjs
+              node tools/stress-puzzles.mjs
+              ;;
+            soak*)
+              suite="${{ matrix.suite }}"
+              SHARD="${suite#soak}" STRIDE=4 node tools/arcade-soak.mjs
+              ;;
+          esac
+      - if: always() && matrix.suite != 'online'
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.suite }}
+          retention-days: 1
+          if-no-files-found: ignore
+          path: |
+            soak.jsonl
+            test-results/screen-edges/r.json
