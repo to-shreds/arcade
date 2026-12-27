@@ -1,0 +1,34 @@
+name: Test every display configuration
+on:
+  push:
+    branches: [qa/displays-80729d5]
+permissions:
+  contents: read
+jobs:
+  chrome:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        size: [411x890, 360x740, 740x360, 890x411, 1280x720]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: |
+          test "$(git rev-parse HEAD^)" = "80729d5f33e4ed8366f5bfb0e2fd3bbc84d81f31"
+          npm ci
+          export ARCADE_CHROMIUM="$(which google-chrome)"
+          node tools/display-matrix.mjs all "${{ matrix.size }}" test-results/isolated
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: display-${{ matrix.size }}
+          retention-days: 1
+          path: test-results/isolated
