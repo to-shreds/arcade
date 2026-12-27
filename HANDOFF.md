@@ -10,13 +10,15 @@ Home, Quick games and every game except Emulator City load looks/looks.js, which
 
 To restore the original look for everyone, set DEFAULT to 'original' in looks/looks.js, regenerate the offline manifest and publish. The complete pre-change source is branch backup/original-look-2026-12-26 at 8a27bea. Do not delete it.
 
+Next publish guards are 22df1015-86aa-4f2d-b822-338a5d5aa939 and 2.21.0-yellow.1-cf-36ae1736c3c52ba8. The previous Worker is b5420c7a-09ae-480d-ab99-5e15761f1ab6.
+
 Pieces whose colors carry meaning (cards, boards, swatches, Simon pads, music keys) are excluded inside looks.css with [data-game=name] selectors. Add new ones there.
 
 ## Tank Tactics 2.20.0 | LIVE | December 26, 2026 ET
 
 [Play](https://arcade.toshreds.com/arcade/tanks/) · [Web source](https://github.com/to-shreds/arcade/commit/c64c1d8b0e898837c6b0647615d0dbcea013a6ab) · [Publish](https://github.com/to-shreds/arcade/actions/runs/51980246437) · [Live checks](https://github.com/to-shreds/arcade/actions/runs/51980350065) · [Room source](https://github.com/to-shreds/arcade/commit/b423f84b358d250fe01600700a508b4b7c905ede) · [Room deploy](https://github.com/to-shreds/arcade/actions/runs/51980022057)
 
-Next web guards are b5420c7a-09ae-480d-ab99-5e15761f1ab6 and 2.20.0-tanks.1-cf-db4eef6790d54d31. Next room guard is d8bbad21-afb5-4c74-b96c-49ff70c88865. Previous web and room versions were f26b4dbe-ed5b-4cb0-b2d3-96699780cb6c and 2101c07c-5569-4ed2-8cd5-1c013e28b827.
+Web guards were b5420c7a-09ae-480d-ab99-5e15761f1ab6 and 2.20.0-tanks.1-cf-db4eef6790d54d31. Next room guard is d8bbad21-afb5-4c74-b96c-49ff70c88865. Previous web and room versions were f26b4dbe-ed5b-4cb0-b2d3-96699780cb6c and 2101c07c-5569-4ed2-8cd5-1c013e28b827.
 
 Preserve all 132 weapon IDs and discrete turns. Keep tanks/engine.js, tanks/weapons.js and multiplayer/models/tanks-authority.js aligned across branches. Both seats must opt into crossings. Selection updates are versioned and never spend ammo. Render moves from the recorded effects in tanks/rides.js. Keep previews isolated, names visible during shots, the field fixed, and Home confirmation limited to active Tank Tactics battles.
 
