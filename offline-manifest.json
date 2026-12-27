@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.22.0-edges.8",
-  "generatedAt": "2026-12-27T08:23:21.534Z",
+  "version": "2.22.0-edges.9",
+  "generatedAt": "2026-12-27T08:44:27.046Z",
   "fileCount": 704,
-  "totalBytes": 40851793,
+  "totalBytes": 40851823,
   "files": [
     {
       "path": "adventure/game.json",
@@ -812,8 +812,8 @@
     },
     {
       "path": "hangman/index.html",
-      "bytes": 142657,
-      "sha256": "57b5dc1347c5005c3fb2c7614e47381afb055ba6d97b1963061a5e7ae5807f2d"
+      "bytes": 142687,
+      "sha256": "3b14767d04bf603ef9db69c80c0bc6199d22af3695ff1374fdd55bbda7b4bd5a"
     },
     {
       "path": "index.html",
