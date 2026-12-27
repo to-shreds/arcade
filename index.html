@@ -65,7 +65,7 @@ button:active{transform:scale(.97);background:rgba(255,255,255,.16)}
 .card .name{grid-row:3;grid-column:1;min-height:0;line-height:1.13;font-size:13px}
 .card .saved{top:5px;left:4px;font-size:0;border-radius:50%;padding:0;width:18px;height:18px;box-shadow:none}
 .card .saved::after{content:"↺";font:900 15px/18px system-ui}
-.card:has(.saved,.chat-unread-badge) .players{justify-self:end}
+.card:has(.saved,.chat-unread-badge) .players{justify-self:end;padding-inline:0}
 .card .chat-unread-badge{top:5px!important;left:4px;font-size:10px;padding:2px 4px;max-width:43px}
 .card:has(.chat-unread-badge:not([hidden])) .saved{display:none}
 #nearbyCallout:has(form){display:flex;flex-wrap:wrap;align-items:center;min-height:0;padding:0;border:0;background:none;gap:6px}
