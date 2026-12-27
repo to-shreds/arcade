@@ -1400,7 +1400,14 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 </style>
 
 <style id="arcade-no-scroll-v7">html,body{width:100%;height:100%;max-width:100%;overflow:hidden!important}body{overscroll-behavior:none!important}</style>
-<style id="arcade-header-controls">#g-minigolf .mg-top{padding-right:60px!important}</style>
+<style>
+/* The course gives up height first, so the bar above and the tip below are never cut off. */
+#g-minigolf .mg-wrap,#g-minigolf .mg-canvas-wrap{min-height:0}
+#g-minigolf .mg-wrap{padding-bottom:4px}
+#g-minigolf .mg-bottom{flex:none}
+#g-minigolf #mg-canvas{position:absolute;inset:0}
+@media(max-height:500px){#g-minigolf .mg-hint{display:none}#g-minigolf .mg-wrap{padding:6px;gap:6px}}
+</style><style id="arcade-header-controls">#g-minigolf .mg-top{padding-right:60px!important}</style>
 <script src="../looks/looks.js"></script>
 </head>
 <body>

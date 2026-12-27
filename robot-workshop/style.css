@@ -4,3 +4,16 @@
 :root #machine[data-scene=lamp] .destination{color:#5e6d83}:root #machine[data-scene=lamp].running .destination{color:#fff2a0;text-shadow:0 0 20px #ffdb6099}:root #machine[data-scene=lamp] .robot,:root #machine[data-scene=lamp] .crate,:root #machine[data-scene=fan] .robot,:root #machine[data-scene=fan] .crate,:root #machine[data-scene=vault] .robot,:root #machine[data-scene=sleep] .robot{animation:none}:root #machine[data-scene=fan] .destination{right:25%;font-size:66px;transform-origin:center}:root #machine[data-scene=fan].running .destination{animation:fan-spin 1.5s linear infinite;color:#7deaff}:root #machine[data-scene=vault].running .destination{color:#89f79a;text-shadow:0 0 15px #89f79a77}:root #machine[data-scene=lift].running .robot{animation:lift 2s ease-in-out infinite}:root #machine[data-scene=sleep] .crate{display:none}:root #machine[data-scene=sleep].running .destination{color:#ffe49d}:root #machine[data-scene=rover] .crate{display:none}@keyframes fan-spin{to{rotate:360deg}}@keyframes lift{50%{bottom:43px}}
 
 #missionPicker:not([open]) #levelList{display:none}
+/* Short screens: the header, circuit and its buttons fit together. The bench scrolls inside its frame. */
+@media(max-height:500px) and (min-width:600px){
+#app{gap:6px;padding-block:5px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+#app>section:not(#job){grid-column:1/-1}
+#progress{display:none}
+#job{padding:3px 10px}#job h1{font-size:16px}#job #brief{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#job>div{min-width:0}
+#boardViewport{height:max(170px,calc(100dvh - 154px))}
+.benchbar{padding:4px 8px}
+}
+@media(max-height:620px) and (max-width:599px){
+#machine{display:none}
+#boardViewport{height:max(200px,calc(100dvh - 310px))}
+}

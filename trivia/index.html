@@ -465,6 +465,18 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
   .kid-controls button{min-height:42px!important;font-size:25px!important}
 }
 </style>
+<style>
+/* Sideways phones: score and buttons share the top row, so neither covers the question. */
+@media(max-height:500px) and (min-width:521px){
+  #game-view:not(.young-kid-mode){padding-top:46px!important;box-sizing:border-box;justify-content:flex-start}
+  #game-view:not(.young-kid-mode) .hud-bar{position:absolute;top:4px!important;left:92px!important;right:auto!important;transform:none!important;width:calc(100vw - 340px)!important;padding:2px 12px!important}
+  #game-view:not(.young-kid-mode) .hud-group{flex-direction:row;align-items:center;gap:7px}
+  #trivia-savebar{top:6px!important;right:52px!important}
+  #game-view:not(.young-kid-mode) .answers-grid{gap:7px!important;padding-top:0!important;padding-bottom:4px!important}
+  #game-view:not(.young-kid-mode) .ans-btn{min-height:0!important;height:clamp(52px,22dvh,80px)!important}
+  #game-view:not(.young-kid-mode) .question-box{min-height:86px!important;margin:0 auto 8px!important;padding:6px 14px!important}
+}
+</style>
 <style id="trivia-kid-ux">
 /* Kid UX: the category menu starts below the floating Menu, Undo, Save and
    Load buttons so none of them cover a choice. */
@@ -476,8 +488,8 @@ html body #cat-menu>*{flex-shrink:0!important}
 #cat-menu .cat-btn.arcade-primary-action{background:#ffd23f!important;border-color:#ffd23f!important;color:#13203a!important;text-shadow:none!important}
 #cat-menu .cat-btn:not(.arcade-primary-action) small{color:#ddd;opacity:1}
 </style>
-<link rel="stylesheet" href="../quick-games/entry.css">
-<script defer src="../quick-games/choices.js"></script>
+<link rel="stylesheet" href="../round-settings/round-settings.css">
+<script defer src="../round-settings/round-settings.js"></script>
 <script src="../looks/looks.js"></script>
 </head>
 <body>

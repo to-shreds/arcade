@@ -38,3 +38,9 @@ html body .arcade-primary-action{background:#ffd23f!important;border-color:#ffd2
   html body .overlay>*{flex-shrink:0!important}
   html body .overlay>.panel{max-height:calc(100svh - 12px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;margin-block:auto!important}
 }
+
+/* The floating Menu button must not cover the first label in a game's top bar,
+   and a wrapped top bar grows instead of cutting its lines. */
+html body :is(.ck-top,.ttt-top,.mz-top,.mg-top,.si-top,.ms-top){padding-left:98px!important;flex-shrink:0!important}
+/* One house per Home button. */
+.arcade-home-picture~svg{display:none!important}

@@ -26,6 +26,9 @@
 
     * { box-sizing: border-box; }
 
+    /* Without this, phones resize long lines on their own and the fitted pages overflow. */
+    html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
     html, body {
       width: 100%;
       height: 100%;
@@ -119,7 +122,6 @@
     .progress-card p { line-height: 1.4; }
     .progress-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .progress-actions button { min-height: 44px; flex: 1; }
-    @media (max-width: 420px) { .top-phase { display: none; } }
 
 
     .story-card {
@@ -320,43 +322,74 @@
       font-size: 18px;
     }
 
-    @media (max-width: 720px) {
-      .app { gap: 5px; padding: max(5px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(5px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
-      .tools { gap: 4px; }
-      .tool { min-height: 28px; padding: 3px 6px; font-size: 10px; border-radius: 8px; }
-      .story-card { border-radius: 18px; }
-      .scene-heading { padding: 8px 13px 7px; }
-      .story-scroll { padding: 8px 13px 6px; }
-      .choice { min-height: 45px; padding: 7px 8px 7px 39px; border-radius: 12px; }
-      .choice-number { left: 8px; width: 23px; height: 23px; }
+    /* Sizes for young readers. --read-size is set per scene by fitScene() so the words fill the page. */
+    .app { gap: 8px; }
+    .tools { flex-wrap: nowrap; gap: 8px; }
+    .tool { min-height: 46px; padding: 6px 14px; font-size: 17px; }
+    .top-phase { font-size: 15px; }
+    .scene-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 10px 18px; }
+    .scene-heading h2 { font-size: clamp(25px, 3vw, 34px); line-height: 1.12; }
+    .save-status { flex: none; font-size: 14px; }
+    .story-scroll { padding: 12px 18px 10px; }
+    /* Transitions, even the tiny reduced-motion ones, make fitScene() read a stale size. */
+    .app, .app * { transition: none !important; }
+    .story-copy p, .story-measure p { max-width: none; font-size: var(--read-size, 26px); line-height: 1.4; margin-bottom: 0.55em; }
+    .page-nav { min-height: 58px; margin-top: 6px; padding-top: 8px; gap: 14px; }
+    .page-button { min-height: 50px; min-width: 120px; padding: 6px 16px; font-size: 19px; }
+    .page-status { min-width: 52px; font-size: 18px; white-space: nowrap; }
+    .choices { gap: 8px; }
+    .app.reading .choices { display: none; }
+    .app.reading #nextPageButton { flex: 1; max-width: 420px; }
+    .choice { min-height: 60px; padding: 8px 12px 8px 58px; font-size: 21px; line-height: 1.2; }
+    .choice-number { left: 11px; width: 36px; height: 36px; font-size: 21px; }
+    .ending-choice { padding: 8px 16px; }
+
+    @media (max-width: 720px) and (orientation: portrait) {
+      .topbar { gap: 6px; }
+      .top-phase { display: none; }
+      .topbar .tools { display: contents; }
+      .tool { flex: 1 1 auto; padding: 4px 6px; font-size: 15px; white-space: nowrap; }
+      .page-button { min-width: 96px; }
+      .scene-heading { padding: 9px 14px; }
+      .story-scroll { padding: 10px 14px 8px; }
+      .choices { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+      .choice { min-height: 56px; padding: 6px 12px 6px 56px; font-size: 20px; }
     }
 
-    @media (max-width: 540px) and (orientation: portrait) {
-      .topbar { gap: 7px; }
-      .top-phase { max-width: 29vw; }
-      .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-      .choice { min-height: 51px; font-size: clamp(11.5px, 3.25vw, 13px); line-height: 1.18; }
-      .scene-heading h2 { font-size: clamp(18px, 5.8vw, 24px); }
-      .story-copy p, .story-measure p { font-size: clamp(15px, 4vw, 17px); line-height: 1.42; }
+    @media (max-width: 720px) and (max-height: 680px) and (orientation: portrait) {
+      .app { gap: 5px; }
+      .tool { min-height: 40px; }
+      .scene-heading { padding: 5px 12px; }
+      .scene-heading h2 { font-size: 22px; }
+      .story-scroll { padding: 7px 12px 5px; }
+      .page-nav { min-height: 48px; margin-top: 3px; padding-top: 4px; }
+      .page-button { min-height: 42px; font-size: 17px; }
+      .choices { gap: 5px; }
+      .choice { min-height: 46px; padding: 4px 8px 4px 46px; font-size: 17px; line-height: 1.15; }
+      .choice-number { left: 8px; width: 30px; height: 30px; font-size: 18px; }
+    }
+    @media (max-width: 389px) and (orientation: portrait) {
+      .topbar { gap: 4px; }
+      .tool { padding: 3px; font-size: 13px; }
+      .page-nav { gap: 8px; }
+      .page-button { min-width: 88px; padding: 4px 8px; }
     }
 
-    @media (min-width: 820px), (orientation: landscape) and (max-height: 720px) {
-      .choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .choice { min-height: clamp(45px, 10vh, 60px); }
-    }
-
-    @media (max-height: 590px) {
-      .app { padding-top: 4px; padding-bottom: 4px; gap: 4px; }
-      .topbar { min-height: 26px; }
-      .tool { min-height: 25px; padding: 2px 6px; font-size: 10px; }
-      .scene-heading { padding-top: 6px; padding-bottom: 5px; }
-      .scene-heading h2 { font-size: clamp(17px, 4.7vh, 23px); }
-      .story-scroll { padding-top: 6px; padding-bottom: 4px; }
-      .story-copy p, .story-measure p { font-size: clamp(14px, 3.5vh, 16px); line-height: 1.34; margin-bottom: 0.55em; }
-      .page-nav { min-height: 25px; margin-top: 3px; padding-top: 3px; }
-      .page-button { min-height: 23px; font-size: 10px; }
-      .choice { min-height: 39px; padding-top: 5px; padding-bottom: 5px; font-size: clamp(10.5px, 3vh, 13px); }
-      .choice-number { width: 21px; height: 21px; }
+    /* Sideways phones: words on the left, choices on the right. */
+    @media (orientation: landscape) and (max-height: 560px) {
+      .app { gap: 5px 8px; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+      .topbar { grid-column: 1 / -1; min-height: 40px; }
+      .tool { min-height: 40px; padding: 3px 12px; font-size: 15px; }
+      .scene-heading { padding: 5px 14px; }
+      .scene-heading h2 { font-size: 22px; }
+      .story-scroll { padding: 6px 14px 5px; }
+      .page-nav { min-height: 46px; margin-top: 3px; padding-top: 4px; }
+      .page-button { min-height: 40px; font-size: 17px; }
+      .choices { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); gap: 5px; }
+      .choice { min-height: 0; padding: 3px 8px 3px 48px; font-size: 18px; line-height: 1.15; }
+      .choice-number { left: 9px; width: 30px; height: 30px; font-size: 18px; }
+      .app.reading .story-card { grid-column: 1 / -1; }
+      .ending-choice { padding: 8px 16px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -374,8 +407,7 @@
         <button class="tool" id="backButton" type="button" title="Undo the last decision">← Back</button>
         <button class="tool" id="restartButton" type="button" title="Start over">↻ Restart</button>
         <button class="tool" id="saveButton" type="button" title="Save your place">Save</button>
-        <span class="save-status" id="saveStatus" role="status" aria-live="polite">Starting…</span>
-        <button class="tool" id="readButton" type="button" title="Read or stop this scene">🔊 Read</button>
+                <button class="tool" id="readButton" type="button" title="Read or stop this scene">🔊 Read</button>
         <button id="stopButton" type="button" hidden tabindex="-1" aria-hidden="true">Stop reading</button>
       </nav>
     </header>
@@ -383,13 +415,14 @@
     <article class="story-card" id="storyCard">
       <div class="scene-heading">
         <h2 id="sceneTitle">Loading the mystery...</h2>
+        <span class="save-status" id="saveStatus" role="status" aria-live="polite">Starting…</span>
       </div>
       <div class="story-scroll paginated" id="storyViewport">
         <div class="story-copy" id="storyText" aria-live="polite"></div>
         <nav class="page-nav collapsed" id="pageNav" aria-label="Story pages">
           <button class="page-button" id="previousPageButton" type="button">‹ Previous</button>
           <span class="page-status" id="pageStatus" aria-live="polite">1 / 1</span>
-          <button class="page-button" id="nextPageButton" type="button">Next ›</button>
+          <button class="page-button arcade-primary-action" id="nextPageButton" type="button">Next ›</button>
         </nav>
       </div>
       <div class="story-measure" id="storyMeasure" aria-hidden="true"></div>
@@ -3993,6 +4026,7 @@ const GROUNDED_B = {
 
     const hasDOM = typeof document !== "undefined";
     const dom = hasDOM ? {
+      app: document.querySelector(".app"),
       card: document.getElementById("storyCard"),
       kicker: document.getElementById("sceneKicker"),
       title: document.getElementById("sceneTitle"),
@@ -4060,58 +4094,93 @@ const GROUNDED_B = {
       }
     }
 
-    function pageFits(lines, availableHeight) {
-      if (!dom.measure || !dom.text || typeof dom.text.clientHeight !== "number" || dom.text.clientHeight <= 0) return true;
-      dom.measure.style.width = `${dom.text.clientWidth}px`;
-      putParagraphs(dom.measure, lines);
-      return dom.measure.scrollHeight <= availableHeight + 1;
-    }
-
     function wordCount(lines) {
       return lines.reduce((count, line) => count + String(line).trim().split(/\s+/).filter(Boolean).length, 0);
     }
 
-    function paginateLines(lines) {
-      if (dom) {
-        dom.pageNav.classList.add("collapsed");
-        dom.viewport.classList.add("single-page");
-        void dom.text.offsetHeight;
-        if (wordCount(lines) <= MAX_PAGE_WORDS && pageFits(lines, dom.text.clientHeight)) return [[...lines]];
-        dom.pageNav.classList.remove("collapsed");
-        dom.viewport.classList.remove("single-page");
-        void dom.text.offsetHeight;
-      }
-      const availableHeight = dom ? Math.max(1, dom.text.clientHeight) : Infinity;
-      const pages = [];
-      let page = [];
-      const fits = candidate => wordCount(candidate) <= MAX_PAGE_WORDS && (!dom || pageFits(candidate, availableHeight));
-      for (const line of lines) {
-        let words = String(line).trim().split(/\s+/).filter(Boolean);
-        while (words.length) {
-          // Keep a short paragraph together when it fits on a fresh page.
-          if (page.length && !fits([...page, words.join(" ")]) && fits([words.join(" ")])) {
-            pages.push(page); page = [];
-          }
-          let low = 1;
-          let high = Math.min(words.length, MAX_PAGE_WORDS - wordCount(page));
-          let best = 0;
-          while (low <= high) {
-            const middle = Math.floor((low + high) / 2);
-            if (fits([...page, words.slice(0, middle).join(" ")])) { best = middle; low = middle + 1; }
-            else high = middle - 1;
-          }
-          if (best === words.length) { page.push(words.join(" ")); words = []; }
-          else if (best > 0) {
-            // Prefer the end of a sentence over cutting it in half.
-            const sentenceEnd = words.slice(0, best).map((word, i) => /[.!?]["'”’)]*$/.test(word) ? i + 1 : 0).filter(Boolean).pop();
-            if (sentenceEnd && sentenceEnd >= Math.max(8, best * .55)) best = sentenceEnd;
-            page.push(words.slice(0, best).join(" ")); pages.push(page); page = []; words = words.slice(best);
-          } else if (page.length) { pages.push(page); page = []; }
-          else { page.push(words.shift()); pages.push(page); page = []; }
+    // Splits a scene into pages. The last page also has to leave room for the choices.
+    function paginateLines(lines, fitsPage = () => true, fitsLast = fitsPage) {
+      const words = [];
+      lines.forEach((line, paragraph) => {
+        for (const word of String(line).trim().split(/\s+/).filter(Boolean)) words.push({ word, paragraph });
+      });
+      const linesFrom = (start, end) => {
+        const result = [];
+        let previous = -1;
+        for (const { word, paragraph } of words.slice(start, end)) {
+          if (paragraph === previous) result[result.length - 1] += ` ${word}`;
+          else result.push(word);
+          previous = paragraph;
         }
+        return result;
+      };
+      const pages = [];
+      let start = 0;
+      while (start < words.length) {
+        const left = words.length - start;
+        if (left <= MAX_PAGE_WORDS && fitsLast(linesFrom(start, words.length))) {
+          pages.push(linesFrom(start, words.length));
+          break;
+        }
+        let low = 1;
+        let high = Math.min(left - 1, MAX_PAGE_WORDS);
+        let best = 1;
+        while (low <= high) {
+          const middle = Math.floor((low + high) / 2);
+          if (fitsPage(linesFrom(start, start + middle))) { best = middle; low = middle + 1; }
+          else high = middle - 1;
+        }
+        // Do not strand a word or two beside the choices.
+        if (left - best < 12 && left > 24) best = left - 12;
+        // Prefer the end of a sentence over cutting it in half.
+        for (let end = best; end >= Math.max(1, best * .55); end -= 1) {
+          if (/[.!?]["'”’)]*$/.test(words[start + end - 1].word)) { best = end; break; }
+        }
+        pages.push(linesFrom(start, start + best));
+        start += best;
       }
-      if (page.length) pages.push(page);
       return pages.length ? pages : [[]];
+    }
+
+    function setLayout(reading, nav) {
+      dom.app.classList[reading ? "add" : "remove"]("reading");
+      dom.pageNav.classList[nav ? "remove" : "add"]("collapsed");
+      dom.viewport.classList[nav ? "remove" : "add"]("single-page");
+    }
+
+    // Uses the largest type that does not add another page, so the words fill the space.
+    function fitScene(lines) {
+      const box = (reading, nav) => {
+        setLayout(reading, nav);
+        return { width: dom.text.clientWidth, height: dom.text.clientHeight };
+      };
+      const only = box(false, false);
+      const last = box(false, true);
+      const middle = box(true, true);
+      const fits = (page, space) => {
+        if (space.height <= 0) return true;
+        dom.measure.style.width = `${space.width}px`;
+        putParagraphs(dom.measure, page);
+        return dom.measure.scrollHeight <= space.height;
+      };
+      const pagesAt = size => {
+        dom.app.style.setProperty("--read-size", `${size}px`);
+        if (wordCount(lines) <= MAX_PAGE_WORDS && fits(lines, only)) return [[...lines]];
+        return paginateLines(lines, page => fits(page, middle), page => fits(page, last));
+      };
+      const small = Math.min(window.innerWidth, window.innerHeight) < 380 || window.innerHeight < 620;
+      let size = small ? 21 : 26;
+      let largest = small ? 30 : Math.round(Math.max(40, Math.min(60, Math.min(window.innerWidth, window.innerHeight) * .07)));
+      let pages = pagesAt(size);
+      const target = pages.length;
+      while (size < largest) {
+        const next = Math.ceil((size + largest) / 2);
+        const candidate = pagesAt(next);
+        if (candidate.length <= target) { size = next; pages = candidate; }
+        else largest = next - 1;
+      }
+      dom.app.style.setProperty("--read-size", `${size}px`);
+      return pages;
     }
 
     function anchorForPage(index) { return wordCount(storyPages.slice(0, index).flat()); }
@@ -4135,9 +4204,8 @@ const GROUNDED_B = {
       const page = storyPages[storyPageIndex] || [];
       putParagraphs(dom.text, page);
       const hasSeveralPages = storyPages.length > 1;
+      setLayout(storyPageIndex < storyPages.length - 1, hasSeveralPages);
       if (dom.pageNav && dom.viewport) {
-        dom.pageNav.classList[hasSeveralPages ? "remove" : "add"]("collapsed");
-        dom.viewport.classList[hasSeveralPages ? "remove" : "add"]("single-page");
         dom.previousPage.disabled = storyPageIndex === 0;
         dom.nextPage.disabled = storyPageIndex >= storyPages.length - 1;
         dom.pageStatus.textContent = `${storyPageIndex + 1} / ${storyPages.length}`;
@@ -4196,7 +4264,7 @@ const GROUNDED_B = {
       renderChoiceButtons(node);
       renderedSceneLines = textLines(node, state);
       pageAnchor = anchor;
-      storyPages = paginateLines(renderedSceneLines);
+      storyPages = fitScene(renderedSceneLines);
       storyPageIndex = pageForAnchor(pageAnchor);
       renderStoryPage();
 
@@ -4505,7 +4573,7 @@ const GROUNDED_B = {
 
     function repaginate() {
       if (!renderedSceneLines.length) return;
-      storyPages = paginateLines(renderedSceneLines);
+      storyPages = fitScene(renderedSceneLines);
       storyPageIndex = pageForAnchor(pageAnchor);
       renderStoryPage();
       saveProgress();
@@ -4704,6 +4772,8 @@ const GROUNDED_B = {
           repaginate();
         });
       });
+      // The Arcade look loads after this script and changes the font, so fit the pages again.
+      window.addEventListener("load", () => { if (!narrationActive) repaginate(); });
       window.addEventListener("pagehide", () => { stopReading(); saveProgress(); });
       window.addEventListener("arcadepause", () => { stopReading(); saveProgress(); });
       document.addEventListener("arcadepause", () => { stopReading(); saveProgress(); });

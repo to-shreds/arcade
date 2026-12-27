@@ -1406,9 +1406,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 /* Kid UX: CHECK always fits on its key instead of showing CHE... */
 html body #g-clock .kp-btn.kp-act{font-size:clamp(13px,4vw,18px)!important;letter-spacing:0!important;text-overflow:clip!important;white-space:nowrap!important;padding-left:2px!important;padding-right:2px!important}
 </style>
-<link rel="stylesheet" href="../quick-games/entry.css">
-<script defer src="../quick-games/launch.js"></script>
-<script defer src="../quick-games/choices.js"></script>
+<link rel="stylesheet" href="../round-settings/round-settings.css">
+<script defer src="../round-settings/round-settings.js"></script>
 <script src="../looks/looks.js"></script>
 </head>
 <body>
@@ -1510,7 +1509,6 @@ html body #g-clock .kp-btn.kp-act{font-size:clamp(13px,4vw,18px)!important;lette
                 <button type="button" class="btn-large-opt" data-choice="3" data-label="Set the clock">Set<small>Move hands</small></button>
                 </div>
                 <button class="arcade-primary-action btn-large-opt" id="startRound" type="button" value="1" onclick="ClockGame.start(+this.value)">Start Game</button>
-                <button type="button" data-quick-game="time" data-shared-ui="true"><span class="quick-bolt" aria-hidden="true">⚡ </span>Five more minutes</button>
 
                 <div style="height:10px;"></div>
                 <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Menu</button>

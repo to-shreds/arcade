@@ -1393,9 +1393,8 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
 #g-maze .mz-hint{grid-column:2;grid-row:2;font-size:11px!important;margin:0!important}
 }
 </style>
-<link rel="stylesheet" href="../quick-games/entry.css">
-<script defer src="../quick-games/launch.js"></script>
-<script defer src="../quick-games/choices.js"></script>
+<link rel="stylesheet" href="../round-settings/round-settings.css">
+<script defer src="../round-settings/round-settings.js"></script>
 <script src="../looks/looks.js"></script>
 </head>
 <body>
@@ -1492,7 +1491,6 @@ button,.ui-btn,.btn,.btn-large,.secondary,.small,.ck-btn,.ttt-btn,.mz-btn,.mg-bt
                 <button type="button" class="btn-large-opt" data-choice="26" data-label="Hard">Hard<small>26 × 26</small></button>
                 </div>
                 <button class="arcade-primary-action btn-large-opt" id="startRound" type="button" value="12" onclick="MazeGame.start(+this.value,+this.value)">Start Game</button>
-                <button type="button" data-quick-game="maze" data-shared-ui="true"><span class="quick-bolt" aria-hidden="true">⚡ </span>Race my route</button>
                 <button class="btn-large-opt" style="background:#555" onclick="MazeGame.loadGame()">Load Saved Maze</button>
                 <button class="btn-large-opt" style="background:#444" onclick="goToMenu()">Back to Arcade</button>
             </div>

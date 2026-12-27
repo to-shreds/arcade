@@ -57,3 +57,5 @@ function captureState(){return {...copy(state),undo:copy(undo),started:hasStarte
 const adapter={id:'robot-workshop',title:'Robot Workshop',version:1,capture:()=>captureState(),restore,meaningful:()=>hasStarted,summary:()=>state.mode==='workshop'?'Free workshop':state.mode==='endless'?'Endless order '+state.seed+' · '+state.endlessWins+' delivered':'Mission '+(state.level+1)+' · '+state.completed.length+' / 30 complete',startFresh:()=>{state=freshState();mission=missionForState(state);undo=[];lastTest=null;hasStarted=false;render();showMenu(true);}};
 window.ArcadeSave.register(adapter);window.ArcadeSharedActivity?.registerAdapter({...adapter,setController:enabled=>{sharedController=enabled;if(!enabled){drag=null;wireDrag=null;source=null;}document.body.classList.toggle('shared-observer',!enabled);}});
 window.RobotWorkshop=Object.freeze({getState:()=>captureState(),getMission:()=>copy(mission),engine});render();showMenu(true);
+// When the bench is shorter than its circuit, start in the middle, where the first parts sit.
+new ResizeObserver(()=>{const view=$('boardViewport');view.scrollTop=(view.scrollHeight-view.clientHeight)/2;}).observe($('boardViewport'));

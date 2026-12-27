@@ -21,15 +21,6 @@ function music({see,t,enabled}) {
 }
 
 export const brief = {
-  adventure:({see,enabled})=>{
-    if(see('#restartDialog'))return 'Keep this story or tap Start New to start over.';
-    if(see('#resumeDialog'))return 'Tap Continue to pick up where you left off.';
-    if(see('#readButton.stop'))return 'Listen to the story. Tap Stop to pause the reading.';
-    const next=enabled('#nextPageButton');
-    if(!next&&see('#choices .ending-choice'))return 'The end! Tap Play another adventure to start again.';
-    return (enabled('#readButton')?'Tap Read to listen. ':'')+
-      (next?'Tap Next for the next page.':'Choose what happens next.');
-  },
   'bounce-boxes':({see,enabled})=>{
     if(see('#overlay'))return enabled('#resumeBtn')?'Tap Resume to keep playing.':['Game over. Tap Restart to try again.','#restartBtn'];
     return 'Drag until you see a wall. Lift to build it between the balls.';

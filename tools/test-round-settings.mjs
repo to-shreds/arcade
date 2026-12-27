@@ -61,6 +61,20 @@ try {
             assert.equal(await p.evaluate(() => JSON.stringify(localStorage)), saved);
           }
         }
+        assert.equal(await p.locator('[data-quick-game]').count(), 0);
+        if (await start.count()) {
+          const choices = p.locator('[data-choice]');
+          assert.equal(await p.locator('[data-choice][aria-pressed=true]').count(), 1);
+          const saved = await p.evaluate(() => JSON.stringify(localStorage));
+          for (let n = (await choices.count()) - 1; n >= 0; n--) {
+            const button = choices.nth(n);
+            await button.tap();
+            assert(await start.isVisible());
+            assert.equal(await button.getAttribute('aria-pressed'), 'true');
+            assert.equal(await start.getAttribute('value'), await button.getAttribute('data-choice'));
+            assert.equal(await p.evaluate(() => JSON.stringify(localStorage)), saved);
+          }
+        }
         const open = p.locator('[data-quick-game]');
         if (await open.count()) {
           const saved = await p.evaluate(() => JSON.stringify(localStorage));

@@ -1,3 +1,8 @@
+/* Every game and Home stays this far from the top and bottom of the screen, clear of
+   cameras, status bars, rounded corners and gesture bars. */
+:root{--edge-top:max(18px,calc(env(safe-area-inset-top) + 6px));--edge-bottom:max(26px,calc(env(safe-area-inset-bottom) + 8px))}
+@media(max-height:560px){:root{--edge-top:max(10px,calc(env(safe-area-inset-top) + 4px));--edge-bottom:max(16px,calc(env(safe-area-inset-bottom) + 6px))}}
+@media(max-height:380px){:root{--edge-top:max(6px,calc(env(safe-area-inset-top) + 2px));--edge-bottom:max(10px,calc(env(safe-area-inset-bottom) + 4px))}}
 .app.arcade-shell-ready{grid-template-rows:auto auto auto auto minmax(0,1fr)}
 .shell-badge{min-height:36px!important;padding:5px 9px!important;border-radius:999px!important;font-size:11px!important;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .shell-badge .dot{width:8px;height:8px;border-radius:50%;background:#64748b;box-shadow:none}
@@ -10,13 +15,13 @@
 .nearby-callout p{margin:3px 0 0;color:#bfc9e8;font-size:10px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nearby-callout button{min-height:37px;font-size:11px;padding:6px 10px;background:linear-gradient(135deg,#21dcff,#5e7bff);border:0;color:#071126}
 .nearby-callout.active{border-color:rgba(114,239,128,.4);background:linear-gradient(125deg,rgba(114,239,128,.12),rgba(33,220,255,.08))}
-.shell-game-layer{grid-template: auto minmax(0,1fr) / minmax(0,1fr);position:fixed;z-index:2000000000;inset:0;background:#050814;display:grid;overflow:hidden}
+.shell-game-layer{box-sizing:border-box;padding:var(--edge-top) env(safe-area-inset-right) var(--edge-bottom) env(safe-area-inset-left);grid-template: auto minmax(0,1fr) / minmax(0,1fr);position:fixed;z-index:2000000000;inset:0;background:#050814;display:grid;overflow:hidden}
 .shell-game-layer[hidden]{display:none!important}
 .shell-game-frame{grid-area:2/1;position:relative;min-height:0;min-width:0;width:100%;height:100%;border:0;background:#050814;color-scheme:dark}
 .shell-game-loading{position:absolute;z-index:2;inset:0;display:grid;place-items:center;padding:16px;text-align:center;background:radial-gradient(circle at center,rgba(33,220,255,.12),transparent 45%),#090d1e;color:#d9e7ff;font-weight:950;letter-spacing:.4px}
 .shell-game-loading button{min-height:44px}
 .shell-game-loading[hidden]{display:none}
-.shell-overlay{position:fixed;z-index:2100000000;inset:0;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));background:rgba(3,6,17,.76);backdrop-filter:blur(10px);display:grid;place-items:center;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+.shell-overlay{position:fixed;z-index:2100000000;inset:0;padding:var(--edge-top) max(10px,env(safe-area-inset-right)) var(--edge-bottom) max(10px,env(safe-area-inset-left));background:rgba(3,6,17,.76);backdrop-filter:blur(10px);display:grid;place-items:center;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .shell-overlay[hidden]{display:none!important}
 .nearby-drawer{place-items:stretch end;padding-left:max(24px,8vw)}
 .nearby-panel{position:relative;width:min(470px,100%);height:100%;max-height:100%;overflow:auto;overscroll-behavior:contain;border:1px solid rgba(255,255,255,.16);border-radius:25px;background:radial-gradient(circle at 85% 0,rgba(33,220,255,.16),transparent 32%),linear-gradient(160deg,#171e3a,#0b1025 68%);box-shadow:0 22px 80px rgba(0,0,0,.62);padding:18px}
@@ -38,7 +43,7 @@
 .session-note{margin:12px 0 0;padding:9px 10px;border-radius:13px;background:rgba(33,220,255,.07);color:#bfcbe9;font-size:11px;line-height:1.35;font-weight:750}
 .pair-panel{text-align:center}.pair-panel h2{padding:0 38px}.pair-canvas-wrap{position:relative;width:min(340px,82vw);aspect-ratio:1;margin:14px auto 8px;border:10px solid #fff;border-radius:21px;background:#fff;display:grid;place-items:center;overflow:hidden}.pair-canvas-wrap canvas{display:block;width:100%;height:100%}.pair-progress{min-height:20px;color:#bac7e9;font-size:12px;font-weight:850}.pair-video{width:min(420px,88vw);max-height:46vh;background:#03050c;border-radius:18px;object-fit:cover;border:1px solid rgba(255,255,255,.16)}.pair-paste{min-height:98px;resize:vertical;font-size:16px;word-break:break-all;margin-top:10px}.pair-help{padding:9px;border-radius:13px;background:rgba(255,206,58,.08);color:#f8e6aa;font-size:11px;line-height:1.35;font-weight:750;margin-top:9px}
 .pair-canvas-wrap canvas:focus-visible,.pair-video:focus-visible{outline:4px solid #21dcff;outline-offset:4px}
-.shell-toast-stack{position:fixed;z-index:2147483600;left:50%;top:max(12px,env(safe-area-inset-top));translate:-50% 0;width:min(440px,92vw);display:grid;gap:8px;pointer-events:none}.shell-toast{pointer-events:auto;border:1px solid rgba(255,255,255,.17);border-radius:17px;background:rgba(9,13,30,.96);color:#fff;padding:10px 12px;box-shadow:0 12px 34px rgba(0,0,0,.45);font:800 13px/1.3 system-ui}.shell-toast.reaction{text-align:center;font-size:28px;animation:shell-pop .28s ease-out}.shell-toast .toast-actions{display:flex;gap:7px;margin-top:8px}.shell-toast button{min-height:36px;flex:1;padding:5px 8px;font-size:11px}
+.shell-toast-stack{position:fixed;z-index:2147483600;left:50%;top:var(--edge-top);translate:-50% 0;width:min(440px,92vw);display:grid;gap:8px;pointer-events:none}.shell-toast{pointer-events:auto;border:1px solid rgba(255,255,255,.17);border-radius:17px;background:rgba(9,13,30,.96);color:#fff;padding:10px 12px;box-shadow:0 12px 34px rgba(0,0,0,.45);font:800 13px/1.3 system-ui}.shell-toast.reaction{text-align:center;font-size:28px;animation:shell-pop .28s ease-out}.shell-toast .toast-actions{display:flex;gap:7px;margin-top:8px}.shell-toast button{min-height:36px;flex:1;padding:5px 8px;font-size:11px}
 @keyframes shell-pop{from{opacity:0;transform:translateY(-10px) scale(.86)}to{opacity:1;transform:none}}
 .offline-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)}.offline-row strong{font-size:12px}.offline-row small{display:block;margin-top:2px;color:#aebbdc;font-size:9px}.offline-row button{min-height:35px;font-size:10px}
 .arcade-settings-copy{margin:4px 0 14px;color:#b9c5e6;font-size:12px;line-height:1.45}.arcade-settings-list{display:grid;gap:9px}.arcade-setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;border-radius:15px;background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);text-align:left}.arcade-setting strong{display:block;font-size:13px}.arcade-setting small{display:block;margin-top:3px;color:#aebbdc;font-size:10px;line-height:1.35}.arcade-setting button{flex:0 0 auto;min-width:94px;min-height:44px;font-size:10px}.arcade-setting button.on{background:linear-gradient(135deg,#21dcff,#4277ff);border-color:transparent;color:#071126}.arcade-setting button.blocked{opacity:.72}.arcade-settings-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
@@ -48,7 +53,7 @@
 .arcade-files input,.arcade-files [role="status"]{grid-column:1/-1;min-width:0;font-size:12px}
 .arcade-files [role="status"]:empty{display:none}
 .shell-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-@media(max-width:600px){.nearby-callout{gap:8px}.nearby-callout>button{min-height:44px}.nearby-drawer{padding:0}.nearby-panel{border-radius:0;width:100%;padding:max(15px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(15px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}.shell-choice-grid{grid-template-columns:1fr}.avatar-grid,.reaction-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.shell-badge .wide{display:none}}
+@media(max-width:600px){.nearby-callout{gap:8px}.nearby-callout>button{min-height:44px}.nearby-drawer{padding:0}.nearby-panel{border-radius:0;width:100%;padding:var(--edge-top) max(14px,env(safe-area-inset-right)) var(--edge-bottom) max(14px,env(safe-area-inset-left))}.shell-choice-grid{grid-template-columns:1fr}.avatar-grid,.reaction-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.shell-badge .wide{display:none}}
 @media(max-width:360px){.nearby-callout h2{font-size:12px}.nearby-callout:not(.active) p{display:none}}
 @media(max-width:600px){.shell-badge{position:relative;justify-content:center;min-height:44px!important;min-width:44px}.shell-badge .badge-icon{display:inline;font-size:17px}.shell-badge .dot{position:absolute;right:4px;top:4px;width:6px;height:6px}.shell-badge:not(.connected):not(.offline-ready) .dot{display:none}}
 @media(max-width:480px){.head-actions{gap:4px}.shell-badge{padding-inline:7px!important}}
@@ -71,7 +76,7 @@
 /* Nonmodal, bounded Chat alerts; the game remains interactive underneath. */
 .chat-unread-badge{position:absolute;top:6px;left:6px;min-width:22px;max-width:60px;padding:3px 6px;border:1px solid rgba(255,255,255,.32);border-radius:999px;color:#11152c;background:#ffce3a;font:1000 11px/1.15 system-ui;box-shadow:0 2px 10px #0007;pointer-events:none}
 .card:has(.saved) .chat-unread-badge{top:29px}
-.arcade-chat-banner{position:fixed;z-index:2147483500;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;width:min(510px,calc(100vw - 16px));padding:9px 9px 9px 12px;border:1px solid #5de7ff80;border-radius:16px;color:#fff;background:rgba(17,24,47,.98);box-shadow:0 8px 24px #0007;font:700 13px/1.25 system-ui,-apple-system,sans-serif}
+.arcade-chat-banner{position:fixed;z-index:2147483500;left:50%;top:var(--edge-top);transform:translateX(-50%);display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;width:min(510px,calc(100vw - 16px));padding:9px 9px 9px 12px;border:1px solid #5de7ff80;border-radius:16px;color:#fff;background:rgba(17,24,47,.98);box-shadow:0 8px 24px #0007;font:700 13px/1.25 system-ui,-apple-system,sans-serif}
 .arcade-chat-banner[hidden]{display:none!important}
 .arcade-chat-banner-copy{min-width:0;display:grid;gap:3px;overflow-wrap:anywhere}
 .arcade-chat-banner-copy strong{font-size:13px;color:#5de7ff}.arcade-chat-banner-copy span{font-size:12px;color:#dbe5ff;max-height:3.8em;overflow:hidden}
@@ -101,7 +106,7 @@
 .partySheet li:before{content:'';background:var(--dot,#4bcc82);display:inline-block;vertical-align:middle;width:10px;height:10px;border-radius:50%;margin-right:8px}
 .partyCode{font-size:2rem;letter-spacing:.15em;color:#ffda57}
 .partyStatus{color:#ffda57}.partyStatus:empty{display:none}
-.partyInvite{position:fixed;z-index:2147483510;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));padding:12px;display:flex;gap:8px;flex-wrap:wrap;width:min(94vw,480px);box-sizing:border-box;align-items:center}
+.partyInvite{position:fixed;z-index:2147483510;left:50%;transform:translateX(-50%);top:var(--edge-top);padding:12px;display:flex;gap:8px;flex-wrap:wrap;width:min(94vw,480px);box-sizing:border-box;align-items:center}
 .partyInvite b{flex:1 1 140px;overflow-wrap:anywhere}
 .partyRipple{position:absolute;z-index:2;width:24px;height:24px;pointer-events:none;border:3px solid currentColor;border-radius:50%;animation:partyPing 500ms ease-out forwards}
 @keyframes partyPing{from{transform:translate(-50%,-50%) scale(.55);opacity:1}to{transform:translate(-50%,-50%) scale(2);opacity:0}}

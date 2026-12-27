@@ -17,7 +17,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);touch-action:manipulation}
 body{background:radial-gradient(circle at 14% 12%,rgba(33,220,255,.13),transparent 32%),radial-gradient(circle at 86% 88%,rgba(255,90,200,.12),transparent 32%),var(--bg)}
-.app{height:100%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:8px;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.app{height:100%;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:8px;padding:var(--edge-top) max(8px,env(safe-area-inset-right)) var(--edge-bottom) max(8px,env(safe-area-inset-left))}
 header{display:flex;align-items:center;gap:8px;min-width:0}
 h1{margin:0;font-size:clamp(25px,5.4vmin,44px);line-height:1;font-weight:1000;letter-spacing:-1.2px;color:var(--gold);text-shadow:0 0 22px rgba(255,206,58,.25)}
 .count{color:var(--muted);font-weight:800;font-size:12px;white-space:nowrap}
@@ -81,7 +81,7 @@ button:active{transform:scale(.97);background:rgba(255,255,255,.16)}
 @media(max-width:500px){#nearbyCallout:has(form) #nearbyCalloutBtn{display:none}.card .name{font-size:12px}}
 @media(min-width:750px) and (min-height:521px){.grid:not(.loading){grid-template-columns:repeat(auto-fill,minmax(135px,1fr));grid-auto-rows:132px}.card .name{font-size:14px}}
 @media(max-height:520px){.grid:not(.loading){grid-auto-rows:104px}.card .name{font-size:12px}.grid .card{gap:1px;padding:4px}.app.arcade-shell-ready:not(.arcade-legacy-upgrade){grid-template-columns:1fr 1fr;grid-template-rows:auto auto minmax(0,1fr)}.app.arcade-shell-ready:not(.arcade-legacy-upgrade) .grid{grid-column:1/-1}.app #nearbyCallout:has(form) #nearbyCalloutBtn{display:none}.app .filters{grid-template-columns:repeat(3,minmax(0,1fr))}.app #category{grid-column:span 2}.app .filters>*{min-height:26px;padding:2px;font-size:11px}.app .browse{align-items:center}.app #sort{width:85px}.app .head-actions{gap:3px}.app .count{display:none}}
-#nextStep{grid-area:1/1;min-width:0;position:relative;z-index:1;display:flex;align-items:center;gap:6px;background:#101929;border-bottom:1px solid #34425a;color:white;font:650 clamp(14px,1.8vw,17px)/1.25 system-ui;padding:2px max(4px,env(safe-area-inset-right)) 2px max(4px,env(safe-area-inset-left))}
+#nextStep{grid-area:1/1;min-width:0;position:relative;z-index:1;display:flex;align-items:center;gap:6px;background:#101929;border-bottom:1px solid #34425a;color:white;font:650 clamp(14px,1.8vw,17px)/1.25 system-ui;padding:2px 4px}
 #nextStep[hidden]{display:none}
 #nextStep span{flex:1;text-align:center;overflow-wrap:anywhere;max-height:5em;overflow:auto}
 #nextStep button{padding:0;width:42px;min-height:40px;flex:none;border:0;border-radius:10px;font-size:19px;background:#263858;color:white}
@@ -127,14 +127,11 @@ button:active{transform:scale(.97);background:rgba(255,255,255,.16)}
 #pinList button[aria-pressed=true]{color:var(--gold);background:#332c22}
 #pinList button:disabled{opacity:.35}
 </style>
-<link rel="stylesheet" href="quick-games/entry.css">
-<script defer src="quick-games/launch.js"></script>
 <script src="looks/looks.js"></script>
 </head>
 <body>
 <main class="app">
-<header><h1>Arcade</h1><button type="button" data-quick-game="" data-shared-ui="true"><span class="quick-bolt" aria-hidden="true">⚡ </span>Quick games</button>
-<button id="onlineHome" aria-controls="nearbyCallout" aria-expanded="false" type="button" hidden>Online</button><span class="count" id="count" aria-hidden="true"></span><div class="head-actions"><button class="icon-btn" id="reload" type="button" aria-label="Reload arcade" title="Reload arcade">↻</button><button class="icon-btn" id="manage" type="button" aria-label="Arcade settings" title="Arcade settings">⚙</button></div></header>
+<header><h1>Arcade</h1><button id="onlineHome" aria-controls="nearbyCallout" aria-expanded="false" type="button" hidden>Online</button><span class="count" id="count" aria-hidden="true"></span><div class="head-actions"><button class="icon-btn" id="reload" type="button" aria-label="Reload arcade" title="Reload arcade">↻</button><button class="icon-btn" id="manage" type="button" aria-label="Arcade settings" title="Arcade settings">⚙</button></div></header>
 <nav class="filters" aria-label="Filters">
 <button class="filter active" data-filter="all">All</button>
 <button class="filter" data-filter="game">Games</button>

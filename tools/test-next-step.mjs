@@ -22,7 +22,7 @@ async function check(p,folder){
  await p.waitForTimeout(400);
  const note=p.locator('#nextStep span');
  const read=async()=>await note.count()?await note.innerText():'';
- if(!['tanks','sorry'].includes(folder)) await p.locator('#nextStep span').waitFor({state:'visible'});
+ if(!['tanks','sorry','adventure'].includes(folder)) await p.locator('#nextStep span').waitFor({state:'visible'});
  const menu=await read();
  let launched=false;
  const start=frame.getByRole('button',{name:/^(Start Game|Quick Play)/i}).filter({visible:true}).first();
@@ -30,7 +30,7 @@ async function check(p,folder){
    await start.click();launched=true;await p.waitForTimeout(430);
  }
  const line=await read();
- if(!['tanks','sorry'].includes(folder)){
+ if(!['tanks','sorry','adventure'].includes(folder)){
    assert.ok(line,folder+' has no next step');
    if(launched)assert.doesNotMatch(line,/tap Start Game/i,folder+' prompt did not advance');
    await p.locator('#nextStep button').first().click();

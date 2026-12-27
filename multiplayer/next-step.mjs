@@ -160,7 +160,7 @@ export function stepFor(doc,folder) {
 let dispose=()=>{};
 function install(frame,folder) {
   dispose();
-  if (!brief[folder]&&!prompts[folder])return; // Tanks and Sorry manage their own live instructions.
+  if (!brief[folder]&&!prompts[folder])return; // Tanks, Sorry, and Logan and Jenkins guide the player themselves.
   const doc=frame.contentDocument;
   if(!doc?.body)return;
   const strip=document.createElement('aside');

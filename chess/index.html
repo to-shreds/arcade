@@ -2249,7 +2249,8 @@ function resizeBoard(forceReset=false){
 
   
   
-  _boardMax = Math.max(_boardMax, candidate);
+  // Shrink as well as grow, or the bottom rank is cut off when the instruction bar appears.
+  _boardMax = candidate;
 
   const size = _boardMax;
   boardEl.style.width = size + "px";

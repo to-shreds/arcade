@@ -21,7 +21,7 @@ async function inspectPage(page, viewport) {
     const pages = debug.engine.pagination();
     const source = __LOGAN_ADVENTURE__.textLines(debug.story[snap.nodeId], snap.state);
     const text = document.getElementById('storyText');
-    const rects = [...document.querySelectorAll('#homeButton,#backButton,#restartButton,#readButton,.choice')].map(el => {
+    const rects = [...document.querySelectorAll('#homeButton,#backButton,#restartButton,#readButton,.app:not(.reading) .choice')].map(el => {
       const r = el.getBoundingClientRect();
       return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, width: r.width, height: r.height };
     });
