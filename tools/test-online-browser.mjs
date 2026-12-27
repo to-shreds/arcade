@@ -26,7 +26,16 @@ const mapping=()=>{
     });
   }
   window.__rooms=[];window.__room=null;window.__session=null;window.__actions=[];window.__fetches=[];window.__sockets=[];window.__audioStarts=0;const originalAudioStart=window.AudioBufferSourceNode?.prototype.start;if(originalAudioStart)window.AudioBufferSourceNode.prototype.start=function(...args){window.__audioStarts++;return originalAudioStart.apply(this,args);};
-  const note=data=>{if(data?.room){window.__room=data.room;window.__rooms.push(data.room);}if(data?.token)window.__session=data;};
+  // Keep every receipt for diagnostics. A late HTTP reply must not replace a
+  // newer WebSocket version already displayed by the chess client.
+  const note=data=>{
+    if(data?.room){
+      const previous=window.__room, incoming=data.room;
+      window.__rooms.push(incoming);
+      if(location.pathname!=='/chess/' || previous?.code!==incoming.code || !(incoming.version<previous.version))window.__room=incoming;
+    }
+    if(data?.token)window.__session=data;
+  };
   const originalFetch=window.fetch.bind(window);
   window.fetch=async(input,options)=>{
     const url=typeof input==='string'?input.replace('https://arcade-chess.jonathanjablon.workers.dev','http://127.0.0.1:8788'):input;
@@ -288,7 +297,12 @@ if(selected.has('chess'))await run('chess',async({a,b})=>{
   await a.locator('#onlineCreateBtn').click({force:true});await waitRoom(a,()=>!!window.__session?.token);const code=(await room(a)).code;await b.locator('#onlineJoinOpenBtn').click({force:true});await b.locator('#onlineJoinCode').fill(code);await b.locator('#chessJoinName').fill('Bob');await b.locator('#onlineJoinBtn').click({force:true});await waitRoom(a,()=>window.__room?.ready);await waitRoom(b,()=>!!window.__session?.token&&window.__room?.ready);
   const denied=await action(b,{type:'move',uci:'e7e5',expectedVersion:(await room(a)).version});assert.equal(denied.status,403);
   for(const [page,from,to] of [[a,'e2','e4'],[b,'e7','e5'],[a,'g1','f3'],[b,'b8','c6'],[a,'f1','c4'],[b,'g8','f6']]){const previous=(await room(page)).version;await page.locator(`[aria-label="Square ${from}"]`).click({force:true});await page.locator(`[aria-label="Square ${to}"]`).click({force:true});await page.waitForFunction(version=>window.__room.version>version,previous);await (page===a?b:a).waitForFunction(moves=>window.__room.game.moves.length===moves,(await room(page)).game.moves.length);assert.deepEqual((await room(a)).game,(await room(b)).game);}
-  await resume(b,'#onlineResumeBtn');assert.deepEqual((await room(a)).game,(await room(b)).game);await a.locator('#drawBtn').click({force:true});await b.waitForFunction(()=>window.__room.pending?.type==='draw'&&[...document.querySelectorAll('#onlineRequestBox button')].some(button=>button.textContent==='Accept'&&!button.disabled));await b.locator('#onlineRequestBox button').filter({hasText:'Accept'}).evaluate(el=>el.click());await a.waitForFunction(()=>window.__room.game.result.over);assert.equal((await room(a)).game.result.reason,'agreement');
+  await resume(b,'#onlineResumeBtn');assert.deepEqual((await room(a)).game,(await room(b)).game);await a.locator('#drawBtn').click({force:true});await b.waitForFunction(()=>window.__room.pending?.type==='draw'&&[...document.querySelectorAll('#onlineRequestBox button')].some(button=>button.textContent==='Accept'&&!button.disabled));await b.locator('#onlineRequestBox button').filter({hasText:'Accept'}).evaluate(el=>el.click());for(const player of [a,b]){
+    await player.waitForFunction(()=>window.__room.game.result.over && document.querySelector('#overlaySub').textContent==='Draw by agreement.');
+    assert.equal((await room(player)).game.result.reason,'agreement');
+    assert(await player.locator('#overlaySub').isVisible());
+  }
+  assert.equal((await room(a)).version,(await room(b)).version);
 });
 if(selected.has('sorry'))await run('sorry',async({a,b})=>{
   for(const page of [a,b])await page.locator('#playModeChoices [data-value="online"]').click({force:true});await a.locator('#onlineModeChoices [data-value="classic"]').click({force:true});await a.locator('#onlineName').fill('Alice');await a.locator('#createOnlineBtn').click({force:true});await waitRoom(a,()=>!!window.__session?.token);const code=(await room(a)).code;
