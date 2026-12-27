@@ -1,0 +1,47 @@
+name: Verify deployed Arcade and every Home launch file
+on:
+  push:
+    branches: [qa/live-after-8bdaaf7]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.repository == 'to-shreds/arcade' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify deployed version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          api="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/toshreds-arcade/deployments"
+          curl -fsS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "$api" | jq -e '.result.deployments[0].versions == [{"version_id":"082755f1-4225-4638-a7bd-6184a90dd164","percentage":100}]' >/dev/null
+          curl -fsS https://arcade.toshreds.com/arcade/offline-manifest.json | jq -e '.version=="2.22.0-edges.9-cf-1f3211a4dc18a2bb"' >/dev/null
+      - name: Check catalog and each deployed entry against the live manifest
+        run: |
+          python3 - <<'PY'
+          from urllib.request import urlopen
+          import hashlib,json
+          site='https://arcade.toshreds.com/arcade/'
+          def get(path):
+              with urlopen(site+path,timeout=25) as r:
+                  assert r.status==200
+                  return r.read()
+          manifest=json.loads(get('offline-manifest.json'))
+          assert manifest['version']=='2.22.0-edges.9-cf-1f3211a4dc18a2bb' and len(manifest['files'])==704
+          files={item['path']:item['sha256'] for item in manifest['files']}
+          def verify(path):
+              data=get(path)
+              assert hashlib.sha256(data).hexdigest()==files[path],path
+              print('Verified',path)
+              return data
+          games=[x for x in json.loads(verify('catalog.json'))['items'] if x['enabled'] and not x.get('warning')]
+          assert len(games)==57
+          home=verify('index.html')
+          assert b'data-quick-game' not in home and b'quickDialog' not in home
+          for g in games: verify(g['launchPath'])
+          verify('robot-workshop/style.css')
+          PY
