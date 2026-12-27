@@ -1,0 +1,24 @@
+name: Verify main offline manifest drift
+on:
+  push:
+    branches: [qa/main-manifest-83bac13]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: |
+          test "$(git rev-parse HEAD^)" = "83bac13fa1a5de050e67c0f72f1be5cfc5a08203"
+          node tools/generate-offline-manifest.mjs --version 2.15.0-room-compat.7
+          git diff --stat -- offline-manifest.json
+          git diff -- offline-manifest.json | head -100
+          node tools/test-offline-runtime.mjs
