@@ -1,9 +1,9 @@
 {
   "schema": 1,
-  "version": "2.22.0-edges.7",
-  "generatedAt": "2026-12-27T08:04:26.321Z",
+  "version": "2.22.0-edges.8",
+  "generatedAt": "2026-12-27T08:23:21.534Z",
   "fileCount": 704,
-  "totalBytes": 40851765,
+  "totalBytes": 40851793,
   "files": [
     {
       "path": "adventure/game.json",
@@ -2947,8 +2947,8 @@
     },
     {
       "path": "robot-workshop/style.css",
-      "bytes": 12598,
-      "sha256": "99886268bea9079af20b688f6c08187188880ac63a17eafa39b250a5f3b153cb"
+      "bytes": 12626,
+      "sha256": "214eb5535e3be5a1e1d56da50885d9f172ee80967e79dabeed5dc83b7f06c692"
     },
     {
       "path": "round-settings/round-settings.css",
