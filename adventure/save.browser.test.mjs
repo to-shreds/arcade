@@ -143,7 +143,10 @@ try {
     const words = before.pages.pages.flat().join(' ').trim().split(/\s+/);
     const oldOffset = before.pages.pages.slice(0, before.pages.pageIndex).flat().join(' ').trim().split(/\s+/).filter(Boolean).length;
     await page.setViewportSize({ width: 844, height: 390 });
-    await page.waitForFunction(() => document.getElementById('storyText').clientWidth > 500);
+    // A choice page can be narrower than 500px in landscape. Wait for the
+    // resize handler and the animation frame in which it repaginates.
+    await page.waitForFunction(() => innerWidth === 844 && innerHeight === 390);
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const after = await reading(page);
     assert.deepEqual(after.pages.pages.flat().join(' ').trim().split(/\s+/), words, 'Reflow preserves every word in order');
     const offsets = after.pages.pages.map((_, index) => after.pages.pages.slice(0, index).flat().join(' ').trim().split(/\s+/).filter(Boolean).length);

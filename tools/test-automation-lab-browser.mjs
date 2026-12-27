@@ -221,7 +221,8 @@ async function compactWorkbench(page,capture) {
     assert(result.rows>=minRows,'Too few complete blocks: '+JSON.stringify(result));
     assert(result.railRight<=result.firstLeft+1,'Controls must sit to the left of the blocks');
     assert(result.scrollWidth<=width+1,'Horizontal overflow');
-    assert.equal(result.background,'rgb(41, 42, 44)');
+    const look=await page.locator('html').getAttribute('data-look');
+    assert.equal(result.background,look==='yellow'?'rgb(0, 0, 0)':'rgb(41, 42, 44)');
     await capture(page,'compact-'+width+'x'+height);
     await reachable(button(page,'Run'),'Compact Run');
     await reachable(button(page,'Stop'),'Compact Stop');
@@ -286,13 +287,14 @@ async function compactWorkbench(page,capture) {
 
 async function runCase(name,initialViewport,test,options={}) {
   if(selected.length && !selected.includes(name) && !(name.startsWith('viewport-') && selected.includes('viewports')))return;
-  const {kid,...contextOptions}=options;
+  const {kid,look,...contextOptions}=options;
   const context=await browser.newContext({
     viewport:initialViewport,hasTouch:initialViewport.width<1024,acceptDownloads:true,
     reducedMotion:'reduce',...contextOptions
   });
   const errors=[];
   const missing=[];
+  if(look)await context.addInitScript(value=>localStorage.setItem('arcade.look',value),look);
   const page=await context.newPage();
   page.setDefaultTimeout(9000);
   page.on('pageerror',e=>errors.push(e.message));
@@ -322,7 +324,10 @@ try {
   for(const [width,height] of sizes)await runCase('viewport-'+width+'x'+height,{width,height},page=>sweep(page,width,height,width<1024));
   await runCase('mobile-workbench',{width:390,height:750},mobileWorkbench);
   await runCase('global-variables',{width:390,height:750},globalVariableJourney);
-  await runCase('compact-workbench',{width:390,height:750},page=>compactWorkbench(page,capture));
+  for(const look of ['yellow','original'])await runCase(look==='yellow'?'compact-workbench':'compact-original',{width:390,height:750},async page=>{
+    assert.equal(await page.locator('html').getAttribute('data-look'),look);
+    await compactWorkbench(page,capture);
+  },{look});
   await runCase('learning-views',{width:390,height:750},page=>learningJourney(page,capture));
   await runCase('button-actions',{width:390,height:750},page=>buttonActionsJourney(page,capture));
   await runCase('beginner-errors',{width:390,height:750},page=>beginnerErrorsJourney(page,capture));

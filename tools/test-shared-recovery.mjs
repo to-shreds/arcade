@@ -33,16 +33,17 @@ async function page(game,existingContext){
 }
 async function connect(host,guest){const created=await host.evaluate(()=>ArcadeSharedActivity.create({username:'Host'}));const joined=await guest.evaluate(code=>ArcadeSharedActivity.join({username:'Morgan',code}),created.code);await until(host,()=>ArcadeSharedActivity.getState().connected&&!ArcadeSharedActivity.isSpectator());await until(guest,()=>ArcadeSharedActivity.getState().connected&&ArcadeSharedActivity.getState().appliedSequence>=0);return joined;}
 async function state(page){return page.evaluate(()=>{const shared=ArcadeSharedActivity.getState();return{active:shared.active,connected:shared.connected,controller:shared.controller,spectator:ArcadeSharedActivity.isSpectator(),code:shared.room?.code,version:shared.room?.version,turn:shared.room?.turn,status:shared.statusText,connection:ArcadeSharedActivity.getClient().getConnectionState(),snapshot:ArcadeSave.getAdapter().capture()};});}
-async function renderedWhitePixels(page,selector){
+async function renderedForegroundPixels(page,selector){
   const screenshot=await page.locator(selector).screenshot({animations:'disabled'});
-  return page.evaluate(async bytes=>{
+  const yellow=await page.evaluate(()=>document.documentElement.dataset.look==='yellow');
+  return page.evaluate(async ([bytes,yellow])=>{
     const image=await createImageBitmap(new Blob([Uint8Array.from(bytes)],{type:'image/png'}));
     const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
     const context=canvas.getContext('2d');context.drawImage(image,0,0);image.close();
-    const data=context.getImageData(0,0,canvas.width,canvas.height).data;let white=0;
-    for(let i=0;i<data.length;i+=4)if(data[i]>210&&data[i+1]>210&&data[i+2]>210)white++;
-    return white;
-  },[...screenshot]);
+    const data=context.getImageData(0,0,canvas.width,canvas.height).data;let foreground=0;
+    for(let i=0;i<data.length;i+=4)if(yellow ? data[i]>210&&data[i+1]>180&&data[i+2]<130 : data[i]>210&&data[i+1]>210&&data[i+2]>210)foreground++;
+    return foreground;
+  },[[...screenshot],yellow]);
 }
 async function run(name,fn){if(onlyCase&&!name.toLowerCase().includes(onlyCase))return;const started=Date.now();try{await fn();results.push({name,status:'passed',elapsedMs:Date.now()-started});console.log('PASS '+name);}catch(error){failures.push(name+': '+error.message);results.push({name,status:'failed',elapsedMs:Date.now()-started,error:error.message});console.log('FAIL '+name+': '+error.message);}finally{await Promise.all(contexts.map(context=>context.close()));contexts=[];}}
 try{
@@ -210,7 +211,7 @@ try{
     });
     const joined=await connect(host,guest);
     await until(guest,()=>BounceBoxesSaveAdapter.captureState().lives===0);
-    assert.ok(await renderedWhitePixels(guest,'#menuTitle')>20,'The observer must see the rendered Game over title above the shared canvas');
+    assert.ok(await renderedForegroundPixels(guest,'#menuTitle')>20,'The observer must see the rendered Game over title above the shared canvas');
     await host.evaluate(seat=>ArcadeSharedActivity.pass(seat),joined.seat);
     await until(guest,()=>ArcadeSharedActivity.isController()&&!ArcadeSharedActivity.isSpectator());
     const terminal=await guest.evaluate(()=>{
@@ -233,7 +234,7 @@ try{
     });
     const joined=await connect(host,guest);
     await until(guest,()=>ShuffleboardAutosave.capture().autoPhase==='gameover');
-    assert.ok(await renderedWhitePixels(guest,'#turnBig')>20,'The observer must see the rendered winner announcement');
+    assert.ok(await renderedForegroundPixels(guest,'#turnBig')>20,'The observer must see the rendered winner announcement');
     await host.evaluate(seat=>ArcadeSharedActivity.pass(seat),joined.seat);
     await until(guest,()=>ArcadeSharedActivity.isController()&&!ArcadeSharedActivity.isSpectator());
     const terminal=await guest.evaluate(()=>{const saved=ShuffleboardAutosave.capture();return{running:saved.running,phase:saved.autoPhase,score:saved.players[0].score,shots:saved.shotsFiredInEnd,pucks:saved.pucks.length};});

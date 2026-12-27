@@ -334,7 +334,8 @@ try {
       await host.context.grantPermissions(['clipboard-read','clipboard-write']);
       await a.click('#roomCode');assert.equal(await a.evaluate(()=>navigator.clipboard.readText()),code);
       const active=pages[(await state(a)).turn],other=active===a?b:a;
-      assert.equal(await active.innerText('#headline'),'YOUR TURN');
+      const yellow = await active.evaluate(()=>document.documentElement.dataset.look==='yellow');
+      assert.equal(await active.innerText('#headline'),yellow?'Your turn':'YOUR TURN');
       assert.ok(await active.isVisible('#fire'));
       // Input locks immediately. The spectator dock then slides out over 160 ms.
       assert.ok(await other.isDisabled('#fire'));

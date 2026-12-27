@@ -59,6 +59,8 @@ try {
       await visit(game);
       await p.locator('#mode').selectOption('cpu');
       const control = p.locator('#difficulty');
+      if (game === 'tanks' && !(await control.isVisible())) await p.locator('#customize > summary').tap();
+      assert(await control.isVisible(), game + ' difficulty is reachable');
       assert.equal(await control.locator('option').count(),5);
       for (let index=0; index<5; index++) {
         await control.selectOption({index});

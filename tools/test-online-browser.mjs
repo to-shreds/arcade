@@ -53,16 +53,22 @@ async function room(page){return page.evaluate(()=>window.__room);}
 async function waitRoom(page,predicate){await page.waitForFunction(predicate);return room(page);}
 async function sharedPayload(page){const checkpoint=(await room(page)).state;return JSON.parse(checkpoint.codec==='gzip'?gunzipSync(Buffer.from(checkpoint.data,'base64')).toString():checkpoint.data);}
 async function visibleClick(page,selector){for(const candidate of await page.locator(selector).all())if(await candidate.isVisible()&&await candidate.isEnabled()){await candidate.click({force:true});return;}throw Error('No usable activity control: '+selector);}
-async function renderedWhitePixels(page,selector){
-  const screenshot=await page.locator(selector).first().screenshot({animations:'disabled'});
-  return page.evaluate(async bytes=>{
+async function renderedForegroundPixels(page,selector){
+  // A multiplayer update can replace the card between locating and capturing it.
+  const target=page.locator(selector).first();
+  await target.waitFor({state:'visible'});
+  const clip=await target.boundingBox();
+  assert(clip && clip.width>0 && clip.height>0);
+  const screenshot=await page.screenshot({clip,animations:'disabled'});
+  const yellow=selector==='#orb-score'&&await page.evaluate(()=>document.documentElement.dataset.look==='yellow');
+  return page.evaluate(async ([bytes,yellow])=>{
     const image=await createImageBitmap(new Blob([Uint8Array.from(bytes)],{type:'image/png'}));
     const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
     const context=canvas.getContext('2d');context.drawImage(image,0,0);image.close();
-    const data=context.getImageData(0,0,canvas.width,canvas.height).data;let white=0;
-    for(let i=0;i<data.length;i+=4)if(data[i]>210&&data[i+1]>210&&data[i+2]>210)white++;
-    return white;
-  },[...screenshot]);
+    const data=context.getImageData(0,0,canvas.width,canvas.height).data;let foreground=0;
+    for(let i=0;i<data.length;i+=4)if(yellow ? data[i]>210&&data[i+1]>180&&data[i+2]<130 : data[i]>210&&data[i+1]>210&&data[i+2]>210)foreground++;
+    return foreground;
+  },[[...screenshot],yellow]);
 }
 async function assertSharedGameVisible(game,observer){
   if(!['make-10','balloons','orb-slicer'].includes(game))return;
@@ -70,11 +76,11 @@ async function assertSharedGameVisible(game,observer){
   // covering the whole game. Inspect the actual rendered card/HUD pixels.
   if(game==='make-10'){
     await observer.waitForFunction(()=>getComputedStyle(document.getElementById('feedbackOverlay')).display==='none');
-    assert.ok(await renderedWhitePixels(observer,'#table [data-id]')>100,'Observer can see the actual Make10 cards after scoring');
+    assert.ok(await renderedForegroundPixels(observer,'#table [data-id]')>100,'Observer can see the actual Make10 cards after scoring');
   }else if(game==='balloons'){
-    assert.ok(await renderedWhitePixels(observer,'.b-pill:has(#v-uni)')>100,'Observer can see the Balloons score pill over the sky');
+    assert.ok(await renderedForegroundPixels(observer,'.b-pill:has(#v-uni)')>100,'Observer can see the Balloons score pill over the sky');
   }else{
-    assert.ok(await renderedWhitePixels(observer,'#orb-score')>5,'Observer can see the Orb Slicer score over the canvas');
+    assert.ok(await renderedForegroundPixels(observer,'#orb-score')>5,'Observer can see the Orb Slicer score over the canvas');
   }
   if(game!=='make-10'){
     await observer.waitForFunction(game=>{
