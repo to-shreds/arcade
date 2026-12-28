@@ -1,5 +1,11 @@
 # Arcade | migration/arcade-cloudflare
 
+## Claude in Arcade AI | December 28, 2026 ET
+
+Release 2.22.0-claude.10. The three adult approvals (game setup, Retro recommendations, Arcade Chat packs) now name OpenRouter, 1min.AI, OpenAI and Claude, and those requests send `routingVersion:4`. The private gateway sends nothing to Claude for version 3 or lower, so installed clients and the main branch keep their earlier three providers. Keep that rule: any new provider needs new approval text and a new version. The order is chosen in Project Manager under Arcade and did not change with this release. No game, save or room code changed.
+
+The publish guards Worker `082755f1-4225-4638-a7bd-6184a90dd164` and manifest `2.22.0-edges.9-cf-1f3211a4dc18a2bb`, which are also the rollback target. Built locally as `2.22.0-claude.10-cf-c770bcc22cfe09b0`. Passed 89 release tests, the offline check and both AI browser suites with simulated replies.
+
 ## Arcade 2.22.0 edges.9 | LIVE | December 27, 2026 ET
 
 [Play](https://arcade.toshreds.com/arcade/) · [Tested source](https://github.com/to-shreds/arcade/commit/8bdaaf7583e1cf4abcd3858b1763873023ad22d5) · [Publish](https://github.com/to-shreds/arcade/actions/runs/52097113608) · [Live assets](https://github.com/to-shreds/arcade/actions/runs/52097537988) · [Live browser](https://github.com/to-shreds/arcade/actions/runs/52097262778)
