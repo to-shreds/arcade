@@ -1,12 +1,14 @@
 # Arcade | migration/arcade-cloudflare
 
-## Arcade 2.22.1 green start buttons and color choosers | January 1, 2027 ET
+## Arcade 2.22.1 green start buttons and color choosers | LIVE | January 1, 2027 ET
 
 Styling in looks/looks.css. In the yellow look every button that starts a game is solid green (#35D467), because a chosen option is already solid yellow. The yellow look had also painted these black: the Dots color palette, the Color Flood buttons in Retro Vault and the Sorry pawn buttons. They keep their colors now. Chess fills the chosen side, White or Black. New start buttons should use arcade-primary-action. New color buttons need an entry in the exclusion list. tools/test-looks-browser.mjs checks 36 games and the five color choosers.
 
 Regex Lab: the box shown when copying is blocked is now selectable text, so the native keyboard check passes again.
 
-Publish guards for this release: Worker 4bc69134-d9ae-4ef0-ad53-fe157901eb68 and manifest 2.22.0-claude.10-cf-c770bcc22cfe09b0.
+Live as Worker a16e9d97-77f6-4e6b-9d46-49521abf10a9, manifest 2.22.1-looks.1-cf-f240079b234a0413 (pull request 63, d1b91bf, [publish](https://github.com/to-shreds/arcade/actions/runs/53194681279)). The next publish must guard those two. Roll back to Worker 4bc69134-d9ae-4ef0-ad53-fe157901eb68, manifest 2.22.0-claude.10-cf-c770bcc22cfe09b0.
+
+Published with one failing check, Browser tanks-and-upwords. test-tanks-terrain-browser.mjs times out at reloadSaved on GitHub. The previous release, which passed on December 28, failed at the same line when rerun on January 1, so the cause is on GitHub's side. The tank browser tests for solo, polish, terrain and impact pass locally.
 
 ## Claude in Arcade AI | LIVE | December 28, 2026 ET
 
