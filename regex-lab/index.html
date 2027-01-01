@@ -140,20 +140,20 @@
         if(!box.isConnected)return;
         b.textContent="⧉";
         b.setAttribute("aria-label","Copy pattern");
-        let field=box.querySelector(".manual-copy input");
+        let field=box.querySelector(".manual-copy code");
         if(!field){
-          const label=document.createElement("label");
+          const label=document.createElement("div");
           label.className="manual-copy";
           label.textContent="Select and copy the pattern here.";
-          field=document.createElement("input");
-          field.readOnly=true;
-          field.value=text;
-          field.style.cssText="display:block;width:100%;margin-top:5px;font-size:16px";
+          field=document.createElement("code");
+          field.tabIndex=0;
+          field.textContent=text;
+          field.style.cssText="display:block;width:100%;margin-top:5px;font-size:16px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all";
           label.append(field);
           box.append(label);
         }
         field.focus();
-        field.select();
+        getSelection().selectAllChildren(field);
       }
     });
     const next=$("#nextAction");if(next)next.onclick=nextRound;

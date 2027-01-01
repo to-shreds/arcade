@@ -1,5 +1,13 @@
 # Arcade | migration/arcade-cloudflare
 
+## Arcade 2.22.1 green start buttons and color choosers | January 1, 2027 ET
+
+Styling in looks/looks.css. In the yellow look every button that starts a game is solid green (#35D467), because a chosen option is already solid yellow. The yellow look had also painted these black: the Dots color palette, the Color Flood buttons in Retro Vault and the Sorry pawn buttons. They keep their colors now. Chess fills the chosen side, White or Black. New start buttons should use arcade-primary-action. New color buttons need an entry in the exclusion list. tools/test-looks-browser.mjs checks 36 games and the five color choosers.
+
+Regex Lab: the box shown when copying is blocked is now selectable text, so the native keyboard check passes again.
+
+Publish guards for this release: Worker 4bc69134-d9ae-4ef0-ad53-fe157901eb68 and manifest 2.22.0-claude.10-cf-c770bcc22cfe09b0.
+
 ## Claude in Arcade AI | LIVE | December 28, 2026 ET
 
 Release 2.22.0-claude.10. The three adult approvals (game setup, Retro recommendations, Arcade Chat packs) now name OpenRouter, 1min.AI, OpenAI and Claude, and those requests send `routingVersion:4`. The private gateway sends nothing to Claude for version 3 or lower, so installed clients and the main branch keep their earlier three providers. Keep that rule: any new provider needs new approval text and a new version. The order is chosen in Project Manager under Arcade and did not change with this release. No game, save or room code changed.

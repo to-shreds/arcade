@@ -33,7 +33,7 @@ async function center(locator) {
 
 const desktop = { width: 1280, height: 800 };
 const phone = { width: 390, height: 844 };
-const startMines = page => page.locator('[data-diff=easy]').click();
+const startMines = async page => { await page.locator('[data-diff=easy]').click(); await page.locator('#startRound').click(); };
 const state = page => page.evaluate(() => MinesweeperAutosave.capture());
 
 try {
@@ -69,6 +69,7 @@ try {
 
   await run('minesweeper', phone, async (page, context) => {
     await page.locator('[data-diff=easy]').tap();
+    await page.locator('#startRound').tap();
     const first = page.locator('#grid .cell').first();
     const cellAt = await center(first);
     const touch = await context.newCDPSession(page);

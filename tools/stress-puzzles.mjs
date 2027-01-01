@@ -289,7 +289,7 @@ const cases = {
     }));
     await press('[data-copy]');
     const pattern = await page.evaluate(() => __RegexLabApp.getSession().challenge.pattern);
-    assert.equal(await page.locator('.manual-copy input').inputValue(), pattern);
+    assert.equal(await page.locator('.manual-copy code').textContent(), pattern);
     await page.evaluate(() => { navigator.clipboard.writeText = async text => { window.copied = text; }; });
     await press('[data-copy]');
     assert.equal(await page.evaluate(() => window.copied), pattern);
