@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "version": "2.22.1-looks.1",
-  "generatedAt": "2027-01-01T19:05:10.798Z",
+  "generatedAt": "2027-01-01T19:32:49.590Z",
   "fileCount": 704,
-  "totalBytes": 40855301,
+  "totalBytes": 40855313,
   "files": [
     {
       "path": "adventure/game.json",
@@ -852,8 +852,8 @@
     },
     {
       "path": "looks/looks.css",
-      "bytes": 53240,
-      "sha256": "c5698cebbe7eddd67f2e336567776ef5e4a748e392216c280463d0bc61746fa1"
+      "bytes": 53252,
+      "sha256": "eba09ef003a668b92dbde5228d987c9004d2b97ca8ea9a108e19321af7f6a264"
     },
     {
       "path": "looks/looks.js",
